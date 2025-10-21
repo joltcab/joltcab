@@ -7,6 +7,10 @@ import HotelDashboard from './pages/HotelDashboard';
 import DispatcherDashboard from './pages/DispatcherDashboard';
 import Wallet from './pages/Wallet';
 import Support from './pages/Support';
+import CorporateRegister from './pages/CorporateRegister';
+import HotelRegister from './pages/HotelRegister';
+import DispatcherRegister from './pages/DispatcherRegister';
+import Profile from './pages/Profile';
 import Layout from './Layout.jsx';
 
 
@@ -20,6 +24,10 @@ export const PAGES = {
     "DispatcherDashboard": DispatcherDashboard,
     "Wallet": Wallet,
     "Support": Support,
+    "CorporateRegister": CorporateRegister,
+    "HotelRegister": HotelRegister,
+    "DispatcherRegister": DispatcherRegister,
+    "Profile": Profile,
 }
 
 export const pagesConfig = {
