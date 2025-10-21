@@ -40,7 +40,7 @@ export default function Layout({ children, currentPageName }) {
   };
 
   // Public pages (no layout needed)
-  const publicPages = ["Home", "Login", "Register", "DriverRegister", "CorporateRegister", "HotelRegister", "DispatcherRegister"];
+  const publicPages = ["Home", "DriverRegister", "CorporateRegister", "HotelRegister", "DispatcherRegister"];
   if (publicPages.includes(currentPageName)) {
     return <>{children}</>;
   }

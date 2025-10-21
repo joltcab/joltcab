@@ -1,5 +1,4 @@
 import Home from './pages/Home';
-import Register from './pages/Register';
 import UserDashboard from './pages/UserDashboard';
 import DriverDashboard from './pages/DriverDashboard';
 import DriverRegister from './pages/DriverRegister';
@@ -13,7 +12,6 @@ import Layout from './Layout.jsx';
 
 export const PAGES = {
     "Home": Home,
-    "Register": Register,
     "UserDashboard": UserDashboard,
     "DriverDashboard": DriverDashboard,
     "DriverRegister": DriverRegister,

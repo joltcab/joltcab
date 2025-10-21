@@ -12,6 +12,7 @@ import {
   MessageCircle,
   TrendingUp,
   Calendar,
+  Car,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
