@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { translations, defaultLanguage } from "../config/languages";
+import React, { useState } from "react";
+import { translations, defaultLanguage } from "../components/languages";
 import Header from "../components/landing/Header";
 import Hero from "../components/landing/Hero";
 import HowItWorks from "../components/landing/HowItWorks";

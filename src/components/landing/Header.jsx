@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Download, MessageCircle, Globe } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { languages } from "../../config/languages";
+import { languages } from "../languages";
 import {
   DropdownMenu,
   DropdownMenuContent,

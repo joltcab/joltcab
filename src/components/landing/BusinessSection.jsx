@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Briefcase, FileText, BarChart3, HeadphonesIcon } from "lucide-react";
@@ -85,7 +84,7 @@ export default function BusinessSection({ t }) {
               >
                 <div className="text-center">
                   <p className="text-3xl font-bold text-blue-600">-35%</p>
-                  <p className="text-sm text-gray-600">Ahorro en transporte</p>
+                  <p className="text-sm text-gray-600">Transport savings</p>
                 </div>
               </motion.div>
             </div>

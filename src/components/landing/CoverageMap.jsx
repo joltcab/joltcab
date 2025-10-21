@@ -1,4 +1,3 @@
-
 import React from "react";
 import { MapPin } from "lucide-react";
 import { motion } from "framer-motion";
@@ -22,7 +21,6 @@ export default function CoverageMap({ t }) {
           </p>
         </motion.div>
 
-        {/* Map placeholder */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -31,10 +29,8 @@ export default function CoverageMap({ t }) {
           className="relative mb-12"
         >
           <div className="w-full h-[400px] lg:h-[500px] bg-gradient-to-br from-[#15B46A]/10 to-blue-50 rounded-3xl flex items-center justify-center shadow-2xl overflow-hidden relative">
-            {/* Map illustration */}
             <div className="text-9xl opacity-20">🗺️</div>
             
-            {/* Floating markers */}
             <motion.div
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 2, repeat: Infinity }}
@@ -69,7 +65,6 @@ export default function CoverageMap({ t }) {
           </div>
         </motion.div>
 
-        {/* Cities list */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           {t.cities.map((city, index) => (
             <motion.div

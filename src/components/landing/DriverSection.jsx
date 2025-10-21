@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, Calendar, Users, Wallet } from "lucide-react";
@@ -31,7 +30,7 @@ export default function DriverSection({ t }) {
               >
                 <div className="text-center">
                   <p className="text-3xl font-bold text-[#15B46A]">+45%</p>
-                  <p className="text-sm text-gray-600">{t.moreEarnings}</p>
+                  <p className="text-sm text-gray-600">More earnings</p>
                 </div>
               </motion.div>
             </div>

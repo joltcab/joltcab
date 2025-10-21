@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Radio, MapPin, Clock, DollarSign } from "lucide-react";
@@ -85,7 +84,7 @@ export default function DispatcherSection({ t }) {
               >
                 <div className="text-center">
                   <p className="text-3xl font-bold text-gray-900">200+</p>
-                  <p className="text-sm text-gray-600">Viajes/día</p>
+                  <p className="text-sm text-gray-600">Rides/day</p>
                 </div>
               </motion.div>
             </div>

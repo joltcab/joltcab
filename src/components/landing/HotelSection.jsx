@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Hotel, Users, Star, Zap } from "lucide-react";
@@ -32,7 +31,7 @@ export default function HotelSection({ t }) {
                 <div className="flex items-center gap-3">
                   <div className="text-center">
                     <p className="text-3xl font-bold text-orange-600">5★</p>
-                    <p className="text-sm text-gray-600">Satisfacción</p>
+                    <p className="text-sm text-gray-600">Satisfaction</p>
                   </div>
                 </div>
               </motion.div>

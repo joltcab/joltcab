@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, Check } from "lucide-react";
@@ -7,7 +6,6 @@ import { motion } from "framer-motion";
 export default function WhatsAppSection({ t }) {
   return (
     <section className="py-20 lg:py-32 bg-gradient-to-br from-[#15B46A] to-[#0F9456] relative overflow-hidden">
-      {/* Decorative elements */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
 
@@ -76,29 +74,27 @@ export default function WhatsAppSection({ t }) {
             className="relative hidden lg:block"
           >
             <div className="relative">
-              {/* Phone mockup */}
               <div className="w-full max-w-sm mx-auto">
                 <div className="bg-white rounded-[3rem] p-4 shadow-2xl">
                   <div className="bg-gradient-to-br from-gray-100 to-gray-50 rounded-[2.5rem] p-8 min-h-[600px] flex flex-col">
-                    {/* Chat bubbles */}
                     <div className="space-y-4">
                       <div className="bg-white rounded-2xl rounded-tl-sm p-4 shadow-md max-w-[80%]">
                         <p className="text-sm text-gray-900">
-                          Hola! Necesito un taxi desde el centro a la zona norte
+                          Hi! I need a taxi from downtown to the north zone
                         </p>
                         <p className="text-xs text-gray-500 mt-1">10:23 AM</p>
                       </div>
                       
                       <div className="bg-[#15B46A] text-white rounded-2xl rounded-tr-sm p-4 shadow-md max-w-[80%] ml-auto">
                         <p className="text-sm">
-                          Perfecto! Te puedo llevar por $12. ¿Te parece bien?
+                          Perfect! I can take you for $12. Is that okay?
                         </p>
                         <p className="text-xs text-white/70 mt-1">10:24 AM ✓✓</p>
                       </div>
 
                       <div className="bg-white rounded-2xl rounded-tl-sm p-4 shadow-md max-w-[80%]">
                         <p className="text-sm text-gray-900">
-                          Dale! Acepto 👍
+                          Sure! I accept 👍
                         </p>
                         <p className="text-xs text-gray-500 mt-1">10:24 AM</p>
                       </div>
@@ -108,7 +104,7 @@ export default function WhatsAppSection({ t }) {
                       <div className="bg-white rounded-full p-4 flex items-center gap-2 shadow-md">
                         <input
                           type="text"
-                          placeholder="Escribe un mensaje..."
+                          placeholder="Type a message..."
                           className="flex-1 bg-transparent outline-none text-sm"
                           disabled
                         />
