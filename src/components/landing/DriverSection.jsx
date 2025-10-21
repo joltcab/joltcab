@@ -1,34 +1,14 @@
+
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, Calendar, Users, Wallet } from "lucide-react";
 import { motion } from "framer-motion";
 
-const benefits = [
-  {
-    icon: TrendingUp,
-    title: "Gana más",
-    description: "Sin comisiones abusivas. Tú decides qué carreras aceptar.",
-  },
-  {
-    icon: Calendar,
-    title: "Horarios flexibles",
-    description: "Trabaja cuando quieras, sin presiones ni obligaciones.",
-  },
-  {
-    icon: Users,
-    title: "Negocia tu tarifa",
-    description: "Recibe ofertas y acepta las que te convengan.",
-  },
-  {
-    icon: Wallet,
-    title: "Pagos rápidos",
-    description: "Cobra al instante y lleva control de tus ganancias.",
-  },
-];
+export default function DriverSection({ t }) {
+  const benefitIcons = [TrendingUp, Calendar, Users, Wallet];
 
-export default function DriverSection() {
   return (
-    <section id="conductores" className="py-20 lg:py-32 bg-white">
+    <section id="drivers" className="py-20 lg:py-32 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left - Visual */}
@@ -51,7 +31,7 @@ export default function DriverSection() {
               >
                 <div className="text-center">
                   <p className="text-3xl font-bold text-[#15B46A]">+45%</p>
-                  <p className="text-sm text-gray-600">Más ganancias</p>
+                  <p className="text-sm text-gray-600">{t.moreEarnings}</p>
                 </div>
               </motion.div>
             </div>
@@ -67,49 +47,52 @@ export default function DriverSection() {
           >
             <div className="inline-block mb-4">
               <span className="bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm font-semibold">
-                Para Conductores
+                {t.badge}
               </span>
             </div>
             <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-              Conduce, gana y crece con JoltCab
+              {t.title}
             </h2>
             <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-              Únete a nuestra red de conductores y disfruta de la libertad de trabajar a tu ritmo, con mejores ingresos y total transparencia.
+              {t.subtitle}
             </p>
 
             <div className="space-y-6 mb-10">
-              {benefits.map((benefit, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="flex items-start gap-4"
-                >
-                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <benefit.icon className="w-6 h-6 text-purple-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                      {benefit.title}
-                    </h3>
-                    <p className="text-gray-600">{benefit.description}</p>
-                  </div>
-                </motion.div>
-              ))}
+              {t.benefits.map((benefit, index) => {
+                const Icon = benefitIcons[index];
+                return (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                    className="flex items-start gap-4"
+                  >
+                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-6 h-6 text-purple-600" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                        {benefit.title}
+                      </h3>
+                      <p className="text-gray-600">{benefit.description}</p>
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
 
             <Button
               size="lg"
               className="rounded-full bg-gray-900 hover:bg-gray-800 text-white px-10 shadow-lg"
-              onClick={() => alert("Formulario de registro próximamente")}
+              onClick={() => alert("Driver registration form coming soon")}
             >
-              Registrarme como conductor
+              {t.cta}
             </Button>
 
             <p className="mt-4 text-sm text-gray-500">
-              * Requisitos: licencia vigente, vehículo en buen estado y documentos al día.
+              {t.note}
             </p>
           </motion.div>
         </div>

@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Download, MessageCircle } from "lucide-react";
+import { Menu, X, Download, MessageCircle, Globe } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { languages } from "../../config/languages";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-export default function Header() {
+export default function Header({ language, setLanguage, t }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -24,12 +31,12 @@ export default function Header() {
   };
 
   const menuItems = [
-    { label: "Usuarios", id: "usuarios" },
-    { label: "Conductores", id: "conductores" },
-    { label: "Empresas", id: "empresas" },
-    { label: "Hoteles", id: "hoteles" },
-    { label: "Dispatcher", id: "dispatcher" },
-    { label: "Soporte", id: "soporte" },
+    { label: t.menu.passengers, id: "passengers" },
+    { label: t.menu.drivers, id: "drivers" },
+    { label: t.menu.corporate, id: "corporate" },
+    { label: t.menu.hotels, id: "hotels" },
+    { label: t.menu.dispatcher, id: "dispatcher" },
+    { label: t.menu.support, id: "support" },
   ];
 
   return (
@@ -64,22 +71,43 @@ export default function Header() {
             ))}
           </nav>
 
-          {/* Desktop CTAs */}
+          {/* Desktop CTAs + Language Switcher */}
           <div className="hidden lg:flex items-center gap-3">
+            {/* Language Switcher */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full">
+                  <Globe className="w-5 h-5 text-gray-700" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {Object.values(languages).map((lang) => (
+                  <DropdownMenuItem
+                    key={lang.code}
+                    onClick={() => setLanguage(lang.code)}
+                    className={language === lang.code ? "bg-gray-100" : ""}
+                  >
+                    <span className="mr-2">{lang.flag}</span>
+                    {lang.name}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Button
               variant="outline"
               className="rounded-full border-2 border-[#15B46A] text-[#15B46A] hover:bg-[#15B46A] hover:text-white transition-all"
               onClick={() => window.open("#", "_blank")}
             >
               <Download className="w-4 h-4 mr-2" />
-              Descargar App
+              {t.cta.downloadApp}
             </Button>
             <Button
               className="rounded-full bg-[#15B46A] hover:bg-[#0F9456] text-white shadow-lg shadow-green-500/30"
-              onClick={() => window.open("https://wa.me/XXXXXXXXXXX", "_blank")}
+              onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
             >
               <MessageCircle className="w-4 h-4 mr-2" />
-              Pedir por WhatsApp
+              {t.cta.requestWhatsApp}
             </Button>
           </div>
 
@@ -116,6 +144,27 @@ export default function Header() {
                   {item.label}
                 </button>
               ))}
+              
+              {/* Language selector for mobile */}
+              <div className="pt-4 border-t border-gray-200">
+                <p className="text-sm text-gray-500 mb-2">Language</p>
+                <div className="flex gap-2">
+                  {Object.values(languages).map((lang) => (
+                    <button
+                      key={lang.code}
+                      onClick={() => setLanguage(lang.code)}
+                      className={`px-3 py-2 rounded-lg transition-colors ${
+                        language === lang.code
+                          ? "bg-[#15B46A] text-white"
+                          : "bg-gray-100 text-gray-700"
+                      }`}
+                    >
+                      {lang.flag} {lang.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="pt-4 space-y-3">
                 <Button
                   variant="outline"
@@ -123,14 +172,14 @@ export default function Header() {
                   onClick={() => window.open("#", "_blank")}
                 >
                   <Download className="w-4 h-4 mr-2" />
-                  Descargar App
+                  {t.cta.downloadApp}
                 </Button>
                 <Button
                   className="w-full rounded-full bg-[#15B46A] hover:bg-[#0F9456] text-white"
-                  onClick={() => window.open("https://wa.me/XXXXXXXXXXX", "_blank")}
+                  onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
                 >
                   <MessageCircle className="w-4 h-4 mr-2" />
-                  Pedir por WhatsApp
+                  {t.cta.requestWhatsApp}
                 </Button>
               </div>
             </div>

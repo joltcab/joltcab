@@ -1,17 +1,9 @@
+
 import React from "react";
 import { MapPin } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function CoverageMap() {
-  const cities = [
-    "Ciudad de México",
-    "Guadalajara",
-    "Monterrey",
-    "Puebla",
-    "Querétaro",
-    "Mérida",
-  ];
-
+export default function CoverageMap({ t }) {
   return (
     <section className="py-20 lg:py-32 bg-gradient-to-br from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -23,10 +15,10 @@ export default function CoverageMap() {
           className="text-center mb-16"
         >
           <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            Cobertura en todo el país
+            {t.title}
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Estamos presentes en las principales ciudades. ¡Y seguimos creciendo!
+            {t.subtitle}
           </p>
         </motion.div>
 
@@ -79,7 +71,7 @@ export default function CoverageMap() {
 
         {/* Cities list */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {cities.map((city, index) => (
+          {t.cities.map((city, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 20 }}

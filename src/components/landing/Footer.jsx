@@ -1,11 +1,12 @@
+
 import React from "react";
 import { Facebook, Instagram, Twitter, Mail, MapPin, Phone } from "lucide-react";
 
-export default function Footer() {
+export default function Footer({ t }) {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer id="soporte" className="bg-gray-900 text-white pt-16 pb-8">
+    <footer id="support" className="bg-gray-900 text-white pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
           {/* Brand */}
@@ -17,7 +18,7 @@ export default function Footer() {
               <span className="text-2xl font-bold">JoltCab</span>
             </div>
             <p className="text-gray-400 leading-relaxed mb-4">
-              Tu viaje, a tu precio. Transporte inteligente y sin complicaciones.
+              {t.tagline}
             </p>
             <div className="flex gap-4">
               <a
@@ -43,31 +44,31 @@ export default function Footer() {
 
           {/* Services */}
           <div>
-            <h3 className="font-bold text-lg mb-4">Servicios</h3>
+            <h3 className="font-bold text-lg mb-4">{t.services.title}</h3>
             <ul className="space-y-3">
               <li>
-                <a href="#usuarios" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  Para Pasajeros
+                <a href="#passengers" className="text-gray-400 hover:text-[#15B46A] transition-colors">
+                  {t.services.passengers}
                 </a>
               </li>
               <li>
-                <a href="#conductores" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  Para Conductores
+                <a href="#drivers" className="text-gray-400 hover:text-[#15B46A] transition-colors">
+                  {t.services.drivers}
                 </a>
               </li>
               <li>
-                <a href="#empresas" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  Para Empresas
+                <a href="#corporate" className="text-gray-400 hover:text-[#15B46A] transition-colors">
+                  {t.services.corporate}
                 </a>
               </li>
               <li>
-                <a href="#hoteles" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  Para Hoteles
+                <a href="#hotels" className="text-gray-400 hover:text-[#15B46A] transition-colors">
+                  {t.services.hotels}
                 </a>
               </li>
               <li>
                 <a href="#dispatcher" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  Para Dispatchers
+                  {t.services.dispatcher}
                 </a>
               </li>
             </ul>
@@ -75,26 +76,26 @@ export default function Footer() {
 
           {/* Legal */}
           <div>
-            <h3 className="font-bold text-lg mb-4">Legal</h3>
+            <h3 className="font-bold text-lg mb-4">{t.legal.title}</h3>
             <ul className="space-y-3">
               <li>
                 <a href="#" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  Términos y Condiciones
+                  {t.legal.terms}
                 </a>
               </li>
               <li>
                 <a href="#" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  Política de Privacidad
+                  {t.legal.privacy}
                 </a>
               </li>
               <li>
                 <a href="#" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  Aviso Legal
+                  {t.legal.notice}
                 </a>
               </li>
               <li>
                 <a href="#" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  Preguntas Frecuentes
+                  {t.legal.faq}
                 </a>
               </li>
             </ul>
@@ -102,30 +103,30 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h3 className="font-bold text-lg mb-4">Contacto</h3>
+            <h3 className="font-bold text-lg mb-4">{t.contact.title}</h3>
             <ul className="space-y-4">
               <li>
                 <a
-                  href="mailto:info@joltcab.com"
+                  href={`mailto:${t.contact.email}`}
                   className="flex items-center gap-3 text-gray-400 hover:text-[#15B46A] transition-colors"
                 >
                   <Mail className="w-5 h-5 flex-shrink-0" />
-                  <span>info@joltcab.com</span>
+                  <span>{t.contact.email}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href="tel:+XXXXXXXXXXX"
+                  href={`tel:${t.contact.phone.replace(/\s/g, '')}`}
                   className="flex items-center gap-3 text-gray-400 hover:text-[#15B46A] transition-colors"
                 >
                   <Phone className="w-5 h-5 flex-shrink-0" />
-                  <span>+XX XXX XXX XXXX</span>
+                  <span>{t.contact.phone}</span>
                 </a>
               </li>
               <li>
                 <div className="flex items-start gap-3 text-gray-400">
                   <MapPin className="w-5 h-5 flex-shrink-0 mt-1" />
-                  <span>Ciudad de México, México</span>
+                  <span>{t.contact.location}</span>
                 </div>
               </li>
             </ul>
@@ -134,7 +135,7 @@ export default function Footer() {
 
         {/* Bottom */}
         <div className="pt-8 border-t border-gray-800 text-center text-gray-400">
-          <p>© {currentYear} JoltCab. Todos los derechos reservados.</p>
+          <p>© {currentYear} {t.copyright}</p>
         </div>
       </div>
     </footer>

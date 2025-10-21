@@ -3,32 +3,11 @@ import { Button } from "@/components/ui/button";
 import { DollarSign, Clock, Shield, Star, Download, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
-const benefits = [
-  {
-    icon: DollarSign,
-    title: "Precios justos",
-    description: "Tú propones, el conductor acepta. Sin sorpresas.",
-  },
-  {
-    icon: Clock,
-    title: "Disponibilidad 24/7",
-    description: "Pide tu taxi cuando lo necesites, día y noche.",
-  },
-  {
-    icon: Shield,
-    title: "Viajes seguros",
-    description: "Conductores verificados y seguimiento en tiempo real.",
-  },
-  {
-    icon: Star,
-    title: "Calificaciones reales",
-    description: "Lee opiniones de otros pasajeros antes de viajar.",
-  },
-];
+export default function PassengerSection({ t }) {
+  const benefitIcons = [DollarSign, Clock, Shield, Star];
 
-export default function PassengerSection() {
   return (
-    <section id="usuarios" className="py-20 lg:py-32 bg-gradient-to-br from-gray-50 to-white">
+    <section id="passengers" className="py-20 lg:py-32 bg-gradient-to-br from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left - Content */}
@@ -40,47 +19,50 @@ export default function PassengerSection() {
           >
             <div className="inline-block mb-4">
               <span className="bg-[#15B46A]/10 text-[#15B46A] px-4 py-2 rounded-full text-sm font-semibold">
-                Para Pasajeros
+                {t.badge}
               </span>
             </div>
             <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-              Viaja como quieras, paga lo justo
+              {t.title}
             </h2>
             <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-              Con JoltCab, tú tienes el control. Negocia tu tarifa, elige tu conductor y llega a tu destino con total confianza.
+              {t.subtitle}
             </p>
 
             <div className="space-y-6 mb-10">
-              {benefits.map((benefit, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="flex items-start gap-4"
-                >
-                  <div className="w-12 h-12 bg-[#15B46A]/10 rounded-full flex items-center justify-center flex-shrink-0">
-                    <benefit.icon className="w-6 h-6 text-[#15B46A]" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                      {benefit.title}
-                    </h3>
-                    <p className="text-gray-600">{benefit.description}</p>
-                  </div>
-                </motion.div>
-              ))}
+              {t.benefits.map((benefit, index) => {
+                const Icon = benefitIcons[index];
+                return (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                    className="flex items-start gap-4"
+                  >
+                    <div className="w-12 h-12 bg-[#15B46A]/10 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-6 h-6 text-[#15B46A]" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                        {benefit.title}
+                      </h3>
+                      <p className="text-gray-600">{benefit.description}</p>
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
               <Button
                 size="lg"
                 className="rounded-full bg-[#15B46A] hover:bg-[#0F9456] text-white px-8 shadow-lg"
-                onClick={() => window.open("https://wa.me/XXXXXXXXXXX", "_blank")}
+                onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
               >
                 <MessageCircle className="w-5 h-5 mr-2" />
-                Pedir por WhatsApp
+                {t.cta.whatsapp}
               </Button>
               <Button
                 size="lg"
@@ -89,7 +71,7 @@ export default function PassengerSection() {
                 onClick={() => window.open("#", "_blank")}
               >
                 <Download className="w-5 h-5 mr-2" />
-                Descargar App
+                {t.cta.download}
               </Button>
             </div>
           </motion.div>
@@ -114,7 +96,7 @@ export default function PassengerSection() {
               >
                 <div className="text-center">
                   <p className="text-3xl font-bold text-[#15B46A]">$12.50</p>
-                  <p className="text-sm text-gray-600">Tu precio</p>
+                  <p className="text-sm text-gray-600">Your price</p>
                 </div>
               </motion.div>
             </div>

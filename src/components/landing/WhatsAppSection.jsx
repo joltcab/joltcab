@@ -1,16 +1,10 @@
+
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, Check } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function WhatsAppSection() {
-  const features = [
-    "Pide tu taxi sin descargar la app",
-    "Respuesta inmediata 24/7",
-    "Negocia tu tarifa por chat",
-    "Recibe datos del conductor al instante",
-  ];
-
+export default function WhatsAppSection({ t }) {
   return (
     <section className="py-20 lg:py-32 bg-gradient-to-br from-[#15B46A] to-[#0F9456] relative overflow-hidden">
       {/* Decorative elements */}
@@ -29,20 +23,20 @@ export default function WhatsAppSection() {
           >
             <div className="inline-block mb-4">
               <span className="bg-white/20 text-white px-4 py-2 rounded-full text-sm font-semibold">
-                🔥 Servicio destacado
+                {t.badge}
               </span>
             </div>
             
             <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-              Pide tu taxi directo por WhatsApp
+              {t.title}
             </h2>
             
             <p className="text-xl text-white/90 mb-8 leading-relaxed">
-              ¿No tienes la app? No hay problema. Escríbenos por WhatsApp y pide tu taxi en segundos. Rápido, fácil y sin complicaciones.
+              {t.subtitle}
             </p>
 
             <div className="space-y-4 mb-10">
-              {features.map((feature, index) => (
+              {t.features.map((feature, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, x: -20 }}
@@ -62,14 +56,14 @@ export default function WhatsAppSection() {
             <Button
               size="lg"
               className="rounded-full bg-white text-[#15B46A] hover:bg-gray-100 px-10 py-6 text-lg shadow-2xl"
-              onClick={() => window.open("https://wa.me/XXXXXXXXXXX", "_blank")}
+              onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
             >
               <MessageCircle className="w-5 h-5 mr-2" />
-              Abrir WhatsApp ahora
+              {t.cta}
             </Button>
 
             <p className="mt-6 text-white/70 text-sm">
-              También puedes escribirnos al: <span className="font-semibold">+XX XXX XXX XXXX</span>
+              Also message us at: <span className="font-semibold">{t.phone}</span>
             </p>
           </motion.div>
 

@@ -1,32 +1,12 @@
+
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Radio, MapPin, Clock, DollarSign } from "lucide-react";
 import { motion } from "framer-motion";
 
-const benefits = [
-  {
-    icon: Radio,
-    title: "Centro de control",
-    description: "Gestiona múltiples viajes simultáneamente desde un panel centralizado.",
-  },
-  {
-    icon: MapPin,
-    title: "Asignación inteligente",
-    description: "Conecta pasajeros con conductores de forma rápida y eficiente.",
-  },
-  {
-    icon: Clock,
-    title: "Operación 24/7",
-    description: "Coordina servicios en cualquier momento del día o noche.",
-  },
-  {
-    icon: DollarSign,
-    title: "Ingresos por gestión",
-    description: "Genera ganancias por cada viaje que coordines exitosamente.",
-  },
-];
+export default function DispatcherSection({ t }) {
+  const benefitIcons = [Radio, MapPin, Clock, DollarSign];
 
-export default function DispatcherSection() {
   return (
     <section id="dispatcher" className="py-20 lg:py-32 bg-gradient-to-br from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -40,45 +20,48 @@ export default function DispatcherSection() {
           >
             <div className="inline-block mb-4">
               <span className="bg-gray-900 text-white px-4 py-2 rounded-full text-sm font-semibold">
-                Para Dispatchers
+                {t.badge}
               </span>
             </div>
             <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-              Coordina viajes y genera ingresos
+              {t.title}
             </h2>
             <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-              Conviértete en dispatcher de JoltCab y gestiona la conexión entre pasajeros y conductores desde tu propia central de operaciones.
+              {t.subtitle}
             </p>
 
             <div className="space-y-6 mb-10">
-              {benefits.map((benefit, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="flex items-start gap-4"
-                >
-                  <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <benefit.icon className="w-6 h-6 text-gray-900" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                      {benefit.title}
-                    </h3>
-                    <p className="text-gray-600">{benefit.description}</p>
-                  </div>
-                </motion.div>
-              ))}
+              {t.benefits.map((benefit, index) => {
+                const Icon = benefitIcons[index];
+                return (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                    className="flex items-start gap-4"
+                  >
+                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-6 h-6 text-gray-900" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                        {benefit.title}
+                      </h3>
+                      <p className="text-gray-600">{benefit.description}</p>
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
 
             <Button
               size="lg"
               className="rounded-full bg-gray-900 hover:bg-gray-800 text-white px-10 shadow-lg"
-              onClick={() => alert("Formulario de registro para dispatchers próximamente")}
+              onClick={() => alert("Dispatcher registration form coming soon")}
             >
-              Ser dispatcher de JoltCab
+              {t.cta}
             </Button>
           </motion.div>
 

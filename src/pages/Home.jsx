@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { translations, defaultLanguage } from "../config/languages";
 import Header from "../components/landing/Header";
 import Hero from "../components/landing/Hero";
 import HowItWorks from "../components/landing/HowItWorks";
@@ -14,25 +14,25 @@ import CoverageMap from "../components/landing/CoverageMap";
 import Footer from "../components/landing/Footer";
 
 export default function Home() {
-  const { scrollYProgress } = useScroll();
-  const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
+  const [language, setLanguage] = useState(defaultLanguage);
+  const t = translations[language];
 
   return (
     <div className="min-h-screen bg-white">
-      <Header />
+      <Header language={language} setLanguage={setLanguage} t={t.header} />
       <main>
-        <Hero />
-        <HowItWorks />
-        <PassengerSection />
-        <DriverSection />
-        <BusinessSection />
-        <HotelSection />
-        <DispatcherSection />
-        <WhatsAppSection />
-        <Testimonials />
-        <CoverageMap />
+        <Hero t={t.hero} />
+        <HowItWorks t={t.howItWorks} />
+        <PassengerSection t={t.passengers} />
+        <DriverSection t={t.drivers} />
+        <BusinessSection t={t.corporate} />
+        <HotelSection t={t.hotels} />
+        <DispatcherSection t={t.dispatcher} />
+        <WhatsAppSection t={t.whatsApp} />
+        <Testimonials t={t.testimonials} />
+        <CoverageMap t={t.coverage} />
       </main>
-      <Footer />
+      <Footer t={t.footer} />
     </div>
   );
 }
