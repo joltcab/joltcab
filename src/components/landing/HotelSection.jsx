@@ -2,6 +2,8 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Hotel, Users, Star, Zap } from "lucide-react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 
 export default function HotelSection({ t }) {
   const benefitIcons = [Hotel, Users, Star, Zap];
@@ -84,13 +86,14 @@ export default function HotelSection({ t }) {
               })}
             </div>
 
-            <Button
-              size="lg"
-              className="rounded-full bg-orange-600 hover:bg-orange-700 text-white px-10 shadow-lg"
-              onClick={() => alert("Hotel registration form coming soon")}
-            >
-              {t.cta}
-            </Button>
+            <Link to={createPageUrl("HotelRegister")}>
+              <Button
+                size="lg"
+                className="rounded-full bg-orange-600 hover:bg-orange-700 text-white px-10 shadow-lg"
+              >
+                {t.cta}
+              </Button>
+            </Link>
           </motion.div>
         </div>
       </div>

@@ -2,6 +2,8 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, Calendar, Users, Wallet } from "lucide-react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 
 export default function DriverSection({ t }) {
   const benefitIcons = [TrendingUp, Calendar, Users, Wallet];
@@ -82,13 +84,14 @@ export default function DriverSection({ t }) {
               })}
             </div>
 
-            <Button
-              size="lg"
-              className="rounded-full bg-gray-900 hover:bg-gray-800 text-white px-10 shadow-lg"
-              onClick={() => alert("Driver registration form coming soon")}
-            >
-              {t.cta}
-            </Button>
+            <Link to={createPageUrl("DriverRegister")}>
+              <Button
+                size="lg"
+                className="rounded-full bg-gray-900 hover:bg-gray-800 text-white px-10 shadow-lg"
+              >
+                {t.cta}
+              </Button>
+            </Link>
 
             <p className="mt-4 text-sm text-gray-500">
               {t.note}

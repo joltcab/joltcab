@@ -2,6 +2,8 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Briefcase, FileText, BarChart3, HeadphonesIcon } from "lucide-react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 
 export default function BusinessSection({ t }) {
   const benefitIcons = [Briefcase, FileText, BarChart3, HeadphonesIcon];
@@ -55,13 +57,14 @@ export default function BusinessSection({ t }) {
               })}
             </div>
 
-            <Button
-              size="lg"
-              className="rounded-full bg-blue-600 hover:bg-blue-700 text-white px-10 shadow-lg"
-              onClick={() => alert("Corporate registration form coming soon")}
-            >
-              {t.cta}
-            </Button>
+            <Link to={createPageUrl("CorporateRegister")}>
+              <Button
+                size="lg"
+                className="rounded-full bg-blue-600 hover:bg-blue-700 text-white px-10 shadow-lg"
+              >
+                {t.cta}
+              </Button>
+            </Link>
           </motion.div>
 
           {/* Right - Visual */}
