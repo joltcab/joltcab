@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Star } from "lucide-react";
 import { motion } from "framer-motion";
@@ -40,7 +39,7 @@ export default function Testimonials({ t }) {
             >
               {/* Stars */}
               <div className="flex gap-1 mb-4">
-                {[...Array(5)].map((_, i) => ( // Assuming all testimonials will display 5 stars
+                {[...Array(5)].map((_, i) => (
                   <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
                 ))}
               </div>
