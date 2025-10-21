@@ -1,0 +1,44 @@
+{
+  "name": "DispatcherProfile",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Dispatcher email (links to User entity)"
+    },
+    "dispatcher_name": {
+      "type": "string",
+      "description": "Dispatcher name or company name"
+    },
+    "coverage_cities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Cities covered by this dispatcher"
+    },
+    "total_dispatched": {
+      "type": "number",
+      "default": 0,
+      "description": "Total rides dispatched"
+    },
+    "commission_rate": {
+      "type": "number",
+      "default": 5,
+      "description": "Commission percentage per dispatched ride"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "suspended"
+      ],
+      "default": "pending",
+      "description": "Account status"
+    }
+  },
+  "required": [
+    "dispatcher_name"
+  ]
+}

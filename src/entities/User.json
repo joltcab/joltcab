@@ -1,0 +1,61 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "phone": {
+      "type": "string",
+      "description": "Phone number"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "user",
+        "driver",
+        "corporate",
+        "hotel",
+        "dispatcher",
+        "admin"
+      ],
+      "default": "user",
+      "description": "User role in the system"
+    },
+    "profile_image": {
+      "type": "string",
+      "description": "Profile image URL"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "es",
+        "fr",
+        "pt"
+      ],
+      "default": "en",
+      "description": "Preferred language"
+    },
+    "city": {
+      "type": "string",
+      "description": "City"
+    },
+    "country": {
+      "type": "string",
+      "description": "Country"
+    },
+    "is_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Account verification status"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended",
+        "pending"
+      ],
+      "default": "pending",
+      "description": "Account status"
+    }
+  }
+}

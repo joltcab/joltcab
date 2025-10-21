@@ -1,0 +1,93 @@
+{
+  "name": "Ride",
+  "type": "object",
+  "properties": {
+    "passenger_email": {
+      "type": "string",
+      "description": "Passenger email"
+    },
+    "driver_email": {
+      "type": "string",
+      "description": "Driver email"
+    },
+    "pickup_location": {
+      "type": "string",
+      "description": "Pickup address"
+    },
+    "pickup_lat": {
+      "type": "number",
+      "description": "Pickup latitude"
+    },
+    "pickup_lng": {
+      "type": "number",
+      "description": "Pickup longitude"
+    },
+    "dropoff_location": {
+      "type": "string",
+      "description": "Dropoff address"
+    },
+    "dropoff_lat": {
+      "type": "number",
+      "description": "Dropoff latitude"
+    },
+    "dropoff_lng": {
+      "type": "number",
+      "description": "Dropoff longitude"
+    },
+    "passenger_offer": {
+      "type": "number",
+      "description": "Passenger's offered price"
+    },
+    "driver_offer": {
+      "type": "number",
+      "description": "Driver's counter offer"
+    },
+    "agreed_price": {
+      "type": "number",
+      "description": "Final agreed price"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "requested",
+        "negotiating",
+        "accepted",
+        "in_progress",
+        "completed",
+        "cancelled"
+      ],
+      "default": "requested",
+      "description": "Ride status"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "cash",
+        "card",
+        "wallet"
+      ],
+      "description": "Payment method"
+    },
+    "rating_passenger": {
+      "type": "number",
+      "description": "Passenger's rating of driver (1-5)"
+    },
+    "rating_driver": {
+      "type": "number",
+      "description": "Driver's rating of passenger (1-5)"
+    },
+    "distance_km": {
+      "type": "number",
+      "description": "Trip distance in kilometers"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Trip duration in minutes"
+    }
+  },
+  "required": [
+    "passenger_email",
+    "pickup_location",
+    "dropoff_location"
+  ]
+}

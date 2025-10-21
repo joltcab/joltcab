@@ -1,28 +1,182 @@
-// Language configuration for multi-language support
-// Currently supports: English (default)
-// Ready to add: Spanish, French, etc.
+// Multi-language system for JoltCab
+// Supports: EN (default), ES, FR, PT
 
 export const languages = {
-  en: {
-    code: 'en',
-    name: 'English',
-    flag: '🇺🇸',
-  },
-  es: {
-    code: 'es',
-    name: 'Español',
-    flag: '🇪🇸',
-  },
-  fr: {
-    code: 'fr',
-    name: 'Français',
-    flag: '🇫🇷',
-  },
+  en: { code: 'en', name: 'English', flag: '🇺🇸' },
+  es: { code: 'es', name: 'Español', flag: '🇪🇸' },
+  fr: { code: 'fr', name: 'Français', flag: '🇫🇷' },
+  pt: { code: 'pt', name: 'Português', flag: '🇵🇹' },
 };
 
 export const translations = {
   en: {
-    // Header
+    // Common
+    common: {
+      loading: 'Loading...',
+      save: 'Save',
+      cancel: 'Cancel',
+      submit: 'Submit',
+      delete: 'Delete',
+      edit: 'Edit',
+      back: 'Back',
+      next: 'Next',
+      finish: 'Finish',
+      logout: 'Logout',
+      profile: 'Profile',
+      settings: 'Settings',
+      support: 'Support',
+      wallet: 'Wallet',
+      notifications: 'Notifications',
+      language: 'Language',
+    },
+    
+    // Auth
+    auth: {
+      login: 'Login',
+      register: 'Register',
+      email: 'Email',
+      password: 'Password',
+      fullName: 'Full Name',
+      phone: 'Phone',
+      forgotPassword: 'Forgot Password?',
+      dontHaveAccount: "Don't have an account?",
+      alreadyHaveAccount: 'Already have an account?',
+      signInWith: 'Or sign in with',
+      loginSuccess: 'Login successful!',
+      registerSuccess: 'Registration successful!',
+    },
+
+    // Dashboard Common
+    dashboard: {
+      welcome: 'Welcome',
+      overview: 'Overview',
+      recentActivity: 'Recent Activity',
+      statistics: 'Statistics',
+      quickActions: 'Quick Actions',
+    },
+
+    // User Dashboard
+    userDashboard: {
+      title: 'User Dashboard',
+      bookRide: 'Book a Ride',
+      rideHistory: 'Ride History',
+      savedLocations: 'Saved Locations',
+      myWallet: 'My Wallet',
+      addFunds: 'Add Funds',
+      balance: 'Balance',
+      totalRides: 'Total Rides',
+      aiAssistant: 'AI Assistant',
+    },
+
+    // Driver Dashboard
+    driverDashboard: {
+      title: 'Driver Dashboard',
+      goOnline: 'Go Online',
+      goOffline: 'Go Offline',
+      yourStatus: 'Your Status',
+      earnings: 'Earnings',
+      todayEarnings: "Today's Earnings",
+      weekEarnings: 'This Week',
+      monthEarnings: 'This Month',
+      totalEarnings: 'Total Earnings',
+      activeRides: 'Active Rides',
+      completedRides: 'Completed Rides',
+      rating: 'Rating',
+      documents: 'Documents',
+      backgroundCheck: 'Background Check',
+      uploadDocuments: 'Upload Documents',
+      documentStatus: 'Document Status',
+    },
+
+    // Corporate Dashboard
+    corporateDashboard: {
+      title: 'Corporate Dashboard',
+      bookForTeam: 'Book for Team',
+      teamMembers: 'Team Members',
+      monthlyReport: 'Monthly Report',
+      totalSpent: 'Total Spent',
+      activeBookings: 'Active Bookings',
+      invoices: 'Invoices',
+      manageTeam: 'Manage Team',
+    },
+
+    // Hotel Dashboard
+    hotelDashboard: {
+      title: 'Hotel Dashboard',
+      bookForGuest: 'Book for Guest',
+      guestBookings: 'Guest Bookings',
+      commissionEarned: 'Commission Earned',
+      monthlyCommission: 'Monthly Commission',
+      totalCommission: 'Total Commission',
+      activeGuests: 'Active Guests',
+      bookingHistory: 'Booking History',
+    },
+
+    // Dispatcher Dashboard
+    dispatcherDashboard: {
+      title: 'Dispatcher Dashboard',
+      dispatchRide: 'Dispatch New Ride',
+      activeDispatches: 'Active Dispatches',
+      todayDispatches: 'Today',
+      weekDispatches: 'This Week',
+      totalDispatches: 'Total Dispatches',
+      commissionEarned: 'Commission Earned',
+      availableDrivers: 'Available Drivers',
+      pendingRequests: 'Pending Requests',
+    },
+
+    // Forms
+    forms: {
+      driverRegistration: 'Driver Registration',
+      step: 'Step',
+      personalInfo: 'Personal Information',
+      vehicleInfo: 'Vehicle Information',
+      documents: 'Documents',
+      review: 'Review & Submit',
+      vehicleMake: 'Vehicle Make',
+      vehicleModel: 'Vehicle Model',
+      vehicleYear: 'Year',
+      vehicleColor: 'Color',
+      vehiclePlate: 'License Plate',
+      vehicleVIN: 'VIN',
+      vehicleSeats: 'Number of Seats',
+      uploadLicenseFront: 'Upload License (Front)',
+      uploadLicenseBack: 'Upload License (Back)',
+      uploadInsurance: 'Upload Insurance',
+      uploadProfileImage: 'Upload Profile Image',
+      uploadVehiclePhotos: 'Upload Vehicle Photos',
+      acceptTerms: 'I accept the terms and conditions',
+      thankYou: 'Thank you!',
+      requestReceived: 'We received your request and our team will reach out shortly.',
+    },
+
+    // Support
+    support: {
+      title: 'Support Center',
+      newTicket: 'New Ticket',
+      myTickets: 'My Tickets',
+      subject: 'Subject',
+      message: 'Message',
+      category: 'Category',
+      status: 'Status',
+      priority: 'Priority',
+      ticketSubmitted: 'Ticket submitted successfully!',
+    },
+
+    // Wallet
+    wallet: {
+      title: 'My Wallet',
+      currentBalance: 'Current Balance',
+      addFunds: 'Add Funds',
+      withdraw: 'Withdraw',
+      transactionHistory: 'Transaction History',
+      amount: 'Amount',
+      payWith: 'Pay with',
+      stripeCard: 'Credit/Debit Card',
+      paypal: 'PayPal',
+    },
+
+    // Landing Page
     header: {
       menu: {
         passengers: 'Passengers',
@@ -37,8 +191,6 @@ export const translations = {
         requestWhatsApp: 'Request via WhatsApp',
       },
     },
-
-    // Hero Section
     hero: {
       badge: '🚕 Smart Transportation',
       title: 'Your Ride, Your Price',
@@ -55,8 +207,6 @@ export const translations = {
         available: '24/7 Available',
       },
     },
-
-    // How It Works
     howItWorks: {
       title: 'How Does JoltCab Work?',
       subtitle: 'Simple, fast, and transparent. It\'s that easy to ride with us.',
@@ -75,8 +225,6 @@ export const translations = {
         },
       ],
     },
-
-    // Passengers Section
     passengers: {
       badge: 'For Passengers',
       title: 'Travel Your Way, Pay What\'s Fair',
@@ -104,8 +252,6 @@ export const translations = {
         download: 'Download App',
       },
     },
-
-    // Drivers Section
     drivers: {
       badge: 'For Drivers',
       title: 'Drive, Earn, and Grow with JoltCab',
@@ -131,8 +277,6 @@ export const translations = {
       cta: 'Register as a Driver',
       note: '* Requirements: valid license, vehicle in good condition, and up-to-date documents.',
     },
-
-    // Corporate Section
     corporate: {
       badge: 'For Companies',
       title: 'Corporate Solutions Tailored to You',
@@ -157,8 +301,6 @@ export const translations = {
       ],
       cta: 'Request Corporate Demo',
     },
-
-    // Hotels Section
     hotels: {
       badge: 'For Hotels',
       title: 'Premium Transportation for Your Guests',
@@ -183,8 +325,6 @@ export const translations = {
       ],
       cta: 'Register My Hotel',
     },
-
-    // Dispatcher Section
     dispatcher: {
       badge: 'For Dispatchers',
       title: 'Coordinate Rides and Generate Income',
@@ -209,8 +349,6 @@ export const translations = {
       ],
       cta: 'Become a JoltCab Dispatcher',
     },
-
-    // WhatsApp Section
     whatsApp: {
       badge: '🔥 Featured Service',
       title: 'Request Your Taxi Directly via WhatsApp',
@@ -224,8 +362,6 @@ export const translations = {
       cta: 'Open WhatsApp Now',
       phone: '+1 470 748 4747',
     },
-
-    // Testimonials
     testimonials: {
       title: 'What Our Users Say',
       subtitle: 'Thousands of people trust JoltCab for their daily rides',
@@ -247,8 +383,6 @@ export const translations = {
         },
       ],
     },
-
-    // Coverage Map
     coverage: {
       title: 'Coverage Nationwide',
       subtitle: 'We\'re present in major cities. And we keep growing!',
@@ -261,8 +395,6 @@ export const translations = {
         'Philadelphia',
       ],
     },
-
-    // Footer
     footer: {
       tagline: 'Your ride, your price. Smart transportation without complications.',
       services: {
@@ -289,7 +421,254 @@ export const translations = {
       copyright: 'JoltCab. All rights reserved.',
     },
   },
-  // Spanish, French, etc. can be added here following the same structure
+  es: {
+    // Spanish translations (abbreviated for space - you can expand these)
+    common: {
+      loading: 'Cargando...',
+      save: 'Guardar',
+      cancel: 'Cancelar',
+      submit: 'Enviar',
+      delete: 'Eliminar',
+      edit: 'Editar',
+      back: 'Atrás',
+      next: 'Siguiente',
+      finish: 'Finalizar',
+      logout: 'Cerrar sesión',
+      profile: 'Perfil',
+      settings: 'Configuración',
+      support: 'Soporte',
+      wallet: 'Billetera',
+      notifications: 'Notificaciones',
+      language: 'Idioma',
+    },
+    auth: {
+      login: 'Iniciar sesión',
+      register: 'Registrarse',
+      email: 'Correo electrónico',
+      password: 'Contraseña',
+      fullName: 'Nombre completo',
+      phone: 'Teléfono',
+      forgotPassword: '¿Olvidaste tu contraseña?',
+      dontHaveAccount: '¿No tienes cuenta?',
+      alreadyHaveAccount: '¿Ya tienes cuenta?',
+      signInWith: 'O inicia sesión con',
+      loginSuccess: '¡Inicio de sesión exitoso!',
+      registerSuccess: '¡Registro exitoso!',
+    },
+    dashboard: {
+      welcome: 'Bienvenido',
+      overview: 'Resumen',
+      recentActivity: 'Actividad Reciente',
+      statistics: 'Estadísticas',
+      quickActions: 'Acciones Rápidas',
+    },
+    userDashboard: {
+      title: 'Panel de Usuario',
+      bookRide: 'Solicitar Viaje',
+      rideHistory: 'Historial de Viajes',
+      savedLocations: 'Ubicaciones Guardadas',
+      myWallet: 'Mi Billetera',
+      addFunds: 'Agregar Fondos',
+      balance: 'Saldo',
+      totalRides: 'Total de Viajes',
+      aiAssistant: 'Asistente IA',
+    },
+    driverDashboard: {
+      title: 'Panel de Conductor',
+      goOnline: 'Conectarse',
+      goOffline: 'Desconectarse',
+      yourStatus: 'Tu Estado',
+      earnings: 'Ganancias',
+      todayEarnings: 'Ganancias de Hoy',
+      weekEarnings: 'Esta Semana',
+      monthEarnings: 'Este Mes',
+      totalEarnings: 'Ganancias Totales',
+      activeRides: 'Viajes Activos',
+      completedRides: 'Viajes Completados',
+      rating: 'Calificación',
+      documents: 'Documentos',
+      backgroundCheck: 'Verificación de Antecedentes',
+      uploadDocuments: 'Subir Documentos',
+      documentStatus: 'Estado de Documentos',
+    },
+    corporateDashboard: {
+      title: 'Panel Corporativo',
+      bookForTeam: 'Reservar para Equipo',
+      teamMembers: 'Miembros del Equipo',
+      monthlyReport: 'Reporte Mensual',
+      totalSpent: 'Total Gastado',
+      activeBookings: 'Reservas Activas',
+      invoices: 'Facturas',
+      manageTeam: 'Gestionar Equipo',
+    },
+    hotelDashboard: {
+      title: 'Panel de Hotel',
+      bookForGuest: 'Reservar para Huésped',
+      guestBookings: 'Reservas de Huéspedes',
+      commissionEarned: 'Comisión Ganada',
+      monthlyCommission: 'Comisión Mensual',
+      totalCommission: 'Comisión Total',
+      activeGuests: 'Huéspedes Activos',
+      bookingHistory: 'Historial de Reservas',
+    },
+    dispatcherDashboard: {
+      title: 'Panel de Dispatcher',
+      dispatchRide: 'Despachar Nuevo Viaje',
+      activeDispatches: 'Despachos Activos',
+      todayDispatches: 'Hoy',
+      weekDispatches: 'Esta Semana',
+      totalDispatches: 'Total Despachados',
+      commissionEarned: 'Comisión Ganada',
+      availableDrivers: 'Conductores Disponibles',
+      pendingRequests: 'Solicitudes Pendientes',
+    },
+    forms: {
+      driverRegistration: 'Registro de Conductor',
+      step: 'Paso',
+      personalInfo: 'Información Personal',
+      vehicleInfo: 'Información del Vehículo',
+      documents: 'Documentos',
+      review: 'Revisar y Enviar',
+      vehicleMake: 'Marca del Vehículo',
+      vehicleModel: 'Modelo',
+      vehicleYear: 'Año',
+      vehicleColor: 'Color',
+      vehiclePlate: 'Placa',
+      vehicleVIN: 'VIN',
+      vehicleSeats: 'Número de Asientos',
+      uploadLicenseFront: 'Subir Licencia (Frontal)',
+      uploadLicenseBack: 'Subir Licencia (Reverso)',
+      uploadInsurance: 'Subir Seguro',
+      uploadProfileImage: 'Subir Foto de Perfil',
+      uploadVehiclePhotos: 'Subir Fotos del Vehículo',
+      acceptTerms: 'Acepto los términos y condiciones',
+      thankYou: '¡Gracias!',
+      requestReceived: 'Recibimos tu solicitud y nuestro equipo se pondrá en contacto pronto.',
+    },
+    support: {
+      title: 'Centro de Soporte',
+      newTicket: 'Nuevo Ticket',
+      myTickets: 'Mis Tickets',
+      subject: 'Asunto',
+      message: 'Mensaje',
+      category: 'Categoría',
+      status: 'Estado',
+      priority: 'Prioridad',
+      ticketSubmitted: '¡Ticket enviado exitosamente!',
+    },
+    wallet: {
+      title: 'Mi Billetera',
+      currentBalance: 'Saldo Actual',
+      addFunds: 'Agregar Fondos',
+      withdraw: 'Retirar',
+      transactionHistory: 'Historial de Transacciones',
+      amount: 'Cantidad',
+      payWith: 'Pagar con',
+      stripeCard: 'Tarjeta de Crédito/Débito',
+      paypal: 'PayPal',
+    },
+    // Landing page sections (abbreviated)
+    header: {
+      menu: {
+        passengers: 'Pasajeros',
+        drivers: 'Conductores',
+        corporate: 'Empresas',
+        hotels: 'Hoteles',
+        dispatcher: 'Dispatcher',
+        support: 'Soporte',
+      },
+      cta: {
+        downloadApp: 'Descargar App',
+        requestWhatsApp: 'Solicitar por WhatsApp',
+      },
+    },
+    hero: {
+      badge: '🚕 Transporte Inteligente',
+      title: 'Tu Viaje, a Tu Precio',
+      titleHighlight: 'Sin Complicaciones',
+      subtitle: 'Solicita tu taxi, negocia la tarifa y viaja seguro.',
+      subtitleHighlight: 'También por WhatsApp.',
+      cta: {
+        whatsapp: 'Solicitar por WhatsApp',
+        download: 'Descargar App',
+      },
+      features: {
+        safe: '100% Seguro',
+        fair: 'Precios Justos',
+        available: 'Disponible 24/7',
+      },
+    },
+  },
+  fr: {
+    // French translations (abbreviated)
+    common: {
+      loading: 'Chargement...',
+      save: 'Enregistrer',
+      cancel: 'Annuler',
+      submit: 'Soumettre',
+      delete: 'Supprimer',
+      edit: 'Modifier',
+      back: 'Retour',
+      next: 'Suivant',
+      finish: 'Terminer',
+      logout: 'Déconnexion',
+      profile: 'Profil',
+      settings: 'Paramètres',
+      support: 'Support',
+      wallet: 'Portefeuille',
+      notifications: 'Notifications',
+      language: 'Langue',
+    },
+    auth: {
+      login: 'Connexion',
+      register: 'S\'inscrire',
+      email: 'Email',
+      password: 'Mot de passe',
+      fullName: 'Nom complet',
+      phone: 'Téléphone',
+      forgotPassword: 'Mot de passe oublié ?',
+      dontHaveAccount: 'Pas de compte ?',
+      alreadyHaveAccount: 'Déjà un compte ?',
+      signInWith: 'Ou se connecter avec',
+      loginSuccess: 'Connexion réussie !',
+      registerSuccess: 'Inscription réussie !',
+    },
+  },
+  pt: {
+    // Portuguese translations (abbreviated)
+    common: {
+      loading: 'Carregando...',
+      save: 'Salvar',
+      cancel: 'Cancelar',
+      submit: 'Enviar',
+      delete: 'Excluir',
+      edit: 'Editar',
+      back: 'Voltar',
+      next: 'Próximo',
+      finish: 'Concluir',
+      logout: 'Sair',
+      profile: 'Perfil',
+      settings: 'Configurações',
+      support: 'Suporte',
+      wallet: 'Carteira',
+      notifications: 'Notificações',
+      language: 'Idioma',
+    },
+    auth: {
+      login: 'Entrar',
+      register: 'Registrar',
+      email: 'Email',
+      password: 'Senha',
+      fullName: 'Nome completo',
+      phone: 'Telefone',
+      forgotPassword: 'Esqueceu a senha?',
+      dontHaveAccount: 'Não tem conta?',
+      alreadyHaveAccount: 'Já tem conta?',
+      signInWith: 'Ou entre com',
+      loginSuccess: 'Login bem-sucedido!',
+      registerSuccess: 'Registro bem-sucedido!',
+    },
+  },
 };
 
 export const defaultLanguage = 'en';

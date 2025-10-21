@@ -1,0 +1,87 @@
+{
+  "name": "DriverProfile",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Driver's email (links to User entity)"
+    },
+    "vehicle_make": {
+      "type": "string",
+      "description": "Vehicle make"
+    },
+    "vehicle_model": {
+      "type": "string",
+      "description": "Vehicle model"
+    },
+    "vehicle_year": {
+      "type": "string",
+      "description": "Vehicle year"
+    },
+    "vehicle_color": {
+      "type": "string",
+      "description": "Vehicle color"
+    },
+    "vehicle_plate": {
+      "type": "string",
+      "description": "License plate number"
+    },
+    "vehicle_vin": {
+      "type": "string",
+      "description": "Vehicle VIN"
+    },
+    "vehicle_seats": {
+      "type": "number",
+      "description": "Number of seats"
+    },
+    "license_front": {
+      "type": "string",
+      "description": "Driver license front image URL"
+    },
+    "license_back": {
+      "type": "string",
+      "description": "Driver license back image URL"
+    },
+    "insurance_doc": {
+      "type": "string",
+      "description": "Insurance document URL"
+    },
+    "vehicle_photos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of vehicle photo URLs"
+    },
+    "background_check_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Background check status"
+    },
+    "is_online": {
+      "type": "boolean",
+      "default": false,
+      "description": "Driver online status"
+    },
+    "rating": {
+      "type": "number",
+      "default": 5,
+      "description": "Driver rating (1-5)"
+    },
+    "total_trips": {
+      "type": "number",
+      "default": 0,
+      "description": "Total completed trips"
+    }
+  },
+  "required": [
+    "user_email",
+    "vehicle_make",
+    "vehicle_model"
+  ]
+}
