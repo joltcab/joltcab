@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import {
@@ -24,8 +23,8 @@ import {
   LogOut,
   User,
   Search,
-  FileText, // Added for 'Content Management'
-  Palette, // Added for 'Appearance Manager'
+  FileText,
+  Palette,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,7 +40,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 
-// Import components that are NOT lazy-loaded
+// Import components
 import AdminDashboard from "../components/admin/AdminDashboard";
 import MapView from "../components/admin/MapView";
 import ServiceProviders from "../components/admin/ServiceProviders";
@@ -49,8 +48,22 @@ import UserManagement from "../components/admin/UserManagement";
 import TripManagement from "../components/admin/TripManagement";
 import BasicSettings from "../components/admin/BasicSettings";
 
+// Lazy load components
+const ServiceTypes = React.lazy(() => import("../components/admin/ServiceTypes"));
+const CountryManagement = React.lazy(() => import("../components/admin/CountryManagement"));
+const CityManagement = React.lazy(() => import("../components/admin/CityManagement"));
+const TypeCityAssociation = React.lazy(() => import("../components/admin/TypeCityAssociation"));
+const PromoCodes = React.lazy(() => import("../components/admin/PromoCodes"));
+const IntegrationSettings = React.lazy(() => import("../components/admin/IntegrationSettings"));
+const DispatchersManagement = React.lazy(() => import("../components/admin/DispatchersManagement"));
+const CorporateManagement = React.lazy(() => import("../components/admin/CorporateManagement"));
+const HotelsManagement = React.lazy(() => import("../components/admin/HotelsManagement"));
+const ContentManagement = React.lazy(() => import("../components/admin/ContentManagement"));
+const AppearanceManager = React.lazy(() => import("../components/admin/AppearanceManager"));
+
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [currentSection, setCurrentSection] = useState("dashboard");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
@@ -65,30 +78,20 @@ export default function AdminPanel() {
       const userData = await base44.auth.me();
       if (userData.role !== 'admin') {
         window.location.href = '/';
+        return;
       }
       setUser(userData);
     } catch (error) {
       console.error("Error loading user", error);
+      window.location.href = '/';
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleLogout = () => {
     base44.auth.logout();
-    window.location.href = '/login';
   };
-
-  // Lazy load components
-  const ServiceTypes = React.lazy(() => import("../components/admin/ServiceTypes"));
-  const CountryManagement = React.lazy(() => import("../components/admin/CountryManagement"));
-  const CityManagement = React.lazy(() => import("../components/admin/CityManagement"));
-  const TypeCityAssociation = React.lazy(() => import("../components/admin/TypeCityAssociation"));
-  const PromoCodes = React.lazy(() => import("../components/admin/PromoCodes"));
-  const IntegrationSettings = React.lazy(() => import("../components/admin/IntegrationSettings"));
-  const DispatchersManagement = React.lazy(() => import("../components/admin/DispatchersManagement"));
-  const CorporateManagement = React.lazy(() => import("../components/admin/CorporateManagement"));
-  const HotelsManagement = React.lazy(() => import("../components/admin/HotelsManagement"));
-  const ContentManagement = React.lazy(() => import("../components/admin/ContentManagement")); // New lazy-loaded component
-  const AppearanceManager = React.lazy(() => import("../components/admin/AppearanceManager")); // New lazy-loaded component
 
   const menuSections = [
     {
@@ -115,7 +118,7 @@ export default function AdminPanel() {
       ],
     },
     {
-      title: "CONTENT", // New section
+      title: "CONTENT",
       items: [
         { id: "content", label: "Blog & Events", icon: FileText },
         { id: "appearance", label: "Appearance", icon: Palette },
@@ -141,65 +144,70 @@ export default function AdminPanel() {
   ];
 
   const renderContent = () => {
-    switch (currentSection) {
-      case "dashboard":
-        return <AdminDashboard />;
-      case "map":
-        return <MapView />;
-      case "providers":
-        return <ServiceProviders />;
-      case "users":
-        return <UserManagement />;
-      case "dispatchers":
-        return <React.Suspense fallback={<div>Loading...</div>}><DispatchersManagement /></React.Suspense>;
-      case "corporate":
-        return <React.Suspense fallback={<div>Loading...</div>}><CorporateManagement /></React.Suspense>;
-      case "hotels":
-        return <React.Suspense fallback={<div>Loading...</div>}><HotelsManagement /></React.Suspense>;
-      case "trips":
-        return <TripManagement />;
-      case "content": // New case
-        return <React.Suspense fallback={<div>Loading...</div>}><ContentManagement /></React.Suspense>;
-      case "appearance": // New case
-        return <React.Suspense fallback={<div>Loading...</div>}><AppearanceManager /></React.Suspense>;
-      case "basic-settings":
-        return <BasicSettings />;
-      case "service-types":
-        return <React.Suspense fallback={<div>Loading...</div>}><ServiceTypes /></React.Suspense>;
-      case "countries":
-        return <React.Suspense fallback={<div>Loading...</div>}><CountryManagement /></React.Suspense>;
-      case "cities":
-        return <React.Suspense fallback={<div>Loading...</div>}><CityManagement /></React.Suspense>;
-      case "type-city":
-        return <React.Suspense fallback={<div>Loading...</div>}><TypeCityAssociation /></React.Suspense>;
-      case "promo-codes":
-        return <React.Suspense fallback={<div>Loading...</div>}><PromoCodes /></React.Suspense>;
-      case "integration-settings":
-        return <React.Suspense fallback={<div>Loading...</div>}><IntegrationSettings /></React.Suspense>;
-      default:
-        return (
-          <Card className="border-0 shadow-lg">
-            <CardContent className="p-16 text-center">
-              <div className="w-24 h-24 bg-gradient-to-br from-[#15B46A]/20 to-[#15B46A]/10 rounded-full mx-auto flex items-center justify-center mb-6">
-                <Settings className="w-12 h-12 text-[#15B46A]" />
-              </div>
-              <h3 className="text-3xl font-bold text-gray-900 mb-3">Coming Soon</h3>
-              <p className="text-gray-600 text-lg">
-                This feature is under development and will be available soon.
-              </p>
-            </CardContent>
-          </Card>
-        );
+    try {
+      switch (currentSection) {
+        case "dashboard":
+          return <AdminDashboard />;
+        case "map":
+          return <MapView />;
+        case "providers":
+          return <ServiceProviders />;
+        case "users":
+          return <UserManagement />;
+        case "dispatchers":
+          return <React.Suspense fallback={<LoadingFallback />}><DispatchersManagement /></React.Suspense>;
+        case "corporate":
+          return <React.Suspense fallback={<LoadingFallback />}><CorporateManagement /></React.Suspense>;
+        case "hotels":
+          return <React.Suspense fallback={<LoadingFallback />}><HotelsManagement /></React.Suspense>;
+        case "trips":
+          return <TripManagement />;
+        case "content":
+          return <React.Suspense fallback={<LoadingFallback />}><ContentManagement /></React.Suspense>;
+        case "appearance":
+          return <React.Suspense fallback={<LoadingFallback />}><AppearanceManager /></React.Suspense>;
+        case "basic-settings":
+          return <BasicSettings />;
+        case "service-types":
+          return <React.Suspense fallback={<LoadingFallback />}><ServiceTypes /></React.Suspense>;
+        case "countries":
+          return <React.Suspense fallback={<LoadingFallback />}><CountryManagement /></React.Suspense>;
+        case "cities":
+          return <React.Suspense fallback={<LoadingFallback />}><CityManagement /></React.Suspense>;
+        case "type-city":
+          return <React.Suspense fallback={<LoadingFallback />}><TypeCityAssociation /></React.Suspense>;
+        case "promo-codes":
+          return <React.Suspense fallback={<LoadingFallback />}><PromoCodes /></React.Suspense>;
+        case "integration-settings":
+          return <React.Suspense fallback={<LoadingFallback />}><IntegrationSettings /></React.Suspense>;
+        default:
+          return <ComingSoon />;
+      }
+    } catch (error) {
+      console.error("Error rendering content:", error);
+      return <ErrorDisplay error={error} />;
     }
   };
 
-  if (!user) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-[#15B46A] to-[#0F9456]">
         <div className="text-center">
           <div className="w-20 h-20 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
           <p className="text-white text-xl font-semibold">Loading Admin Panel...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Card>
+          <CardContent className="p-8">
+            <p className="text-gray-600">No autorizado</p>
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -220,13 +228,13 @@ export default function AdminPanel() {
             <div className="p-6 border-b border-white/20">
               <div className="flex items-center gap-3">
                 <img
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
                   alt="JoltCab"
                   className="h-12 w-12 rounded-xl bg-white p-1"
                 />
                 <div>
                   <h1 className="text-2xl font-bold text-white">JoltCab</h1>
-                  <p className="text-xs text-white/80">Admin Control Panel</p>
+                  <p className="text-xs text-white/80">Admin Panel</p>
                 </div>
               </div>
             </div>
@@ -375,5 +383,43 @@ export default function AdminPanel() {
         </main>
       </div>
     </div>
+  );
+}
+
+// Loading Fallback Component
+function LoadingFallback() {
+  return (
+    <div className="flex items-center justify-center p-12">
+      <div className="w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+    </div>
+  );
+}
+
+// Coming Soon Component
+function ComingSoon() {
+  return (
+    <Card className="border-0 shadow-lg">
+      <CardContent className="p-16 text-center">
+        <div className="w-24 h-24 bg-gradient-to-br from-[#15B46A]/20 to-[#15B46A]/10 rounded-full mx-auto flex items-center justify-center mb-6">
+          <Settings className="w-12 h-12 text-[#15B46A]" />
+        </div>
+        <h3 className="text-3xl font-bold text-gray-900 mb-3">Coming Soon</h3>
+        <p className="text-gray-600 text-lg">
+          This feature is under development and will be available soon.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+// Error Display Component
+function ErrorDisplay({ error }) {
+  return (
+    <Card className="border-red-200 shadow-lg">
+      <CardContent className="p-8">
+        <h3 className="text-xl font-bold text-red-600 mb-2">Error</h3>
+        <p className="text-gray-600">{error.message}</p>
+      </CardContent>
+    </Card>
   );
 }
