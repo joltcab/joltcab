@@ -16,6 +16,9 @@ import AdminDashboard from './pages/AdminDashboard';
 import DeploymentGuide from './pages/DeploymentGuide';
 import AdminPanel from './pages/AdminPanel';
 import TestAdmin from './pages/TestAdmin';
+import BlogEditor from './pages/BlogEditor';
+import EventEditor from './pages/EventEditor';
+import PageEditor from './pages/PageEditor';
 import Layout from './Layout.jsx';
 
 
@@ -38,6 +41,9 @@ export const PAGES = {
     "DeploymentGuide": DeploymentGuide,
     "AdminPanel": AdminPanel,
     "TestAdmin": TestAdmin,
+    "BlogEditor": BlogEditor,
+    "EventEditor": EventEditor,
+    "PageEditor": PageEditor,
 }
 
 export const pagesConfig = {

@@ -1,0 +1,144 @@
+{
+  "name": "AppearanceSettings",
+  "type": "object",
+  "properties": {
+    "section": {
+      "type": "string",
+      "enum": [
+        "header",
+        "footer",
+        "general"
+      ],
+      "description": "Section being configured"
+    },
+    "logo_url": {
+      "type": "string",
+      "description": "Main logo URL"
+    },
+    "logo_alt": {
+      "type": "string",
+      "description": "Logo alt text"
+    },
+    "site_name": {
+      "type": "string",
+      "description": "Site name"
+    },
+    "tagline": {
+      "type": "string",
+      "description": "Site tagline"
+    },
+    "primary_color": {
+      "type": "string",
+      "default": "#15B46A",
+      "description": "Primary brand color"
+    },
+    "secondary_color": {
+      "type": "string",
+      "default": "#0F9456",
+      "description": "Secondary brand color"
+    },
+    "menu_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          },
+          "is_external": {
+            "type": "boolean"
+          }
+        }
+      },
+      "description": "Navigation menu items"
+    },
+    "footer_text": {
+      "type": "string",
+      "description": "Footer copyright text"
+    },
+    "footer_columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Footer column configuration"
+    },
+    "social_links": {
+      "type": "object",
+      "properties": {
+        "facebook": {
+          "type": "string"
+        },
+        "instagram": {
+          "type": "string"
+        },
+        "twitter": {
+          "type": "string"
+        },
+        "linkedin": {
+          "type": "string"
+        },
+        "youtube": {
+          "type": "string"
+        }
+      },
+      "description": "Social media links"
+    },
+    "contact_info": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        }
+      },
+      "description": "Contact information"
+    },
+    "favicon_url": {
+      "type": "string",
+      "description": "Favicon URL"
+    },
+    "show_whatsapp_button": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show WhatsApp floating button"
+    },
+    "whatsapp_number": {
+      "type": "string",
+      "description": "WhatsApp contact number"
+    }
+  },
+  "required": [
+    "section"
+  ]
+}

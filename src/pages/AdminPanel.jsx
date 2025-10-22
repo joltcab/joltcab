@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import {
@@ -23,6 +24,8 @@ import {
   LogOut,
   User,
   Search,
+  FileText, // Added for 'Content Management'
+  Palette, // Added for 'Appearance Manager'
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -84,6 +87,8 @@ export default function AdminPanel() {
   const DispatchersManagement = React.lazy(() => import("../components/admin/DispatchersManagement"));
   const CorporateManagement = React.lazy(() => import("../components/admin/CorporateManagement"));
   const HotelsManagement = React.lazy(() => import("../components/admin/HotelsManagement"));
+  const ContentManagement = React.lazy(() => import("../components/admin/ContentManagement")); // New lazy-loaded component
+  const AppearanceManager = React.lazy(() => import("../components/admin/AppearanceManager")); // New lazy-loaded component
 
   const menuSections = [
     {
@@ -107,6 +112,13 @@ export default function AdminPanel() {
       title: "OPERATIONS",
       items: [
         { id: "trips", label: "Trips", icon: Car },
+      ],
+    },
+    {
+      title: "CONTENT", // New section
+      items: [
+        { id: "content", label: "Blog & Events", icon: FileText },
+        { id: "appearance", label: "Appearance", icon: Palette },
       ],
     },
     {
@@ -146,6 +158,10 @@ export default function AdminPanel() {
         return <React.Suspense fallback={<div>Loading...</div>}><HotelsManagement /></React.Suspense>;
       case "trips":
         return <TripManagement />;
+      case "content": // New case
+        return <React.Suspense fallback={<div>Loading...</div>}><ContentManagement /></React.Suspense>;
+      case "appearance": // New case
+        return <React.Suspense fallback={<div>Loading...</div>}><AppearanceManager /></React.Suspense>;
       case "basic-settings":
         return <BasicSettings />;
       case "service-types":
