@@ -1,0 +1,81 @@
+{
+  "name": "CustomPage",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Page title"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-friendly slug"
+    },
+    "content": {
+      "type": "string",
+      "description": "Page content (HTML)"
+    },
+    "featured_image": {
+      "type": "string",
+      "description": "Featured image URL"
+    },
+    "template": {
+      "type": "string",
+      "enum": [
+        "default",
+        "full-width",
+        "landing",
+        "contact"
+      ],
+      "default": "default",
+      "description": "Page template"
+    },
+    "author_email": {
+      "type": "string",
+      "description": "Author email"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "published"
+      ],
+      "default": "draft",
+      "description": "Page status"
+    },
+    "parent_page_id": {
+      "type": "string",
+      "description": "Parent page ID for nested pages"
+    },
+    "menu_order": {
+      "type": "number",
+      "default": 0,
+      "description": "Order in menu"
+    },
+    "show_in_menu": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show in navigation menu"
+    },
+    "seo_title": {
+      "type": "string",
+      "description": "SEO title"
+    },
+    "seo_description": {
+      "type": "string",
+      "description": "SEO meta description"
+    },
+    "seo_keywords": {
+      "type": "string",
+      "description": "SEO keywords"
+    },
+    "og_image": {
+      "type": "string",
+      "description": "Open Graph image URL"
+    }
+  },
+  "required": [
+    "title",
+    "content",
+    "author_email"
+  ]
+}

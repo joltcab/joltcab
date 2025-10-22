@@ -1,0 +1,41 @@
+{
+  "name": "Comment",
+  "type": "object",
+  "properties": {
+    "post_id": {
+      "type": "string",
+      "description": "Blog post ID"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Commenter email"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Commenter name"
+    },
+    "content": {
+      "type": "string",
+      "description": "Comment content"
+    },
+    "parent_comment_id": {
+      "type": "string",
+      "description": "Parent comment for replies"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "spam"
+      ],
+      "default": "pending",
+      "description": "Comment status"
+    }
+  },
+  "required": [
+    "post_id",
+    "user_email",
+    "content"
+  ]
+}

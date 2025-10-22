@@ -1,0 +1,87 @@
+{
+  "name": "BlogPost",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Post title"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-friendly slug"
+    },
+    "content": {
+      "type": "string",
+      "description": "Post content (HTML)"
+    },
+    "excerpt": {
+      "type": "string",
+      "description": "Short excerpt/summary"
+    },
+    "featured_image": {
+      "type": "string",
+      "description": "Featured image URL"
+    },
+    "category_id": {
+      "type": "string",
+      "description": "Category ID"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of tag IDs"
+    },
+    "author_email": {
+      "type": "string",
+      "description": "Author email"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "published",
+        "scheduled"
+      ],
+      "default": "draft",
+      "description": "Post status"
+    },
+    "publish_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Scheduled publish date"
+    },
+    "views": {
+      "type": "number",
+      "default": 0,
+      "description": "View count"
+    },
+    "seo_title": {
+      "type": "string",
+      "description": "SEO title"
+    },
+    "seo_description": {
+      "type": "string",
+      "description": "SEO meta description"
+    },
+    "seo_keywords": {
+      "type": "string",
+      "description": "SEO keywords"
+    },
+    "og_image": {
+      "type": "string",
+      "description": "Open Graph image URL"
+    },
+    "allow_comments": {
+      "type": "boolean",
+      "default": true,
+      "description": "Allow comments"
+    }
+  },
+  "required": [
+    "title",
+    "content",
+    "author_email"
+  ]
+}

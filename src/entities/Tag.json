@@ -1,0 +1,22 @@
+{
+  "name": "Tag",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Tag name"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-friendly slug"
+    },
+    "color": {
+      "type": "string",
+      "default": "#6B7280",
+      "description": "Tag color"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}
