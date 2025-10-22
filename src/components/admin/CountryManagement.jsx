@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Globe, Search } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dropdown-menu";
+import { Plus, Edit, Trash2, Globe, Search, DollarSign, Gift, Repeat } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function CountryManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -55,10 +55,10 @@ export default function CountryManagement() {
       currency: formData.get('currency'),
       currency_sign: formData.get('currency_sign'),
       country_code: formData.get('country_code'),
+      business_status: formData.get('business_status') === 'on',
       bonus_to_user: parseFloat(formData.get('bonus_to_user')),
       bonus_to_referral: parseFloat(formData.get('bonus_to_referral')),
       referral_max_usage: parseInt(formData.get('referral_max_usage')),
-      business_status: formData.get('business_status') === 'on',
     };
 
     if (editingCountry) {
@@ -77,114 +77,110 @@ export default function CountryManagement() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold text-gray-900">Country Management</h2>
-          <p className="text-gray-600 mt-1">Manage countries where your service operates</p>
+          <p className="text-gray-600 mt-1">Manage countries where your service is available</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => { setEditingCountry(null); setIsDialogOpen(true); }}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add Country
-          </Button>
-          {isDialogOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-              <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-2xl font-bold">{editingCountry ? 'Edit Country' : 'Add New Country'}</h3>
-                    <Button variant="ghost" size="icon" onClick={() => setIsDialogOpen(false)}>×</Button>
-                  </div>
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div>
-                        <Label>Country Name *</Label>
-                        <Input
-                          name="name"
-                          defaultValue={editingCountry?.name}
-                          placeholder="e.g., United States"
-                          required
-                        />
-                      </div>
+          <DialogTrigger asChild>
+            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => setEditingCountry(null)}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Country
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{editingCountry ? 'Edit Country' : 'Add New Country'}</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="lg:col-span-3">
+                  <Label>Country Name *</Label>
+                  <Input
+                    name="name"
+                    defaultValue={editingCountry?.name}
+                    placeholder="e.g., United States"
+                    required
+                  />
+                </div>
 
-                      <div>
-                        <Label>Country Code *</Label>
-                        <Input
-                          name="country_code"
-                          defaultValue={editingCountry?.country_code}
-                          placeholder="e.g., +1"
-                          required
-                        />
-                      </div>
+                <div>
+                  <Label>Currency Code *</Label>
+                  <Input
+                    name="currency"
+                    defaultValue={editingCountry?.currency || "USD"}
+                    placeholder="USD"
+                    required
+                  />
+                </div>
 
-                      <div>
-                        <Label>Currency Code *</Label>
-                        <Input
-                          name="currency"
-                          defaultValue={editingCountry?.currency || 'USD'}
-                          placeholder="e.g., USD, EUR"
-                          required
-                        />
-                      </div>
+                <div>
+                  <Label>Currency Sign *</Label>
+                  <Input
+                    name="currency_sign"
+                    defaultValue={editingCountry?.currency_sign || "$"}
+                    placeholder="$"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label>Phone Country Code *</Label>
+                  <Input
+                    name="country_code"
+                    defaultValue={editingCountry?.country_code || "+1"}
+                    placeholder="+1"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label>Bonus to User</Label>
+                  <Input
+                    name="bonus_to_user"
+                    type="number"
+                    step="0.01"
+                    defaultValue={editingCountry?.bonus_to_user || 150}
+                  />
+                </div>
 
-                      <div>
-                        <Label>Currency Symbol *</Label>
-                        <Input
-                          name="currency_sign"
-                          defaultValue={editingCountry?.currency_sign || '$'}
-                          placeholder="e.g., $, €, £"
-                          required
-                        />
-                      </div>
+                <div>
+                  <Label>Bonus to Referral</Label>
+                  <Input
+                    name="bonus_to_referral"
+                    type="number"
+                    step="0.01"
+                    defaultValue={editingCountry?.bonus_to_referral || 150}
+                  />
+                </div>
+                
+                <div>
+                  <Label>Referral Max Usage</Label>
+                  <Input
+                    name="referral_max_usage"
+                    type="number"
+                    defaultValue={editingCountry?.referral_max_usage || 10}
+                  />
+                </div>
+              </div>
+              
+              <div className="flex items-center space-x-2 pt-4">
+                <Switch 
+                  id="business-status" 
+                  name="business_status"
+                  defaultChecked={editingCountry ? editingCountry.business_status : true}
+                />
+                <Label htmlFor="business-status">Business in this country is ON</Label>
+              </div>
 
-                      <div>
-                        <Label>Bonus to User</Label>
-                        <Input
-                          name="bonus_to_user"
-                          type="number"
-                          step="0.01"
-                          defaultValue={editingCountry?.bonus_to_user || 150}
-                        />
-                      </div>
-
-                      <div>
-                        <Label>Bonus to Referral</Label>
-                        <Input
-                          name="bonus_to_referral"
-                          type="number"
-                          step="0.01"
-                          defaultValue={editingCountry?.bonus_to_referral || 150}
-                        />
-                      </div>
-
-                      <div>
-                        <Label>Referral Max Usage</Label>
-                        <Input
-                          name="referral_max_usage"
-                          type="number"
-                          defaultValue={editingCountry?.referral_max_usage || 10}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 border rounded-lg">
-                      <div>
-                        <p className="font-semibold text-gray-900">Business Status</p>
-                        <p className="text-sm text-gray-600">Enable service in this country</p>
-                      </div>
-                      <Switch name="business_status" defaultChecked={editingCountry?.business_status !== false} />
-                    </div>
-
-                    <div className="flex gap-3 justify-end pt-4 border-t">
-                      <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                        Cancel
-                      </Button>
-                      <Button type="submit" className="bg-[#15B46A] hover:bg-[#0F9456]">
-                        {editingCountry ? 'Update' : 'Create'}
-                      </Button>
-                    </div>
-                  </form>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+              <div className="flex gap-3 justify-end pt-6">
+                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" className="bg-[#15B46A] hover:bg-[#0F9456]">
+                  {editingCountry ? 'Update Country' : 'Create Country'}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
         </Dialog>
       </div>
 
@@ -203,29 +199,34 @@ export default function CountryManagement() {
           <Card key={country.id} className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
               <div className="flex items-start justify-between mb-4">
-                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                  <Globe className="w-6 h-6 text-blue-600" />
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    <Globe className="w-5 h-5 text-blue-600" />
+                    {country.name}
+                  </h3>
+                  <p className="text-sm text-gray-500">{country.country_code}</p>
                 </div>
-                {country.business_status ? (
-                  <Badge className="bg-green-100 text-green-800">Active</Badge>
-                ) : (
-                  <Badge className="bg-gray-100 text-gray-800">Inactive</Badge>
-                )}
+                <Badge className={country.business_status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                  {country.business_status ? 'ON' : 'OFF'}
+                </Badge>
               </div>
 
-              <h3 className="text-lg font-bold text-gray-900 mb-2">{country.name}</h3>
-              <div className="space-y-2 text-sm text-gray-600 mb-4">
+              <div className="space-y-2 text-sm mb-4 border-t pt-4">
                 <div className="flex justify-between">
-                  <span>Code:</span>
-                  <span className="font-semibold">{country.country_code}</span>
+                  <span className="text-gray-600 flex items-center gap-1"><DollarSign className="w-4 h-4"/>Currency:</span>
+                  <span className="font-semibold">{country.currency} ({country.currency_sign})</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Currency:</span>
-                  <span className="font-semibold">{country.currency_sign} {country.currency}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>User Bonus:</span>
+                  <span className="text-gray-600 flex items-center gap-1"><Gift className="w-4 h-4"/>User Bonus:</span>
                   <span className="font-semibold">{country.currency_sign}{country.bonus_to_user}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600 flex items-center gap-1"><Gift className="w-4 h-4"/>Referral Bonus:</span>
+                  <span className="font-semibold">{country.currency_sign}{country.bonus_to_referral}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600 flex items-center gap-1"><Repeat className="w-4 h-4"/>Referral Max:</span>
+                  <span className="font-semibold">{country.referral_max_usage} uses</span>
                 </div>
               </div>
 
@@ -247,7 +248,7 @@ export default function CountryManagement() {
                   variant="outline"
                   className="text-red-600 hover:text-red-700"
                   onClick={() => {
-                    if (confirm('Are you sure you want to delete this country?')) {
+                    if (confirm('Are you sure you want to delete this country? This might affect related cities and price configurations.')) {
                       deleteMutation.mutate(country.id);
                     }
                   }}
