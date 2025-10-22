@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Menu, X, Globe, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { createPageUrl } from "@/utils";
 
 export default function Header({ language, setLanguage }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -14,7 +13,6 @@ export default function Header({ language, setLanguage }) {
       business: "Business",
       hotels: "Hotels",
       dispatchers: "Dispatchers",
-      blog: "Blog",
       contact: "Contact"
     },
     es: {
@@ -23,7 +21,6 @@ export default function Header({ language, setLanguage }) {
       business: "Empresas",
       hotels: "Hoteles",
       dispatchers: "Despachadores",
-      blog: "Blog",
       contact: "Contacto"
     },
     fr: {
@@ -32,7 +29,6 @@ export default function Header({ language, setLanguage }) {
       business: "Entreprises",
       hotels: "Hôtels",
       dispatchers: "Répartiteurs",
-      blog: "Blog",
       contact: "Contact"
     },
     pt: {
@@ -41,7 +37,6 @@ export default function Header({ language, setLanguage }) {
       business: "Empresas",
       hotels: "Hotéis",
       dispatchers: "Despachantes",
-      blog: "Blog",
       contact: "Contato"
     }
   };
@@ -54,7 +49,6 @@ export default function Header({ language, setLanguage }) {
     { label: t.business, href: "#business" },
     { label: t.hotels, href: "#hotels" },
     { label: t.dispatchers, href: "#dispatchers" },
-    { label: t.blog, href: createPageUrl("Blog"), isExternal: true },
   ];
 
   const languages = [
@@ -86,25 +80,14 @@ export default function Header({ language, setLanguage }) {
           {/* Desktop Menu */}
           <nav className="hidden lg:flex items-center gap-8">
             {menuItems.map((item, index) => (
-              item.isExternal ? (
-                <a
-                  key={index}
-                  href={item.href}
-                  className="text-gray-700 hover:text-[#15B46A] transition-colors font-medium relative group"
-                >
-                  {item.label}
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#15B46A] transition-all group-hover:w-full"></span>
-                </a>
-              ) : (
-                <a
-                  key={index}
-                  href={item.href}
-                  className="text-gray-700 hover:text-[#15B46A] transition-colors font-medium relative group"
-                >
-                  {item.label}
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#15B46A] transition-all group-hover:w-full"></span>
-                </a>
-              )
+              <a
+                key={index}
+                href={item.href}
+                className="text-gray-700 hover:text-[#15B46A] transition-colors font-medium relative group"
+              >
+                {item.label}
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#15B46A] transition-all group-hover:w-full"></span>
+              </a>
             ))}
           </nav>
 
@@ -161,25 +144,14 @@ export default function Header({ language, setLanguage }) {
           >
             <div className="px-4 py-6 space-y-4">
               {menuItems.map((item, index) => (
-                item.isExternal ? (
-                  <a
-                    key={index}
-                    href={item.href}
-                    className="block py-3 px-4 text-gray-700 hover:bg-gray-50 hover:text-[#15B46A] rounded-lg transition-colors font-medium"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    {item.label}
-                  </a>
-                ) : (
-                  <a
-                    key={index}
-                    href={item.href}
-                    className="block py-3 px-4 text-gray-700 hover:bg-gray-50 hover:text-[#15B46A] rounded-lg transition-colors font-medium"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    {item.label}
-                  </a>
-                )
+                <a
+                  key={index}
+                  href={item.href}
+                  className="block py-3 px-4 text-gray-700 hover:bg-gray-50 hover:text-[#15B46A] rounded-lg transition-colors font-medium"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {item.label}
+                </a>
               ))}
             </div>
           </motion.div>
