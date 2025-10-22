@@ -15,6 +15,7 @@ import CompleteVerification from './pages/CompleteVerification';
 import AdminDashboard from './pages/AdminDashboard';
 import DeploymentGuide from './pages/DeploymentGuide';
 import AdminPanel from './pages/AdminPanel';
+import TestAdmin from './pages/TestAdmin';
 import Layout from './Layout.jsx';
 
 
@@ -36,6 +37,7 @@ export const PAGES = {
     "AdminDashboard": AdminDashboard,
     "DeploymentGuide": DeploymentGuide,
     "AdminPanel": AdminPanel,
+    "TestAdmin": TestAdmin,
 }
 
 export const pagesConfig = {
