@@ -1,24 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Users,
   Car,
   DollarSign,
-  TrendingUp,
   AlertCircle,
-  CheckCircle,
-  Clock,
-  MapPin,
-  Briefcase,
-  Hotel,
-  Radio,
   Shield,
-  Database,
   Server,
   Activity,
+  FileText,
+  BarChart3,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import SystemStatus from "../components/admin/SystemStatus";
@@ -28,6 +22,7 @@ import FinancialOverview from "../components/admin/FinancialOverview";
 import DriverVerification from "../components/admin/DriverVerification";
 import SystemHealth from "../components/admin/SystemHealth";
 import Analytics from "../components/admin/Analytics";
+import SystemLogs from "../components/admin/SystemLogs";
 
 export default function AdminDashboard() {
   const [user, setUser] = useState(null);
@@ -63,8 +58,8 @@ export default function AdminDashboard() {
         totalDrivers: drivers.length,
         pendingDrivers: drivers.filter(d => d.background_check_status === 'pending').length,
         totalTrips: trips.length,
-        activeTrips: trips.filter(t => ['PENDING', 'IN_PROGRESS'].includes(t.status)).length,
-        completedTrips: trips.filter(t => t.status === 'COMPLETED').length,
+        activeTrips: trips.filter(t => ['requested', 'negotiating', 'accepted', 'in_progress'].includes(t.status)).length,
+        completedTrips: trips.filter(t => t.status === 'completed').length,
         totalRevenue: payments
           .filter(p => p.status === 'completed')
           .reduce((sum, p) => sum + p.amount, 0),
@@ -150,7 +145,7 @@ export default function AdminDashboard() {
 
       {/* Main Content Tabs */}
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="bg-white p-1 rounded-xl shadow-md">
+        <TabsList className="bg-white p-1 rounded-xl shadow-md flex-wrap h-auto">
           <TabsTrigger value="overview" className="flex items-center gap-2">
             <Activity className="w-4 h-4" />
             Overview
@@ -170,6 +165,14 @@ export default function AdminDashboard() {
           <TabsTrigger value="financial" className="flex items-center gap-2">
             <DollarSign className="w-4 h-4" />
             Financial
+          </TabsTrigger>
+          <TabsTrigger value="analytics" className="flex items-center gap-2">
+            <BarChart3 className="w-4 h-4" />
+            Analytics
+          </TabsTrigger>
+          <TabsTrigger value="logs" className="flex items-center gap-2">
+            <FileText className="w-4 h-4" />
+            Logs
           </TabsTrigger>
           <TabsTrigger value="system" className="flex items-center gap-2">
             <Server className="w-4 h-4" />
@@ -196,6 +199,14 @@ export default function AdminDashboard() {
 
         <TabsContent value="financial">
           <FinancialOverview stats={stats} />
+        </TabsContent>
+
+        <TabsContent value="analytics">
+          <Analytics stats={stats} />
+        </TabsContent>
+
+        <TabsContent value="logs">
+          <SystemLogs />
         </TabsContent>
 
         <TabsContent value="system">
