@@ -6,18 +6,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, FolderOpen, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, FolderOpen, Loader2, Save, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function CategoryManager() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    slug: '',
+    description: '',
+    type: 'blog',
+    color: '#15B46A',
+    icon: '📁',
+  });
   const queryClient = useQueryClient();
 
   const { data: categories = [], isLoading } = useQuery({
     queryKey: ['categories'],
-    queryFn: () => base44.entities.Category.list(),
+    queryFn: () => base44.entities.Category.list('-created_date'),
   });
 
   const createMutation = useMutation({
@@ -25,7 +34,7 @@ export default function CategoryManager() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       setIsDialogOpen(false);
-      setEditingCategory(null);
+      resetForm();
     },
   });
 
@@ -34,34 +43,90 @@ export default function CategoryManager() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       setIsDialogOpen(false);
-      setEditingCategory(null);
+      resetForm();
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Category.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['categories'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
+    },
   });
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      slug: '',
+      description: '',
+      type: 'blog',
+      color: '#15B46A',
+      icon: '📁',
+    });
+    setEditingCategory(null);
+  };
+
+  const generateSlug = (name) => {
+    return name.toLowerCase()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .trim();
+  };
+
+  const handleEdit = (category) => {
+    setEditingCategory(category);
+    setFormData({
+      name: category.name,
+      slug: category.slug,
+      description: category.description || '',
+      type: category.type,
+      color: category.color || '#15B46A',
+      icon: category.icon || '📁',
+    });
+    setIsDialogOpen(true);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const formData = new FormData(e.target);
     
-    const data = {
-      name: formData.get('name'),
-      slug: formData.get('slug') || formData.get('name').toLowerCase().replace(/\s+/g, '-'),
-      description: formData.get('description') || '',
-      type: formData.get('type'),
-      color: formData.get('color') || '#15B46A',
-      icon: formData.get('icon') || '📁',
+    const dataToSave = {
+      ...formData,
+      slug: formData.slug || generateSlug(formData.name),
     };
 
     if (editingCategory) {
-      updateMutation.mutate({ id: editingCategory.id, data });
+      updateMutation.mutate({ id: editingCategory.id, data: dataToSave });
     } else {
-      createMutation.mutate(data);
+      createMutation.mutate(dataToSave);
     }
   };
+
+  const handleDelete = (category) => {
+    if (confirm(`¿Eliminar la categoría "${category.name}"? Esta acción no se puede deshacer.`)) {
+      deleteMutation.mutate(category.id);
+    }
+  };
+
+  const getTypeColor = (type) => {
+    switch (type) {
+      case 'blog': return 'bg-blue-100 text-blue-800';
+      case 'event': return 'bg-purple-100 text-purple-800';
+      case 'both': return 'bg-green-100 text-green-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getTypeLabel = (type) => {
+    switch (type) {
+      case 'blog': return 'Blog';
+      case 'event': return 'Events';
+      case 'both': return 'Blog & Events';
+      default: return type;
+    }
+  };
+
+  // Common emojis for category icons
+  const commonIcons = ['📁', '📝', '📰', '🎉', '🎯', '🚀', '💼', '🏆', '🎨', '💡', '🔧', '📱', '🌟', '🔥', '✨'];
 
   if (isLoading) {
     return (
@@ -74,87 +139,172 @@ export default function CategoryManager() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-gray-600">Organize your content with categories</p>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <div>
+          <p className="text-gray-600">Organiza tu contenido con categorías</p>
+        </div>
+        <Dialog open={isDialogOpen} onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) resetForm();
+        }}>
           <DialogTrigger asChild>
-            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => setEditingCategory(null)}>
+            <Button className="bg-[#15B46A] hover:bg-[#0F9456]">
               <Plus className="w-4 h-4 mr-2" />
-              New Category
+              Nueva Categoría
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>{editingCategory ? 'Edit Category' : 'New Category'}</DialogTitle>
+              <DialogTitle>
+                {editingCategory ? 'Editar Categoría' : 'Nueva Categoría'}
+              </DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-              <div>
-                <Label>Name *</Label>
-                <Input
-                  name="name"
-                  defaultValue={editingCategory?.name}
-                  placeholder="Technology, Events, News..."
-                  required
-                />
-              </div>
-
-              <div>
-                <Label>Slug</Label>
-                <Input
-                  name="slug"
-                  defaultValue={editingCategory?.slug}
-                  placeholder="technology (auto-generated from name)"
-                />
-              </div>
-
-              <div>
-                <Label>Type *</Label>
-                <Select name="type" defaultValue={editingCategory?.type || "blog"} required>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="blog">Blog</SelectItem>
-                    <SelectItem value="event">Event</SelectItem>
-                    <SelectItem value="both">Both</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label>Description</Label>
-                <Input
-                  name="description"
-                  defaultValue={editingCategory?.description}
-                  placeholder="Brief description..."
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+            <form onSubmit={handleSubmit} className="space-y-6 pt-4">
+              <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <Label>Icon (Emoji)</Label>
+                  <Label>Nombre *</Label>
                   <Input
-                    name="icon"
-                    defaultValue={editingCategory?.icon}
-                    placeholder="📁"
-                    maxLength={2}
+                    value={formData.name}
+                    onChange={(e) => {
+                      const name = e.target.value;
+                      setFormData(prev => ({
+                        ...prev,
+                        name,
+                        slug: prev.slug || generateSlug(name)
+                      }));
+                    }}
+                    placeholder="Tecnología, Eventos, Noticias..."
+                    required
                   />
                 </div>
+
+                <div>
+                  <Label>Slug (URL)</Label>
+                  <Input
+                    value={formData.slug}
+                    onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
+                    placeholder="tecnologia (auto-generado)"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Se usa en la URL: /blog/categoria/{formData.slug || 'slug'}
+                  </p>
+                </div>
+
+                <div>
+                  <Label>Tipo *</Label>
+                  <Select 
+                    value={formData.type} 
+                    onValueChange={(value) => setFormData(prev => ({ ...prev, type: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="blog">Solo Blog</SelectItem>
+                      <SelectItem value="event">Solo Eventos</SelectItem>
+                      <SelectItem value="both">Blog y Eventos</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 <div>
                   <Label>Color</Label>
+                  <div className="flex gap-3 items-center mt-1">
+                    <input
+                      type="color"
+                      value={formData.color}
+                      onChange={(e) => setFormData(prev => ({ ...prev, color: e.target.value }))}
+                      className="w-12 h-10 rounded border cursor-pointer"
+                    />
+                    <Input
+                      value={formData.color}
+                      onChange={(e) => setFormData(prev => ({ ...prev, color: e.target.value }))}
+                      placeholder="#15B46A"
+                    />
+                  </div>
+                </div>
+
+                <div className="md:col-span-2">
+                  <Label>Descripción</Label>
                   <Input
-                    name="color"
-                    type="color"
-                    defaultValue={editingCategory?.color || '#15B46A'}
+                    value={formData.description}
+                    onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                    placeholder="Breve descripción de la categoría..."
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <Label>Icono (Emoji)</Label>
+                  <div className="flex flex-wrap gap-2 mt-2 mb-3">
+                    {commonIcons.map(emoji => (
+                      <button
+                        key={emoji}
+                        type="button"
+                        onClick={() => setFormData(prev => ({ ...prev, icon: emoji }))}
+                        className={`w-12 h-12 text-2xl rounded-lg border-2 transition-all hover:scale-110 ${
+                          formData.icon === emoji 
+                            ? 'border-[#15B46A] bg-[#15B46A]/10' 
+                            : 'border-gray-200 hover:border-[#15B46A]'
+                        }`}
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                  <Input
+                    value={formData.icon}
+                    onChange={(e) => setFormData(prev => ({ ...prev, icon: e.target.value }))}
+                    placeholder="📁"
+                    maxLength={2}
+                    className="w-20"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4">
-                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                  Cancel
+              {/* Preview */}
+              <div className="bg-gray-50 rounded-lg p-4">
+                <Label className="text-xs text-gray-500 mb-2 block">Vista Previa</Label>
+                <div className="flex items-center gap-3">
+                  <div 
+                    className="w-16 h-16 rounded-xl flex items-center justify-center text-3xl"
+                    style={{ backgroundColor: `${formData.color}20` }}
+                  >
+                    {formData.icon}
+                  </div>
+                  <div>
+                    <div className="font-bold text-lg text-gray-900">{formData.name || 'Nombre de categoría'}</div>
+                    <Badge className={getTypeColor(formData.type)}>
+                      {getTypeLabel(formData.type)}
+                    </Badge>
+                    {formData.description && (
+                      <p className="text-sm text-gray-600 mt-1">{formData.description}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4 border-t">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => {
+                    setIsDialogOpen(false);
+                    resetForm();
+                  }}
+                >
+                  <X className="w-4 h-4 mr-2" />
+                  Cancelar
                 </Button>
-                <Button type="submit" className="bg-[#15B46A] hover:bg-[#0F9456]">
-                  {editingCategory ? 'Update' : 'Create'}
+                <Button 
+                  type="submit" 
+                  className="bg-[#15B46A] hover:bg-[#0F9456]"
+                  disabled={createMutation.isPending || updateMutation.isPending}
+                >
+                  {createMutation.isPending || updateMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4 mr-2" />
+                  )}
+                  {editingCategory ? 'Actualizar' : 'Crear'}
                 </Button>
               </div>
             </form>
@@ -164,66 +314,94 @@ export default function CategoryManager() {
 
       {categories.length === 0 ? (
         <Card>
-          <CardContent className="p-12 text-center">
-            <FolderOpen className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-            <p className="text-gray-600 mb-4">No categories yet</p>
-            <Button onClick={() => setIsDialogOpen(true)} className="bg-[#15B46A] hover:bg-[#0F9456]">
+          <CardContent className="p-16 text-center">
+            <FolderOpen className="w-20 h-20 mx-auto mb-6 text-gray-300" />
+            <h3 className="text-2xl font-bold text-gray-900 mb-3">No hay categorías</h3>
+            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+              Las categorías te ayudan a organizar tu contenido. Crea tu primera categoría para comenzar.
+            </p>
+            <Button 
+              onClick={() => setIsDialogOpen(true)} 
+              className="bg-[#15B46A] hover:bg-[#0F9456]"
+            >
               <Plus className="w-4 h-4 mr-2" />
-              Create First Category
+              Crear Primera Categoría
             </Button>
           </CardContent>
         </Card>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {categories.map((category) => (
-            <Card key={category.id} className="hover:shadow-lg transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    <div 
-                      className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
-                      style={{ backgroundColor: `${category.color}20` }}
-                    >
-                      {category.icon}
+          <AnimatePresence>
+            {categories.map((category) => (
+              <motion.div
+                key={category.id}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Card className="hover:shadow-xl transition-all duration-300 border-2 hover:border-[#15B46A]/20">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center gap-3 flex-1">
+                        <div 
+                          className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 shadow-sm"
+                          style={{ backgroundColor: `${category.color}20` }}
+                        >
+                          {category.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-bold text-gray-900 text-lg truncate">
+                            {category.name}
+                          </h3>
+                          <Badge className={`${getTypeColor(category.type)} mt-1`}>
+                            {getTypeLabel(category.type)}
+                          </Badge>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-bold text-gray-900">{category.name}</h3>
-                      <Badge className="mt-1">{category.type}</Badge>
+
+                    {category.description && (
+                      <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                        {category.description}
+                      </p>
+                    )}
+
+                    <div className="text-xs text-gray-500 mb-4">
+                      <span className="font-mono bg-gray-100 px-2 py-1 rounded">
+                        /{category.slug}
+                      </span>
                     </div>
-                  </div>
-                </div>
-                {category.description && (
-                  <p className="text-sm text-gray-600 mb-4">{category.description}</p>
-                )}
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => {
-                      setEditingCategory(category);
-                      setIsDialogOpen(true);
-                    }}
-                  >
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="text-red-600"
-                    onClick={() => {
-                      if (confirm(`Delete "${category.name}"?`)) {
-                        deleteMutation.mutate(category.id);
-                      }
-                    }}
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+
+                    <div className="flex gap-2 pt-4 border-t">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1 hover:bg-[#15B46A]/10 hover:text-[#15B46A] hover:border-[#15B46A]"
+                        onClick={() => handleEdit(category)}
+                      >
+                        <Edit className="w-3 h-3 mr-1" />
+                        Editar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="hover:bg-red-50 hover:text-red-600 hover:border-red-600"
+                        onClick={() => handleDelete(category)}
+                        disabled={deleteMutation.isPending}
+                      >
+                        {deleteMutation.isPending ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3 h-3" />
+                        )}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       )}
     </div>
