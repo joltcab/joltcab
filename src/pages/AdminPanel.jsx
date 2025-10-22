@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard,
   Map,
@@ -24,22 +23,51 @@ import {
   Tag,
   Menu,
   X,
+  ChevronDown,
+  Moon,
+  Sun,
+  LogOut,
+  User,
+  Search,
+  TrendingUp,
+  BarChart3,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 
-// Import only existing components
+// Import components
 import AdminDashboard from "../components/admin/AdminDashboard";
 import MapView from "../components/admin/MapView";
 import ServiceProviders from "../components/admin/ServiceProviders";
 import UserManagement from "../components/admin/UserManagement";
 import TripManagement from "../components/admin/TripManagement";
+import BasicSettings from "../components/admin/BasicSettings";
+import DispatchersManagement from "../components/admin/DispatchersManagement";
+import CorporateManagement from "../components/admin/CorporateManagement";
+import HotelsManagement from "../components/admin/HotelsManagement";
+import ServiceTypes from "../components/admin/ServiceTypes";
+import CountryManagement from "../components/admin/CountryManagement";
+import CityManagement from "../components/admin/CityManagement";
+import PromoCodes from "../components/admin/PromoCodes";
+import PaymentReports from "../components/admin/PaymentReports";
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
   const [currentSection, setCurrentSection] = useState("dashboard");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
+  const [notifications, setNotifications] = useState(3);
 
   useEffect(() => {
     loadUser();
@@ -57,58 +85,56 @@ export default function AdminPanel() {
     }
   };
 
+  const handleLogout = () => {
+    base44.auth.logout();
+  };
+
   const menuSections = [
     {
-      title: "Overview",
+      title: "DASHBOARD",
       items: [
-        { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { id: "map", label: "Map View", icon: Map },
+        { id: "dashboard", label: "Overview", icon: LayoutDashboard },
+        { id: "analytics", label: "Analytics", icon: BarChart3 },
+        { id: "map", label: "Live Map", icon: Map },
       ],
     },
     {
-      title: "Service Management",
+      title: "USERS & PROVIDERS",
       items: [
-        { id: "providers", label: "Service Providers", icon: Car },
         { id: "users", label: "Users", icon: Users },
-        { id: "dispatchers", label: "Dispatchers", icon: Radio, badge: "Soon" },
-        { id: "corporate", label: "Corporate", icon: Briefcase, badge: "Soon" },
-        { id: "hotels", label: "Hotels", icon: Hotel, badge: "Soon" },
-        { id: "partners", label: "Partners", icon: Handshake, badge: "Soon" },
+        { id: "providers", label: "Drivers", icon: Car },
+        { id: "dispatchers", label: "Dispatchers", icon: Radio },
+        { id: "corporate", label: "Corporate", icon: Briefcase },
+        { id: "hotels", label: "Hotels", icon: Hotel },
+        { id: "partners", label: "Partners", icon: Handshake },
       ],
     },
     {
-      title: "Service Configuration",
+      title: "OPERATIONS",
       items: [
-        { id: "service-types", label: "Service Types", icon: List, badge: "Soon" },
-        { id: "countries", label: "Countries", icon: Globe, badge: "Soon" },
-        { id: "cities", label: "Cities", icon: MapPin, badge: "Soon" },
-        { id: "type-city", label: "Type & City Association", icon: List, badge: "Soon" },
+        { id: "trips", label: "Trips", icon: Car },
+        { id: "payments", label: "Payments", icon: DollarSign },
+        { id: "reports", label: "Reports", icon: TrendingUp },
       ],
     },
     {
-      title: "Operations",
+      title: "SERVICE CONFIG",
       items: [
-        { id: "trips", label: "Trip Management", icon: Car },
-        { id: "payments", label: "Payment & Reports", icon: DollarSign, badge: "Soon" },
+        { id: "service-types", label: "Service Types", icon: List },
+        { id: "countries", label: "Countries", icon: Globe },
+        { id: "cities", label: "Cities", icon: MapPin },
+        { id: "promo-codes", label: "Promo Codes", icon: Tag },
       ],
     },
     {
-      title: "Configuration",
+      title: "SETTINGS",
       items: [
-        { id: "basic-settings", label: "Basic Settings", icon: Settings, badge: "Soon" },
-        { id: "installation", label: "Installation Settings", icon: Settings, badge: "Soon" },
-        { id: "promo-codes", label: "Promo Codes", icon: Tag, badge: "Soon" },
-        { id: "documents", label: "Documents", icon: FileCheck, badge: "Soon" },
-        { id: "mail-templates", label: "Mail Templates", icon: Mail, badge: "Soon" },
-        { id: "sms-templates", label: "SMS Templates", icon: MessageSquare, badge: "Soon" },
-        { id: "admin-settings", label: "Admin Settings", icon: Shield, badge: "Soon" },
-        { id: "terms-privacy", label: "Terms & Privacy", icon: FileText, badge: "Soon" },
-      ],
-    },
-    {
-      title: "Communication",
-      items: [
-        { id: "notifications", label: "Mass Notifications", icon: Bell, badge: "Soon" },
+        { id: "basic-settings", label: "Basic Settings", icon: Settings },
+        { id: "mail-templates", label: "Mail Templates", icon: Mail },
+        { id: "sms-templates", label: "SMS Templates", icon: MessageSquare },
+        { id: "documents", label: "Documents", icon: FileCheck },
+        { id: "admin-settings", label: "Admin Settings", icon: Shield },
+        { id: "terms-privacy", label: "Terms & Privacy", icon: FileText },
       ],
     },
   ];
@@ -125,19 +151,35 @@ export default function AdminPanel() {
         return <UserManagement />;
       case "trips":
         return <TripManagement />;
+      case "basic-settings":
+        return <BasicSettings />;
+      case "dispatchers":
+        return <DispatchersManagement />;
+      case "corporate":
+        return <CorporateManagement />;
+      case "hotels":
+        return <HotelsManagement />;
+      case "service-types":
+        return <ServiceTypes />;
+      case "countries":
+        return <CountryManagement />;
+      case "cities":
+        return <CityManagement />;
+      case "promo-codes":
+        return <PromoCodes />;
+      case "payments":
+        return <PaymentReports />;
       default:
         return (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <div className="mb-6">
-                <div className="w-20 h-20 bg-gray-100 rounded-full mx-auto flex items-center justify-center mb-4">
-                  <Settings className="w-10 h-10 text-gray-400" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">Coming Soon</h3>
-                <p className="text-gray-600">
-                  This feature is under development and will be available soon.
-                </p>
+          <Card className="border-0 shadow-lg">
+            <CardContent className="p-16 text-center">
+              <div className="w-24 h-24 bg-gradient-to-br from-[#15B46A]/20 to-[#15B46A]/10 rounded-full mx-auto flex items-center justify-center mb-6">
+                <Settings className="w-12 h-12 text-[#15B46A]" />
               </div>
+              <h3 className="text-3xl font-bold text-gray-900 mb-3">Coming Soon</h3>
+              <p className="text-gray-600 text-lg">
+                This feature is under development and will be available soon.
+              </p>
             </CardContent>
           </Card>
         );
@@ -146,50 +188,46 @@ export default function AdminPanel() {
 
   if (!user) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-[#15B46A] to-[#0F9456]">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading Admin Panel...</p>
+          <div className="w-20 h-20 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
+          <p className="text-white text-xl font-semibold">Loading Admin Panel...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-gray-50">
-      {/* Sidebar */}
+    <div className={`flex h-screen ${darkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
+      {/* Sidebar - Verde */}
       <AnimatePresence>
         {isSidebarOpen && (
           <motion.aside
             initial={{ x: -300 }}
             animate={{ x: 0 }}
             exit={{ x: -300 }}
-            className="w-72 bg-white shadow-xl overflow-y-auto"
+            className="w-72 bg-gradient-to-b from-[#15B46A] to-[#0F9456] shadow-2xl overflow-y-auto"
           >
-            {/* Logo & Header */}
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center gap-3 mb-2">
+            {/* Logo */}
+            <div className="p-6 border-b border-white/20">
+              <div className="flex items-center gap-3">
                 <img
                   src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
                   alt="JoltCab"
-                  className="h-10 w-10 rounded-xl"
+                  className="h-12 w-12 rounded-xl bg-white p-1"
                 />
                 <div>
-                  <h1 className="text-xl font-bold text-gray-900">JoltCab</h1>
-                  <p className="text-xs text-gray-500">Admin Panel</p>
+                  <h1 className="text-2xl font-bold text-white">JoltCab</h1>
+                  <p className="text-xs text-white/80">Admin Control Panel</p>
                 </div>
-              </div>
-              <div className="mt-3 p-3 bg-gray-50 rounded-lg">
-                <p className="text-sm font-semibold text-gray-900">{user.full_name}</p>
-                <p className="text-xs text-gray-500">{user.email}</p>
               </div>
             </div>
 
-            {/* Menu Sections */}
+            {/* Menu */}
             <nav className="p-4 space-y-6">
               {menuSections.map((section, idx) => (
                 <div key={idx}>
-                  <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 px-3">
+                  <h3 className="text-xs font-bold text-white/60 uppercase tracking-wider mb-3 px-3">
                     {section.title}
                   </h3>
                   <div className="space-y-1">
@@ -201,22 +239,15 @@ export default function AdminPanel() {
                           key={item.id}
                           onClick={() => setCurrentSection(item.id)}
                           className={`
-                            w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg transition-all
+                            w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
                             ${isActive
-                              ? 'bg-[#15B46A] text-white shadow-lg shadow-green-500/30'
-                              : 'text-gray-700 hover:bg-gray-100'
+                              ? 'bg-white text-[#15B46A] shadow-lg font-semibold'
+                              : 'text-white/90 hover:bg-white/10 hover:text-white'
                             }
                           `}
                         >
-                          <div className="flex items-center gap-3">
-                            <Icon className="w-5 h-5" />
-                            <span className="text-sm font-medium">{item.label}</span>
-                          </div>
-                          {item.badge && (
-                            <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">
-                              {item.badge}
-                            </span>
-                          )}
+                          <Icon className="w-5 h-5" />
+                          <span className="text-sm">{item.label}</span>
                         </button>
                       );
                     })}
@@ -230,39 +261,101 @@ export default function AdminPanel() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Bar */}
-        <header className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
+        {/* Top Navbar */}
+        <header className={`${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white'} shadow-md border-b px-6 py-4 transition-colors`}>
           <div className="flex items-center justify-between">
+            {/* Left Side */}
             <div className="flex items-center gap-4">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="lg:hidden"
+                className={darkMode ? 'text-white hover:bg-gray-700' : ''}
               >
-                {isSidebarOpen ? <X /> : <Menu />}
+                {isSidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </Button>
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">
-                  {menuSections
-                    .flatMap(s => s.items)
-                    .find(i => i.id === currentSection)?.label || "Dashboard"}
-                </h2>
-                <p className="text-sm text-gray-500">Manage your JoltCab platform</p>
+
+              <div className="relative hidden md:block">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Input
+                  placeholder="Search..."
+                  className={`pl-10 w-64 ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : ''}`}
+                />
               </div>
             </div>
 
+            {/* Right Side */}
             <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon" className="relative">
+              {/* Theme Toggle */}
+              <div className="flex items-center gap-2">
+                <Sun className={`w-4 h-4 ${darkMode ? 'text-gray-400' : 'text-yellow-500'}`} />
+                <Switch
+                  checked={darkMode}
+                  onCheckedChange={setDarkMode}
+                  className="data-[state=checked]:bg-gray-600"
+                />
+                <Moon className={`w-4 h-4 ${darkMode ? 'text-blue-400' : 'text-gray-400'}`} />
+              </div>
+
+              {/* Notifications */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className={`relative ${darkMode ? 'text-white hover:bg-gray-700' : ''}`}
+              >
                 <Bell className="w-5 h-5" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                {notifications > 0 && (
+                  <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-red-500 text-white text-xs">
+                    {notifications}
+                  </Badge>
+                )}
               </Button>
+
+              {/* Profile Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className={`flex items-center gap-3 px-3 py-2 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} transition-colors`}>
+                    <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold text-sm">
+                      {user.full_name?.charAt(0) || "A"}
+                    </div>
+                    <div className="hidden md:block text-left">
+                      <p className={`text-sm font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                        {user.full_name}
+                      </p>
+                      <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                        Administrator
+                      </p>
+                    </div>
+                    <ChevronDown className={`w-4 h-4 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <div className="px-2 py-3">
+                    <p className="text-sm font-semibold text-gray-900">{user.full_name}</p>
+                    <p className="text-xs text-gray-500">{user.email}</p>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <User className="w-4 h-4 mr-2" />
+                    My Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <Settings className="w-4 h-4 mr-2" />
+                    Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </header>
 
         {/* Content Area */}
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className={`flex-1 overflow-y-auto p-6 ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
           <motion.div
             key={currentSection}
             initial={{ opacity: 0, y: 20 }}
