@@ -1,0 +1,67 @@
+{
+  "name": "Country",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Country name"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD",
+      "description": "Currency code"
+    },
+    "currency_sign": {
+      "type": "string",
+      "default": "$",
+      "description": "Currency symbol"
+    },
+    "country_code": {
+      "type": "string",
+      "description": "Phone country code (e.g., +1)"
+    },
+    "business_status": {
+      "type": "boolean",
+      "default": true,
+      "description": "Business in country ON/OFF"
+    },
+    "bonus_to_user": {
+      "type": "number",
+      "default": 150,
+      "description": "Bonus to user"
+    },
+    "bonus_to_referral": {
+      "type": "number",
+      "default": 150,
+      "description": "Bonus to referral"
+    },
+    "referral_max_usage": {
+      "type": "number",
+      "default": 10,
+      "description": "Referral max usage per user"
+    }
+  },
+  "required": [
+    "name",
+    "currency",
+    "country_code"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
