@@ -13,7 +13,6 @@ import {
   Settings,
   FileText,
   DollarSign,
-  BarChart3,
   Bell,
   Globe,
   MapPin,
@@ -23,7 +22,6 @@ import {
   Shield,
   FileCheck,
   Tag,
-  Percent,
   Menu,
   X,
 } from "lucide-react";
@@ -31,30 +29,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-// Import all admin components
+// Import only existing components
 import AdminDashboard from "../components/admin/AdminDashboard";
 import MapView from "../components/admin/MapView";
 import ServiceProviders from "../components/admin/ServiceProviders";
-import UsersManagement from "../components/admin/UsersManagement";
-import DispatchersManagement from "../components/admin/DispatchersManagement";
-import CorporateManagement from "../components/admin/CorporateManagement";
-import HotelsManagement from "../components/admin/HotelsManagement";
-import PartnersManagement from "../components/admin/PartnersManagement";
-import ServiceTypes from "../components/admin/ServiceTypes";
-import CountryManagement from "../components/admin/CountryManagement";
-import CityManagement from "../components/admin/CityManagement";
-import TypeCityAssociation from "../components/admin/TypeCityAssociation";
+import UserManagement from "../components/admin/UserManagement";
 import TripManagement from "../components/admin/TripManagement";
-import PaymentReports from "../components/admin/PaymentReports";
-import BasicSettings from "../components/admin/BasicSettings";
-import InstallationSettings from "../components/admin/InstallationSettings";
-import PromoCodes from "../components/admin/PromoCodes";
-import DocumentsManagement from "../components/admin/DocumentsManagement";
-import MailTemplates from "../components/admin/MailTemplates";
-import SMSTemplates from "../components/admin/SMSTemplates";
-import AdminSettings from "../components/admin/AdminSettings";
-import TermsPrivacy from "../components/admin/TermsPrivacy";
-import MassNotification from "../components/admin/MassNotification";
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -90,45 +70,45 @@ export default function AdminPanel() {
       items: [
         { id: "providers", label: "Service Providers", icon: Car },
         { id: "users", label: "Users", icon: Users },
-        { id: "dispatchers", label: "Dispatchers", icon: Radio },
-        { id: "corporate", label: "Corporate", icon: Briefcase },
-        { id: "hotels", label: "Hotels", icon: Hotel },
-        { id: "partners", label: "Partners", icon: Handshake },
+        { id: "dispatchers", label: "Dispatchers", icon: Radio, badge: "Soon" },
+        { id: "corporate", label: "Corporate", icon: Briefcase, badge: "Soon" },
+        { id: "hotels", label: "Hotels", icon: Hotel, badge: "Soon" },
+        { id: "partners", label: "Partners", icon: Handshake, badge: "Soon" },
       ],
     },
     {
       title: "Service Configuration",
       items: [
-        { id: "service-types", label: "Service Types", icon: List },
-        { id: "countries", label: "Countries", icon: Globe },
-        { id: "cities", label: "Cities", icon: MapPin },
-        { id: "type-city", label: "Type & City Association", icon: List },
+        { id: "service-types", label: "Service Types", icon: List, badge: "Soon" },
+        { id: "countries", label: "Countries", icon: Globe, badge: "Soon" },
+        { id: "cities", label: "Cities", icon: MapPin, badge: "Soon" },
+        { id: "type-city", label: "Type & City Association", icon: List, badge: "Soon" },
       ],
     },
     {
       title: "Operations",
       items: [
         { id: "trips", label: "Trip Management", icon: Car },
-        { id: "payments", label: "Payment & Reports", icon: DollarSign },
+        { id: "payments", label: "Payment & Reports", icon: DollarSign, badge: "Soon" },
       ],
     },
     {
       title: "Configuration",
       items: [
-        { id: "basic-settings", label: "Basic Settings", icon: Settings },
-        { id: "installation", label: "Installation Settings", icon: Settings },
-        { id: "promo-codes", label: "Promo Codes", icon: Tag },
-        { id: "documents", label: "Documents", icon: FileCheck },
-        { id: "mail-templates", label: "Mail Templates", icon: Mail },
-        { id: "sms-templates", label: "SMS Templates", icon: MessageSquare },
-        { id: "admin-settings", label: "Admin Settings", icon: Shield },
-        { id: "terms-privacy", label: "Terms & Privacy", icon: FileText },
+        { id: "basic-settings", label: "Basic Settings", icon: Settings, badge: "Soon" },
+        { id: "installation", label: "Installation Settings", icon: Settings, badge: "Soon" },
+        { id: "promo-codes", label: "Promo Codes", icon: Tag, badge: "Soon" },
+        { id: "documents", label: "Documents", icon: FileCheck, badge: "Soon" },
+        { id: "mail-templates", label: "Mail Templates", icon: Mail, badge: "Soon" },
+        { id: "sms-templates", label: "SMS Templates", icon: MessageSquare, badge: "Soon" },
+        { id: "admin-settings", label: "Admin Settings", icon: Shield, badge: "Soon" },
+        { id: "terms-privacy", label: "Terms & Privacy", icon: FileText, badge: "Soon" },
       ],
     },
     {
       title: "Communication",
       items: [
-        { id: "notifications", label: "Mass Notifications", icon: Bell },
+        { id: "notifications", label: "Mass Notifications", icon: Bell, badge: "Soon" },
       ],
     },
   ];
@@ -142,47 +122,25 @@ export default function AdminPanel() {
       case "providers":
         return <ServiceProviders />;
       case "users":
-        return <UsersManagement />;
-      case "dispatchers":
-        return <DispatchersManagement />;
-      case "corporate":
-        return <CorporateManagement />;
-      case "hotels":
-        return <HotelsManagement />;
-      case "partners":
-        return <PartnersManagement />;
-      case "service-types":
-        return <ServiceTypes />;
-      case "countries":
-        return <CountryManagement />;
-      case "cities":
-        return <CityManagement />;
-      case "type-city":
-        return <TypeCityAssociation />;
+        return <UserManagement />;
       case "trips":
         return <TripManagement />;
-      case "payments":
-        return <PaymentReports />;
-      case "basic-settings":
-        return <BasicSettings />;
-      case "installation":
-        return <InstallationSettings />;
-      case "promo-codes":
-        return <PromoCodes />;
-      case "documents":
-        return <DocumentsManagement />;
-      case "mail-templates":
-        return <MailTemplates />;
-      case "sms-templates":
-        return <SMSTemplates />;
-      case "admin-settings":
-        return <AdminSettings />;
-      case "terms-privacy":
-        return <TermsPrivacy />;
-      case "notifications":
-        return <MassNotification />;
       default:
-        return <AdminDashboard />;
+        return (
+          <Card>
+            <CardContent className="p-12 text-center">
+              <div className="mb-6">
+                <div className="w-20 h-20 bg-gray-100 rounded-full mx-auto flex items-center justify-center mb-4">
+                  <Settings className="w-10 h-10 text-gray-400" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">Coming Soon</h3>
+                <p className="text-gray-600">
+                  This feature is under development and will be available soon.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        );
     }
   };
 
@@ -243,15 +201,22 @@ export default function AdminPanel() {
                           key={item.id}
                           onClick={() => setCurrentSection(item.id)}
                           className={`
-                            w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all
+                            w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg transition-all
                             ${isActive
                               ? 'bg-[#15B46A] text-white shadow-lg shadow-green-500/30'
                               : 'text-gray-700 hover:bg-gray-100'
                             }
                           `}
                         >
-                          <Icon className="w-5 h-5" />
-                          <span className="text-sm font-medium">{item.label}</span>
+                          <div className="flex items-center gap-3">
+                            <Icon className="w-5 h-5" />
+                            <span className="text-sm font-medium">{item.label}</span>
+                          </div>
+                          {item.badge && (
+                            <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">
+                              {item.badge}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
