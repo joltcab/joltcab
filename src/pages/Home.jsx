@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { translations, defaultLanguage } from "../components/languages";
 import Header from "../components/landing/Header";
@@ -14,12 +13,10 @@ import Testimonials from "../components/landing/Testimonials";
 import CoverageMap from "../components/landing/CoverageMap";
 import Footer from "../components/landing/Footer";
 
-// Assuming these are available in your project. Adjust paths if necessary.
-// For demonstration, I'm assuming 'base44' is an API service and 'createPageUrl' is a utility.
-// 'Shield' is an icon component, common from libraries like 'lucide-react' or a custom one.
-import { base44 } from "../services/base44"; // Adjust path as per your project structure
-import { createPageUrl } from "../utils/url"; // Adjust path as per your project structure
-import { Shield } from "lucide-react"; // Or from your icon library/component path, e.g., "../components/icons/Shield"
+// ✅ CORRECTO: Imports de base44
+import { base44 } from "@/api/base44Client";
+import { createPageUrl } from "@/utils";
+import { Shield } from "lucide-react";
 
 export default function Home() {
   const [language, setLanguage] = useState(defaultLanguage);
@@ -32,15 +29,12 @@ export default function Home() {
 
   const checkAdmin = async () => {
     try {
-      // Assuming base44.auth.me() returns user object with a 'role' property.
-      // This might involve fetching a session token or hitting an authentication endpoint.
       const user = await base44.auth.me();
       if (user && user.role === 'admin') {
         setShowAdminLink(true);
       }
     } catch (error) {
-      // Not logged in or not admin, or API call failed.
-      // In a real application, you might log the error or handle it more specifically.
+      // Not logged in or not admin
       console.error("Failed to check admin status:", error);
     }
   };
