@@ -88,6 +88,9 @@ export default function AdminPanel() {
   const CountryManagement = React.lazy(() => import("../components/admin/CountryManagement"));
   const CityManagement = React.lazy(() => import("../components/admin/CityManagement"));
   const TypeCityAssociation = React.lazy(() => import("../components/admin/TypeCityAssociation"));
+  const PromoCodes = React.lazy(() => import("../components/admin/PromoCodes"));
+  const PaymentReports = React.lazy(() => import("../components/admin/PaymentReports"));
+  const Analytics = React.lazy(() => import("../components/admin/Analytics"));
 
   const menuSections = [
     {
@@ -144,6 +147,8 @@ export default function AdminPanel() {
     switch (currentSection) {
       case "dashboard":
         return <AdminDashboard />;
+      case "analytics":
+        return <React.Suspense fallback={<div>Loading...</div>}><Analytics /></React.Suspense>;
       case "map":
         return <MapView />;
       case "providers":
@@ -152,6 +157,8 @@ export default function AdminPanel() {
         return <UserManagement />;
       case "trips":
         return <TripManagement />;
+      case "payments":
+        return <React.Suspense fallback={<div>Loading...</div>}><PaymentReports /></React.Suspense>;
       case "basic-settings":
         return <BasicSettings />;
       case "service-types":
@@ -162,6 +169,8 @@ export default function AdminPanel() {
         return <React.Suspense fallback={<div>Loading...</div>}><CityManagement /></React.Suspense>;
       case "type-city":
         return <React.Suspense fallback={<div>Loading...</div>}><TypeCityAssociation /></React.Suspense>;
+      case "promo-codes":
+        return <React.Suspense fallback={<div>Loading...</div>}><PromoCodes /></React.Suspense>;
       default:
         return (
           <Card className="border-0 shadow-lg">

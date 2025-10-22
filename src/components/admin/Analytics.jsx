@@ -1,4 +1,6 @@
 import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, Users, Car, DollarSign, Clock, MapPin } from "lucide-react";
 import {
@@ -16,7 +18,27 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 
-export default function Analytics({ stats }) {
+export default function Analytics() {
+  const { data: users = [] } = useQuery({
+    queryKey: ['users'],
+    queryFn: () => base44.entities.User.list(),
+  });
+
+  const { data: drivers = [] } = useQuery({
+    queryKey: ['drivers'],
+    queryFn: () => base44.entities.DriverProfile.list(),
+  });
+
+  const { data: rides = [] } = useQuery({
+    queryKey: ['rides'],
+    queryFn: () => base44.entities.Ride.list(),
+  });
+
+  const { data: transactions = [] } = useQuery({
+    queryKey: ['transactions'],
+    queryFn: () => base44.entities.Transaction.list(),
+  });
+
   // Mock data for charts - replace with real data
   const userGrowthData = Array.from({ length: 7 }, (_, i) => ({
     date: new Date(Date.now() - (6 - i) * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
@@ -37,8 +59,19 @@ export default function Analytics({ stats }) {
     { route: 'Residential → Office Park', trips: 134 },
   ];
 
+  // Calculate stats
+  const completedTrips = rides.filter(r => r.status === 'completed').length;
+  const totalRevenue = transactions
+    .filter(t => t.status === 'completed')
+    .reduce((sum, t) => sum + (t.amount || 0), 0);
+
   return (
     <div className="space-y-6">
+      <div>
+        <h2 className="text-3xl font-bold text-gray-900">Analytics Dashboard</h2>
+        <p className="text-gray-600 mt-1">Comprehensive insights into your platform's performance</p>
+      </div>
+
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
@@ -47,7 +80,7 @@ export default function Analytics({ stats }) {
               <Users className="w-8 h-8 text-blue-500" />
               <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">{stats?.totalUsers || 0}</p>
+            <p className="text-3xl font-bold text-gray-900">{users.length}</p>
             <p className="text-sm text-gray-600">Total Users</p>
             <p className="text-xs text-green-600 mt-2">↑ 12% from last week</p>
           </CardContent>
@@ -59,7 +92,7 @@ export default function Analytics({ stats }) {
               <Car className="w-8 h-8 text-green-500" />
               <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">{stats?.totalDrivers || 0}</p>
+            <p className="text-3xl font-bold text-gray-900">{drivers.length}</p>
             <p className="text-sm text-gray-600">Active Drivers</p>
             <p className="text-xs text-green-600 mt-2">↑ 8% from last week</p>
           </CardContent>
@@ -71,7 +104,7 @@ export default function Analytics({ stats }) {
               <MapPin className="w-8 h-8 text-purple-500" />
               <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">{stats?.completedTrips || 0}</p>
+            <p className="text-3xl font-bold text-gray-900">{completedTrips}</p>
             <p className="text-sm text-gray-600">Completed Trips</p>
             <p className="text-xs text-green-600 mt-2">↑ 15% from last week</p>
           </CardContent>
@@ -80,12 +113,12 @@ export default function Analytics({ stats }) {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <Clock className="w-8 h-8 text-orange-500" />
+              <DollarSign className="w-8 h-8 text-green-500" />
               <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">14.5</p>
-            <p className="text-sm text-gray-600">Avg Trip Duration (min)</p>
-            <p className="text-xs text-green-600 mt-2">↓ 3% from last week</p>
+            <p className="text-3xl font-bold text-gray-900">${totalRevenue.toFixed(2)}</p>
+            <p className="text-sm text-gray-600">Total Revenue</p>
+            <p className="text-xs text-green-600 mt-2">↑ 18% from last week</p>
           </CardContent>
         </Card>
       </div>
