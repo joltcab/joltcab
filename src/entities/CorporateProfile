@@ -1,0 +1,84 @@
+{
+  "name": "CorporateProfile",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Corporate contact email (links to User entity)"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Company name"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Contact person name"
+    },
+    "company_phone": {
+      "type": "string",
+      "description": "Company phone"
+    },
+    "tax_id": {
+      "type": "string",
+      "description": "Tax ID / Business registration number"
+    },
+    "billing_address": {
+      "type": "string",
+      "description": "Billing address"
+    },
+    "employee_count": {
+      "type": "number",
+      "description": "Number of employees using the service"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "suspended"
+      ],
+      "default": "pending",
+      "description": "Account status"
+    }
+  },
+  "required": [
+    "company_name",
+    "contact_name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "corporate"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
