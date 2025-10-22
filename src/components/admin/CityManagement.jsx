@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, MapPin, Search, Globe } from "lucide-react";
+import { Plus, Edit, Trash2, MapPin, Search, Globe, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -18,7 +18,7 @@ export default function CityManagement() {
   const [filterCountry, setFilterCountry] = useState("all");
   const queryClient = useQueryClient();
 
-  const { data: cities = [] } = useQuery({
+  const { data: cities = [], isLoading } = useQuery({
     queryKey: ['cities'],
     queryFn: () => base44.entities.City.list('-created_date'),
   });
@@ -60,10 +60,10 @@ export default function CityManagement() {
     const data = {
       name: formData.get('name'),
       country_id: formData.get('country_id'),
-      city_code: formData.get('city_code'),
+      city_code: formData.get('city_code') || '',
       latitude: parseFloat(formData.get('latitude')) || 0,
       longitude: parseFloat(formData.get('longitude')) || 0,
-      timezone: formData.get('timezone'),
+      timezone: formData.get('timezone') || '',
       business_status: formData.get('business_status') === 'on',
     };
 
@@ -85,6 +85,14 @@ export default function CityManagement() {
     return country?.name || "Unknown";
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -99,7 +107,7 @@ export default function CityManagement() {
               Add City
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editingCity ? 'Edit City' : 'Add New City'}</DialogTitle>
             </DialogHeader>
@@ -122,9 +130,9 @@ export default function CityManagement() {
                       <SelectValue placeholder="Select country" />
                     </SelectTrigger>
                     <SelectContent>
-                      {countries.map(country => (
-                        <SelectItem key={country.id} value={country.id}>
-                          {country.name}
+                      {countries.map(c => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -152,9 +160,9 @@ export default function CityManagement() {
                 <div>
                   <Label>Latitude</Label>
                   <Input
-                    name="latitude"
                     type="number"
                     step="any"
+                    name="latitude"
                     defaultValue={editingCity?.latitude}
                     placeholder="e.g., 33.7490"
                   />
@@ -163,21 +171,21 @@ export default function CityManagement() {
                 <div>
                   <Label>Longitude</Label>
                   <Input
-                    name="longitude"
                     type="number"
                     step="any"
+                    name="longitude"
                     defaultValue={editingCity?.longitude}
                     placeholder="e.g., -84.3880"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                <div>
-                  <Label className="text-base font-semibold">Business Status</Label>
-                  <p className="text-sm text-gray-600">Enable service in this city</p>
-                </div>
-                <Switch name="business_status" defaultChecked={editingCity?.business_status !== false} />
+              <div className="flex items-center gap-2">
+                <Switch
+                  name="business_status"
+                  defaultChecked={editingCity?.business_status !== false}
+                />
+                <Label>Business Active</Label>
               </div>
 
               <div className="flex justify-end gap-3 pt-4">
@@ -212,10 +220,8 @@ export default function CityManagement() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Countries</SelectItem>
-                {countries.map(country => (
-                  <SelectItem key={country.id} value={country.id}>
-                    {country.name}
-                  </SelectItem>
+                {countries.map(c => (
+                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -230,7 +236,7 @@ export default function CityManagement() {
             <CardContent className="p-12 text-center">
               <MapPin className="w-16 h-16 mx-auto mb-4 text-gray-300" />
               <p className="text-lg font-semibold text-gray-900 mb-2">No cities found</p>
-              <p className="text-gray-600">Add your first city to get started</p>
+              <p className="text-gray-600">Add cities to start managing your service areas</p>
             </CardContent>
           </Card>
         ) : (
@@ -239,39 +245,28 @@ export default function CityManagement() {
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+                    <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-lg flex items-center justify-center">
                       <MapPin className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg text-gray-900">{city.name}</h3>
-                      <p className="text-sm text-gray-600 flex items-center gap-1">
-                        <Globe className="w-3 h-3" />
-                        {getCountryName(city.country_id)}
-                      </p>
+                      <h3 className="font-bold text-gray-900">{city.name}</h3>
+                      <p className="text-sm text-gray-600">{getCountryName(city.country_id)}</p>
                     </div>
                   </div>
-                  <Badge className={city.business_status ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>
-                    {city.business_status ? "Active" : "Inactive"}
+                  <Badge className={city.business_status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                    {city.business_status ? 'Active' : 'Inactive'}
                   </Badge>
                 </div>
 
-                {city.city_code && (
-                  <div className="mb-3">
-                    <p className="text-sm text-gray-600">
-                      <span className="font-semibold">Code:</span> {city.city_code}
-                    </p>
-                  </div>
-                )}
+                <div className="space-y-2 text-sm text-gray-600 mb-4">
+                  {city.city_code && <p><strong>Code:</strong> {city.city_code}</p>}
+                  {city.timezone && <p><strong>Timezone:</strong> {city.timezone}</p>}
+                  {city.latitude && city.longitude && (
+                    <p><strong>Coordinates:</strong> {city.latitude.toFixed(4)}, {city.longitude.toFixed(4)}</p>
+                  )}
+                </div>
 
-                {(city.latitude || city.longitude) && (
-                  <div className="mb-3">
-                    <p className="text-xs text-gray-500">
-                      📍 {city.latitude?.toFixed(4)}, {city.longitude?.toFixed(4)}
-                    </p>
-                  </div>
-                )}
-
-                <div className="flex gap-2 pt-3 border-t border-gray-100">
+                <div className="flex gap-2">
                   <Button
                     size="sm"
                     variant="outline"
@@ -289,7 +284,7 @@ export default function CityManagement() {
                     variant="outline"
                     className="text-red-600 border-red-200 hover:bg-red-50"
                     onClick={() => {
-                      if (confirm('Are you sure you want to delete this city?')) {
+                      if (confirm(`Delete city "${city.name}"?`)) {
                         deleteMutation.mutate(city.id);
                       }
                     }}

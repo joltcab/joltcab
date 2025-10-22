@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Car, Search, Users } from "lucide-react";
+import { Plus, Edit, Trash2, Car, Search, Loader2, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 
 export default function ServiceTypes() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -18,7 +18,7 @@ export default function ServiceTypes() {
   const [searchTerm, setSearchTerm] = useState("");
   const queryClient = useQueryClient();
 
-  const { data: serviceTypes = [] } = useQuery({
+  const { data: serviceTypes = [], isLoading } = useQuery({
     queryKey: ['serviceTypes'],
     queryFn: () => base44.entities.ServiceType.list('-created_date'),
   });
@@ -55,11 +55,11 @@ export default function ServiceTypes() {
     const data = {
       name: formData.get('name'),
       service_type: formData.get('service_type'),
-      description: formData.get('description'),
-      max_space: parseInt(formData.get('max_space')),
+      description: formData.get('description') || '',
+      icon_url: formData.get('icon_url') || '',
+      max_space: parseInt(formData.get('max_space')) || 4,
       business_status: formData.get('business_status') === 'on',
       default_selected: formData.get('default_selected') === 'on',
-      icon_url: formData.get('icon_url'),
     };
 
     if (editingType) {
@@ -73,17 +73,20 @@ export default function ServiceTypes() {
     type.name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const serviceTypeIcons = {
-    'Normal': '🚗',
-    'Business': '💼',
-  };
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold text-gray-900">Service Types</h2>
-          <p className="text-gray-600 mt-1">Manage vehicle types and service categories</p>
+          <p className="text-gray-600 mt-1">Manage available ride service types</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
@@ -92,7 +95,7 @@ export default function ServiceTypes() {
               Add Service Type
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editingType ? 'Edit Service Type' : 'Add New Service Type'}</DialogTitle>
             </DialogHeader>
@@ -103,16 +106,16 @@ export default function ServiceTypes() {
                   <Input
                     name="name"
                     defaultValue={editingType?.name}
-                    placeholder="e.g., JoltCab X, JoltCab XL"
+                    placeholder="e.g., JoltCab X"
                     required
                   />
                 </div>
 
                 <div>
-                  <Label>Category *</Label>
+                  <Label>Service Type *</Label>
                   <Select name="service_type" defaultValue={editingType?.service_type || "Normal"} required>
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Normal">Normal</SelectItem>
@@ -124,8 +127,8 @@ export default function ServiceTypes() {
                 <div>
                   <Label>Max Passengers *</Label>
                   <Input
-                    name="max_space"
                     type="number"
+                    name="max_space"
                     defaultValue={editingType?.max_space || 4}
                     min="1"
                     max="20"
@@ -148,26 +151,26 @@ export default function ServiceTypes() {
                 <Textarea
                   name="description"
                   defaultValue={editingType?.description}
-                  placeholder="Describe this service type..."
+                  placeholder="Service description..."
                   rows={3}
                 />
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                  <div>
-                    <Label className="text-base font-semibold">Business Status</Label>
-                    <p className="text-sm text-gray-600">Enable this service type</p>
-                  </div>
-                  <Switch name="business_status" defaultChecked={editingType?.business_status !== false} />
+                <div className="flex items-center gap-2">
+                  <Switch
+                    name="business_status"
+                    defaultChecked={editingType?.business_status !== false}
+                  />
+                  <Label>Service Active</Label>
                 </div>
 
-                <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
-                  <div>
-                    <Label className="text-base font-semibold">Default Selection</Label>
-                    <p className="text-sm text-gray-600">Select by default in the app</p>
-                  </div>
-                  <Switch name="default_selected" defaultChecked={editingType?.default_selected === true} />
+                <div className="flex items-center gap-2">
+                  <Switch
+                    name="default_selected"
+                    defaultChecked={editingType?.default_selected === true}
+                  />
+                  <Label>Default Selected</Label>
                 </div>
               </div>
 
@@ -176,7 +179,7 @@ export default function ServiceTypes() {
                   Cancel
                 </Button>
                 <Button type="submit" className="bg-[#15B46A] hover:bg-[#0F9456]">
-                  {editingType ? 'Update Service Type' : 'Create Service Type'}
+                  {editingType ? 'Update Service' : 'Create Service'}
                 </Button>
               </div>
             </form>
@@ -206,7 +209,7 @@ export default function ServiceTypes() {
             <CardContent className="p-12 text-center">
               <Car className="w-16 h-16 mx-auto mb-4 text-gray-300" />
               <p className="text-lg font-semibold text-gray-900 mb-2">No service types found</p>
-              <p className="text-gray-600">Add your first service type to get started</p>
+              <p className="text-gray-600">Add service types to define your ride options</p>
             </CardContent>
           </Card>
         ) : (
@@ -215,42 +218,35 @@ export default function ServiceTypes() {
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-14 h-14 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl flex items-center justify-center text-2xl">
-                      {type.icon_url ? (
-                        <img src={type.icon_url} alt={type.name} className="w-8 h-8" />
-                      ) : (
-                        serviceTypeIcons[type.service_type] || '🚗'
-                      )}
+                    <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-lg flex items-center justify-center">
+                      <Car className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg text-gray-900">{type.name}</h3>
-                      <Badge variant="outline" className="mt-1">
-                        {type.service_type}
-                      </Badge>
+                      <h3 className="font-bold text-gray-900">{type.name}</h3>
+                      <p className="text-sm text-gray-600">{type.service_type}</p>
                     </div>
                   </div>
-                  {type.default_selected && (
-                    <Badge className="bg-blue-100 text-blue-800">Default</Badge>
+                  <div className="flex flex-col gap-2 items-end">
+                    <Badge className={type.business_status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                      {type.business_status ? 'Active' : 'Inactive'}
+                    </Badge>
+                    {type.default_selected && (
+                      <Badge className="bg-blue-100 text-blue-800">Default</Badge>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-sm text-gray-600 mb-4">
+                  <div className="flex items-center gap-2">
+                    <Users className="w-4 h-4" />
+                    <span><strong>Max:</strong> {type.max_space} passengers</span>
+                  </div>
+                  {type.description && (
+                    <p className="text-xs">{type.description}</p>
                   )}
                 </div>
 
-                {type.description && (
-                  <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                    {type.description}
-                  </p>
-                )}
-
-                <div className="flex items-center gap-4 mb-3 text-sm text-gray-600">
-                  <div className="flex items-center gap-1">
-                    <Users className="w-4 h-4" />
-                    <span>{type.max_space} passengers</span>
-                  </div>
-                  <Badge className={type.business_status ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>
-                    {type.business_status ? "Active" : "Inactive"}
-                  </Badge>
-                </div>
-
-                <div className="flex gap-2 pt-3 border-t border-gray-100">
+                <div className="flex gap-2">
                   <Button
                     size="sm"
                     variant="outline"
@@ -268,7 +264,7 @@ export default function ServiceTypes() {
                     variant="outline"
                     className="text-red-600 border-red-200 hover:bg-red-50"
                     onClick={() => {
-                      if (confirm('Are you sure you want to delete this service type?')) {
+                      if (confirm(`Delete service type "${type.name}"?`)) {
                         deleteMutation.mutate(type.id);
                       }
                     }}
