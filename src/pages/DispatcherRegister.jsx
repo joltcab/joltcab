@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
@@ -80,18 +81,20 @@ export default function DispatcherRegister() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-green-50 py-12 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link to={createPageUrl("Home")} className="inline-flex items-center gap-2 mb-6">
-            <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-2xl flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-xl">J</span>
-            </div>
+          <Link to={createPageUrl("Home")} className="inline-flex items-center gap-3 mb-6">
+            <img
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/74f77cd4b_LogoAppjolt27.png"
+              alt="JoltCab"
+              className="h-12 w-12"
+            />
             <span className="text-2xl font-bold text-gray-900">JoltCab</span>
           </Link>
           <h1 className="text-4xl font-bold text-gray-900 mb-2">Dispatcher Registration</h1>
-          <p className="text-gray-600">Join our dispatcher network and coordinate rides</p>
+          <p className="text-gray-600">Join our dispatch network and grow your business</p>
         </div>
 
         <AnimatePresence mode="wait">

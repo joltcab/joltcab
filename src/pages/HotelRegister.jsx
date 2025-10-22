@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
@@ -90,14 +91,16 @@ export default function HotelRegister() {
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link to={createPageUrl("Home")} className="inline-flex items-center gap-2 mb-6">
-            <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-2xl flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-xl">J</span>
-            </div>
+          <Link to={createPageUrl("Home")} className="inline-flex items-center gap-3 mb-6">
+            <img
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/74f77cd4b_LogoAppjolt27.png"
+              alt="JoltCab"
+              className="h-12 w-12"
+            />
             <span className="text-2xl font-bold text-gray-900">JoltCab</span>
           </Link>
           <h1 className="text-4xl font-bold text-gray-900 mb-2">Hotel Registration</h1>
-          <p className="text-gray-600">Partner with us to provide premium transportation</p>
+          <p className="text-gray-600">Partner with us to enhance your guest experience</p>
         </div>
 
         <AnimatePresence mode="wait">

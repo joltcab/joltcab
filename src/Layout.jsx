@@ -99,10 +99,12 @@ export default function Layout({ children, currentPageName }) {
                 {isSidebarOpen ? <X /> : <Menu />}
               </Button>
 
-              <Link to={createPageUrl("Home")} className="flex items-center gap-2">
-                <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">J</span>
-                </div>
+              <Link to={createPageUrl("Home")} className="flex items-center gap-3">
+                <img
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/74f77cd4b_LogoAppjolt27.png"
+                  alt="JoltCab"
+                  className="h-10 w-10"
+                />
                 <span className="text-xl font-bold text-gray-900 hidden sm:block">JoltCab</span>
               </Link>
             </div>

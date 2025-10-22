@@ -51,10 +51,12 @@ export default function Header({ language, setLanguage, t }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <div className="flex items-center gap-2">
-            <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-2xl flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-xl">J</span>
-            </div>
+          <div className="flex items-center gap-3">
+            <img
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/74f77cd4b_LogoAppjolt27.png"
+              alt="JoltCab"
+              className="h-12 w-12"
+            />
             <span className="text-2xl font-bold text-gray-900">JoltCab</span>
           </div>
 

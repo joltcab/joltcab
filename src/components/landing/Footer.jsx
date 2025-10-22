@@ -10,10 +10,12 @@ export default function Footer({ t }) {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
           {/* Brand */}
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-2xl flex items-center justify-center shadow-lg">
-                <span className="text-white font-bold text-xl">J</span>
-              </div>
+            <div className="flex items-center gap-3 mb-4">
+              <img
+                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+                alt="JoltCab"
+                className="h-12 w-12 rounded-xl"
+              />
               <span className="text-2xl font-bold">JoltCab</span>
             </div>
             <p className="text-gray-400 leading-relaxed mb-4">

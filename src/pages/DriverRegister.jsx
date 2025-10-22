@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom"; // Assuming react-router-dom for Link component
 
 export default function DriverRegister() {
   const [step, setStep] = useState(1);
@@ -165,9 +167,14 @@ export default function DriverRegister() {
       <div className="max-w-3xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-            <span className="text-white font-bold text-2xl">J</span>
-          </div>
+          <Link to={"/"} className="inline-flex items-center gap-3 mb-4">
+            <img
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/74f77cd4b_LogoAppjolt27.png"
+              alt="JoltCab"
+              className="h-16 w-16"
+            />
+            <span className="text-2xl font-bold text-gray-900">JoltCab</span>
+          </Link>
           <h1 className="text-4xl font-bold text-gray-900 mb-2">Become a JoltCab Driver</h1>
           <p className="text-gray-600">Step {step} of {totalSteps}</p>
         </div>
