@@ -1,0 +1,66 @@
+{
+  "name": "Zone",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Zone name (e.g., Downtown, Airport Terminal A)"
+    },
+    "city_id": {
+      "type": "string",
+      "description": "City ID this zone belongs to"
+    },
+    "coordinates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Zone polygon coordinates for drawing on the map"
+    },
+    "color": {
+      "type": "string",
+      "default": "#15B46A",
+      "description": "Zone color on map"
+    },
+    "is_airport": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is this an airport zone"
+    },
+    "business_status": {
+      "type": "boolean",
+      "default": true,
+      "description": "Zone active"
+    }
+  },
+  "required": [
+    "name",
+    "city_id"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
