@@ -34,25 +34,6 @@
       "type": "number",
       "description": "Number of seats"
     },
-    "license_front": {
-      "type": "string",
-      "description": "Driver license front image URL"
-    },
-    "license_back": {
-      "type": "string",
-      "description": "Driver license back image URL"
-    },
-    "insurance_doc": {
-      "type": "string",
-      "description": "Insurance document URL"
-    },
-    "vehicle_photos": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Array of vehicle photo URLs"
-    },
     "background_check_status": {
       "type": "string",
       "enum": [
@@ -77,6 +58,18 @@
       "type": "number",
       "default": 0,
       "description": "Total completed trips"
+    },
+    "bank_account_holder": {
+      "type": "string",
+      "description": "Bank account holder name"
+    },
+    "bank_routing_number": {
+      "type": "string",
+      "description": "Bank routing number"
+    },
+    "bank_account_number": {
+      "type": "string",
+      "description": "Bank account number (last 4 digits for display)"
     }
   },
   "required": [

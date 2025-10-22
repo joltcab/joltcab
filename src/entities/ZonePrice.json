@@ -4,7 +4,7 @@
   "properties": {
     "price_configuration_id": {
       "type": "string",
-      "description": "Price Configuration ID"
+      "description": "Price Configuration ID for a specific vehicle type"
     },
     "from_zone_id": {
       "type": "string",

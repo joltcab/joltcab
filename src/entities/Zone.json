@@ -4,11 +4,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "description": "Zone name"
+      "description": "Zone name (e.g., Downtown, Airport Terminal A)"
     },
     "city_id": {
       "type": "string",
-      "description": "City ID"
+      "description": "City ID this zone belongs to"
     },
     "coordinates": {
       "type": "array",
@@ -23,7 +23,7 @@
           }
         }
       },
-      "description": "Zone polygon coordinates"
+      "description": "Zone polygon coordinates for drawing on the map"
     },
     "color": {
       "type": "string",
@@ -34,11 +34,6 @@
       "type": "boolean",
       "default": false,
       "description": "Is this an airport zone"
-    },
-    "is_rich_area": {
-      "type": "boolean",
-      "default": false,
-      "description": "Is this a rich area (surge pricing)"
     },
     "business_status": {
       "type": "boolean",

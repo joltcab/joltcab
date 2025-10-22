@@ -1,0 +1,38 @@
+{
+  "name": "PaymentMethod",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string"
+    },
+    "gateway": {
+      "type": "string",
+      "enum": [
+        "stripe",
+        "paypal"
+      ],
+      "default": "stripe"
+    },
+    "token": {
+      "type": "string",
+      "description": "Secure token from the payment gateway (e.g., Stripe customer ID or card ID)"
+    },
+    "last4": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string",
+      "description": "Card brand like Visa, Mastercard, etc."
+    },
+    "is_default": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "user_email",
+    "token",
+    "last4",
+    "brand"
+  ]
+}

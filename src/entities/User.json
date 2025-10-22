@@ -56,6 +56,15 @@
       ],
       "default": "pending",
       "description": "Account status"
+    },
+    "emergency_contact_name": {
+      "type": "string",
+      "description": "Name of emergency contact"
+    },
+    "emergency_contact_phone": {
+      "type": "string",
+      "description": "Phone of emergency contact"
     }
-  }
+  },
+  "required": []
 }

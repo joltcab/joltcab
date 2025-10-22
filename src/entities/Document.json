@@ -1,0 +1,42 @@
+{
+  "name": "Document",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user this document belongs to"
+    },
+    "document_type": {
+      "type": "string",
+      "enum": [
+        "license_front",
+        "license_back",
+        "vehicle_registration",
+        "vehicle_insurance",
+        "profile_photo"
+      ]
+    },
+    "file_url": {
+      "type": "string",
+      "description": "URL of the uploaded file"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending"
+    },
+    "rejection_reason": {
+      "type": "string",
+      "description": "Reason for rejection if applicable"
+    }
+  },
+  "required": [
+    "user_email",
+    "document_type",
+    "file_url"
+  ]
+}
