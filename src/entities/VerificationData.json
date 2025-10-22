@@ -1,0 +1,71 @@
+{
+  "name": "VerificationData",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "User email"
+    },
+    "email_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Email verification status"
+    },
+    "phone_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Phone verification status"
+    },
+    "phone_number": {
+      "type": "string",
+      "description": "Verified phone number"
+    },
+    "security_question_1": {
+      "type": "string",
+      "description": "First security question"
+    },
+    "security_answer_1": {
+      "type": "string",
+      "description": "Answer to first question"
+    },
+    "security_question_2": {
+      "type": "string",
+      "description": "Second security question"
+    },
+    "security_answer_2": {
+      "type": "string",
+      "description": "Answer to second question"
+    },
+    "security_question_3": {
+      "type": "string",
+      "description": "Third security question"
+    },
+    "security_answer_3": {
+      "type": "string",
+      "description": "Answer to third question"
+    },
+    "selfie_verification_url": {
+      "type": "string",
+      "description": "Selfie with ID photo URL (for drivers)"
+    },
+    "selfie_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Selfie verification status"
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "in_review",
+        "verified",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Overall verification status"
+    }
+  },
+  "required": [
+    "user_email"
+  ]
+}

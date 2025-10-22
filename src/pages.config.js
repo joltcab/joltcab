@@ -11,6 +11,7 @@ import CorporateRegister from './pages/CorporateRegister';
 import HotelRegister from './pages/HotelRegister';
 import DispatcherRegister from './pages/DispatcherRegister';
 import Profile from './pages/Profile';
+import CompleteVerification from './pages/CompleteVerification';
 import Layout from './Layout.jsx';
 
 
@@ -28,6 +29,7 @@ export const PAGES = {
     "HotelRegister": HotelRegister,
     "DispatcherRegister": DispatcherRegister,
     "Profile": Profile,
+    "CompleteVerification": CompleteVerification,
 }
 
 export const pagesConfig = {

@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
 import { Mail, Lock, Loader2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import SocialLogin from "./SocialLogin";
 
 export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpForm: SignUpForm }) {
   const [activeTab, setActiveTab] = useState("login");
@@ -16,12 +17,10 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
 
   const loginMutation = useMutation({
     mutationFn: async () => {
-      // Simulate login - in real app would authenticate
       const user = await base44.auth.me();
       return user;
     },
     onSuccess: (user) => {
-      // Redirect based on role
       const dashboards = {
         user: "UserDashboard",
         driver: "DriverDashboard",
@@ -61,7 +60,6 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
       return;
     }
 
-    // Trigger base44 login redirect
     base44.auth.redirectToLogin(window.location.pathname);
   };
 
@@ -108,6 +106,9 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
+                {/* Social Login Buttons */}
+                <SocialLogin role={role} />
+
                 <form onSubmit={handleLogin} className="space-y-6">
                   <div className="space-y-2">
                     <Label htmlFor="email">Email</Label>
@@ -188,7 +189,12 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <SignUpForm onSuccess={() => setActiveTab("login")} />
+                {/* Social Login Buttons */}
+                <SocialLogin role={role} />
+
+                <div className="my-6">
+                  <SignUpForm onSuccess={() => setActiveTab("login")} />
+                </div>
                 
                 <div className="text-center mt-6">
                   <button
