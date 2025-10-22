@@ -6,16 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Car, Search, Loader2, Users } from "lucide-react";
+import { Plus, Edit, Trash2, Car, Loader2, Upload } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function ServiceTypes() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingType, setEditingType] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [editingService, setEditingService] = useState(null);
   const queryClient = useQueryClient();
 
   const { data: serviceTypes = [], isLoading } = useQuery({
@@ -28,7 +26,7 @@ export default function ServiceTypes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['serviceTypes'] });
       setIsDialogOpen(false);
-      setEditingType(null);
+      setEditingService(null);
     },
   });
 
@@ -37,7 +35,7 @@ export default function ServiceTypes() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['serviceTypes'] });
       setIsDialogOpen(false);
-      setEditingType(null);
+      setEditingService(null);
     },
   });
 
@@ -55,23 +53,19 @@ export default function ServiceTypes() {
     const data = {
       name: formData.get('name'),
       service_type: formData.get('service_type'),
-      description: formData.get('description') || '',
-      icon_url: formData.get('icon_url') || '',
+      description: formData.get('description'),
       max_space: parseInt(formData.get('max_space')) || 4,
       business_status: formData.get('business_status') === 'on',
       default_selected: formData.get('default_selected') === 'on',
+      icon_url: formData.get('icon_url') || '',
     };
 
-    if (editingType) {
-      updateMutation.mutate({ id: editingType.id, data });
+    if (editingService) {
+      updateMutation.mutate({ id: editingService.id, data });
     } else {
       createMutation.mutate(data);
     }
   };
-
-  const filteredTypes = serviceTypes.filter(type =>
-    type.name?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   if (isLoading) {
     return (
@@ -86,18 +80,18 @@ export default function ServiceTypes() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold text-gray-900">Service Types</h2>
-          <p className="text-gray-600 mt-1">Manage available ride service types</p>
+          <p className="text-gray-600 mt-1">Define different vehicle types and service categories</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => setEditingType(null)}>
+            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => setEditingService(null)}>
               <Plus className="w-4 h-4 mr-2" />
               Add Service Type
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>{editingType ? 'Edit Service Type' : 'Add New Service Type'}</DialogTitle>
+              <DialogTitle>{editingService ? 'Edit Service Type' : 'Add New Service Type'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
               <div className="grid md:grid-cols-2 gap-4">
@@ -105,17 +99,17 @@ export default function ServiceTypes() {
                   <Label>Service Name *</Label>
                   <Input
                     name="name"
-                    defaultValue={editingType?.name}
+                    defaultValue={editingService?.name}
                     placeholder="e.g., JoltCab X"
                     required
                   />
                 </div>
 
                 <div>
-                  <Label>Service Type *</Label>
-                  <Select name="service_type" defaultValue={editingType?.service_type || "Normal"} required>
+                  <Label>Service Category *</Label>
+                  <Select name="service_type" defaultValue={editingService?.service_type || "Normal"} required>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select type" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Normal">Normal</SelectItem>
@@ -124,12 +118,21 @@ export default function ServiceTypes() {
                   </Select>
                 </div>
 
-                <div>
-                  <Label>Max Passengers *</Label>
+                <div className="md:col-span-2">
+                  <Label>Description</Label>
                   <Input
-                    type="number"
+                    name="description"
+                    defaultValue={editingService?.description}
+                    placeholder="Short description of the service"
+                  />
+                </div>
+
+                <div>
+                  <Label>Maximum Passengers *</Label>
+                  <Input
                     name="max_space"
-                    defaultValue={editingType?.max_space || 4}
+                    type="number"
+                    defaultValue={editingService?.max_space || 4}
                     min="1"
                     max="20"
                     required
@@ -137,49 +140,46 @@ export default function ServiceTypes() {
                 </div>
 
                 <div>
-                  <Label>Icon URL</Label>
+                  <Label>Icon URL (Optional)</Label>
                   <Input
                     name="icon_url"
-                    defaultValue={editingType?.icon_url}
+                    defaultValue={editingService?.icon_url}
                     placeholder="https://..."
                   />
                 </div>
-              </div>
 
-              <div>
-                <Label>Description</Label>
-                <Textarea
-                  name="description"
-                  defaultValue={editingType?.description}
-                  placeholder="Service description..."
-                  rows={3}
-                />
-              </div>
+                <div className="flex items-center gap-6">
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      name="business_status"
+                      defaultChecked={editingService?.business_status !== false}
+                    />
+                    <Label>Active</Label>
+                  </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Switch
-                    name="business_status"
-                    defaultChecked={editingType?.business_status !== false}
-                  />
-                  <Label>Service Active</Label>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Switch
-                    name="default_selected"
-                    defaultChecked={editingType?.default_selected === true}
-                  />
-                  <Label>Default Selected</Label>
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      name="default_selected"
+                      defaultChecked={editingService?.default_selected === true}
+                    />
+                    <Label>Default</Label>
+                  </div>
                 </div>
               </div>
 
               <div className="flex justify-end gap-3 pt-4">
-                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setIsDialogOpen(false);
+                    setEditingService(null);
+                  }}
+                >
                   Cancel
                 </Button>
                 <Button type="submit" className="bg-[#15B46A] hover:bg-[#0F9456]">
-                  {editingType ? 'Update Service' : 'Create Service'}
+                  {editingService ? 'Update' : 'Create'} Service Type
                 </Button>
               </div>
             </form>
@@ -187,62 +187,53 @@ export default function ServiceTypes() {
         </Dialog>
       </div>
 
-      {/* Search */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-            <Input
-              placeholder="Search service types..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Service Types Grid */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredTypes.length === 0 ? (
-          <Card className="col-span-full">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {serviceTypes.length === 0 ? (
+          <Card className="md:col-span-2 lg:col-span-3">
             <CardContent className="p-12 text-center">
               <Car className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-semibold text-gray-900 mb-2">No service types found</p>
-              <p className="text-gray-600">Add service types to define your ride options</p>
+              <p className="text-gray-600 mb-4">No service types yet</p>
+              <Button
+                onClick={() => setIsDialogOpen(true)}
+                className="bg-[#15B46A] hover:bg-[#0F9456]"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Your First Service Type
+              </Button>
             </CardContent>
           </Card>
         ) : (
-          filteredTypes.map(type => (
-            <Card key={type.id} className="hover:shadow-lg transition-shadow">
+          serviceTypes.map((service) => (
+            <Card key={service.id} className="hover:shadow-lg transition-shadow">
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-lg flex items-center justify-center">
-                      <Car className="w-6 h-6 text-white" />
+                    <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl flex items-center justify-center text-white text-2xl">
+                      🚗
                     </div>
                     <div>
-                      <h3 className="font-bold text-gray-900">{type.name}</h3>
-                      <p className="text-sm text-gray-600">{type.service_type}</p>
+                      <h3 className="font-bold text-lg text-gray-900">{service.name}</h3>
+                      <p className="text-sm text-gray-600">{service.service_type}</p>
                     </div>
-                  </div>
-                  <div className="flex flex-col gap-2 items-end">
-                    <Badge className={type.business_status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
-                      {type.business_status ? 'Active' : 'Inactive'}
-                    </Badge>
-                    {type.default_selected && (
-                      <Badge className="bg-blue-100 text-blue-800">Default</Badge>
-                    )}
                   </div>
                 </div>
 
-                <div className="space-y-2 text-sm text-gray-600 mb-4">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4" />
-                    <span><strong>Max:</strong> {type.max_space} passengers</span>
-                  </div>
-                  {type.description && (
-                    <p className="text-xs">{type.description}</p>
+                {service.description && (
+                  <p className="text-sm text-gray-600 mb-4">{service.description}</p>
+                )}
+
+                <div className="flex flex-wrap gap-2 mb-4">
+                  <Badge className="bg-blue-100 text-blue-800">
+                    {service.max_space} passengers
+                  </Badge>
+                  {service.business_status ? (
+                    <Badge className="bg-green-100 text-green-800">Active</Badge>
+                  ) : (
+                    <Badge className="bg-gray-100 text-gray-800">Inactive</Badge>
+                  )}
+                  {service.default_selected && (
+                    <Badge className="bg-purple-100 text-purple-800">Default</Badge>
                   )}
                 </div>
 
@@ -252,7 +243,7 @@ export default function ServiceTypes() {
                     variant="outline"
                     className="flex-1"
                     onClick={() => {
-                      setEditingType(type);
+                      setEditingService(service);
                       setIsDialogOpen(true);
                     }}
                   >
@@ -264,8 +255,8 @@ export default function ServiceTypes() {
                     variant="outline"
                     className="text-red-600 border-red-200 hover:bg-red-50"
                     onClick={() => {
-                      if (confirm(`Delete service type "${type.name}"?`)) {
-                        deleteMutation.mutate(type.id);
+                      if (confirm(`Delete "${service.name}"?`)) {
+                        deleteMutation.mutate(service.id);
                       }
                     }}
                   >
