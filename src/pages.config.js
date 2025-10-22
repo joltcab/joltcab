@@ -24,6 +24,7 @@ import BlogPost from './pages/BlogPost';
 import Events from './pages/Events';
 import Event from './pages/Event';
 import Page from './pages/Page';
+import Test from './pages/Test';
 import Layout from './Layout.jsx';
 
 
@@ -54,6 +55,7 @@ export const PAGES = {
     "Events": Events,
     "Event": Event,
     "Page": Page,
+    "Test": Test,
 }
 
 export const pagesConfig = {

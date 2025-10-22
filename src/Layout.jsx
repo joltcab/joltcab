@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 export default function Layout({ children, currentPageName }) {
   const [user, setUser] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadUser();
@@ -31,7 +32,9 @@ export default function Layout({ children, currentPageName }) {
       const userData = await base44.auth.me();
       setUser(userData);
     } catch (error) {
-      console.error("Not authenticated");
+      console.log("Not authenticated");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -40,12 +43,17 @@ export default function Layout({ children, currentPageName }) {
   };
 
   // Public pages (no layout needed)
-  const publicPages = ["Home", "DriverRegister", "CorporateRegister", "HotelRegister", "DispatcherRegister"];
+  const publicPages = ["Home", "Test", "DriverRegister", "CorporateRegister", "HotelRegister", "DispatcherRegister"];
   
   // Admin pages (no layout needed - they have their own)
   const adminPages = ["AdminPanel", "AdminDashboard"];
   
   if (publicPages.includes(currentPageName) || adminPages.includes(currentPageName)) {
+    return <>{children}</>;
+  }
+
+  // If still loading, show nothing to avoid errors
+  if (loading) {
     return <>{children}</>;
   }
 
@@ -89,7 +97,7 @@ export default function Layout({ children, currentPageName }) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Top Navigation - Fondo blanco, usa logo verde */}
+      {/* Top Navigation */}
       <header className="bg-white shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
