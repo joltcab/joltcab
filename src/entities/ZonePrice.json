@@ -1,0 +1,28 @@
+{
+  "name": "ZonePrice",
+  "type": "object",
+  "properties": {
+    "price_configuration_id": {
+      "type": "string",
+      "description": "Price Configuration ID"
+    },
+    "from_zone_id": {
+      "type": "string",
+      "description": "From Zone ID"
+    },
+    "to_zone_id": {
+      "type": "string",
+      "description": "To Zone ID"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Fixed price for this zone-to-zone trip"
+    }
+  },
+  "required": [
+    "price_configuration_id",
+    "from_zone_id",
+    "to_zone_id",
+    "amount"
+  ]
+}

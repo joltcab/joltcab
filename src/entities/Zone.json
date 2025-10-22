@@ -1,0 +1,53 @@
+{
+  "name": "Zone",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Zone name"
+    },
+    "city_id": {
+      "type": "string",
+      "description": "City ID"
+    },
+    "coordinates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Zone polygon coordinates"
+    },
+    "color": {
+      "type": "string",
+      "default": "#15B46A",
+      "description": "Zone color on map"
+    },
+    "is_airport": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is this an airport zone"
+    },
+    "is_rich_area": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is this a rich area (surge pricing)"
+    },
+    "business_status": {
+      "type": "boolean",
+      "default": true,
+      "description": "Zone active"
+    }
+  },
+  "required": [
+    "name",
+    "city_id"
+  ]
+}

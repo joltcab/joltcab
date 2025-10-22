@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import {
@@ -53,6 +54,9 @@ import ServiceProviders from "../components/admin/ServiceProviders";
 import UserManagement from "../components/admin/UserManagement";
 import TripManagement from "../components/admin/TripManagement";
 import BasicSettings from "../components/admin/BasicSettings";
+import ServiceTypes from "../components/admin/ServiceTypes"; // New import
+import CountryManagement from "../components/admin/CountryManagement"; // New import
+import CityManagement from "../components/admin/CityManagement"; // New import
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -115,6 +119,7 @@ export default function AdminPanel() {
         { id: "service-types", label: "Service Types", icon: List },
         { id: "countries", label: "Countries", icon: Globe },
         { id: "cities", label: "Cities", icon: MapPin },
+        { id: "type-city", label: "Type & City Association", icon: List },
         { id: "promo-codes", label: "Promo Codes", icon: Tag },
       ],
     },
@@ -145,6 +150,26 @@ export default function AdminPanel() {
         return <TripManagement />;
       case "basic-settings":
         return <BasicSettings />;
+      case "service-types":
+        return <ServiceTypes />;
+      case "countries":
+        return <CountryManagement />;
+      case "cities":
+        return <CityManagement />;
+      case "type-city":
+        return (
+          <Card className="border-0 shadow-lg">
+            <CardContent className="p-16 text-center">
+              <div className="w-24 h-24 bg-gradient-to-br from-[#15B46A]/20 to-[#15B46A]/10 rounded-full mx-auto flex items-center justify-center mb-6">
+                <Settings className="w-12 h-12 text-[#15B46A]" />
+              </div>
+              <h3 className="text-3xl font-bold text-gray-900 mb-3">Coming Soon</h3>
+              <p className="text-gray-600 text-lg">
+                This feature is under development and will be available soon.
+              </p>
+            </CardContent>
+          </Card>
+        );
       default:
         return (
           <Card className="border-0 shadow-lg">
@@ -188,7 +213,7 @@ export default function AdminPanel() {
             <div className="p-6 border-b border-white/20">
               <div className="flex items-center gap-3">
                 <img
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
                   alt="JoltCab"
                   className="h-12 w-12 rounded-xl bg-white p-1"
                 />

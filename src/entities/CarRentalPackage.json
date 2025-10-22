@@ -1,0 +1,44 @@
+{
+  "name": "CarRentalPackage",
+  "type": "object",
+  "properties": {
+    "price_configuration_id": {
+      "type": "string",
+      "description": "Price Configuration ID"
+    },
+    "package_name": {
+      "type": "string",
+      "description": "Package name (e.g., '2 hours', '4 hours', 'Full day')"
+    },
+    "distance_for_base_price": {
+      "type": "number",
+      "description": "Distance included (km)"
+    },
+    "time_for_base_price": {
+      "type": "number",
+      "description": "Time included (minutes)"
+    },
+    "base_price": {
+      "type": "number",
+      "description": "Package base price"
+    },
+    "price_per_unit_distance": {
+      "type": "number",
+      "description": "Price per extra km"
+    },
+    "price_per_unit_time": {
+      "type": "number",
+      "description": "Price per extra minute"
+    },
+    "business_status": {
+      "type": "boolean",
+      "default": true,
+      "description": "Package active"
+    }
+  },
+  "required": [
+    "price_configuration_id",
+    "package_name",
+    "base_price"
+  ]
+}

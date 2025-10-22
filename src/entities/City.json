@@ -1,0 +1,39 @@
+{
+  "name": "City",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "City name"
+    },
+    "country_id": {
+      "type": "string",
+      "description": "Country ID reference"
+    },
+    "city_code": {
+      "type": "string",
+      "description": "City code (e.g., GA for Georgia)"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "City center latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "City center longitude"
+    },
+    "business_status": {
+      "type": "boolean",
+      "default": true,
+      "description": "Business in city ON/OFF"
+    },
+    "timezone": {
+      "type": "string",
+      "description": "City timezone"
+    }
+  },
+  "required": [
+    "name",
+    "country_id"
+  ]
+}
