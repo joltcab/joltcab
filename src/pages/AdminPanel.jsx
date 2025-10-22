@@ -94,6 +94,7 @@ export default function AdminPanel() {
   const PromoCodes = React.lazy(() => import("../components/admin/PromoCodes"));
   const PaymentReports = React.lazy(() => import("../components/admin/PaymentReports"));
   const Analytics = React.lazy(() => import("../components/admin/Analytics"));
+  const IntegrationSettings = React.lazy(() => import("../components/admin/IntegrationSettings"));
 
   const menuSections = [
     {
@@ -180,6 +181,8 @@ export default function AdminPanel() {
         return <React.Suspense fallback={<div>Loading...</div>}><TypeCityAssociation /></React.Suspense>;
       case "promo-codes":
         return <React.Suspense fallback={<div>Loading...</div>}><PromoCodes /></React.Suspense>;
+      case "admin-settings":
+        return <React.Suspense fallback={<div>Loading...</div>}><IntegrationSettings /></React.Suspense>;
       default:
         return (
           <Card className="border-0 shadow-lg">
