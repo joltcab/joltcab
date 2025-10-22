@@ -175,14 +175,14 @@ export default function AdminPanel() {
 
   return (
     <div className={`flex h-screen ${darkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
-      {/* Sidebar - Verde */}
+      {/* Sidebar - VERDE */}
       <AnimatePresence>
         {isSidebarOpen && (
           <motion.aside
             initial={{ x: -300 }}
             animate={{ x: 0 }}
             exit={{ x: -300 }}
-            className="w-72 bg-gradient-to-b from-[#15B46A] to-[#0F9456] shadow-2xl overflow-y-auto"
+            className="w-72 bg-gradient-to-b from-[#15B46A] to-[#0F9456] shadow-2xl overflow-y-auto flex-shrink-0"
           >
             {/* Logo */}
             <div className="p-6 border-b border-white/20">
@@ -238,7 +238,7 @@ export default function AdminPanel() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top Navbar */}
-        <header className={`${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white'} shadow-md border-b px-6 py-4 transition-colors`}>
+        <header className={`${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white'} shadow-md border-b px-6 py-4 transition-colors flex-shrink-0`}>
           <div className="flex items-center justify-between">
             {/* Left Side */}
             <div className="flex items-center gap-4">
