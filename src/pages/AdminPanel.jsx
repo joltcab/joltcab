@@ -46,21 +46,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 
-// Import components
+// Import ONLY existing components
 import AdminDashboard from "../components/admin/AdminDashboard";
 import MapView from "../components/admin/MapView";
 import ServiceProviders from "../components/admin/ServiceProviders";
 import UserManagement from "../components/admin/UserManagement";
 import TripManagement from "../components/admin/TripManagement";
 import BasicSettings from "../components/admin/BasicSettings";
-import DispatchersManagement from "../components/admin/DispatchersManagement";
-import CorporateManagement from "../components/admin/CorporateManagement";
-import HotelsManagement from "../components/admin/HotelsManagement";
-import ServiceTypes from "../components/admin/ServiceTypes";
-import CountryManagement from "../components/admin/CountryManagement";
-import CityManagement from "../components/admin/CityManagement";
-import PromoCodes from "../components/admin/PromoCodes";
-import PaymentReports from "../components/admin/PaymentReports";
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -153,22 +145,6 @@ export default function AdminPanel() {
         return <TripManagement />;
       case "basic-settings":
         return <BasicSettings />;
-      case "dispatchers":
-        return <DispatchersManagement />;
-      case "corporate":
-        return <CorporateManagement />;
-      case "hotels":
-        return <HotelsManagement />;
-      case "service-types":
-        return <ServiceTypes />;
-      case "countries":
-        return <CountryManagement />;
-      case "cities":
-        return <CityManagement />;
-      case "promo-codes":
-        return <PromoCodes />;
-      case "payments":
-        return <PaymentReports />;
       default:
         return (
           <Card className="border-0 shadow-lg">
