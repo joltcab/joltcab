@@ -9,18 +9,18 @@ import {
   Radio,
   Briefcase,
   Hotel,
-  Handshake,
+  Handshake, // Although Partners is removed from menu, Handshake might be used elsewhere. Keeping for now.
   Settings,
-  FileText,
-  DollarSign,
+  FileText, // Although Terms & Privacy is removed from menu, FileText might be used elsewhere. Keeping for now.
+  DollarSign, // Although Payments is removed from menu, DollarSign might be used elsewhere. Keeping for now.
   Bell,
   Globe,
   MapPin,
   List,
-  Mail,
-  MessageSquare,
+  Mail, // Although Mail Templates is removed from menu, Mail might be used elsewhere. Keeping for now.
+  MessageSquare, // Although SMS Templates is removed from menu, MessageSquare might be used elsewhere. Keeping for now.
   Shield,
-  FileCheck,
+  FileCheck, // Although Documents is removed from menu, FileCheck might be used elsewhere. Keeping for now.
   Tag,
   Menu,
   X,
@@ -30,8 +30,8 @@ import {
   LogOut,
   User,
   Search,
-  TrendingUp,
-  BarChart3,
+  TrendingUp, // Although Reports is removed from menu, TrendingUp might be used elsewhere. Keeping for now.
+  BarChart3, // Although Analytics is removed from menu, BarChart3 might be used elsewhere. Keeping for now.
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -47,17 +47,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 
-// Import ONLY existing components
+// Import ONLY existing components that are NOT lazy-loaded in this file
 import AdminDashboard from "../components/admin/AdminDashboard";
 import MapView from "../components/admin/MapView";
 import ServiceProviders from "../components/admin/ServiceProviders";
 import UserManagement from "../components/admin/UserManagement";
 import TripManagement from "../components/admin/TripManagement";
 import BasicSettings from "../components/admin/BasicSettings";
-import DispatchersManagement from "../components/admin/DispatchersManagement";
-import CorporateManagement from "../components/admin/CorporateManagement";
-import HotelsManagement from "../components/admin/HotelsManagement";
-// The following imports will be replaced by React.lazy calls inside the component
+// DispatchersManagement, CorporateManagement, HotelsManagement are now lazy-loaded
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -78,12 +75,15 @@ export default function AdminPanel() {
       }
       setUser(userData);
     } catch (error) {
-      console.error("Error loading user");
+      console.error("Error loading user", error);
+      // Optionally redirect to login if user loading fails or unauthorized
+      // window.location.href = '/login';
     }
   };
 
   const handleLogout = () => {
     base44.auth.logout();
+    window.location.href = '/login'; // Redirect to login page after logout
   };
 
   // Lazy load components
@@ -92,16 +92,16 @@ export default function AdminPanel() {
   const CityManagement = React.lazy(() => import("../components/admin/CityManagement"));
   const TypeCityAssociation = React.lazy(() => import("../components/admin/TypeCityAssociation"));
   const PromoCodes = React.lazy(() => import("../components/admin/PromoCodes"));
-  const PaymentReports = React.lazy(() => import("../components/admin/PaymentReports"));
-  const Analytics = React.lazy(() => import("../components/admin/Analytics"));
   const IntegrationSettings = React.lazy(() => import("../components/admin/IntegrationSettings"));
+  const DispatchersManagement = React.lazy(() => import("../components/admin/DispatchersManagement"));
+  const CorporateManagement = React.lazy(() => import("../components/admin/CorporateManagement"));
+  const HotelsManagement = React.lazy(() => import("../components/admin/HotelsManagement"));
 
   const menuSections = [
     {
       title: "DASHBOARD",
       items: [
         { id: "dashboard", label: "Overview", icon: LayoutDashboard },
-        { id: "analytics", label: "Analytics", icon: BarChart3 },
         { id: "map", label: "Live Map", icon: Map },
       ],
     },
@@ -113,15 +113,12 @@ export default function AdminPanel() {
         { id: "dispatchers", label: "Dispatchers", icon: Radio },
         { id: "corporate", label: "Corporate", icon: Briefcase },
         { id: "hotels", label: "Hotels", icon: Hotel },
-        { id: "partners", label: "Partners", icon: Handshake },
       ],
     },
     {
       title: "OPERATIONS",
       items: [
         { id: "trips", label: "Trips", icon: Car },
-        { id: "payments", label: "Payments", icon: DollarSign },
-        { id: "reports", label: "Reports", icon: TrendingUp },
       ],
     },
     {
@@ -130,7 +127,7 @@ export default function AdminPanel() {
         { id: "service-types", label: "Service Types", icon: List },
         { id: "countries", label: "Countries", icon: Globe },
         { id: "cities", label: "Cities", icon: MapPin },
-        { id: "type-city", label: "Type & City Association", icon: List },
+        { id: "type-city", label: "Type & City Config", icon: Settings },
         { id: "promo-codes", label: "Promo Codes", icon: Tag },
       ],
     },
@@ -138,11 +135,7 @@ export default function AdminPanel() {
       title: "SETTINGS",
       items: [
         { id: "basic-settings", label: "Basic Settings", icon: Settings },
-        { id: "mail-templates", label: "Mail Templates", icon: Mail },
-        { id: "sms-templates", label: "SMS Templates", icon: MessageSquare },
-        { id: "documents", label: "Documents", icon: FileCheck },
-        { id: "admin-settings", label: "Admin Settings", icon: Shield },
-        { id: "terms-privacy", label: "Terms & Privacy", icon: FileText },
+        { id: "integration-settings", label: "Integration Settings", icon: Shield },
       ],
     },
   ];
@@ -151,8 +144,6 @@ export default function AdminPanel() {
     switch (currentSection) {
       case "dashboard":
         return <AdminDashboard />;
-      case "analytics":
-        return <React.Suspense fallback={<div>Loading...</div>}><Analytics /></React.Suspense>;
       case "map":
         return <MapView />;
       case "providers":
@@ -160,15 +151,13 @@ export default function AdminPanel() {
       case "users":
         return <UserManagement />;
       case "dispatchers":
-        return <DispatchersManagement />;
+        return <React.Suspense fallback={<div>Loading...</div>}><DispatchersManagement /></React.Suspense>;
       case "corporate":
-        return <CorporateManagement />;
+        return <React.Suspense fallback={<div>Loading...</div>}><CorporateManagement /></React.Suspense>;
       case "hotels":
-        return <HotelsManagement />;
+        return <React.Suspense fallback={<div>Loading...</div>}><HotelsManagement /></React.Suspense>;
       case "trips":
         return <TripManagement />;
-      case "payments":
-        return <React.Suspense fallback={<div>Loading...</div>}><PaymentReports /></React.Suspense>;
       case "basic-settings":
         return <BasicSettings />;
       case "service-types":
@@ -181,7 +170,7 @@ export default function AdminPanel() {
         return <React.Suspense fallback={<div>Loading...</div>}><TypeCityAssociation /></React.Suspense>;
       case "promo-codes":
         return <React.Suspense fallback={<div>Loading...</div>}><PromoCodes /></React.Suspense>;
-      case "admin-settings":
+      case "integration-settings":
         return <React.Suspense fallback={<div>Loading...</div>}><IntegrationSettings /></React.Suspense>;
       default:
         return (
@@ -220,6 +209,7 @@ export default function AdminPanel() {
             initial={{ x: -300 }}
             animate={{ x: 0 }}
             exit={{ x: -300 }}
+            transition={{ type: "tween", duration: 0.2 }}
             className="w-72 bg-gradient-to-b from-[#15B46A] to-[#0F9456] shadow-2xl overflow-y-auto flex-shrink-0"
           >
             {/* Logo */}
@@ -330,7 +320,7 @@ export default function AdminPanel() {
                 <DropdownMenuTrigger asChild>
                   <button className={`flex items-center gap-3 px-3 py-2 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} transition-colors`}>
                     <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold text-sm">
-                      {user.full_name?.charAt(0) || "A"}
+                      {user.full_name?.charAt(0).toUpperCase() || "A"}
                     </div>
                     <div className="hidden md:block text-left">
                       <p className={`text-sm font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>

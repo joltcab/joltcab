@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Briefcase, Search, Building } from "lucide-react";
+import { Plus, Edit, Trash2, Briefcase, Search, CheckCircle, XCircle } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -57,7 +57,7 @@ export default function CorporateManagement() {
       company_phone: formData.get('company_phone'),
       tax_id: formData.get('tax_id'),
       billing_address: formData.get('billing_address'),
-      employee_count: parseInt(formData.get('employee_count')) || 0,
+      employee_count: parseInt(formData.get('employee_count')),
       status: formData.get('status'),
     };
 
@@ -77,8 +77,8 @@ export default function CorporateManagement() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Corporate Management</h2>
-          <p className="text-gray-600 mt-1">Manage corporate accounts and business clients</p>
+          <h2 className="text-3xl font-bold text-gray-900">Corporate Accounts</h2>
+          <p className="text-gray-600 mt-1">Manage corporate transportation accounts</p>
         </div>
         <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => { setEditingCorporate(null); setIsDialogOpen(true); }}>
           <Plus className="w-4 h-4 mr-2" />
@@ -86,6 +86,76 @@ export default function CorporateManagement() {
         </Button>
       </div>
 
+      {/* Stats */}
+      <div className="grid md:grid-cols-4 gap-4">
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Total Corporates</p>
+                <p className="text-3xl font-bold text-gray-900">{corporates.length}</p>
+              </div>
+              <Briefcase className="w-8 h-8 text-blue-500" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Active</p>
+                <p className="text-3xl font-bold text-green-600">
+                  {corporates.filter(c => c.status === 'active').length}
+                </p>
+              </div>
+              <CheckCircle className="w-8 h-8 text-green-500" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Pending</p>
+                <p className="text-3xl font-bold text-yellow-600">
+                  {corporates.filter(c => c.status === 'pending').length}
+                </p>
+              </div>
+              <XCircle className="w-8 h-8 text-yellow-500" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Total Employees</p>
+                <p className="text-3xl font-bold text-purple-600">
+                  {corporates.reduce((sum, c) => sum + (c.employee_count || 0), 0)}
+                </p>
+              </div>
+              <Briefcase className="w-8 h-8 text-purple-500" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Search */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+            <Input
+              placeholder="Search by company or contact name..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Dialog */}
       {isDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -112,7 +182,7 @@ export default function CorporateManagement() {
                     <Input
                       name="company_name"
                       defaultValue={editingCorporate?.company_name}
-                      placeholder="Acme Corporation"
+                      placeholder="Company Inc."
                       required
                     />
                   </div>
@@ -133,12 +203,12 @@ export default function CorporateManagement() {
                       name="company_phone"
                       type="tel"
                       defaultValue={editingCorporate?.company_phone}
-                      placeholder="+1 (555) 123-4567"
+                      placeholder="+1 (xxx) xxx-xxxx"
                     />
                   </div>
 
                   <div>
-                    <Label>Tax ID / Business Registration</Label>
+                    <Label>Tax ID / Business Number</Label>
                     <Input
                       name="tax_id"
                       defaultValue={editingCorporate?.tax_id}
@@ -147,12 +217,12 @@ export default function CorporateManagement() {
                   </div>
 
                   <div>
-                    <Label>Employee Count</Label>
+                    <Label>Number of Employees</Label>
                     <Input
                       name="employee_count"
                       type="number"
                       defaultValue={editingCorporate?.employee_count}
-                      min="0"
+                      placeholder="10"
                     />
                   </div>
 
@@ -161,19 +231,19 @@ export default function CorporateManagement() {
                     <Textarea
                       name="billing_address"
                       defaultValue={editingCorporate?.billing_address}
-                      placeholder="123 Business St, Suite 100, City, State, ZIP"
-                      rows={3}
+                      placeholder="123 Business St, City, State ZIP"
+                      rows={2}
                     />
                   </div>
 
                   <div>
-                    <Label>Status</Label>
+                    <Label>Account Status</Label>
                     <Select name="status" defaultValue={editingCorporate?.status || "pending"}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="pending">Pending Approval</SelectItem>
+                        <SelectItem value="pending">Pending</SelectItem>
                         <SelectItem value="active">Active</SelectItem>
                         <SelectItem value="suspended">Suspended</SelectItem>
                       </SelectContent>
@@ -181,12 +251,12 @@ export default function CorporateManagement() {
                   </div>
                 </div>
 
-                <div className="flex gap-3 justify-end pt-4 border-t">
+                <div className="flex justify-end gap-3 pt-4">
                   <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                     Cancel
                   </Button>
                   <Button type="submit" className="bg-[#15B46A] hover:bg-[#0F9456]">
-                    {editingCorporate ? 'Update' : 'Create'}
+                    {editingCorporate ? 'Update' : 'Create'} Account
                   </Button>
                 </div>
               </form>
@@ -195,104 +265,64 @@ export default function CorporateManagement() {
         </div>
       )}
 
-      <div className="relative">
-        <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-        <Input
-          placeholder="Search corporate accounts..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-10"
-        />
-      </div>
-
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredCorporates.map((corp) => (
-          <Card key={corp.id} className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                  <Building className="w-6 h-6 text-blue-600" />
+      {/* Corporates Table */}
+      <Card>
+        <CardContent className="p-6">
+          <div className="space-y-4">
+            {filteredCorporates.map((corp) => (
+              <div
+                key={corp.id}
+                className="flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-blue-300 hover:shadow-md transition-all"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-lg">
+                    {corp.company_name?.charAt(0)}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-gray-900">{corp.company_name}</p>
+                    <p className="text-sm text-gray-600">Contact: {corp.contact_name}</p>
+                    <p className="text-xs text-gray-500">{corp.user_email}</p>
+                  </div>
                 </div>
-                {corp.status === 'active' ? (
-                  <Badge className="bg-green-100 text-green-800">Active</Badge>
-                ) : corp.status === 'pending' ? (
-                  <Badge className="bg-yellow-100 text-yellow-800">Pending</Badge>
-                ) : (
-                  <Badge className="bg-red-100 text-red-800">Suspended</Badge>
-                )}
+                <div className="flex items-center gap-3">
+                  <Badge className={
+                    corp.status === 'active' ? 'bg-green-100 text-green-800' :
+                    corp.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                    'bg-red-100 text-red-800'
+                  }>
+                    {corp.status}
+                  </Badge>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => { setEditingCorporate(corp); setIsDialogOpen(true); }}
+                  >
+                    <Edit className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      if (confirm('Are you sure you want to delete this corporate account?')) {
+                        deleteMutation.mutate(corp.id);
+                      }
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 text-red-600" />
+                  </Button>
+                </div>
               </div>
+            ))}
 
-              <h3 className="text-lg font-bold text-gray-900 mb-1">{corp.company_name}</h3>
-              <p className="text-sm text-gray-600 mb-1">{corp.contact_name}</p>
-              <p className="text-xs text-gray-500 mb-4">{corp.user_email}</p>
-
-              <div className="space-y-2 text-sm mb-4">
-                {corp.employee_count > 0 && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Employees:</span>
-                    <span className="font-semibold">{corp.employee_count}</span>
-                  </div>
-                )}
-                {corp.company_phone && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Phone:</span>
-                    <span className="font-semibold text-xs">{corp.company_phone}</span>
-                  </div>
-                )}
-                {corp.tax_id && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Tax ID:</span>
-                    <span className="font-semibold text-xs">{corp.tax_id}</span>
-                  </div>
-                )}
+            {filteredCorporates.length === 0 && (
+              <div className="text-center py-12 text-gray-500">
+                <Briefcase className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+                <p>No corporate accounts found</p>
               </div>
-
-              <div className="flex gap-2 pt-4 border-t">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => {
-                    setEditingCorporate(corp);
-                    setIsDialogOpen(true);
-                  }}
-                >
-                  <Edit className="w-4 h-4 mr-2" />
-                  Edit
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="text-red-600 hover:text-red-700"
-                  onClick={() => {
-                    if (confirm('Are you sure you want to delete this corporate account?')) {
-                      deleteMutation.mutate(corp.id);
-                    }
-                  }}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {filteredCorporates.length === 0 && (
-        <Card>
-          <CardContent className="p-12 text-center">
-            <Briefcase className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500 mb-4">No corporate accounts found</p>
-            <Button 
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
-              onClick={() => setIsDialogOpen(true)}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Your First Corporate Account
-            </Button>
-          </CardContent>
-        </Card>
-      )}
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
