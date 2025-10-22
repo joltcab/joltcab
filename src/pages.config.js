@@ -12,6 +12,8 @@ import HotelRegister from './pages/HotelRegister';
 import DispatcherRegister from './pages/DispatcherRegister';
 import Profile from './pages/Profile';
 import CompleteVerification from './pages/CompleteVerification';
+import AdminDashboard from './pages/AdminDashboard';
+import DeploymentGuide from './pages/DeploymentGuide';
 import Layout from './Layout.jsx';
 
 
@@ -30,6 +32,8 @@ export const PAGES = {
     "DispatcherRegister": DispatcherRegister,
     "Profile": Profile,
     "CompleteVerification": CompleteVerification,
+    "AdminDashboard": AdminDashboard,
+    "DeploymentGuide": DeploymentGuide,
 }
 
 export const pagesConfig = {
