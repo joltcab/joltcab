@@ -50,12 +50,12 @@ export default function Header({ language, setLanguage, t }) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          {/* Logo */}
+          {/* Logo - Fondo verde porque el header es blanco */}
           <div className="flex items-center gap-3">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/74f77cd4b_LogoAppjolt27.png"
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
               alt="JoltCab"
-              className="h-12 w-12"
+              className="h-12 w-12 rounded-xl"
             />
             <span className="text-2xl font-bold text-gray-900">JoltCab</span>
           </div>

@@ -85,7 +85,7 @@ export default function Layout({ children, currentPageName }) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Top Navigation */}
+      {/* Top Navigation - Fondo blanco, usa logo verde */}
       <header className="bg-white shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
@@ -101,9 +101,9 @@ export default function Layout({ children, currentPageName }) {
 
               <Link to={createPageUrl("Home")} className="flex items-center gap-3">
                 <img
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/74f77cd4b_LogoAppjolt27.png"
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
                   alt="JoltCab"
-                  className="h-10 w-10"
+                  className="h-10 w-10 rounded-xl"
                 />
                 <span className="text-xl font-bold text-gray-900 hidden sm:block">JoltCab</span>
               </Link>

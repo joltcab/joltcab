@@ -19,6 +19,17 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom"; // Assuming react-router-dom for Link component
 
+// Helper function to create page URLs. This function needs to be defined
+// based on your application's routing strategy.
+// For this context, assuming "Home" maps to the root path.
+const createPageUrl = (pageName) => {
+  if (pageName === "Home") {
+    return "/";
+  }
+  // Add more cases if you have other named pages
+  return `/${pageName.toLowerCase()}`; // A generic fallback
+};
+
 export default function DriverRegister() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -165,13 +176,13 @@ export default function DriverRegister() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
       <div className="max-w-3xl mx-auto">
-        {/* Header */}
+        {/* Header - Fondo claro, usa logo verde */}
         <div className="text-center mb-8">
-          <Link to={"/"} className="inline-flex items-center gap-3 mb-4">
+          <Link to={createPageUrl("Home")} className="inline-flex items-center gap-3 mb-4">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/74f77cd4b_LogoAppjolt27.png"
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
               alt="JoltCab"
-              className="h-16 w-16"
+              className="h-16 w-16 rounded-2xl"
             />
             <span className="text-2xl font-bold text-gray-900">JoltCab</span>
           </Link>

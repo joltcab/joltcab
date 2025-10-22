@@ -88,13 +88,13 @@ export default function CorporateRegister() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-gray-50 py-12 px-4">
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
+        {/* Header - Fondo claro, usa logo verde */}
         <div className="text-center mb-8">
           <Link to={createPageUrl("Home")} className="inline-flex items-center gap-3 mb-6">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/74f77cd4b_LogoAppjolt27.png"
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
               alt="JoltCab"
-              className="h-12 w-12"
+              className="h-12 w-12 rounded-xl"
             />
             <span className="text-2xl font-bold text-gray-900">JoltCab</span>
           </Link>
