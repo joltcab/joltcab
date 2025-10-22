@@ -19,6 +19,11 @@ import TestAdmin from './pages/TestAdmin';
 import BlogEditor from './pages/BlogEditor';
 import EventEditor from './pages/EventEditor';
 import PageEditor from './pages/PageEditor';
+import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
+import Events from './pages/Events';
+import Event from './pages/Event';
+import Page from './pages/Page';
 import Layout from './Layout.jsx';
 
 
@@ -44,6 +49,11 @@ export const PAGES = {
     "BlogEditor": BlogEditor,
     "EventEditor": EventEditor,
     "PageEditor": PageEditor,
+    "Blog": Blog,
+    "BlogPost": BlogPost,
+    "Events": Events,
+    "Event": Event,
+    "Page": Page,
 }
 
 export const pagesConfig = {
