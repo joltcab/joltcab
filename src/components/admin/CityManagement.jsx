@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, MapPin, Search, Clock } from "lucide-react";
+import { Plus, Edit, Trash2, MapPin, Search, Globe } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -61,8 +61,8 @@ export default function CityManagement() {
       name: formData.get('name'),
       country_id: formData.get('country_id'),
       city_code: formData.get('city_code'),
-      latitude: parseFloat(formData.get('latitude')),
-      longitude: parseFloat(formData.get('longitude')),
+      latitude: parseFloat(formData.get('latitude')) || 0,
+      longitude: parseFloat(formData.get('longitude')) || 0,
       timezone: formData.get('timezone'),
       business_status: formData.get('business_status') === 'on',
     };
@@ -141,49 +141,43 @@ export default function CityManagement() {
                 </div>
 
                 <div>
-                  <Label>Timezone *</Label>
+                  <Label>Timezone</Label>
                   <Input
                     name="timezone"
                     defaultValue={editingCity?.timezone}
                     placeholder="e.g., America/New_York"
-                    required
                   />
                 </div>
 
                 <div>
-                  <Label>Latitude *</Label>
+                  <Label>Latitude</Label>
                   <Input
                     name="latitude"
                     type="number"
                     step="any"
                     defaultValue={editingCity?.latitude}
                     placeholder="e.g., 33.7490"
-                    required
                   />
                 </div>
 
                 <div>
-                  <Label>Longitude *</Label>
+                  <Label>Longitude</Label>
                   <Input
                     name="longitude"
                     type="number"
                     step="any"
                     defaultValue={editingCity?.longitude}
                     placeholder="e.g., -84.3880"
-                    required
                   />
                 </div>
               </div>
 
               <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                 <div>
-                  <p className="font-semibold text-gray-900">Business Status</p>
-                  <p className="text-sm text-gray-600">Is this city accepting rides?</p>
+                  <Label className="text-base font-semibold">Business Status</Label>
+                  <p className="text-sm text-gray-600">Enable service in this city</p>
                 </div>
-                <Switch
-                  name="business_status"
-                  defaultChecked={editingCity?.business_status ?? true}
-                />
+                <Switch name="business_status" defaultChecked={editingCity?.business_status !== false} />
               </div>
 
               <div className="flex justify-end gap-3 pt-4">
@@ -213,7 +207,7 @@ export default function CityManagement() {
               />
             </div>
             <Select value={filterCountry} onValueChange={setFilterCountry}>
-              <SelectTrigger className="w-64">
+              <SelectTrigger className="w-48">
                 <SelectValue placeholder="Filter by country" />
               </SelectTrigger>
               <SelectContent>
@@ -229,82 +223,85 @@ export default function CityManagement() {
         </CardContent>
       </Card>
 
-      {/* Cities List */}
-      <Card>
-        <CardContent className="p-6">
-          {filteredCities.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+      {/* Cities Grid */}
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredCities.length === 0 ? (
+          <Card className="col-span-full">
+            <CardContent className="p-12 text-center">
               <MapPin className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-semibold mb-2">No cities found</p>
-              <p className="text-sm">Add your first city to start operating</p>
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredCities.map((city) => (
-                <div
-                  key={city.id}
-                  className="border border-gray-200 rounded-xl p-4 hover:border-[#15B46A] hover:shadow-md transition-all"
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-5 h-5 text-[#15B46A]" />
-                      <div>
-                        <h3 className="font-bold text-gray-900">{city.name}</h3>
-                        <p className="text-sm text-gray-600">{getCountryName(city.country_id)}</p>
-                      </div>
+              <p className="text-lg font-semibold text-gray-900 mb-2">No cities found</p>
+              <p className="text-gray-600">Add your first city to get started</p>
+            </CardContent>
+          </Card>
+        ) : (
+          filteredCities.map(city => (
+            <Card key={city.id} className="hover:shadow-lg transition-shadow">
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+                      <MapPin className="w-6 h-6 text-white" />
                     </div>
-                    <Badge className={city.business_status ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>
-                      {city.business_status ? "Active" : "Inactive"}
-                    </Badge>
-                  </div>
-
-                  <div className="space-y-2 text-sm text-gray-600 mb-4">
-                    {city.city_code && (
-                      <p className="flex items-center gap-2">
-                        <span className="font-semibold">Code:</span> {city.city_code}
+                    <div>
+                      <h3 className="font-bold text-lg text-gray-900">{city.name}</h3>
+                      <p className="text-sm text-gray-600 flex items-center gap-1">
+                        <Globe className="w-3 h-3" />
+                        {getCountryName(city.country_id)}
                       </p>
-                    )}
-                    <p className="flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
-                      {city.timezone || "No timezone"}
+                    </div>
+                  </div>
+                  <Badge className={city.business_status ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>
+                    {city.business_status ? "Active" : "Inactive"}
+                  </Badge>
+                </div>
+
+                {city.city_code && (
+                  <div className="mb-3">
+                    <p className="text-sm text-gray-600">
+                      <span className="font-semibold">Code:</span> {city.city_code}
                     </p>
+                  </div>
+                )}
+
+                {(city.latitude || city.longitude) && (
+                  <div className="mb-3">
                     <p className="text-xs text-gray-500">
                       📍 {city.latitude?.toFixed(4)}, {city.longitude?.toFixed(4)}
                     </p>
                   </div>
+                )}
 
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() => {
-                        setEditingCity(city);
-                        setIsDialogOpen(true);
-                      }}
-                    >
-                      <Edit className="w-4 h-4 mr-1" />
-                      Edit
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="text-red-600 border-red-200 hover:bg-red-50"
-                      onClick={() => {
-                        if (confirm(`Delete ${city.name}?`)) {
-                          deleteMutation.mutate(city.id);
-                        }
-                      }}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
+                <div className="flex gap-2 pt-3 border-t border-gray-100">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => {
+                      setEditingCity(city);
+                      setIsDialogOpen(true);
+                    }}
+                  >
+                    <Edit className="w-3 h-3 mr-1" />
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-red-600 border-red-200 hover:bg-red-50"
+                    onClick={() => {
+                      if (confirm('Are you sure you want to delete this city?')) {
+                        deleteMutation.mutate(city.id);
+                      }
+                    }}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
     </div>
   );
 }

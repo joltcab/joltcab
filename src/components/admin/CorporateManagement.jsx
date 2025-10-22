@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Briefcase, Search, CheckCircle, XCircle, Clock, Trash2, Users } from "lucide-react";
+import { Briefcase, Search, CheckCircle, XCircle, Clock, Users } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function CorporateManagement() {
@@ -13,7 +13,7 @@ export default function CorporateManagement() {
   const [statusFilter, setStatusFilter] = useState("all");
   const queryClient = useQueryClient();
 
-  const { data: corporates = [] } = useQuery({
+  const { data: corporateProfiles = [] } = useQuery({
     queryKey: ['corporateProfiles'],
     queryFn: () => base44.entities.CorporateProfile.list('-created_date'),
   });
@@ -30,24 +30,14 @@ export default function CorporateManagement() {
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.CorporateProfile.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['corporateProfiles'] });
-    },
-  });
-
-  const filteredCorporates = corporates.filter(corporate => {
-    const matchesSearch = corporate.company_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         corporate.contact_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         corporate.user_email?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || corporate.status === statusFilter;
+  const filteredCorporates = corporateProfiles.filter(corp => {
+    const matchesSearch = corp.company_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         corp.user_email?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === "all" || corp.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
-  const getUserInfo = (email) => {
-    return users.find(u => u.email === email);
-  };
+  const getUserInfo = (email) => users.find(u => u.email === email);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -63,26 +53,25 @@ export default function CorporateManagement() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold text-gray-900">Corporate Accounts</h2>
-          <p className="text-gray-600 mt-1">Manage corporate clients and their teams</p>
+          <p className="text-gray-600 mt-1">Manage business accounts and corporate clients</p>
         </div>
         <div className="flex items-center gap-3">
           <Badge className="bg-yellow-100 text-yellow-800">
-            {corporates.filter(c => c.status === 'pending').length} Pending
+            {corporateProfiles.filter(c => c.status === 'pending').length} Pending
           </Badge>
           <Badge className="bg-green-100 text-green-800">
-            {corporates.filter(c => c.status === 'active').length} Active
+            {corporateProfiles.filter(c => c.status === 'active').length} Active
           </Badge>
         </div>
       </div>
 
-      {/* Filters */}
       <Card>
         <CardContent className="p-4">
           <div className="flex gap-4">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
               <Input
-                placeholder="Search companies..."
+                placeholder="Search corporate accounts..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -103,139 +92,111 @@ export default function CorporateManagement() {
         </CardContent>
       </Card>
 
-      {/* Corporates List */}
-      <Card>
-        <CardContent className="p-6">
-          {filteredCorporates.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+      <div className="grid gap-4">
+        {filteredCorporates.length === 0 ? (
+          <Card>
+            <CardContent className="p-12 text-center">
               <Briefcase className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-semibold mb-2">No corporate accounts found</p>
-              <p className="text-sm">Corporate clients will appear here after registration</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {filteredCorporates.map((corporate) => {
-                const user = getUserInfo(corporate.user_email);
-                return (
-                  <div
-                    key={corporate.id}
-                    className="border border-gray-200 rounded-xl p-5 hover:border-[#15B46A] hover:shadow-md transition-all"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-4 flex-1">
-                        <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-800 rounded-full flex items-center justify-center text-white text-2xl font-bold">
-                          <Briefcase className="w-8 h-8" />
-                        </div>
-                        
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-xl font-bold text-gray-900">{corporate.company_name}</h3>
-                            <Badge className={getStatusColor(corporate.status)}>
-                              {corporate.status}
-                            </Badge>
-                          </div>
-                          
-                          <div className="grid md:grid-cols-2 gap-3 text-sm text-gray-600">
-                            <div>
-                              <p className="font-semibold text-gray-700">Contact Person</p>
-                              <p>👤 {corporate.contact_name}</p>
-                              <p>📧 {corporate.user_email}</p>
-                              {corporate.company_phone && <p>📞 {corporate.company_phone}</p>}
-                            </div>
-                            
-                            <div>
-                              <p className="font-semibold text-gray-700">Company Details</p>
-                              {corporate.tax_id && <p>🏢 Tax ID: {corporate.tax_id}</p>}
-                              {corporate.employee_count && (
-                                <p className="flex items-center gap-1">
-                                  <Users className="w-4 h-4" />
-                                  {corporate.employee_count} employees
-                                </p>
-                              )}
-                            </div>
-                          </div>
-
-                          {corporate.billing_address && (
-                            <div className="mt-3 text-sm text-gray-600">
-                              <p className="font-semibold text-gray-700">Billing Address:</p>
-                              <p>📍 {corporate.billing_address}</p>
-                            </div>
-                          )}
-                        </div>
+              <p className="text-lg font-semibold text-gray-900 mb-2">No corporate accounts found</p>
+              <p className="text-gray-600">Corporate registrations will appear here</p>
+            </CardContent>
+          </Card>
+        ) : (
+          filteredCorporates.map(corp => {
+            const user = getUserInfo(corp.user_email);
+            return (
+              <Card key={corp.id} className="hover:shadow-lg transition-shadow">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-start gap-4 flex-1">
+                      <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <Briefcase className="w-8 h-8 text-white" />
                       </div>
+                      
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-2">
+                          <h3 className="text-xl font-bold text-gray-900">{corp.company_name}</h3>
+                          <Badge className={getStatusColor(corp.status)}>
+                            {corp.status}
+                          </Badge>
+                        </div>
+                        
+                        <div className="grid md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-gray-600">
+                          <div>
+                            <p><strong>Contact:</strong> {corp.contact_name}</p>
+                            <p><strong>Email:</strong> {corp.user_email}</p>
+                            {corp.company_phone && <p><strong>Phone:</strong> {corp.company_phone}</p>}
+                          </div>
+                          <div>
+                            {corp.tax_id && <p><strong>Tax ID:</strong> {corp.tax_id}</p>}
+                            {corp.employee_count && (
+                              <p className="flex items-center gap-1">
+                                <Users className="w-4 h-4" />
+                                <strong>{corp.employee_count}</strong> employees
+                              </p>
+                            )}
+                          </div>
+                        </div>
 
-                      <div className="flex flex-col gap-2 ml-4">
-                        {corporate.status === 'pending' && (
-                          <>
-                            <Button
-                              size="sm"
-                              className="bg-green-600 hover:bg-green-700 text-white"
-                              onClick={() => updateStatusMutation.mutate({ id: corporate.id, status: 'active' })}
-                            >
-                              <CheckCircle className="w-4 h-4 mr-1" />
-                              Approve
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="text-red-600 border-red-200 hover:bg-red-50"
-                              onClick={() => updateStatusMutation.mutate({ id: corporate.id, status: 'suspended' })}
-                            >
-                              <XCircle className="w-4 h-4 mr-1" />
-                              Reject
-                            </Button>
-                          </>
+                        {corp.billing_address && (
+                          <div className="mt-3 text-sm text-gray-600">
+                            <strong>Address:</strong> {corp.billing_address}
+                          </div>
                         )}
-                        
-                        {corporate.status === 'active' && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-orange-600 border-orange-200 hover:bg-orange-50"
-                            onClick={() => updateStatusMutation.mutate({ id: corporate.id, status: 'suspended' })}
-                          >
-                            <Clock className="w-4 h-4 mr-1" />
-                            Suspend
-                          </Button>
-                        )}
-                        
-                        {corporate.status === 'suspended' && (
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2 ml-4">
+                      {corp.status === 'pending' && (
+                        <>
                           <Button
                             size="sm"
                             className="bg-green-600 hover:bg-green-700 text-white"
-                            onClick={() => updateStatusMutation.mutate({ id: corporate.id, status: 'active' })}
+                            onClick={() => updateStatusMutation.mutate({ id: corp.id, status: 'active' })}
                           >
                             <CheckCircle className="w-4 h-4 mr-1" />
-                            Activate
+                            Approve
                           </Button>
-                        )}
-
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-red-600 border-red-200 hover:bg-red-50"
+                            onClick={() => updateStatusMutation.mutate({ id: corp.id, status: 'suspended' })}
+                          >
+                            <XCircle className="w-4 h-4 mr-1" />
+                            Reject
+                          </Button>
+                        </>
+                      )}
+                      {corp.status === 'active' && (
                         <Button
                           size="sm"
                           variant="outline"
                           className="text-red-600 border-red-200 hover:bg-red-50"
-                          onClick={() => {
-                            if (confirm(`Delete corporate account ${corporate.company_name}?`)) {
-                              deleteMutation.mutate(corporate.id);
-                            }
-                          }}
+                          onClick={() => updateStatusMutation.mutate({ id: corp.id, status: 'suspended' })}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <XCircle className="w-4 h-4 mr-1" />
+                          Suspend
                         </Button>
-                      </div>
-                    </div>
-
-                    {/* Registration Date */}
-                    <div className="mt-4 pt-4 border-t text-xs text-gray-500">
-                      Registered: {new Date(corporate.created_date).toLocaleDateString()}
+                      )}
+                      {corp.status === 'suspended' && (
+                        <Button
+                          size="sm"
+                          className="bg-[#15B46A] hover:bg-[#0F9456] text-white"
+                          onClick={() => updateStatusMutation.mutate({ id: corp.id, status: 'active' })}
+                        >
+                          <CheckCircle className="w-4 h-4 mr-1" />
+                          Reactivate
+                        </Button>
+                      )}
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                </CardContent>
+              </Card>
+            );
+          })
+        )}
+      </div>
     </div>
   );
 }
