@@ -11,6 +11,7 @@ import {
   CheckCircle,
   XCircle,
   AlertCircle,
+  Calendar,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -49,11 +50,11 @@ export default function AdminDashboard() {
         todayRevenue: transactions
           .filter(t => t.status === 'completed' && 
             new Date(t.created_date).toDateString() === today)
-          .reduce((sum, t) => sum + t.amount, 0),
+          .reduce((sum, t) => sum + (t.amount || 0), 0),
           
         totalRevenue: transactions
           .filter(t => t.status === 'completed')
-          .reduce((sum, t) => sum + t.amount, 0),
+          .reduce((sum, t) => sum + (t.amount || 0), 0),
       };
     },
     refetchInterval: 30000,
