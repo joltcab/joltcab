@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,12 +5,67 @@ import { Label } from "@/components/ui/label";
 import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
-import { Loader2 } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"; // New import for error display
-import { createPageUrl } from "@/utils/url"; // Assuming utility function for URL creation
-import SocialLogin from "@/components/SocialLogin"; // Assuming SocialLogin component exists
+import { Loader2, AlertTriangle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { createPageUrl } from "@/utils";
 
-// Removed onSuccess prop as per the outline's updated signature
+const SocialLogin = ({ onSuccess, onError, buttonText }) => {
+  const [loadingProvider, setLoadingProvider] = useState(null);
+
+  const simulateLogin = (provider) => {
+    setLoadingProvider(provider);
+    setTimeout(() => {
+      if (Math.random() > 0.3) {
+        onSuccess({
+          email: `${provider.toLowerCase()}@example.com`,
+          full_name: `${provider} User`,
+        });
+      } else {
+        onError(`Failed to sign up with ${provider}. Please try again.`);
+      }
+      setLoadingProvider(null);
+    }, 1500);
+  };
+
+  return (
+    <div className="flex flex-col space-y-3">
+      <Button
+        variant="outline"
+        className="w-full"
+        onClick={() => simulateLogin("Google")}
+        disabled={!!loadingProvider}
+      >
+        {loadingProvider === "Google" ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : null}
+        {buttonText} Google
+      </Button>
+      <Button
+        variant="outline"
+        className="w-full"
+        onClick={() => simulateLogin("Apple")}
+        disabled={!!loadingProvider}
+      >
+        {loadingProvider === "Apple" ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : null}
+        {buttonText} Apple
+      </Button>
+      <Button
+        variant="outline"
+        className="w-full"
+        onClick={() => simulateLogin("Facebook")}
+        disabled={!!loadingProvider}
+      >
+        {loadingProvider === "Facebook" ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : null}
+        {buttonText} Facebook
+      </Button>
+    </div>
+  );
+};
+
 export default function DispatcherSignUpForm() {
   const { toast } = useToast();
   const [formData, setFormData] = useState({
@@ -20,25 +74,20 @@ export default function DispatcherSignUpForm() {
     phone: "",
     cities: "",
   });
-  // New state for handling errors from both form submission and social login
   const [error, setError] = useState(null);
 
-  // New handler for successful social login
   const handleSocialSuccess = async (userData) => {
     try {
-      setError(null); // Clear any previous errors
+      setError(null);
       await base44.entities.DispatcherProfile.create({
         user_email: userData.email,
-        dispatcher_name: userData.full_name || "", // Use full_name from social data, or empty string
-        // Note: phone and cities are not typically provided by social login.
-        // The backend might need to handle these as optional or prompt the user for them later.
+        dispatcher_name: userData.full_name || "",
         status: "pending",
       });
       toast({
         title: "Registration successful! 🎉",
         description: "Your social account is linked. Please complete your profile details.",
       });
-      // Navigate to a verification or profile completion page
       window.location.href = createPageUrl("CompleteVerification");
     } catch (err) {
       console.error("Social login profile creation failed:", err);
@@ -48,11 +97,10 @@ export default function DispatcherSignUpForm() {
 
   const registerMutation = useMutation({
     mutationFn: async (data) => {
-      setError(null); // Clear any previous errors before new attempt
+      setError(null);
       await base44.entities.DispatcherProfile.create({
         user_email: data.email,
         dispatcher_name: data.dispatcher_name,
-        // Split cities by comma, trim whitespace, and filter out any empty strings
         coverage_cities: data.cities.split(',').map(c => c.trim()).filter(Boolean),
         status: "pending",
       });
@@ -62,7 +110,6 @@ export default function DispatcherSignUpForm() {
         title: "Registration successful! 🎉",
         description: "Please check your email to complete verification.",
       });
-      // After successful registration, navigate to a verification page
       window.location.href = createPageUrl("CompleteVerification");
     },
     onError: (err) => {
@@ -78,7 +125,7 @@ export default function DispatcherSignUpForm() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError(null); // Clear previous errors before submission
+    setError(null);
     registerMutation.mutate(formData);
   };
 
@@ -88,13 +135,11 @@ export default function DispatcherSignUpForm() {
 
   return (
     <div className="space-y-6">
-      {/* New: Title and description section */}
       <div className="text-center mb-6">
         <h2 className="text-3xl font-bold text-gray-900 mb-2">Become a Dispatcher</h2>
         <p className="text-gray-600">Coordinate rides and earn income</p>
       </div>
 
-      {/* New: Social Login component */}
       <SocialLogin
         onSuccess={handleSocialSuccess}
         onError={(socialError) => {
@@ -104,7 +149,6 @@ export default function DispatcherSignUpForm() {
         buttonText="Sign up with"
       />
 
-      {/* New: Separator between social login and form */}
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t" />
@@ -116,15 +160,14 @@ export default function DispatcherSignUpForm() {
         </div>
       </div>
 
-      {/* New: Error Alert display */}
       {error && (
         <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
-      {/* Existing form for manual registration */}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label>Dispatcher Name / Company *</Label>
