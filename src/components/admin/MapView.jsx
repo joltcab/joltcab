@@ -4,6 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Car, User, Navigation } from "lucide-react";
+import GoogleMapLoader from "../maps/GoogleMapLoader";
+import InteractiveMap from "../maps/InteractiveMap";
 
 export default function MapView() {
   const { data: drivers = [] } = useQuery({
@@ -19,6 +21,23 @@ export default function MapView() {
     }),
     refetchInterval: 5000,
   });
+
+  // Convert drivers to map markers
+  const driverMarkers = drivers.map(driver => ({
+    lat: driver.current_lat || 33.7490,
+    lng: driver.current_lng || -84.3880,
+    title: driver.user_email,
+    icon: {
+      url: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png'
+    },
+    info: `
+      <div style="padding: 8px;">
+        <strong>${driver.user_email}</strong><br/>
+        ${driver.vehicle_make} ${driver.vehicle_model}<br/>
+        <span style="color: green;">● Online</span>
+      </div>
+    `
+  }));
 
   return (
     <div className="space-y-6">
@@ -66,44 +85,23 @@ export default function MapView() {
         </Card>
       </div>
 
-      {/* Map Placeholder */}
+      {/* Real-Time Google Map */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MapPin className="w-5 h-5" />
-            Real-Time Map View
+            Real-Time Map View - {drivers.length} Online Drivers
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="w-full h-[600px] bg-gradient-to-br from-gray-100 to-gray-50 rounded-xl flex items-center justify-center relative overflow-hidden">
-            {/* Map placeholder with animated markers */}
-            <div className="text-center">
-              <MapPin className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500 text-lg font-semibold mb-2">Interactive Map</p>
-              <p className="text-gray-400 text-sm">
-                Real-time tracking of {drivers.length} online drivers and {activeTrips.length} active trips
-              </p>
-              <p className="text-xs text-gray-400 mt-4">
-                Integration with Google Maps/Mapbox coming soon
-              </p>
-            </div>
-
-            {/* Simulated markers */}
-            {[...Array(5)].map((_, i) => (
-              <div
-                key={i}
-                className="absolute animate-pulse"
-                style={{
-                  top: `${20 + i * 15}%`,
-                  left: `${15 + i * 20}%`,
-                }}
-              >
-                <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center shadow-lg">
-                  <Car className="w-4 h-4 text-white" />
-                </div>
-              </div>
-            ))}
-          </div>
+          <GoogleMapLoader>
+            <InteractiveMap
+              center={{ lat: 33.7490, lng: -84.3880 }}
+              markers={driverMarkers}
+              height="600px"
+              showUserLocation={false}
+            />
+          </GoogleMapLoader>
         </CardContent>
       </Card>
 
@@ -136,6 +134,13 @@ export default function MapView() {
                 </div>
               </div>
             ))}
+            
+            {drivers.length === 0 && (
+              <div className="text-center py-12 text-gray-500">
+                <Car className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+                <p>No drivers online</p>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
