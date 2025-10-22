@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import {
@@ -9,18 +8,12 @@ import {
   Radio,
   Briefcase,
   Hotel,
-  Handshake, // Although Partners is removed from menu, Handshake might be used elsewhere. Keeping for now.
   Settings,
-  FileText, // Although Terms & Privacy is removed from menu, FileText might be used elsewhere. Keeping for now.
-  DollarSign, // Although Payments is removed from menu, DollarSign might be used elsewhere. Keeping for now.
   Bell,
   Globe,
   MapPin,
   List,
-  Mail, // Although Mail Templates is removed from menu, Mail might be used elsewhere. Keeping for now.
-  MessageSquare, // Although SMS Templates is removed from menu, MessageSquare might be used elsewhere. Keeping for now.
   Shield,
-  FileCheck, // Although Documents is removed from menu, FileCheck might be used elsewhere. Keeping for now.
   Tag,
   Menu,
   X,
@@ -30,8 +23,6 @@ import {
   LogOut,
   User,
   Search,
-  TrendingUp, // Although Reports is removed from menu, TrendingUp might be used elsewhere. Keeping for now.
-  BarChart3, // Although Analytics is removed from menu, BarChart3 might be used elsewhere. Keeping for now.
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -47,14 +38,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 
-// Import ONLY existing components that are NOT lazy-loaded in this file
+// Import components that are NOT lazy-loaded
 import AdminDashboard from "../components/admin/AdminDashboard";
 import MapView from "../components/admin/MapView";
 import ServiceProviders from "../components/admin/ServiceProviders";
 import UserManagement from "../components/admin/UserManagement";
 import TripManagement from "../components/admin/TripManagement";
 import BasicSettings from "../components/admin/BasicSettings";
-// DispatchersManagement, CorporateManagement, HotelsManagement are now lazy-loaded
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -76,14 +66,12 @@ export default function AdminPanel() {
       setUser(userData);
     } catch (error) {
       console.error("Error loading user", error);
-      // Optionally redirect to login if user loading fails or unauthorized
-      // window.location.href = '/login';
     }
   };
 
   const handleLogout = () => {
     base44.auth.logout();
-    window.location.href = '/login'; // Redirect to login page after logout
+    window.location.href = '/login';
   };
 
   // Lazy load components
@@ -202,7 +190,7 @@ export default function AdminPanel() {
 
   return (
     <div className={`flex h-screen ${darkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
-      {/* Sidebar - VERDE */}
+      {/* Sidebar */}
       <AnimatePresence>
         {isSidebarOpen && (
           <motion.aside
