@@ -1,0 +1,64 @@
+{
+  "name": "SystemConfiguration",
+  "type": "object",
+  "properties": {
+    "config_key": {
+      "type": "string",
+      "description": "Unique configuration key (e.g., 'twilio_sid', 'stripe_secret')"
+    },
+    "config_value": {
+      "type": "string",
+      "description": "Configuration value"
+    },
+    "config_category": {
+      "type": "string",
+      "enum": [
+        "sms",
+        "payment",
+        "email",
+        "gcm",
+        "google_maps",
+        "firebase",
+        "app_info",
+        "general"
+      ],
+      "description": "Configuration category"
+    },
+    "is_encrypted": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is this value encrypted (for API keys)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description of what this config does"
+    }
+  },
+  "required": [
+    "config_key",
+    "config_value",
+    "config_category"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
