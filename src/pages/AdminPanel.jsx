@@ -54,9 +54,7 @@ import ServiceProviders from "../components/admin/ServiceProviders";
 import UserManagement from "../components/admin/UserManagement";
 import TripManagement from "../components/admin/TripManagement";
 import BasicSettings from "../components/admin/BasicSettings";
-import ServiceTypes from "../components/admin/ServiceTypes"; // New import
-import CountryManagement from "../components/admin/CountryManagement"; // New import
-import CityManagement from "../components/admin/CityManagement"; // New import
+// The following imports will be replaced by React.lazy calls inside the component
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -84,6 +82,12 @@ export default function AdminPanel() {
   const handleLogout = () => {
     base44.auth.logout();
   };
+
+  // Lazy load components
+  const ServiceTypes = React.lazy(() => import("../components/admin/ServiceTypes"));
+  const CountryManagement = React.lazy(() => import("../components/admin/CountryManagement"));
+  const CityManagement = React.lazy(() => import("../components/admin/CityManagement"));
+  const TypeCityAssociation = React.lazy(() => import("../components/admin/TypeCityAssociation"));
 
   const menuSections = [
     {
@@ -151,25 +155,13 @@ export default function AdminPanel() {
       case "basic-settings":
         return <BasicSettings />;
       case "service-types":
-        return <ServiceTypes />;
+        return <React.Suspense fallback={<div>Loading...</div>}><ServiceTypes /></React.Suspense>;
       case "countries":
-        return <CountryManagement />;
+        return <React.Suspense fallback={<div>Loading...</div>}><CountryManagement /></React.Suspense>;
       case "cities":
-        return <CityManagement />;
+        return <React.Suspense fallback={<div>Loading...</div>}><CityManagement /></React.Suspense>;
       case "type-city":
-        return (
-          <Card className="border-0 shadow-lg">
-            <CardContent className="p-16 text-center">
-              <div className="w-24 h-24 bg-gradient-to-br from-[#15B46A]/20 to-[#15B46A]/10 rounded-full mx-auto flex items-center justify-center mb-6">
-                <Settings className="w-12 h-12 text-[#15B46A]" />
-              </div>
-              <h3 className="text-3xl font-bold text-gray-900 mb-3">Coming Soon</h3>
-              <p className="text-gray-600 text-lg">
-                This feature is under development and will be available soon.
-              </p>
-            </CardContent>
-          </Card>
-        );
+        return <React.Suspense fallback={<div>Loading...</div>}><TypeCityAssociation /></React.Suspense>;
       default:
         return (
           <Card className="border-0 shadow-lg">
