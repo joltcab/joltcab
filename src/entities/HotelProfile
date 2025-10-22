@@ -1,0 +1,85 @@
+{
+  "name": "HotelProfile",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Hotel contact email (links to User entity)"
+    },
+    "hotel_name": {
+      "type": "string",
+      "description": "Hotel name"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Contact person name"
+    },
+    "hotel_phone": {
+      "type": "string",
+      "description": "Hotel phone"
+    },
+    "address": {
+      "type": "string",
+      "description": "Hotel address"
+    },
+    "star_rating": {
+      "type": "number",
+      "description": "Hotel star rating"
+    },
+    "commission_rate": {
+      "type": "number",
+      "default": 10,
+      "description": "Commission percentage per booking"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "suspended"
+      ],
+      "default": "pending",
+      "description": "Account status"
+    }
+  },
+  "required": [
+    "hotel_name",
+    "contact_name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "hotel"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
