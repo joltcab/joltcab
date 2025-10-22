@@ -54,6 +54,9 @@ import ServiceProviders from "../components/admin/ServiceProviders";
 import UserManagement from "../components/admin/UserManagement";
 import TripManagement from "../components/admin/TripManagement";
 import BasicSettings from "../components/admin/BasicSettings";
+import DispatchersManagement from "../components/admin/DispatchersManagement";
+import CorporateManagement from "../components/admin/CorporateManagement";
+import HotelsManagement from "../components/admin/HotelsManagement";
 // The following imports will be replaced by React.lazy calls inside the component
 
 export default function AdminPanel() {
@@ -155,6 +158,12 @@ export default function AdminPanel() {
         return <ServiceProviders />;
       case "users":
         return <UserManagement />;
+      case "dispatchers":
+        return <DispatchersManagement />;
+      case "corporate":
+        return <CorporateManagement />;
+      case "hotels":
+        return <HotelsManagement />;
       case "trips":
         return <TripManagement />;
       case "payments":
