@@ -1,15 +1,97 @@
-import React from "react";
-import { Facebook, Instagram, Twitter, Mail, MapPin, Phone } from "lucide-react";
 
-export default function Footer({ t }) {
+import React from "react";
+import { Facebook, Instagram, Twitter } from "lucide-react"; // Removed Mail, MapPin, Phone as they are no longer used
+
+export default function Footer({ language }) {
   const currentYear = new Date().getFullYear();
 
+  const translations = {
+    en: {
+      company: "Company",
+      about: "About Us",
+      careers: "Careers",
+      press: "Press",
+      blog: "Blog",
+      support: "Support",
+      help: "Help Center",
+      safety: "Safety",
+      contact: "Contact Us",
+      legal: "Legal",
+      terms: "Terms of Service",
+      privacy: "Privacy Policy",
+      cookies: "Cookie Policy",
+      followUs: "Follow Us",
+      rights: "All rights reserved",
+      description: "The ride-hailing platform where you negotiate your fare.",
+      downloadApp: "Download the App"
+    },
+    es: {
+      company: "Empresa",
+      about: "Sobre Nosotros",
+      careers: "Carreras",
+      press: "Prensa",
+      blog: "Blog",
+      support: "Soporte",
+      help: "Centro de Ayuda",
+      safety: "Seguridad",
+      contact: "Contacto",
+      legal: "Legal",
+      terms: "Términos de Servicio",
+      privacy: "Política de Privacidad",
+      cookies: "Política de Cookies",
+      followUs: "Síguenos",
+      rights: "Todos los derechos reservados",
+      description: "La plataforma de transporte donde tú negocias tu tarifa.",
+      downloadApp: "Descargar la App"
+    },
+    fr: {
+      company: "Entreprise",
+      about: "À Propos",
+      careers: "Carrières",
+      press: "Presse",
+      blog: "Blog",
+      support: "Support",
+      help: "Centre d'Aide",
+      safety: "Sécurité",
+      contact: "Contact",
+      legal: "Légal",
+      terms: "Conditions d'Utilisation",
+      privacy: "Politique de Confidentialité",
+      cookies: "Politique des Cookies",
+      followUs: "Suivez-nous",
+      rights: "Tous droits réservés",
+      description: "La plateforme de covoiturage où vous négociez votre tarif.",
+      downloadApp: "Télécharger l'App"
+    },
+    pt: {
+      company: "Empresa",
+      about: "Sobre Nós",
+      careers: "Carreiras",
+      press: "Imprensa",
+      blog: "Blog",
+      support: "Suporte",
+      help: "Centro de Ajuda",
+      safety: "Segurança",
+      contact: "Contato",
+      legal: "Legal",
+      terms: "Termos de Serviço",
+      privacy: "Política de Privacidade",
+      cookies: "Política de Cookies",
+      followUs: "Siga-nos",
+      rights: "Todos os direitos reservados",
+      description: "A plataforma de transporte onde você negocia sua tarifa.",
+      downloadApp: "Baixar o App"
+    }
+  };
+
+  const t = translations[language] || translations.en;
+
   return (
-    <footer id="support" className="bg-gray-900 text-white pt-16 pb-8">
+    <footer className="bg-gray-900 text-white pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-          {/* Brand */}
-          <div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
+          {/* Logo & Description */}
+          <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-4">
               <img
                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
@@ -19,8 +101,87 @@ export default function Footer({ t }) {
               <span className="text-2xl font-bold">JoltCab</span>
             </div>
             <p className="text-gray-400 leading-relaxed mb-4">
-              {t.tagline}
+              {t.description}
             </p>
+            <p className="text-gray-400 leading-relaxed">
+              {t.downloadApp}
+            </p>
+          </div>
+
+          {/* Company Links */}
+          <div>
+            <h3 className="font-bold text-lg mb-4">{t.company}</h3>
+            <ul className="space-y-3">
+              <li>
+                <a href="#about" className="text-gray-400 hover:text-white transition-colors">
+                  {t.about}
+                </a>
+              </li>
+              <li>
+                <a href="#careers" className="text-gray-400 hover:text-white transition-colors">
+                  {t.careers}
+                </a>
+              </li>
+              <li>
+                <a href="#press" className="text-gray-400 hover:text-white transition-colors">
+                  {t.press}
+                </a>
+              </li>
+              <li>
+                <a href="/blog" className="text-gray-400 hover:text-white transition-colors">
+                  {t.blog}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Support Links */}
+          <div>
+            <h3 className="font-bold text-lg mb-4">{t.support}</h3>
+            <ul className="space-y-3">
+              <li>
+                <a href="#help-center" className="text-gray-400 hover:text-white transition-colors">
+                  {t.help}
+                </a>
+              </li>
+              <li>
+                <a href="#safety" className="text-gray-400 hover:text-white transition-colors">
+                  {t.safety}
+                </a>
+              </li>
+              <li>
+                <a href="#contact" className="text-gray-400 hover:text-white transition-colors">
+                  {t.contact}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Legal Links */}
+          <div>
+            <h3 className="font-bold text-lg mb-4">{t.legal}</h3>
+            <ul className="space-y-3">
+              <li>
+                <a href="#terms" className="text-gray-400 hover:text-white transition-colors">
+                  {t.terms}
+                </a>
+              </li>
+              <li>
+                <a href="#privacy" className="text-gray-400 hover:text-white transition-colors">
+                  {t.privacy}
+                </a>
+              </li>
+              <li>
+                <a href="#cookies" className="text-gray-400 hover:text-white transition-colors">
+                  {t.cookies}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Follow Us */}
+          <div>
+            <h3 className="font-bold text-lg mb-4">{t.followUs}</h3>
             <div className="flex gap-4">
               <a
                 href="#"
@@ -42,101 +203,11 @@ export default function Footer({ t }) {
               </a>
             </div>
           </div>
-
-          {/* Services */}
-          <div>
-            <h3 className="font-bold text-lg mb-4">{t.services.title}</h3>
-            <ul className="space-y-3">
-              <li>
-                <a href="#passengers" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  {t.services.passengers}
-                </a>
-              </li>
-              <li>
-                <a href="#drivers" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  {t.services.drivers}
-                </a>
-              </li>
-              <li>
-                <a href="#corporate" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  {t.services.corporate}
-                </a>
-              </li>
-              <li>
-                <a href="#hotels" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  {t.services.hotels}
-                </a>
-              </li>
-              <li>
-                <a href="#dispatcher" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  {t.services.dispatcher}
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h3 className="font-bold text-lg mb-4">{t.legal.title}</h3>
-            <ul className="space-y-3">
-              <li>
-                <a href="#" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  {t.legal.terms}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  {t.legal.privacy}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  {t.legal.notice}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-gray-400 hover:text-[#15B46A] transition-colors">
-                  {t.legal.faq}
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h3 className="font-bold text-lg mb-4">{t.contact.title}</h3>
-            <ul className="space-y-4">
-              <li>
-                <a
-                  href={`mailto:${t.contact.email}`}
-                  className="flex items-center gap-3 text-gray-400 hover:text-[#15B46A] transition-colors"
-                >
-                  <Mail className="w-5 h-5 flex-shrink-0" />
-                  <span>{t.contact.email}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`tel:${t.contact.phone.replace(/\s/g, '')}`}
-                  className="flex items-center gap-3 text-gray-400 hover:text-[#15B46A] transition-colors"
-                >
-                  <Phone className="w-5 h-5 flex-shrink-0" />
-                  <span>{t.contact.phone}</span>
-                </a>
-              </li>
-              <li>
-                <div className="flex items-start gap-3 text-gray-400">
-                  <MapPin className="w-5 h-5 flex-shrink-0 mt-1" />
-                  <span>{t.contact.location}</span>
-                </div>
-              </li>
-            </ul>
-          </div>
         </div>
 
         {/* Bottom */}
         <div className="pt-8 border-t border-gray-800 text-center text-gray-400">
-          <p>© {currentYear} {t.copyright}</p>
+          <p>© {currentYear} {t.rights}</p>
         </div>
       </div>
     </footer>
