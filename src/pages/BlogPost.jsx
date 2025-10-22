@@ -2,41 +2,22 @@ import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
-import { 
-  Calendar, User, Clock, Share2, Facebook, Twitter, 
-  Linkedin, ArrowLeft, MessageCircle, Send, Loader2, Eye
-} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar, User, Clock, ArrowLeft, Share2, Loader2, Heart, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { createPageUrl } from "@/utils";
 import moment from "moment";
 
 export default function BlogPost() {
+  const [post, setPost] = useState(null);
   const [slug, setSlug] = useState(null);
-  const [comment, setComment] = useState({ user_name: '', user_email: '', content: '' });
-  const [submittingComment, setSubmittingComment] = useState(false);
+  const [relatedPosts, setRelatedPosts] = useState([]);
   const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    setSlug(urlParams.get('slug'));
-  }, []);
-
   const { data: posts = [], isLoading } = useQuery({
-    queryKey: ['blogPosts', slug],
-    queryFn: () => base44.entities.BlogPost.filter({ status: 'published' }),
-    enabled: !!slug,
-  });
-
-  const post = posts.find(p => p.slug === slug);
-
-  const { data: comments = [] } = useQuery({
-    queryKey: ['comments', post?.id],
-    queryFn: () => base44.entities.Comment.filter({ post_id: post.id }, '-created_date'),
-    enabled: !!post?.id,
+    queryKey: ['blogPosts'],
+    queryFn: () => base44.entities.BlogPost.list('-created_date'),
   });
 
   const { data: categories = [] } = useQuery({
@@ -49,59 +30,48 @@ export default function BlogPost() {
     queryFn: () => base44.entities.Tag.list(),
   });
 
-  const { data: relatedPosts = [] } = useQuery({
-    queryKey: ['relatedPosts', post?.category_id],
-    queryFn: () => base44.entities.BlogPost.filter({ 
-      status: 'published', 
-      category_id: post.category_id 
-    }),
-    enabled: !!post?.category_id,
-  });
-
-  const createCommentMutation = useMutation({
-    mutationFn: (data) => base44.entities.Comment.create(data),
+  const updateViewsMutation = useMutation({
+    mutationFn: ({ id, views }) => base44.entities.BlogPost.update(id, { views: views + 1 }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['comments', post.id] });
-      setComment({ user_name: '', user_email: '', content: '' });
-      setSubmittingComment(false);
+      queryClient.invalidateQueries({ queryKey: ['blogPosts'] });
     },
   });
 
-  const updateViewsMutation = useMutation({
-    mutationFn: () => base44.entities.BlogPost.update(post.id, { 
-      views: (post.views || 0) + 1 
-    }),
-  });
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const postSlug = urlParams.get('slug');
+    setSlug(postSlug);
+  }, []);
 
   useEffect(() => {
-    if (post?.id) {
-      updateViewsMutation.mutate();
+    if (slug && posts.length > 0) {
+      const foundPost = posts.find(p => p.slug === slug || p.id === slug);
+      if (foundPost) {
+        setPost(foundPost);
+        // Increment views
+        updateViewsMutation.mutate({ id: foundPost.id, views: foundPost.views || 0 });
+        
+        // Find related posts
+        const related = posts
+          .filter(p => 
+            p.id !== foundPost.id && 
+            p.status === 'published' &&
+            (p.category_id === foundPost.category_id || 
+             (p.tags && foundPost.tags && p.tags.some(tag => foundPost.tags.includes(tag))))
+          )
+          .slice(0, 3);
+        setRelatedPosts(related);
+      }
     }
-  }, [post?.id]);
+  }, [slug, posts]);
 
-  const handleCommentSubmit = async (e) => {
-    e.preventDefault();
-    if (!comment.user_name || !comment.user_email || !comment.content) {
-      alert('Please fill all fields');
-      return;
-    }
-
-    setSubmittingComment(true);
-    createCommentMutation.mutate({
-      post_id: post.id,
-      user_name: comment.user_name,
-      user_email: comment.user_email,
-      content: comment.content,
-      status: 'approved', // Auto-approve for now
-    });
-  };
-
-  const getCategoryInfo = (categoryId) => {
+  const getCategoryData = (categoryId) => {
     return categories.find(c => c.id === categoryId);
   };
 
-  const getTagInfo = (tagId) => {
-    return tags.find(t => t.id === tagId);
+  const getTagsData = (tagIds) => {
+    if (!tagIds || !Array.isArray(tagIds)) return [];
+    return tagIds.map(tagId => tags.find(t => t.id === tagId)).filter(Boolean);
   };
 
   const calculateReadTime = (content) => {
@@ -110,20 +80,25 @@ export default function BlogPost() {
     return Math.ceil(words / wordsPerMinute);
   };
 
-  const sharePost = (platform) => {
-    const url = window.location.href;
-    const text = post.title;
-    
-    const shareUrls = {
-      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-      twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
-    };
-
-    window.open(shareUrls[platform], '_blank', 'width=600,height=400');
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: post.title,
+          text: post.excerpt,
+          url: window.location.href,
+        });
+      } catch (error) {
+        console.log('Error sharing:', error);
+      }
+    } else {
+      // Fallback: copy to clipboard
+      navigator.clipboard.writeText(window.location.href);
+      alert('Enlace copiado al portapapeles');
+    }
   };
 
-  if (isLoading || !post) {
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
@@ -131,248 +106,193 @@ export default function BlogPost() {
     );
   }
 
-  const category = getCategoryInfo(post.category_id);
-  const postTags = post.tags?.map(tagId => getTagInfo(tagId)).filter(Boolean) || [];
-  const related = relatedPosts.filter(p => p.id !== post.id).slice(0, 3);
+  if (!post) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-white">
+        <Card className="max-w-md">
+          <CardContent className="p-12 text-center">
+            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <MessageCircle className="w-10 h-10 text-gray-400" />
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-3">Artículo no encontrado</h2>
+            <p className="text-gray-600 mb-6">
+              El artículo que buscas no existe o ha sido eliminado.
+            </p>
+            <Button
+              onClick={() => window.location.href = createPageUrl('Blog')}
+              className="bg-[#15B46A] hover:bg-[#0F9456]"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Volver al Blog
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const category = getCategoryData(post.category_id);
+  const postTags = getTagsData(post.tags);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-green-50">
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <Button
-              variant="ghost"
-              className="text-white hover:bg-white/20 mb-6"
-              onClick={() => window.location.href = createPageUrl('Blog')}
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Blog
-            </Button>
-
-            {category && (
-              <Badge className="bg-white text-[#15B46A] mb-4">
-                {category.icon} {category.name}
-              </Badge>
-            )}
-
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">
-              {post.title}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-6 text-white/90">
-              <div className="flex items-center gap-2">
-                <User className="w-5 h-5" />
-                {post.author_email}
-              </div>
-              <div className="flex items-center gap-2">
-                <Calendar className="w-5 h-5" />
-                {moment(post.created_date).format('MMMM DD, YYYY')}
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="w-5 h-5" />
-                {calculateReadTime(post.content)} min read
-              </div>
-              <div className="flex items-center gap-2">
-                <Eye className="w-5 h-5" />
-                {post.views || 0} views
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Featured Image */}
-        {post.featured_image && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
-            className="mb-12"
-          >
+      {/* Hero Image */}
+      <div className="relative h-96 bg-gradient-to-r from-[#15B46A] to-[#0F9456]">
+        {post.featured_image ? (
+          <>
             <img
               src={post.featured_image}
               alt={post.title}
-              className="w-full h-[400px] object-cover rounded-2xl shadow-2xl"
+              className="w-full h-full object-cover opacity-30"
             />
-          </motion.div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+          </>
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-white/20 text-9xl">
+            📝
+          </div>
         )}
-
-        <div className="grid lg:grid-cols-4 gap-8">
-          {/* Main Content */}
-          <article className="lg:col-span-3">
-            <Card className="border-0 shadow-lg mb-8">
-              <CardContent className="p-8">
-                {/* Content */}
-                <div 
-                  className="prose prose-lg max-w-none"
-                  dangerouslySetInnerHTML={{ __html: post.content }}
-                />
-
-                {/* Tags */}
-                {postTags.length > 0 && (
-                  <div className="mt-8 pt-8 border-t">
-                    <h3 className="font-semibold text-gray-900 mb-4">Tags:</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {postTags.map(tag => (
-                        <Badge
-                          key={tag.id}
-                          style={{ backgroundColor: tag.color, color: '#fff' }}
-                        >
-                          {tag.name}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Comments Section */}
-            {post.allow_comments && (
-              <Card className="border-0 shadow-lg">
-                <CardContent className="p-8">
-                  <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                    <MessageCircle className="w-6 h-6 text-[#15B46A]" />
-                    Comments ({comments.length})
-                  </h3>
-
-                  {/* Comment Form */}
-                  <form onSubmit={handleCommentSubmit} className="mb-8 space-y-4">
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <Input
-                        placeholder="Your Name *"
-                        value={comment.user_name}
-                        onChange={(e) => setComment(prev => ({ ...prev, user_name: e.target.value }))}
-                        required
-                      />
-                      <Input
-                        type="email"
-                        placeholder="Your Email *"
-                        value={comment.user_email}
-                        onChange={(e) => setComment(prev => ({ ...prev, user_email: e.target.value }))}
-                        required
-                      />
-                    </div>
-                    <Textarea
-                      placeholder="Write your comment..."
-                      value={comment.content}
-                      onChange={(e) => setComment(prev => ({ ...prev, content: e.target.value }))}
-                      rows={4}
-                      required
-                    />
-                    <Button
-                      type="submit"
-                      disabled={submittingComment}
-                      className="bg-[#15B46A] hover:bg-[#0F9456]"
-                    >
-                      {submittingComment ? (
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      ) : (
-                        <Send className="w-4 h-4 mr-2" />
-                      )}
-                      Post Comment
-                    </Button>
-                  </form>
-
-                  {/* Comments List */}
-                  <div className="space-y-6">
-                    {comments.filter(c => c.status === 'approved').map(comment => (
-                      <div key={comment.id} className="bg-gray-50 rounded-lg p-6">
-                        <div className="flex items-start justify-between mb-3">
-                          <div>
-                            <h4 className="font-semibold text-gray-900">{comment.user_name}</h4>
-                            <p className="text-sm text-gray-500">
-                              {moment(comment.created_date).fromNow()}
-                            </p>
-                          </div>
-                        </div>
-                        <p className="text-gray-700 leading-relaxed">{comment.content}</p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </article>
-
-          {/* Sidebar */}
-          <aside className="lg:col-span-1 space-y-6">
-            {/* Share */}
-            <Card className="border-0 shadow-lg sticky top-8">
-              <CardContent className="p-6">
-                <h3 className="font-bold text-lg mb-4 text-gray-900 flex items-center gap-2">
-                  <Share2 className="w-5 h-5 text-[#15B46A]" />
-                  Share
-                </h3>
-                <div className="space-y-3">
-                  <Button
-                    onClick={() => sharePost('facebook')}
-                    className="w-full justify-start bg-[#1877F2] hover:bg-[#1877F2]/90"
-                  >
-                    <Facebook className="w-5 h-5 mr-2" />
-                    Facebook
-                  </Button>
-                  <Button
-                    onClick={() => sharePost('twitter')}
-                    className="w-full justify-start bg-[#1DA1F2] hover:bg-[#1DA1F2]/90"
-                  >
-                    <Twitter className="w-5 h-5 mr-2" />
-                    Twitter
-                  </Button>
-                  <Button
-                    onClick={() => sharePost('linkedin')}
-                    className="w-full justify-start bg-[#0A66C2] hover:bg-[#0A66C2]/90"
-                  >
-                    <Linkedin className="w-5 h-5 mr-2" />
-                    LinkedIn
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Related Posts */}
-            {related.length > 0 && (
-              <Card className="border-0 shadow-lg">
-                <CardContent className="p-6">
-                  <h3 className="font-bold text-lg mb-4 text-gray-900">Related Posts</h3>
-                  <div className="space-y-4">
-                    {related.map(relatedPost => (
-                      <div
-                        key={relatedPost.id}
-                        className="cursor-pointer group"
-                        onClick={() => window.location.href = createPageUrl(`BlogPost?slug=${relatedPost.slug}`)}
-                      >
-                        <div className="flex gap-3">
-                          {relatedPost.featured_image && (
-                            <img
-                              src={relatedPost.featured_image}
-                              alt={relatedPost.title}
-                              className="w-20 h-20 object-cover rounded-lg"
-                            />
-                          )}
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-sm text-gray-900 group-hover:text-[#15B46A] line-clamp-2 mb-1">
-                              {relatedPost.title}
-                            </h4>
-                            <p className="text-xs text-gray-500">
-                              {moment(relatedPost.created_date).format('MMM DD, YYYY')}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </aside>
+        
+        {/* Back Button */}
+        <div className="absolute top-8 left-8">
+          <Button
+            onClick={() => window.location.href = createPageUrl('Blog')}
+            variant="secondary"
+            className="bg-white/90 backdrop-blur-sm hover:bg-white"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Volver al Blog
+          </Button>
         </div>
+
+        {/* Share Button */}
+        <div className="absolute top-8 right-8">
+          <Button
+            onClick={handleShare}
+            variant="secondary"
+            className="bg-white/90 backdrop-blur-sm hover:bg-white"
+          >
+            <Share2 className="w-4 h-4 mr-2" />
+            Compartir
+          </Button>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-32 relative z-10 pb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <Card className="border-0 shadow-2xl overflow-hidden">
+            <CardContent className="p-8 md:p-12">
+              {/* Category */}
+              {category && (
+                <Badge 
+                  className="mb-4 text-white"
+                  style={{ backgroundColor: category.color }}
+                >
+                  {category.icon} {category.name}
+                </Badge>
+              )}
+
+              {/* Title */}
+              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
+                {post.title}
+              </h1>
+
+              {/* Meta Info */}
+              <div className="flex flex-wrap items-center gap-6 text-gray-600 mb-6 pb-6 border-b">
+                <div className="flex items-center gap-2">
+                  <User className="w-5 h-5" />
+                  <span>{post.author_email || 'Admin'}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-5 h-5" />
+                  <span>{moment(post.created_date).format('DD MMMM YYYY')}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-5 h-5" />
+                  <span>{calculateReadTime(post.content)} min de lectura</span>
+                </div>
+              </div>
+
+              {/* Tags */}
+              {postTags.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-8">
+                  {postTags.map(tag => (
+                    <Badge 
+                      key={tag.id}
+                      className="text-white"
+                      style={{ backgroundColor: tag.color }}
+                    >
+                      {tag.name}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+
+              {/* Content */}
+              <div 
+                className="prose prose-lg max-w-none mb-8"
+                dangerouslySetInnerHTML={{ __html: post.content }}
+              />
+
+              {/* Engagement */}
+              <div className="flex items-center gap-6 pt-6 border-t">
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Heart className="w-5 h-5" />
+                  <span>{post.views || 0} vistas</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Related Posts */}
+        {relatedPosts.length > 0 && (
+          <div className="mt-16">
+            <h2 className="text-3xl font-bold text-gray-900 mb-8">Artículos relacionados</h2>
+            <div className="grid md:grid-cols-3 gap-6">
+              {relatedPosts.map((relatedPost) => {
+                const relCategory = getCategoryData(relatedPost.category_id);
+                return (
+                  <Card key={relatedPost.id} className="border-0 shadow-lg overflow-hidden group cursor-pointer hover:shadow-2xl transition-all">
+                    <a href={`${createPageUrl('BlogPost')}?slug=${relatedPost.slug || relatedPost.id}`}>
+                      <div className="relative h-40">
+                        {relatedPost.featured_image ? (
+                          <img
+                            src={relatedPost.featured_image}
+                            alt={relatedPost.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-gray-400 text-4xl">
+                            📝
+                          </div>
+                        )}
+                      </div>
+                      <CardContent className="p-4">
+                        {relCategory && (
+                          <Badge 
+                            className="mb-2 text-white text-xs"
+                            style={{ backgroundColor: relCategory.color }}
+                          >
+                            {relCategory.icon} {relCategory.name}
+                          </Badge>
+                        )}
+                        <h3 className="font-bold text-gray-900 group-hover:text-[#15B46A] transition-colors line-clamp-2">
+                          {relatedPost.title}
+                        </h3>
+                      </CardContent>
+                    </a>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
