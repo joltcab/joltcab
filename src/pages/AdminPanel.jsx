@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import {
@@ -23,9 +24,8 @@ import {
   LogOut,
   User,
   Search,
-  FileText,
-  Palette,
-  AlertTriangle,
+  FileText, // Added for 'Content Management'
+  Palette, // Added for 'Appearance Manager'
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -40,8 +40,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { createPageUrl } from "@/utils";
 
 // Import components that are NOT lazy-loaded
 import AdminDashboard from "../components/admin/AdminDashboard";
@@ -53,8 +51,6 @@ import BasicSettings from "../components/admin/BasicSettings";
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [accessDenied, setAccessDenied] = useState(false);
   const [currentSection, setCurrentSection] = useState("dashboard");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
@@ -67,23 +63,18 @@ export default function AdminPanel() {
   const loadUser = async () => {
     try {
       const userData = await base44.auth.me();
-      setUser(userData);
-      
-      // 🔥 MODO DEMO: Permitir acceso incluso si no es admin (solo para pruebas)
-      if (!userData) {
-        setAccessDenied(true);
+      if (userData.role !== 'admin') {
+        window.location.href = '/';
       }
-      
-      setLoading(false);
+      setUser(userData);
     } catch (error) {
       console.error("Error loading user", error);
-      setAccessDenied(true);
-      setLoading(false);
     }
   };
 
   const handleLogout = () => {
     base44.auth.logout();
+    window.location.href = '/login';
   };
 
   // Lazy load components
@@ -96,8 +87,8 @@ export default function AdminPanel() {
   const DispatchersManagement = React.lazy(() => import("../components/admin/DispatchersManagement"));
   const CorporateManagement = React.lazy(() => import("../components/admin/CorporateManagement"));
   const HotelsManagement = React.lazy(() => import("../components/admin/HotelsManagement"));
-  const ContentManagement = React.lazy(() => import("../components/admin/ContentManagement"));
-  const AppearanceManager = React.lazy(() => import("../components/admin/AppearanceManager"));
+  const ContentManagement = React.lazy(() => import("../components/admin/ContentManagement")); // New lazy-loaded component
+  const AppearanceManager = React.lazy(() => import("../components/admin/AppearanceManager")); // New lazy-loaded component
 
   const menuSections = [
     {
@@ -124,7 +115,7 @@ export default function AdminPanel() {
       ],
     },
     {
-      title: "CONTENT",
+      title: "CONTENT", // New section
       items: [
         { id: "content", label: "Blog & Events", icon: FileText },
         { id: "appearance", label: "Appearance", icon: Palette },
@@ -167,9 +158,9 @@ export default function AdminPanel() {
         return <React.Suspense fallback={<div>Loading...</div>}><HotelsManagement /></React.Suspense>;
       case "trips":
         return <TripManagement />;
-      case "content":
+      case "content": // New case
         return <React.Suspense fallback={<div>Loading...</div>}><ContentManagement /></React.Suspense>;
-      case "appearance":
+      case "appearance": // New case
         return <React.Suspense fallback={<div>Loading...</div>}><AppearanceManager /></React.Suspense>;
       case "basic-settings":
         return <BasicSettings />;
@@ -202,44 +193,13 @@ export default function AdminPanel() {
     }
   };
 
-  if (loading) {
+  if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-[#15B46A] to-[#0F9456]">
         <div className="text-center">
           <div className="w-20 h-20 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
           <p className="text-white text-xl font-semibold">Loading Admin Panel...</p>
         </div>
-      </div>
-    );
-  }
-
-  if (accessDenied) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <Card className="max-w-md mx-4">
-          <CardContent className="p-8 text-center">
-            <AlertTriangle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Access Denied</h2>
-            <p className="text-gray-600 mb-6">
-              You need to be logged in to access the Admin Panel.
-            </p>
-            <div className="space-y-3">
-              <Button
-                onClick={() => base44.auth.redirectToLogin()}
-                className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
-              >
-                Login
-              </Button>
-              <Button
-                onClick={() => window.location.href = createPageUrl("Home")}
-                variant="outline"
-                className="w-full"
-              >
-                Go Back Home
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     );
   }
@@ -270,18 +230,6 @@ export default function AdminPanel() {
                 </div>
               </div>
             </div>
-
-            {/* Demo Mode Alert */}
-            {user && user.role !== 'admin' && (
-              <div className="m-4">
-                <Alert className="bg-yellow-50 border-yellow-200">
-                  <AlertTriangle className="h-4 w-4 text-yellow-600" />
-                  <AlertDescription className="text-yellow-800 text-xs">
-                    Demo Mode: Create an admin user in Dashboard → Data → User
-                  </AlertDescription>
-                </Alert>
-              </div>
-            )}
 
             {/* Menu */}
             <nav className="p-4 space-y-6">
@@ -376,14 +324,14 @@ export default function AdminPanel() {
                 <DropdownMenuTrigger asChild>
                   <button className={`flex items-center gap-3 px-3 py-2 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} transition-colors`}>
                     <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold text-sm">
-                      {user?.full_name?.charAt(0).toUpperCase() || "A"}
+                      {user.full_name?.charAt(0).toUpperCase() || "A"}
                     </div>
                     <div className="hidden md:block text-left">
                       <p className={`text-sm font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                        {user?.full_name || "Admin User"}
+                        {user.full_name}
                       </p>
                       <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                        {user?.role === 'admin' ? 'Administrator' : 'Demo Mode'}
+                        Administrator
                       </p>
                     </div>
                     <ChevronDown className={`w-4 h-4 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} />
@@ -391,13 +339,13 @@ export default function AdminPanel() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <div className="px-2 py-3">
-                    <p className="text-sm font-semibold text-gray-900">{user?.full_name || "Admin User"}</p>
-                    <p className="text-xs text-gray-500">{user?.email || "admin@joltcab.com"}</p>
+                    <p className="text-sm font-semibold text-gray-900">{user.full_name}</p>
+                    <p className="text-xs text-gray-500">{user.email}</p>
                   </div>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("Home")}>
+                  <DropdownMenuItem>
                     <User className="w-4 h-4 mr-2" />
-                    Back to Home
+                    My Profile
                   </DropdownMenuItem>
                   <DropdownMenuItem>
                     <Settings className="w-4 h-4 mr-2" />
