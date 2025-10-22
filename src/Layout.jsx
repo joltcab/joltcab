@@ -41,7 +41,11 @@ export default function Layout({ children, currentPageName }) {
 
   // Public pages (no layout needed)
   const publicPages = ["Home", "DriverRegister", "CorporateRegister", "HotelRegister", "DispatcherRegister"];
-  if (publicPages.includes(currentPageName)) {
+  
+  // Admin pages (no layout needed - they have their own)
+  const adminPages = ["AdminPanel", "AdminDashboard"];
+  
+  if (publicPages.includes(currentPageName) || adminPages.includes(currentPageName)) {
     return <>{children}</>;
   }
 

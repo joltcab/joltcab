@@ -41,15 +41,15 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Admin Quick Access Button */}
+      {/* Admin Quick Access Button - FIXED */}
       {showAdminLink && (
         <div className="fixed bottom-8 right-8 z-50">
           <a
-            href={createPageUrl("AdminDashboard")}
-            className="flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3 rounded-full shadow-2xl hover:shadow-3xl transition-all hover:scale-105"
+            href={createPageUrl("AdminPanel")}
+            className="flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3 rounded-full shadow-2xl hover:shadow-3xl transition-all hover:scale-105 animate-pulse"
           >
             <Shield className="w-5 h-5" />
-            <span className="font-semibold">Admin Dashboard</span>
+            <span className="font-semibold">Admin Panel</span>
           </a>
         </div>
       )}
