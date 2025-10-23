@@ -35,6 +35,7 @@ import NotificationSettings from './pages/NotificationSettings';
 import SystemTest from './pages/SystemTest';
 import QuickSetup from './pages/QuickSetup';
 import ArchitectureAnalysis from './pages/ArchitectureAnalysis';
+import DriverVerification from './pages/DriverVerification';
 import Layout from './Layout.jsx';
 
 
@@ -76,6 +77,7 @@ export const PAGES = {
     "SystemTest": SystemTest,
     "QuickSetup": QuickSetup,
     "ArchitectureAnalysis": ArchitectureAnalysis,
+    "DriverVerification": DriverVerification,
 }
 
 export const pagesConfig = {
