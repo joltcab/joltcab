@@ -34,6 +34,22 @@
       "type": "number",
       "description": "Dropoff longitude"
     },
+    "driver_current_lat": {
+      "type": "number",
+      "description": "Driver's current latitude (for live tracking)"
+    },
+    "driver_current_lng": {
+      "type": "number",
+      "description": "Driver's current longitude (for live tracking)"
+    },
+    "driver_heading": {
+      "type": "number",
+      "description": "Driver's heading/direction (0-360)"
+    },
+    "driver_speed": {
+      "type": "number",
+      "description": "Driver's current speed (km/h)"
+    },
     "passenger_offer": {
       "type": "number",
       "description": "Passenger's offered price"
@@ -83,6 +99,15 @@
     "duration_minutes": {
       "type": "number",
       "description": "Trip duration in minutes"
+    },
+    "scheduled_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Scheduled ride date"
+    },
+    "scheduled_time": {
+      "type": "string",
+      "description": "Scheduled ride time"
     }
   },
   "required": [

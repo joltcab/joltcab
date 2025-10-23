@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useGoogleMaps } from "../maps/GoogleMapLoader";
-import { Car, Navigation, Clock, User } from "lucide-react";
+import { Car, Navigation, Clock, User, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
+import { createVehicleMarkerIcon } from "../maps/VehicleIcons";
 
-export default function LiveTrackingMap({ ride, driverLocation, onDriverLocationUpdate }) {
+export default function LiveTrackingMap({ ride, driverLocation, driverProfile }) {
   const { isLoaded } = useGoogleMaps();
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -15,17 +16,26 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
   const routePolylineRef = useRef(null);
   const [eta, setEta] = useState(null);
   const [distance, setDistance] = useState(null);
+  const [duration, setDuration] = useState(null);
 
   useEffect(() => {
     if (!isLoaded || !window.google || !mapRef.current) return;
 
-    // Initialize map
+    // Initialize map with custom styling
     const map = new window.google.maps.Map(mapRef.current, {
       zoom: 14,
       center: { lat: ride.pickup_lat, lng: ride.pickup_lng },
+      mapTypeControl: false,
+      fullscreenControl: false,
+      streetViewControl: false,
       styles: [
         {
           featureType: "poi",
+          elementType: "labels",
+          stylers: [{ visibility: "off" }],
+        },
+        {
+          featureType: "transit",
           elementType: "labels",
           stylers: [{ visibility: "off" }],
         },
@@ -34,19 +44,34 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
 
     mapInstanceRef.current = map;
 
-    // Add pickup marker
+    // Add pickup marker with custom icon
     pickupMarkerRef.current = new window.google.maps.Marker({
       position: { lat: ride.pickup_lat, lng: ride.pickup_lng },
       map: map,
       icon: {
         path: window.google.maps.SymbolPath.CIRCLE,
-        scale: 10,
+        scale: 12,
         fillColor: "#15B46A",
         fillOpacity: 1,
         strokeColor: "#FFFFFF",
-        strokeWeight: 2,
+        strokeWeight: 3,
       },
       title: "Pickup Location",
+      animation: window.google.maps.Animation.DROP,
+    });
+
+    // Add pickup info window
+    const pickupInfoWindow = new window.google.maps.InfoWindow({
+      content: `
+        <div style="padding: 8px;">
+          <strong style="color: #15B46A;">📍 Pickup</strong><br/>
+          <span style="font-size: 12px;">${ride.pickup_location}</span>
+        </div>
+      `,
+    });
+
+    pickupMarkerRef.current.addListener("click", () => {
+      pickupInfoWindow.open(map, pickupMarkerRef.current);
     });
 
     // Add dropoff marker
@@ -55,13 +80,28 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
       map: map,
       icon: {
         path: window.google.maps.SymbolPath.CIRCLE,
-        scale: 10,
+        scale: 12,
         fillColor: "#EF4444",
         fillOpacity: 1,
         strokeColor: "#FFFFFF",
-        strokeWeight: 2,
+        strokeWeight: 3,
       },
       title: "Dropoff Location",
+      animation: window.google.maps.Animation.DROP,
+    });
+
+    // Add dropoff info window
+    const dropoffInfoWindow = new window.google.maps.InfoWindow({
+      content: `
+        <div style="padding: 8px;">
+          <strong style="color: #EF4444;">🏁 Destination</strong><br/>
+          <span style="font-size: 12px;">${ride.dropoff_location}</span>
+        </div>
+      `,
+    });
+
+    dropoffMarkerRef.current.addListener("click", () => {
+      dropoffInfoWindow.open(map, dropoffMarkerRef.current);
     });
 
     return () => {
@@ -77,32 +117,52 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
 
     const driverPos = { lat: driverLocation.lat, lng: driverLocation.lng };
 
+    // Get service type name for correct vehicle icon
+    const serviceTypeName = driverProfile?.service_type_name || 'sedan';
+    const vehicleIcon = createVehicleMarkerIcon(
+      serviceTypeName,
+      driverLocation.heading || 0,
+      '#15B46A'
+    );
+
     // Update or create driver marker
     if (driverMarkerRef.current) {
-      driverMarkerRef.current.setPosition(driverPos);
+      // Smooth animation to new position
+      const currentPos = driverMarkerRef.current.getPosition();
+      if (currentPos) {
+        animateMarker(driverMarkerRef.current, currentPos, driverPos);
+      }
+      driverMarkerRef.current.setIcon(vehicleIcon);
     } else {
-      // Create custom car icon
-      const carIcon = {
-        path: "M29.395,0H17.636c-3.117,0-5.643,3.467-5.643,6.584v34.804c0,3.116,2.526,5.644,5.643,5.644h11.759   c3.116,0,5.644-2.527,5.644-5.644V6.584C35.037,3.467,32.511,0,29.395,0z M34.05,14.188v11.665l-2.729,0.351v-4.806L34.05,14.188z    M32.618,10.773c-1.016,3.9-2.219,8.51-2.219,8.51H16.631l-2.222-8.51C14.41,10.773,23.293,7.755,32.618,10.773z M15.741,21.713   v4.492l-2.73-0.349V14.502L15.741,21.713z M13.011,37.938V27.579l2.73,0.343v8.196L13.011,37.938z M14.568,40.882l2.218-3.336   h13.771l2.219,3.336H14.568z M31.321,35.805v-7.872l2.729-0.355v10.048L31.321,35.805",
-        fillColor: "#15B46A",
-        fillOpacity: 1,
-        strokeColor: "#FFFFFF",
-        strokeWeight: 2,
-        scale: 0.6,
-        anchor: new window.google.maps.Point(23, 23),
-        rotation: driverLocation.heading || 0,
-      };
-
       driverMarkerRef.current = new window.google.maps.Marker({
         position: driverPos,
         map: mapInstanceRef.current,
-        icon: carIcon,
-        title: "Driver",
+        icon: vehicleIcon,
+        title: `Driver: ${ride.driver_email}`,
+        zIndex: 1000,
+      });
+
+      // Add driver info window
+      const driverInfoWindow = new window.google.maps.InfoWindow({
+        content: `
+          <div style="padding: 10px;">
+            <strong style="color: #15B46A;">🚗 Your Driver</strong><br/>
+            <span style="font-size: 13px;">${ride.driver_email}</span><br/>
+            <span style="font-size: 12px; color: #666;">
+              ${driverProfile?.vehicle_make || ''} ${driverProfile?.vehicle_model || ''}<br/>
+              ${driverProfile?.vehicle_color || ''} • ${driverProfile?.vehicle_plate || ''}
+            </span>
+          </div>
+        `,
+      });
+
+      driverMarkerRef.current.addListener("click", () => {
+        driverInfoWindow.open(mapInstanceRef.current, driverMarkerRef.current);
       });
     }
 
-    // Calculate route to pickup (if not picked up yet)
-    const destination = ride.status === 'accepted' 
+    // Calculate route to appropriate destination
+    const destination = ride.status === 'accepted' || ride.status === 'negotiating'
       ? { lat: ride.pickup_lat, lng: ride.pickup_lng }
       : { lat: ride.dropoff_lat, lng: ride.dropoff_lng };
 
@@ -112,10 +172,14 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
         origin: driverPos,
         destination: destination,
         travelMode: window.google.maps.TravelMode.DRIVING,
+        drivingOptions: {
+          departureTime: new Date(),
+          trafficModel: 'bestguess'
+        }
       },
       (result, status) => {
-        if (status === "OK") {
-          // Update route
+        if (status === "OK" && result.routes[0]) {
+          // Update route polyline
           if (routePolylineRef.current) {
             routePolylineRef.current.setMap(null);
           }
@@ -125,7 +189,7 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
             geodesic: true,
             strokeColor: "#15B46A",
             strokeOpacity: 0.8,
-            strokeWeight: 4,
+            strokeWeight: 5,
             map: mapInstanceRef.current,
           });
 
@@ -133,40 +197,39 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
           const leg = result.routes[0].legs[0];
           setEta(leg.duration.text);
           setDistance(leg.distance.text);
+          setDuration(leg.duration.value); // in seconds
 
-          // Adjust bounds to show driver and destination
+          // Adjust map bounds to show driver and destination
           const bounds = new window.google.maps.LatLngBounds();
           bounds.extend(driverPos);
           bounds.extend(destination);
-          mapInstanceRef.current.fitBounds(bounds);
+          mapInstanceRef.current.fitBounds(bounds, {
+            padding: { top: 100, right: 50, bottom: 150, left: 50 }
+          });
         }
       }
     );
-  }, [driverLocation, ride]);
+  }, [driverLocation, ride, driverProfile]);
 
-  // Simulate driver location updates (in production, this would come from WebSocket/Firebase)
-  useEffect(() => {
-    if (ride.status !== 'in_progress' && ride.status !== 'accepted') return;
+  // Smooth marker animation
+  const animateMarker = (marker, from, to) => {
+    const steps = 60;
+    let step = 0;
 
-    const interval = setInterval(() => {
-      // Simulate driver moving (in production, driver app sends real GPS)
-      if (onDriverLocationUpdate) {
-        // This is just for demo - real app would receive from backend
-        const mockLat = ride.pickup_lat + (Math.random() - 0.5) * 0.01;
-        const mockLng = ride.pickup_lng + (Math.random() - 0.5) * 0.01;
-        
-        onDriverLocationUpdate({
-          lat: mockLat,
-          lng: mockLng,
-          heading: Math.random() * 360,
-          speed: 30 + Math.random() * 20,
-          timestamp: Date.now(),
-        });
-      }
-    }, 5000); // Update every 5 seconds
+    const animate = () => {
+      if (step >= steps) return;
 
-    return () => clearInterval(interval);
-  }, [ride, onDriverLocationUpdate]);
+      const lat = from.lat() + (to.lat - from.lat()) * (step / steps);
+      const lng = from.lng() + (to.lng - from.lng()) * (step / steps);
+
+      marker.setPosition(new window.google.maps.LatLng(lat, lng));
+      step++;
+
+      requestAnimationFrame(animate);
+    };
+
+    animate();
+  };
 
   if (!isLoaded) {
     return (
@@ -178,7 +241,7 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
 
   return (
     <div className="relative">
-      <div ref={mapRef} className="w-full h-[500px] rounded-lg" />
+      <div ref={mapRef} className="w-full h-[500px] rounded-xl shadow-lg" />
 
       {/* Floating Info Cards */}
       <AnimatePresence>
@@ -193,15 +256,18 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center">
-                      <Car className="w-6 h-6 text-white" />
+                    <div className="w-14 h-14 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center shadow-lg">
+                      <Car className="w-7 h-7 text-white" />
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">
-                        {ride.status === 'accepted' ? 'Driver on the way' : 'Heading to destination'}
+                      <p className="font-bold text-gray-900 text-lg">
+                        {ride.status === 'accepted' ? 'Driver is on the way' : 'Heading to destination'}
                       </p>
                       <p className="text-sm text-gray-600">
-                        {ride.driver_email}
+                        {driverProfile?.vehicle_make} {driverProfile?.vehicle_model}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {driverProfile?.vehicle_color} • {driverProfile?.vehicle_plate}
                       </p>
                     </div>
                   </div>
@@ -210,7 +276,7 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
                     {eta && (
                       <div className="flex items-center gap-2 mb-1">
                         <Clock className="w-4 h-4 text-gray-500" />
-                        <span className="font-bold text-[#15B46A] text-lg">{eta}</span>
+                        <span className="font-bold text-[#15B46A] text-2xl">{eta}</span>
                       </div>
                     )}
                     {distance && (
@@ -219,10 +285,30 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
                   </div>
                 </div>
 
+                {/* Progress Bar */}
+                {duration && (
+                  <div className="mt-3 pt-3 border-t">
+                    <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+                      <span>Progress</span>
+                      <span>{Math.round((duration / 60) * 100) / 100} min remaining</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${Math.min(100, (1 - duration / (ride.duration_minutes * 60)) * 100)}%` }}
+                        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] h-2 rounded-full"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Driver Speed */}
                 {driverLocation.speed && (
                   <div className="mt-3 pt-3 border-t flex items-center justify-between text-sm">
                     <span className="text-gray-600">Current Speed:</span>
-                    <Badge variant="outline">{Math.round(driverLocation.speed)} km/h</Badge>
+                    <Badge variant="outline" className="font-semibold">
+                      {Math.round(driverLocation.speed)} km/h
+                    </Badge>
                   </div>
                 )}
               </CardContent>
@@ -232,22 +318,40 @@ export default function LiveTrackingMap({ ride, driverLocation, onDriverLocation
       </AnimatePresence>
 
       {/* Legend */}
-      <div className="absolute bottom-4 left-4 bg-white rounded-lg shadow-lg p-3">
+      <div className="absolute bottom-4 left-4 bg-white rounded-xl shadow-lg p-3">
         <div className="space-y-2 text-xs">
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full bg-[#15B46A]"></div>
-            <span>Pickup</span>
+            <span className="font-medium">Pickup</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full bg-red-500"></div>
-            <span>Dropoff</span>
+            <span className="font-medium">Dropoff</span>
           </div>
           <div className="flex items-center gap-2">
             <Car className="w-3 h-3 text-[#15B46A]" />
-            <span>Driver</span>
+            <span className="font-medium">Your Driver</span>
           </div>
         </div>
       </div>
+
+      {/* Recenter Button */}
+      <button
+        onClick={() => {
+          if (mapInstanceRef.current && driverLocation) {
+            const bounds = new window.google.maps.LatLngBounds();
+            bounds.extend({ lat: driverLocation.lat, lng: driverLocation.lng });
+            const destination = ride.status === 'accepted'
+              ? { lat: ride.pickup_lat, lng: ride.pickup_lng }
+              : { lat: ride.dropoff_lat, lng: ride.dropoff_lng };
+            bounds.extend(destination);
+            mapInstanceRef.current.fitBounds(bounds, { padding: 100 });
+          }
+        }}
+        className="absolute bottom-4 right-4 bg-white rounded-full p-3 shadow-lg hover:shadow-xl transition-shadow"
+      >
+        <Navigation className="w-5 h-5 text-[#15B46A]" />
+      </button>
     </div>
   );
 }

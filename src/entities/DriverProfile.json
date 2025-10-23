@@ -34,6 +34,14 @@
       "type": "number",
       "description": "Number of seats"
     },
+    "service_type_id": {
+      "type": "string",
+      "description": "Service Type ID (links to ServiceType entity)"
+    },
+    "service_type_name": {
+      "type": "string",
+      "description": "Cached service type name for quick access"
+    },
     "background_check_status": {
       "type": "string",
       "enum": [
@@ -48,6 +56,19 @@
       "type": "boolean",
       "default": false,
       "description": "Driver online status"
+    },
+    "current_lat": {
+      "type": "number",
+      "description": "Current latitude"
+    },
+    "current_lng": {
+      "type": "number",
+      "description": "Current longitude"
+    },
+    "last_location_update": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last location update timestamp"
     },
     "rating": {
       "type": "number",
@@ -76,5 +97,41 @@
     "user_email",
     "vehicle_make",
     "vehicle_model"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "driver"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
 }
