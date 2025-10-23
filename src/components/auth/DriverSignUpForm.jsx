@@ -59,7 +59,6 @@ export default function DriverSignUpForm({ onSuccess }) {
       return;
     }
 
-    // Check required documents
     if (!documents.license_front || !documents.license_back || !documents.vehicle_registration) {
       setError("Please upload all required documents");
       setLoading(false);
@@ -67,21 +66,18 @@ export default function DriverSignUpForm({ onSuccess }) {
     }
 
     try {
-      // Register user
       await base44.auth.register({
         email: formData.email,
         password: formData.password,
         full_name: formData.full_name,
       });
 
-      // Update user with additional data
       await base44.auth.updateMe({
         phone: formData.phone,
         role: "driver",
         status: "pending",
       });
 
-      // Create driver profile
       await base44.entities.DriverProfile.create({
         user_email: formData.email,
         vehicle_make: formData.vehicle_make,
@@ -94,7 +90,6 @@ export default function DriverSignUpForm({ onSuccess }) {
         is_online: false,
       });
 
-      // Upload documents
       for (const [docType, fileUrl] of Object.entries(documents)) {
         if (fileUrl) {
           await base44.entities.Document.create({
@@ -127,7 +122,6 @@ export default function DriverSignUpForm({ onSuccess }) {
   };
 
   const nextStep = () => {
-    // Validation for each step
     if (step === 1) {
       if (!formData.full_name || !formData.email || !formData.phone || !formData.password) {
         setError("Please fill all required fields");
