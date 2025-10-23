@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -5,11 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { 
   MessageCircle, Download, Shield, Car, Users, Star, CheckCircle,
   TrendingUp, Calendar, Clock, MapPin, ArrowRight, Menu, X,
   Briefcase, Hotel, Radio, Facebook, Twitter, Linkedin, Instagram,
-  Mail, Phone, Globe, Zap, Award, Heart, Target, DollarSign
+  Mail, Phone, Globe, Zap, Award, Heart, Target, DollarSign,
+  ChevronDown, LogIn, UserPlus
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -57,7 +65,7 @@ export default function Home() {
       )}
 
       {/* Header */}
-      <header className="bg-white/95 backdrop-blur-sm shadow-sm border-b sticky top-0 z-40">
+      <header className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] shadow-lg sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             {/* Logo */}
@@ -69,34 +77,97 @@ export default function Home() {
               <img
                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
                 alt="JoltCab"
-                className="h-14 w-14 rounded-xl shadow-lg"
+                className="h-14 w-14 rounded-xl shadow-lg bg-white p-1"
               />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">JoltCab</h1>
-                <p className="text-xs text-[#15B46A] font-semibold">Your Ride, Your Price</p>
+                <h1 className="text-2xl font-bold text-white">JoltCab</h1>
+                <p className="text-xs text-white/90 font-semibold">Your Ride, Your Price</p>
               </div>
             </motion.div>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-8">
-              <button onClick={() => scrollToSection('features')} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">
+            <nav className="hidden lg:flex items-center gap-6">
+              <button onClick={() => scrollToSection('features')} className="text-white/90 hover:text-white font-medium transition-colors">
                 Features
               </button>
-              <button onClick={() => scrollToSection('passengers')} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">
+              <button onClick={() => scrollToSection('passengers')} className="text-white/90 hover:text-white font-medium transition-colors">
                 Passengers
               </button>
-              <button onClick={() => scrollToSection('drivers')} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">
+              <button onClick={() => scrollToSection('drivers')} className="text-white/90 hover:text-white font-medium transition-colors">
                 Drivers
               </button>
-              <button onClick={() => scrollToSection('business')} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">
+              <button onClick={() => scrollToSection('business')} className="text-white/90 hover:text-white font-medium transition-colors">
                 Business
               </button>
-              <a href={createPageUrl("Blog")} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">
+              <a href={createPageUrl("Blog")} className="text-white/90 hover:text-white font-medium transition-colors">
                 Blog
               </a>
+              
+              {/* Sign In Button */}
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-white/10 border-white/30 text-white hover:bg-white hover:text-[#15B46A] backdrop-blur-sm"
+                onClick={() => base44.auth.redirectToLogin()}
+              >
+                <LogIn className="w-4 h-4 mr-2" />
+                Sign In
+              </Button>
+
+              {/* Sign Up Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    className="bg-white text-[#15B46A] hover:bg-white/90 shadow-lg font-semibold"
+                  >
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    Sign Up
+                    <ChevronDown className="w-4 h-4 ml-2" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem onClick={() => base44.auth.redirectToLogin()}>
+                    <Users className="w-4 h-4 mr-2 text-blue-600" />
+                    <div>
+                      <p className="font-semibold">Sign Up as Passenger</p>
+                      <p className="text-xs text-gray-500">Book rides instantly</p>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("DriverRegister")}>
+                    <Car className="w-4 h-4 mr-2 text-green-600" />
+                    <div>
+                      <p className="font-semibold">Sign Up as Driver</p>
+                      <p className="text-xs text-gray-500">Start earning today</p>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("CorporateRegister")}>
+                    <Briefcase className="w-4 h-4 mr-2 text-purple-600" />
+                    <div>
+                      <p className="font-semibold">Corporate Account</p>
+                      <p className="text-xs text-gray-500">Manage team transport</p>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("HotelRegister")}>
+                    <Hotel className="w-4 h-4 mr-2 text-orange-600" />
+                    <div>
+                      <p className="font-semibold">Hotel Partner</p>
+                      <p className="text-xs text-gray-500">Guest transportation</p>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("DispatcherRegister")}>
+                    <Radio className="w-4 h-4 mr-2 text-indigo-600" />
+                    <div>
+                      <p className="font-semibold">Dispatcher</p>
+                      <p className="text-xs text-gray-500">Coordinate rides</p>
+                    </div>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
               <Button
                 size="sm"
-                className="bg-[#15B46A] hover:bg-[#0F9456] text-white shadow-lg hover:shadow-xl transition-all"
+                className="bg-yellow-400 text-gray-900 hover:bg-yellow-300 shadow-lg font-semibold"
                 onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
@@ -107,7 +178,7 @@ export default function Home() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className="lg:hidden p-2 rounded-lg hover:bg-white/10 transition-colors text-white"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -122,28 +193,83 @@ export default function Home() {
                 exit={{ opacity: 0, height: 0 }}
                 className="lg:hidden mt-4 pb-4 space-y-3"
               >
-                <button onClick={() => scrollToSection('features')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                <button onClick={() => scrollToSection('features')} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
                   Features
                 </button>
-                <button onClick={() => scrollToSection('passengers')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                <button onClick={() => scrollToSection('passengers')} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
                   Passengers
                 </button>
-                <button onClick={() => scrollToSection('drivers')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                <button onClick={() => scrollToSection('drivers')} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
                   Drivers
                 </button>
-                <button onClick={() => scrollToSection('business')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                <button onClick={() => scrollToSection('business')} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
                   Business
                 </button>
-                <a href={createPageUrl("Blog")} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                <a href={createPageUrl("Blog")} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
                   Blog
                 </a>
-                <Button
-                  className="w-full bg-[#15B46A] hover:bg-[#0F9456] text-white"
-                  onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
-                >
-                  <MessageCircle className="w-4 h-4 mr-2" />
-                  Book Now
-                </Button>
+                
+                <div className="pt-4 border-t border-white/20 space-y-2">
+                  <Button
+                    className="w-full bg-white/10 border border-white/30 text-white hover:bg-white hover:text-[#15B46A]"
+                    onClick={() => base44.auth.redirectToLogin()}
+                  >
+                    <LogIn className="w-4 h-4 mr-2" />
+                    Sign In
+                  </Button>
+                  
+                  <div className="space-y-2">
+                    <p className="text-white/70 text-sm font-semibold px-2">Sign Up As:</p>
+                    <Button
+                      variant="outline"
+                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
+                      onClick={() => base44.auth.redirectToLogin()}
+                    >
+                      <Users className="w-4 h-4 mr-2" />
+                      Passenger
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
+                      onClick={() => window.location.href = createPageUrl("DriverRegister")}
+                    >
+                      <Car className="w-4 h-4 mr-2" />
+                      Driver
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
+                      onClick={() => window.location.href = createPageUrl("CorporateRegister")}
+                    >
+                      <Briefcase className="w-4 h-4 mr-2" />
+                      Corporate
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
+                      onClick={() => window.location.href = createPageUrl("HotelRegister")}
+                    >
+                      <Hotel className="w-4 h-4 mr-2" />
+                      Hotel
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
+                      onClick={() => window.location.href = createPageUrl("DispatcherRegister")}
+                    >
+                      <Radio className="w-4 h-4 mr-2" />
+                      Dispatcher
+                    </Button>
+                  </div>
+
+                  <Button
+                    className="w-full bg-yellow-400 text-gray-900 hover:bg-yellow-300"
+                    onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
+                  >
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                    Book Now via WhatsApp
+                  </Button>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
