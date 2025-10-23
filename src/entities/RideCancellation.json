@@ -1,0 +1,73 @@
+{
+  "name": "RideCancellation",
+  "type": "object",
+  "properties": {
+    "ride_id": {
+      "type": "string",
+      "description": "ID del viaje cancelado"
+    },
+    "cancelled_by": {
+      "type": "string",
+      "enum": [
+        "passenger",
+        "driver",
+        "admin",
+        "system"
+      ],
+      "description": "Qui\u00e9n cancel\u00f3 el viaje"
+    },
+    "cancelled_by_email": {
+      "type": "string",
+      "description": "Email de quien cancel\u00f3"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "changed_mind",
+        "waiting_too_long",
+        "driver_far",
+        "found_another_ride",
+        "wrong_location",
+        "passenger_no_show",
+        "passenger_rude",
+        "unsafe_location",
+        "vehicle_issue",
+        "emergency",
+        "other"
+      ],
+      "description": "Raz\u00f3n de cancelaci\u00f3n"
+    },
+    "reason_text": {
+      "type": "string",
+      "description": "Raz\u00f3n detallada (texto libre)"
+    },
+    "cancellation_fee": {
+      "type": "number",
+      "default": 0,
+      "description": "Fee de cancelaci\u00f3n cobrado"
+    },
+    "refund_amount": {
+      "type": "number",
+      "default": 0,
+      "description": "Monto reembolsado"
+    },
+    "ride_status_at_cancellation": {
+      "type": "string",
+      "description": "Estado del viaje al momento de cancelar"
+    },
+    "time_since_request_minutes": {
+      "type": "number",
+      "description": "Minutos desde que se solicit\u00f3 el viaje"
+    },
+    "driver_distance_at_cancellation_km": {
+      "type": "number",
+      "description": "Distancia del conductor al punto de recogida al cancelar"
+    }
+  },
+  "required": [
+    "ride_id",
+    "cancelled_by",
+    "cancelled_by_email",
+    "reason"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "name": "TripLocation",
+  "type": "object",
+  "properties": {
+    "ride_id": {
+      "type": "string",
+      "description": "ID del viaje"
+    },
+    "driver_email": {
+      "type": "string",
+      "description": "Email del conductor"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "Latitud actual"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "Longitud actual"
+    },
+    "heading": {
+      "type": "number",
+      "description": "Direcci\u00f3n/heading (0-360 grados)"
+    },
+    "speed": {
+      "type": "number",
+      "description": "Velocidad en km/h"
+    },
+    "accuracy": {
+      "type": "number",
+      "description": "Precisi\u00f3n en metros"
+    },
+    "altitude": {
+      "type": "number",
+      "description": "Altitud en metros"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp de la ubicaci\u00f3n"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "accepted",
+        "on_the_way_to_pickup",
+        "arrived_at_pickup",
+        "in_progress",
+        "completed"
+      ],
+      "description": "Estado del viaje en este punto"
+    },
+    "battery_level": {
+      "type": "number",
+      "description": "Nivel de bater\u00eda del dispositivo (0-100)"
+    },
+    "network_type": {
+      "type": "string",
+      "enum": [
+        "wifi",
+        "4g",
+        "5g",
+        "3g",
+        "offline"
+      ],
+      "description": "Tipo de conexi\u00f3n"
+    }
+  },
+  "required": [
+    "ride_id",
+    "driver_email",
+    "latitude",
+    "longitude",
+    "timestamp"
+  ]
+}
