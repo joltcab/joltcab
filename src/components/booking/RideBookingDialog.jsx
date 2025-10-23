@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -116,6 +115,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
       status: "requested",
       distance_km: distance,
       duration_minutes: Math.round(duration),
+      scheduled_date: bookingType === "schedule" ? scheduledDate : null,
+      scheduled_time: bookingType === "schedule" ? scheduledTime : null,
     };
 
     createRideMutation.mutate(rideData);
@@ -146,27 +147,12 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
           const lat = position.coords.latitude;
           const lng = position.coords.longitude;
           
-          // Reverse geocode to get address
-          try {
-            const response = await fetch(
-              `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
-            );
-            const data = await response.json();
-            if (data.results[0]) {
-              setPickupLocation({
-                address: data.results[0].formatted_address,
-                lat,
-                lng,
-              });
-            }
-          } catch (error) {
-            // Fallback if geocoding fails
-            setPickupLocation({
-              address: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
-              lat,
-              lng,
-            });
-          }
+          // Use reverse geocoding via our backend or simple fallback
+          setPickupLocation({
+            address: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+            lat,
+            lng,
+          });
         },
         (error) => {
           alert("Unable to get your location. Please enter manually.");
