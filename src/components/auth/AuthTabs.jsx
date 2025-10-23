@@ -109,6 +109,15 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                 {/* Social Login Buttons */}
                 <SocialLogin role={role} />
 
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-gray-300"></div>
+                  </div>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="px-4 bg-white text-gray-500">Or continue with email</span>
+                  </div>
+                </div>
+
                 <form onSubmit={handleLogin} className="space-y-6">
                   <div className="space-y-2">
                     <Label htmlFor="email">Email</Label>
@@ -192,9 +201,17 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                 {/* Social Login Buttons */}
                 <SocialLogin role={role} />
 
-                <div className="my-6">
-                  <SignUpForm onSuccess={() => setActiveTab("login")} />
+                <div className="relative my-6">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-gray-300"></div>
+                  </div>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="px-4 bg-white text-gray-500">Or register with email</span>
+                  </div>
                 </div>
+
+                {/* Render the signup form passed as prop */}
+                <SignUpForm onSuccess={() => setActiveTab("login")} />
                 
                 <div className="text-center mt-6">
                   <button
