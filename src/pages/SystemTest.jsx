@@ -1,340 +1,328 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Textarea } from "@/components/ui/textarea";
 import { 
-  CheckCircle, XCircle, AlertCircle, Loader2, 
-  Database, Map, CreditCard, Bell, MessageCircle,
-  Users, Car, Settings, Globe
+  CheckCircle, XCircle, Loader2, MessageCircle, 
+  DollarSign, MapPin, Car, Zap, Brain 
 } from "lucide-react";
-import { motion } from "framer-motion";
 
 export default function SystemTest() {
-  const [user, setUser] = useState(null);
-  const [testResults, setTestResults] = useState({});
   const [testing, setTesting] = useState(false);
+  const [results, setResults] = useState({});
+  const [selectedTest, setSelectedTest] = useState(null);
 
-  useEffect(() => {
-    loadUser();
-  }, []);
+  // Test Parameters
+  const [pickup, setPickup] = useState("33.7490,-84.3880");
+  const [dropoff, setDropoff] = useState("33.7550,-84.3900");
+  const [phone, setPhone] = useState("+14707484747");
+  const [message, setMessage] = useState("Desde: Aeropuerto Atlanta\nHasta: Downtown\nMi oferta: $25");
+  const [amount, setAmount] = useState("50");
 
-  const loadUser = async () => {
-    try {
-      const userData = await base44.auth.me();
-      setUser(userData);
-    } catch (error) {
-      console.error("Error loading user");
+  const tests = [
+    {
+      id: "calculateFare",
+      name: "Calculate Fare",
+      icon: DollarSign,
+      description: "Test fare calculation with surge pricing",
+      color: "bg-green-100 text-green-600"
+    },
+    {
+      id: "findDrivers",
+      name: "Find Nearby Drivers",
+      icon: Car,
+      description: "Test driver matching algorithm",
+      color: "bg-blue-100 text-blue-600"
+    },
+    {
+      id: "estimateTrip",
+      name: "Estimate Trip",
+      icon: MapPin,
+      description: "Test full trip estimation",
+      color: "bg-purple-100 text-purple-600"
+    },
+    {
+      id: "whatsappBooking",
+      name: "WhatsApp Booking",
+      icon: MessageCircle,
+      description: "Test WhatsApp ride booking",
+      color: "bg-emerald-100 text-emerald-600"
+    },
+    {
+      id: "aiChatbot",
+      name: "AI Chatbot",
+      icon: Brain,
+      description: "Test AI support responses",
+      color: "bg-indigo-100 text-indigo-600"
+    },
+    {
+      id: "stripePayment",
+      name: "Stripe Payment",
+      icon: DollarSign,
+      description: "Test payment intent creation",
+      color: "bg-yellow-100 text-yellow-600"
+    },
+    {
+      id: "dynamicPricing",
+      name: "AI Dynamic Pricing",
+      icon: Zap,
+      description: "Test AI-powered surge pricing",
+      color: "bg-orange-100 text-orange-600"
     }
-  };
+  ];
 
-  const tests = {
-    database: [
-      { 
-        id: 'users', 
-        name: 'User Entity', 
-        test: async () => {
-          const users = await base44.entities.User.filter({}, '-created_date', 5);
-          return users.length > 0;
-        }
-      },
-      { 
-        id: 'rides', 
-        name: 'Ride Entity', 
-        test: async () => {
-          const rides = await base44.entities.Ride.filter({}, '-created_date', 5);
-          return true; // Even 0 rides is OK
-        }
-      },
-      { 
-        id: 'serviceTypes', 
-        name: 'Service Types', 
-        test: async () => {
-          const types = await base44.entities.ServiceType.filter({});
-          return types.length > 0;
-        }
-      },
-      { 
-        id: 'countries', 
-        name: 'Countries', 
-        test: async () => {
-          const countries = await base44.entities.Country.filter({});
-          return countries.length > 0;
-        }
-      },
-      { 
-        id: 'cities', 
-        name: 'Cities', 
-        test: async () => {
-          const cities = await base44.entities.City.filter({});
-          return cities.length > 0;
-        }
-      },
-    ],
-    maps: [
-      { 
-        id: 'googleMaps', 
-        name: 'Google Maps API', 
-        test: async () => {
-          return typeof window.google !== 'undefined' && window.google.maps;
-        }
-      },
-      { 
-        id: 'geocoding', 
-        name: 'Geocoding Service', 
-        test: async () => {
-          if (!window.google || !window.google.maps) return false;
-          const geocoder = new window.google.maps.Geocoder();
-          return !!geocoder;
-        }
-      },
-    ],
-    payments: [
-      { 
-        id: 'paymentMethods', 
-        name: 'Payment Methods Entity', 
-        test: async () => {
-          const methods = await base44.entities.PaymentMethod.filter({});
-          return true; // Even 0 is OK
-        }
-      },
-      { 
-        id: 'wallet', 
-        name: 'Wallet Entity', 
-        test: async () => {
-          const wallets = await base44.entities.Wallet.filter({});
-          return true;
-        }
-      },
-      { 
-        id: 'transactions', 
-        name: 'Transaction Entity', 
-        test: async () => {
-          const transactions = await base44.entities.Transaction.filter({});
-          return true;
-        }
-      },
-    ],
-    notifications: [
-      { 
-        id: 'notificationEntity', 
-        name: 'Notification Entity', 
-        test: async () => {
-          const notifications = await base44.entities.Notification.filter({}, '-created_date', 5);
-          return true;
-        }
-      },
-      { 
-        id: 'notificationSettings', 
-        name: 'Notification Settings', 
-        test: async () => {
-          const settings = await base44.entities.NotificationSettings.filter({});
-          return true;
-        }
-      },
-    ],
-    content: [
-      { 
-        id: 'blogPosts', 
-        name: 'Blog Posts', 
-        test: async () => {
-          const posts = await base44.entities.BlogPost.filter({});
-          return true;
-        }
-      },
-      { 
-        id: 'events', 
-        name: 'Events', 
-        test: async () => {
-          const events = await base44.entities.Event.filter({});
-          return true;
-        }
-      },
-      { 
-        id: 'categories', 
-        name: 'Categories', 
-        test: async () => {
-          const categories = await base44.entities.Category.filter({});
-          return true;
-        }
-      },
-    ],
-  };
-
-  const runTests = async () => {
+  const runTest = async (testId) => {
     setTesting(true);
-    const results = {};
+    setSelectedTest(testId);
 
-    for (const [category, categoryTests] of Object.entries(tests)) {
-      results[category] = {};
-      for (const test of categoryTests) {
-        try {
-          const result = await test.test();
-          results[category][test.id] = { 
-            success: result, 
-            name: test.name 
-          };
-        } catch (error) {
-          results[category][test.id] = { 
-            success: false, 
-            name: test.name,
-            error: error.message 
-          };
-        }
-        // Small delay to see progress
-        await new Promise(resolve => setTimeout(resolve, 300));
-        setTestResults({...results});
+    try {
+      let response;
+      const [lat1, lng1] = pickup.split(',').map(Number);
+      const [lat2, lng2] = dropoff.split(',').map(Number);
+
+      switch(testId) {
+        case "calculateFare":
+          response = await base44.functions.invoke('calculateFare', {
+            service_type_id: 'demo',
+            city_id: 'demo',
+            distance_km: 5,
+            duration_minutes: 15
+          });
+          break;
+
+        case "findDrivers":
+          response = await base44.functions.invoke('findNearbyDrivers', {
+            pickup_lat: lat1,
+            pickup_lng: lng1,
+            max_distance_km: 10,
+            limit: 10
+          });
+          break;
+
+        case "estimateTrip":
+          response = await base44.functions.invoke('estimateTrip', {
+            pickup_lat: lat1,
+            pickup_lng: lng1,
+            dropoff_lat: lat2,
+            dropoff_lng: lng2,
+            city_id: 'demo'
+          });
+          break;
+
+        case "whatsappBooking":
+          response = await base44.functions.invoke('whatsappBooking', {
+            user_email: 'test@joltcab.com',
+            phone: phone,
+            message: message
+          });
+          break;
+
+        case "aiChatbot":
+          response = await base44.functions.invoke('aiSupportChatbot', {
+            message: "How do I book a ride?",
+            conversation_history: []
+          });
+          break;
+
+        case "stripePayment":
+          response = await base44.functions.invoke('stripePaymentIntent', {
+            amount: parseFloat(amount),
+            currency: 'usd',
+            description: 'Test Payment'
+          });
+          break;
+
+        case "dynamicPricing":
+          response = await base44.functions.invoke('aiDynamicPricing', {
+            pickup_lat: lat1,
+            pickup_lng: lng1,
+            service_type_id: 'demo',
+            city_id: 'demo',
+            base_fare: 10
+          });
+          break;
+
+        default:
+          throw new Error('Unknown test');
       }
+
+      setResults(prev => ({
+        ...prev,
+        [testId]: {
+          status: 'success',
+          data: response.data,
+          timestamp: new Date().toISOString()
+        }
+      }));
+
+    } catch (error) {
+      setResults(prev => ({
+        ...prev,
+        [testId]: {
+          status: 'error',
+          error: error.message,
+          timestamp: new Date().toISOString()
+        }
+      }));
+    } finally {
+      setTesting(false);
+      setSelectedTest(null);
     }
-
-    setTesting(false);
   };
 
-  const getTestIcon = (success) => {
-    if (success === undefined) return <Loader2 className="w-5 h-5 animate-spin text-gray-400" />;
-    if (success) return <CheckCircle className="w-5 h-5 text-green-600" />;
-    return <XCircle className="w-5 h-5 text-red-600" />;
+  const runAllTests = async () => {
+    for (const test of tests) {
+      await runTest(test.id);
+      // Wait 1 second between tests
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
   };
-
-  const getCategoryStats = (category) => {
-    const categoryResults = testResults[category] || {};
-    const tests = Object.values(categoryResults);
-    const passed = tests.filter(t => t.success).length;
-    const total = tests.length;
-    return { passed, total };
-  };
-
-  const categoryIcons = {
-    database: Database,
-    maps: Map,
-    payments: CreditCard,
-    notifications: Bell,
-    content: MessageCircle,
-  };
-
-  if (!user) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
-      </div>
-    );
-  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
-        >
-          <h1 className="text-3xl font-bold mb-2">System Test Suite</h1>
-          <p className="text-white/90">Test all system components and integrations</p>
-        </motion.div>
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">System Test Dashboard</h1>
+          <p className="text-gray-600">Test all backend functions and integrations</p>
+        </div>
 
-        {/* Run Tests Button */}
-        <Button
-          onClick={runTests}
-          disabled={testing}
-          size="lg"
-          className="w-full h-16 bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-lg"
-        >
-          {testing ? (
-            <>
-              <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-              Running Tests...
-            </>
-          ) : (
-            <>
-              <Settings className="w-5 h-5 mr-2" />
-              Run All Tests
-            </>
-          )}
-        </Button>
-
-        {/* Test Results */}
-        <Tabs defaultValue="database" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
-            {Object.keys(tests).map(category => {
-              const Icon = categoryIcons[category];
-              const stats = getCategoryStats(category);
-              return (
-                <TabsTrigger key={category} value={category} className="flex items-center gap-2">
-                  <Icon className="w-4 h-4" />
-                  <span className="capitalize">{category}</span>
-                  {stats.total > 0 && (
-                    <Badge variant="outline" className="ml-2">
-                      {stats.passed}/{stats.total}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
-
-          {Object.entries(tests).map(([category, categoryTests]) => (
-            <TabsContent key={category} value={category} className="space-y-4">
-              {categoryTests.map(test => {
-                const result = testResults[category]?.[test.id];
-                return (
-                  <motion.div
-                    key={test.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                  >
-                    <Card>
-                      <CardContent className="p-6 flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          {getTestIcon(result?.success)}
-                          <div>
-                            <h3 className="font-semibold text-gray-900">{test.name}</h3>
-                            {result?.error && (
-                              <p className="text-sm text-red-600 mt-1">{result.error}</p>
-                            )}
-                          </div>
-                        </div>
-                        {result?.success !== undefined && (
-                          <Badge className={result.success ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>
-                            {result.success ? "Passed" : "Failed"}
-                          </Badge>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                );
-              })}
-            </TabsContent>
-          ))}
-        </Tabs>
-
-        {/* Overall Summary */}
-        {Object.keys(testResults).length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Overall Summary</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                {Object.entries(tests).map(([category]) => {
-                  const stats = getCategoryStats(category);
-                  const Icon = categoryIcons[category];
-                  const percentage = stats.total > 0 ? Math.round((stats.passed / stats.total) * 100) : 0;
-                  return (
-                    <div key={category} className="text-center p-4 bg-gray-50 rounded-xl">
-                      <Icon className="w-8 h-8 mx-auto mb-2 text-[#15B46A]" />
-                      <p className="text-2xl font-bold text-gray-900">{percentage}%</p>
-                      <p className="text-sm text-gray-600 capitalize">{category}</p>
-                      <p className="text-xs text-gray-500 mt-1">{stats.passed}/{stats.total} passed</p>
-                    </div>
-                  );
-                })}
+        {/* Test Parameters */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>Test Parameters</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">Pickup (lat,lng)</label>
+                <Input 
+                  value={pickup} 
+                  onChange={(e) => setPickup(e.target.value)}
+                  placeholder="33.7490,-84.3880"
+                />
               </div>
-            </CardContent>
-          </Card>
-        )}
+              <div>
+                <label className="block text-sm font-medium mb-2">Dropoff (lat,lng)</label>
+                <Input 
+                  value={dropoff} 
+                  onChange={(e) => setDropoff(e.target.value)}
+                  placeholder="33.7550,-84.3900"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Phone (WhatsApp)</label>
+                <Input 
+                  value={phone} 
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+14707484747"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Amount ($)</label>
+                <Input 
+                  value={amount} 
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="50"
+                  type="number"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-2">WhatsApp Message</label>
+              <Textarea 
+                value={message} 
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Desde: Aeropuerto\nHasta: Downtown"
+                rows={3}
+              />
+            </div>
+            <Button 
+              onClick={runAllTests} 
+              disabled={testing}
+              className="w-full bg-gradient-to-r from-green-600 to-blue-600"
+            >
+              {testing ? (
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+              ) : (
+                <Zap className="w-5 h-5 mr-2" />
+              )}
+              Run All Tests
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Test Cards */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {tests.map(test => {
+            const Icon = test.icon;
+            const result = results[test.id];
+            const isRunning = testing && selectedTest === test.id;
+
+            return (
+              <Card key={test.id} className="hover:shadow-lg transition-shadow">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className={`w-12 h-12 rounded-lg ${test.color} flex items-center justify-center`}>
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    {result && (
+                      <Badge variant={result.status === 'success' ? 'default' : 'destructive'}>
+                        {result.status === 'success' ? (
+                          <CheckCircle className="w-3 h-3 mr-1" />
+                        ) : (
+                          <XCircle className="w-3 h-3 mr-1" />
+                        )}
+                        {result.status}
+                      </Badge>
+                    )}
+                  </div>
+                  <CardTitle className="mt-4">{test.name}</CardTitle>
+                  <p className="text-sm text-gray-600">{test.description}</p>
+                </CardHeader>
+                <CardContent>
+                  <Button 
+                    onClick={() => runTest(test.id)}
+                    disabled={testing}
+                    variant={result?.status === 'success' ? 'outline' : 'default'}
+                    className="w-full"
+                  >
+                    {isRunning ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Testing...
+                      </>
+                    ) : result ? (
+                      'Test Again'
+                    ) : (
+                      'Run Test'
+                    )}
+                  </Button>
+
+                  {result && (
+                    <Alert className={`mt-4 ${result.status === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                      <AlertDescription className="text-xs">
+                        {result.status === 'success' ? (
+                          <pre className="whitespace-pre-wrap overflow-auto max-h-40">
+                            {JSON.stringify(result.data, null, 2)}
+                          </pre>
+                        ) : (
+                          <p className="text-red-600">{result.error}</p>
+                        )}
+                        <p className="text-gray-500 mt-2">
+                          {new Date(result.timestamp).toLocaleString()}
+                        </p>
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
