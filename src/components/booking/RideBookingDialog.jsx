@@ -20,18 +20,18 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 export default function RideBookingDialog({ isOpen, onClose, user }) {
   const [bookingType, setBookingType] = useState("now");
   const [pickupLocation, setPickupLocation] = useState(null);
-  const [pickupAddress, setPickupAddress] = useState(""); // New state for input value
+  const [pickupAddress, setPickupAddress] = useState("");
   const [dropoffLocation, setDropoffLocation] = useState(null);
-  const [dropoffAddress, setDropoffAddress] = useState(""); // New state for input value
+  const [dropoffAddress, setDropoffAddress] = useState("");
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
   const [passengerCount, setPassengerCount] = useState(1);
   const [luggageCount, setLuggageCount] = useState(0);
-  const [selectedService, setSelectedService] = useState(null);
+  const [selectedService, setSelectedService] = useState(null); // Will hold { service: ServiceTypeObject, price: number, minPrice: number, maxPrice: number }
   const [offerPrice, setOfferPrice] = useState("");
-  const [calculatedPrices, setCalculatedPrices] = useState([]);
-  const [distance, setDistance] = useState(null);
-  const [duration, setDuration] = useState(null);
+  const [advancedFare, setAdvancedFare] = useState(null); // NEW
+  const [routeDetails, setRouteDetails] = useState(null); // NEW
+  const [loadingFare, setLoadingFare] = useState(false); // NEW
   const [priceError, setPriceError] = useState("");
   const [loadingLocation, setLoadingLocation] = useState(false);
   const queryClient = useQueryClient();
@@ -42,22 +42,10 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
     queryFn: () => base44.entities.ServiceType.filter({ business_status: true }),
   });
 
-  // Fetch price configurations
-  const { data: priceConfigs = [] } = useQuery({
-    queryKey: ['priceConfigurations'],
-    queryFn: () => base44.entities.PriceConfiguration.filter({ business_status: true }),
-  });
-
   // Fetch cities for filtering
   const { data: cities = [] } = useQuery({
     queryKey: ['cities'],
     queryFn: () => base44.entities.City.filter({ business_status: true }),
-  });
-
-  // Fetch countries
-  const { data: countries = [] } = useQuery({
-    queryKey: ['countries'],
-    queryFn: () => base44.entities.Country.filter({ business_status: true }),
   });
 
   const createRideMutation = useMutation({
@@ -73,103 +61,95 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
   // Reset form
   const resetForm = () => {
     setPickupLocation(null);
-    setPickupAddress(""); // Reset address input
+    setPickupAddress("");
     setDropoffLocation(null);
-    setDropoffAddress(""); // Reset address input
+    setDropoffAddress("");
     setScheduledDate("");
     setScheduledTime("");
     setPassengerCount(1);
     setLuggageCount(0);
     setSelectedService(null);
     setOfferPrice("");
-    setCalculatedPrices([]);
-    setDistance(null);
-    setDuration(null);
+    setAdvancedFare(null); // NEW
+    setRouteDetails(null); // NEW
     setPriceError("");
   };
 
-  // Calculate prices when locations change
+  // Calculate advanced fare when locations or selected service change
   useEffect(() => {
-    if (pickupLocation && dropoffLocation && serviceTypes.length > 0) {
-      calculatePrices();
+    if (pickupLocation && dropoffLocation && selectedService?.service && cities.length > 0) {
+      calculateAdvancedFare();
+    } else {
+      // Clear fare details if conditions are not met
+      setAdvancedFare(null);
+      setRouteDetails(null);
+      setSelectedService(prev => prev ? { ...prev, price: 0, minPrice: 0, maxPrice: 0 } : null);
+      setOfferPrice("");
+      setPriceError("");
     }
-  }, [pickupLocation, dropoffLocation, serviceTypes, priceConfigs]);
+  }, [pickupLocation, dropoffLocation, selectedService?.service?.id, cities, bookingType, scheduledDate, scheduledTime]);
 
-  const calculatePrices = async () => {
+
+  const calculateAdvancedFare = async () => {
+    setLoadingFare(true);
     try {
-      const lat1 = pickupLocation.lat;
-      const lng1 = pickupLocation.lng;
-      const lat2 = dropoffLocation.lat;
-      const lng2 = dropoffLocation.lng;
+      // Get city_id from user or default to first city
+      const cityId = cities[0]?.id;
       
-      // Haversine formula for distance
-      const R = 6371; // Earth's radius in km
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLng = (lng2 - lng1) * Math.PI / 180;
-      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLng/2) * Math.sin(dLng/2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-      const distanceKm = R * c;
-      
-      setDistance(distanceKm);
-      
-      // Estimate duration (average speed 40 km/h)
-      const durationMin = (distanceKm / 40) * 60;
-      setDuration(durationMin);
+      if (!cityId) {
+        console.error("No city configured");
+        setLoadingFare(false);
+        return;
+      }
 
-      // Calculate prices for top 3 service types
-      const prices = serviceTypes.slice(0, 3).map(service => {
-        // Find price configuration for this service type
-        const config = priceConfigs.find(c => c.service_type_id === service.id);
-        
-        let calculatedPrice;
-        if (config) {
-          // Use configuration pricing
-          const basePrice = config.base_price || 6;
-          const distanceForBase = config.distance_for_base_price || 0;
-          const pricePerKm = config.price_per_unit_distance || 1.75;
-          const pricePerMin = config.price_per_unit_time || 0.25;
-          const minFare = config.min_fare || 0;
-          
-          // Calculate extra distance beyond base
-          const extraDistance = Math.max(0, distanceKm - distanceForBase);
-          
-          calculatedPrice = basePrice + (extraDistance * pricePerKm) + (durationMin * pricePerMin);
-          
-          // Apply minimum fare
-          if (calculatedPrice < minFare) {
-            calculatedPrice = minFare;
-          }
-          
-          // Apply tax if configured
-          if (config.tax > 0) {
-            calculatedPrice = calculatedPrice * (1 + config.tax / 100);
-          }
-        } else {
-          // Default calculation
-          const basePrice = 6;
-          const pricePerKm = 1.75;
-          calculatedPrice = basePrice + (distanceKm * pricePerKm);
-        }
+      const scheduledDateTime = (bookingType === "schedule" && scheduledDate && scheduledTime)
+        ? new Date(`${scheduledDate}T${scheduledTime}`).toISOString()
+        : null;
 
-        return {
-          service,
-          price: Number(calculatedPrice.toFixed(2)),
-          minPrice: Number((calculatedPrice * 0.90).toFixed(2)), // User can't go below 90% of calculated price
-          maxPrice: Number((calculatedPrice * 1.50).toFixed(2)), // Maximum 50% above
-        };
+      const { data } = await base44.functions.invoke('calculateAdvancedFare', {
+        pickup: {
+          lat: pickupLocation.lat,
+          lng: pickupLocation.lng
+        },
+        dropoff: {
+          lat: dropoffLocation.lat,
+          lng: dropoffLocation.lng
+        },
+        service_type_id: selectedService.service.id,
+        city_id: cityId,
+        scheduled_time: scheduledDateTime
       });
 
-      setCalculatedPrices(prices);
-      
-      // Auto-select first service
-      if (prices.length > 0 && !selectedService) {
-        setSelectedService(prices[0]);
-        setOfferPrice(prices[0].price.toFixed(2));
+      if (data.success) {
+        setAdvancedFare(data.fare);
+        setRouteDetails(data.route);
+        setOfferPrice(data.fare.total.toFixed(2));
+        
+        // Update selected service with calculated price
+        setSelectedService(prev => ({
+          ...prev, // Keep the service object
+          price: data.fare.total,
+          minPrice: data.fare.total * 0.90,
+          maxPrice: data.fare.total * 1.50
+        }));
+        setPriceError(""); // Clear any previous price error
+      } else {
+        console.error("Advanced fare calculation failed:", data.error);
+        setAdvancedFare(null);
+        setRouteDetails(null);
+        setSelectedService(prev => prev ? { ...prev, price: 0, minPrice: 0, maxPrice: 0 } : null);
+        setOfferPrice("");
+        setPriceError(data.error || "Failed to calculate fare. Please try again.");
       }
     } catch (error) {
-      console.error("Error calculating prices:", error);
+      console.error("Error calculating advanced fare:", error);
+      setAdvancedFare(null);
+      setRouteDetails(null);
+      setSelectedService(prev => prev ? { ...prev, price: 0, minPrice: 0, maxPrice: 0 } : null);
+      setOfferPrice("");
+      setPriceError("An unexpected error occurred during fare calculation.");
+    } finally {
+      setLoadingFare(false);
     }
   };
 
@@ -237,9 +217,10 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
     setDropoffAddress(location ? location.address : ""); // Update both location object and input string
   };
 
-  const handleServiceSelect = (priceItem) => {
-    setSelectedService(priceItem);
-    setOfferPrice(priceItem.price.toFixed(2));
+  const handleServiceSelect = (serviceType) => {
+    // Set the service type, reset price info, and trigger fare calculation via useEffect
+    setSelectedService({ service: serviceType, price: 0, minPrice: 0, maxPrice: 0 });
+    setOfferPrice("");
     setPriceError("");
   };
 
@@ -255,6 +236,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
       } else {
         setPriceError("");
       }
+    } else {
+      setPriceError("");
     }
   };
 
@@ -264,8 +247,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
       return;
     }
 
-    if (!selectedService) {
-      alert("Please select a service type");
+    if (!selectedService || !selectedService.service || !advancedFare) {
+      alert("Please select a service type and ensure fare is calculated.");
       return;
     }
 
@@ -285,8 +268,9 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
       dropoff_lng: dropoffLocation.lng,
       passenger_offer: numPrice,
       status: "requested",
-      distance_km: distance,
-      duration_minutes: Math.round(duration),
+      service_type_id: selectedService.service.id,
+      distance_km: routeDetails?.distance_km || null,
+      duration_minutes: routeDetails?.duration_minutes || null,
       scheduled_date: bookingType === "schedule" ? scheduledDate : null,
       scheduled_time: bookingType === "schedule" ? scheduledTime : null,
     };
@@ -298,14 +282,14 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
     const pickup = pickupLocation?.address || "Not set";
     const dropoff = dropoffLocation?.address || "Not set";
     const when = bookingType === "now" ? "Right now" : `${scheduledDate} at ${scheduledTime}`;
-    const service = selectedService?.service.name || "Standard";
+    const serviceName = selectedService?.service.name || "Standard";
     const price = offerPrice || "Not specified";
     
     const message = `Hello JoltCab! I need a ride:\n\n` +
                    `📍 Pickup: ${pickup}\n` +
                    `📍 Dropoff: ${dropoff}\n` +
                    `🕐 When: ${when}\n` +
-                   `🚗 Service: ${service}\n` +
+                   `🚗 Service: ${serviceName}\n` +
                    `👥 Passengers: ${passengerCount}\n` +
                    `💼 Luggage: ${luggageCount}\n` +
                    `💰 My offer: $${price}\n\n` +
@@ -415,8 +399,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </div>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      value={pickupAddress} // Use new state
-                      onPlaceSelected={handlePickupSelected} // Use new handler
+                      value={pickupAddress}
+                      onPlaceSelected={handlePickupSelected}
                       placeholder="Enter pickup address..."
                     />
                   </GoogleMapLoader>
@@ -429,8 +413,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </Label>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      value={dropoffAddress} // Use new state
-                      onPlaceSelected={handleDropoffSelected} // Use new handler
+                      value={dropoffAddress}
+                      onPlaceSelected={handleDropoffSelected}
                       placeholder="Enter dropoff address..."
                     />
                   </GoogleMapLoader>
@@ -438,7 +422,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
               </CardContent>
             </Card>
 
-            {/* Step 3: Map Preview & Route Info */}
+            {/* Step 3: Enhanced Map Preview & Route Info */}
             <AnimatePresence>
               {pickupLocation && dropoffLocation && (
                 <motion.div
@@ -456,21 +440,53 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                         />
                       </GoogleMapLoader>
                       
-                      {distance && duration && (
-                        <div className="grid grid-cols-2 gap-4 mt-4">
+                      {loadingFare ? (
+                        <div className="flex items-center justify-center py-8">
+                          <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+                          <span className="ml-3 text-gray-600">Calculating best route...</span>
+                        </div>
+                      ) : routeDetails && (
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
                           <div className="text-center p-4 bg-blue-50 rounded-lg">
                             <p className="text-3xl font-bold text-blue-600">
-                              {distance.toFixed(1)} km
+                              {routeDetails.distance_km.toFixed(1)} km
                             </p>
                             <p className="text-sm text-gray-600">Distance</p>
                           </div>
                           <div className="text-center p-4 bg-purple-50 rounded-lg">
                             <p className="text-3xl font-bold text-purple-600">
-                              {Math.round(duration)} min
+                              {Math.round(routeDetails.duration_minutes)} min
                             </p>
-                            <p className="text-sm text-gray-600">Duration</p>
+                            <p className="text-sm text-gray-600">
+                              {routeDetails.traffic_conditions === 'heavy' ? 'With Traffic' : 'Duration'}
+                            </p>
                           </div>
+                          {advancedFare?.surge_multiplier > 1 && (
+                            <div className="text-center p-4 bg-orange-50 rounded-lg">
+                              <p className="text-3xl font-bold text-orange-600">
+                                {advancedFare.surge_multiplier}x
+                              </p>
+                              <p className="text-sm text-gray-600">Surge Pricing</p>
+                            </div>
+                          )}
+                          {advancedFare?.zone_surcharge > 0 && (
+                            <div className="text-center p-4 bg-yellow-50 rounded-lg">
+                              <p className="text-3xl font-bold text-yellow-600">
+                                +${advancedFare.zone_surcharge.toFixed(2)}
+                              </p>
+                              <p className="text-sm text-gray-600">Zone Fee</p>
+                            </div>
+                          )}
                         </div>
+                      )}
+
+                      {routeDetails?.traffic_conditions === 'heavy' && (
+                        <Alert className="mt-4 bg-orange-50 border-orange-200">
+                          <AlertCircle className="w-4 h-4 text-orange-600" />
+                          <AlertDescription className="text-sm text-orange-900">
+                            Heavy traffic detected. Estimated time includes current traffic conditions.
+                          </AlertDescription>
+                        </Alert>
                       )}
                     </CardContent>
                   </Card>
@@ -480,7 +496,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
 
             {/* Step 4: Service Selection */}
             <AnimatePresence>
-              {calculatedPrices.length > 0 && (
+              {(pickupLocation && dropoffLocation && serviceTypes.length > 0) && (
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -489,18 +505,18 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                     <CardContent className="pt-6">
                       <Label className="text-base font-semibold mb-4 block">Choose Your Service</Label>
                       <div className="grid md:grid-cols-3 gap-4">
-                        {calculatedPrices.map((priceItem, index) => (
+                        {serviceTypes.map((serviceType, index) => (
                           <motion.div
-                            key={priceItem.service.id}
+                            key={serviceType.id}
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: index * 0.1 }}
                           >
                             <button
                               type="button"
-                              onClick={() => handleServiceSelect(priceItem)}
+                              onClick={() => handleServiceSelect(serviceType)}
                               className={`w-full p-4 rounded-xl border-2 transition-all hover:shadow-lg ${
-                                selectedService?.service.id === priceItem.service.id
+                                selectedService?.service.id === serviceType.id
                                   ? 'border-[#15B46A] bg-green-50'
                                   : 'border-gray-200 hover:border-[#15B46A]'
                               }`}
@@ -508,16 +524,18 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                               <div className="text-center">
                                 <div className="text-4xl mb-2">🚗</div>
                                 <h4 className="font-bold text-gray-900 mb-1">
-                                  {priceItem.service.name}
+                                  {serviceType.name}
                                 </h4>
                                 <p className="text-xs text-gray-600 mb-3">
-                                  {priceItem.service.description || `Up to ${priceItem.service.max_space} passengers`}
+                                  {serviceType.description || `Up to ${serviceType.max_space} passengers`}
                                 </p>
                                 <div className="text-2xl font-bold text-[#15B46A]">
-                                  ${priceItem.price.toFixed(2)}
+                                  {selectedService?.service.id === serviceType.id && advancedFare && !loadingFare ? 
+                                    `$${advancedFare.total.toFixed(2)}` : 'Get Price'}
                                 </div>
                                 <p className="text-xs text-gray-500 mt-1">
-                                  Estimated fare
+                                  {selectedService?.service.id === serviceType.id && advancedFare && !loadingFare ? 
+                                    'Calculated fare' : 'Select to view fare'}
                                 </p>
                               </div>
                             </button>
@@ -530,9 +548,72 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
               )}
             </AnimatePresence>
 
+            {/* Fare Breakdown */}
+            <AnimatePresence>
+              {advancedFare && routeDetails && !loadingFare && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <Card>
+                    <CardContent className="pt-6">
+                      <Label className="text-base font-semibold mb-4 block">Fare Breakdown</Label>
+                      
+                      <div className="space-y-2 mb-6 p-4 bg-gray-50 rounded-lg">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-gray-600">Base Price</span>
+                          <span className="font-semibold">${advancedFare.base_price.toFixed(2)}</span>
+                        </div>
+                        {advancedFare.distance_charge > 0 && (
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-600">Distance ({routeDetails.distance_km.toFixed(1)} km)</span>
+                            <span className="font-semibold">${advancedFare.distance_charge.toFixed(2)}</span>
+                          </div>
+                        )}
+                        {advancedFare.time_charge > 0 && (
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-600">Time ({Math.round(routeDetails.duration_minutes)} min)</span>
+                            <span className="font-semibold">${advancedFare.time_charge.toFixed(2)}</span>
+                          </div>
+                        )}
+                        {advancedFare.zone_surcharge > 0 && (
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-600">Zone Surcharge</span>
+                            <span className="font-semibold text-orange-600">+${advancedFare.zone_surcharge.toFixed(2)}</span>
+                          </div>
+                        )}
+                        {advancedFare.surge_multiplier > 1 && (
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-600">Surge ({advancedFare.surge_multiplier}x)</span>
+                            <span className="font-semibold text-orange-600">Applied</span>
+                          </div>
+                        )}
+                        {advancedFare.tax > 0 && (
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-600">Tax</span>
+                            <span className="font-semibold">${advancedFare.tax.toFixed(2)}</span>
+                          </div>
+                        )}
+                        {advancedFare.discount > 0 && (
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-600">Discount</span>
+                            <span className="font-semibold text-green-600">-${advancedFare.discount.toFixed(2)}</span>
+                          </div>
+                        )}
+                        <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-300">
+                          <span>Total</span>
+                          <span className="text-[#15B46A]">${advancedFare.total.toFixed(2)}</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* Step 5: Additional Details */}
             <AnimatePresence>
-              {selectedService && (
+              {selectedService?.service && advancedFare && (
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -601,9 +682,11 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                           {priceError && (
                             <p className="text-xs text-red-600 mt-1">{priceError}</p>
                           )}
-                          <p className="text-xs text-gray-500 mt-1">
-                            Range: ${selectedService.minPrice.toFixed(2)} - ${selectedService.maxPrice.toFixed(2)}
-                          </p>
+                          {selectedService?.minPrice && selectedService?.maxPrice && (
+                            <p className="text-xs text-gray-500 mt-1">
+                              Range: ${selectedService.minPrice.toFixed(2)} - ${selectedService.maxPrice.toFixed(2)}
+                            </p>
+                          )}
                         </div>
                       </div>
 
@@ -622,14 +705,14 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
 
             {/* Submit Button */}
             <AnimatePresence>
-              {selectedService && (
+              {selectedService?.service && advancedFare && (
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                 >
                   <Button
                     onClick={handleBookViaApp}
-                    disabled={createRideMutation.isPending || !!priceError}
+                    disabled={createRideMutation.isPending || !!priceError || loadingFare || !offerPrice || parseFloat(offerPrice) === 0}
                     className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] h-16 text-lg font-semibold shadow-xl"
                   >
                     {createRideMutation.isPending ? (
@@ -653,7 +736,6 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
           <TabsContent value="whatsapp" className="space-y-6 mt-6">
             <Card>
               <CardContent className="pt-6 space-y-4">
-                {/* Same location inputs but simplified */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <Label className="flex items-center gap-2 text-base font-semibold">
@@ -677,8 +759,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </div>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      value={pickupAddress} // Use new state
-                      onPlaceSelected={handlePickupSelected} // Use new handler
+                      value={pickupAddress}
+                      onPlaceSelected={handlePickupSelected}
                       placeholder="Enter pickup address..."
                     />
                   </GoogleMapLoader>
@@ -691,8 +773,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </Label>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      value={dropoffAddress} // Use new state
-                      onPlaceSelected={handleDropoffSelected} // Use new handler
+                      value={dropoffAddress}
+                      onPlaceSelected={handleDropoffSelected}
                       placeholder="Enter dropoff address..."
                     />
                   </GoogleMapLoader>
@@ -733,13 +815,13 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </div>
                 )}
 
-                {calculatedPrices.length > 0 && (
+                {serviceTypes.length > 0 && (
                   <div>
                     <Label className="mb-2 block">Service Type</Label>
                     <Select 
-                      value={selectedService?.service.id} 
+                      value={selectedService?.service.id || ""} 
                       onValueChange={(id) => {
-                        const service = calculatedPrices.find(p => p.service.id === id);
+                        const service = serviceTypes.find(p => p.id === id);
                         if (service) handleServiceSelect(service);
                       }}
                     >
@@ -747,9 +829,10 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                         <SelectValue placeholder="Select service" />
                       </SelectTrigger>
                       <SelectContent>
-                        {calculatedPrices.map(p => (
-                          <SelectItem key={p.service.id} value={p.service.id}>
-                            {p.service.name} - ${p.price.toFixed(2)}
+                        {serviceTypes.map(serviceType => (
+                          <SelectItem key={serviceType.id} value={serviceType.id}>
+                            {serviceType.name}
+                            {selectedService?.service.id === serviceType.id && advancedFare && !loadingFare && ` - $${advancedFare.total.toFixed(2)}`}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -803,6 +886,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
             <Button
               onClick={handleBookViaWhatsApp}
               className="w-full bg-green-600 hover:bg-green-700 h-14 text-lg font-semibold"
+              disabled={!pickupLocation || !dropoffLocation || !selectedService?.service || loadingFare}
             >
               <MessageCircle className="w-5 h-5 mr-2" />
               Continue on WhatsApp
