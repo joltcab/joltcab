@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Settings, Loader2, DollarSign, Car } from "lucide-react";
+import { Plus, Edit, Trash2, Settings, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -377,7 +377,6 @@ export default function TypeCityAssociation() {
         </Dialog>
       </div>
 
-      {/* Filters */}
       <Card>
         <CardContent className="p-4">
           <div className="flex gap-4">
@@ -408,7 +407,6 @@ export default function TypeCityAssociation() {
         </CardContent>
       </Card>
 
-      {/* Configurations Grid */}
       <div className="grid lg:grid-cols-2 gap-4">
         {filteredConfigs.length === 0 ? (
           <Card className="col-span-full">
