@@ -2,8 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 
+let isGoogleMapsLoading = false;
+let googleMapsLoaded = false;
+
 export function useGoogleMaps() {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(googleMapsLoaded);
   const [loadError, setLoadError] = useState(null);
 
   const { data: configs = [] } = useQuery({
@@ -12,35 +15,55 @@ export function useGoogleMaps() {
   });
 
   useEffect(() => {
+    // If already loaded
     if (window.google && window.google.maps && window.google.maps.places) {
+      googleMapsLoaded = true;
       setIsLoaded(true);
       return;
     }
 
+    // If currently loading, wait
+    if (isGoogleMapsLoading) {
+      const checkInterval = setInterval(() => {
+        if (window.google && window.google.maps && window.google.maps.places) {
+          googleMapsLoaded = true;
+          setIsLoaded(true);
+          clearInterval(checkInterval);
+        }
+      }, 100);
+      
+      setTimeout(() => clearInterval(checkInterval), 10000);
+      return;
+    }
+
+    // Start loading
+    isGoogleMapsLoading = true;
+
     // Get Google Maps API key from database
     const googleApiKey = configs.find(c => c.config_key === 'google_maps_api_key')?.config_value;
     
-    if (!googleApiKey) {
-      console.warn('Google Maps API key not configured in Integration Settings.');
-    }
-
     const API_KEY = googleApiKey || "AIzaSyAg_Cy59g0GfGOGh9bvoDX5kQvqCYmf0NU";
 
     // Check if script already exists
     const existingScript = document.querySelector('script[src*="maps.googleapis.com"]');
     if (existingScript) {
-      // Wait for it to load
-      const checkGoogleMaps = setInterval(() => {
+      const checkInterval = setInterval(() => {
         if (window.google && window.google.maps && window.google.maps.places) {
+          googleMapsLoaded = true;
+          isGoogleMapsLoading = false;
           setIsLoaded(true);
-          clearInterval(checkGoogleMaps);
+          clearInterval(checkInterval);
         }
       }, 100);
       
-      setTimeout(() => clearInterval(checkGoogleMaps), 10000); // Timeout after 10s
+      setTimeout(() => {
+        clearInterval(checkInterval);
+        isGoogleMapsLoading = false;
+      }, 10000);
       return;
     }
 
+    // Create and load script
     const script = document.createElement('script');
     script.src = `https://maps.googleapis.com/maps/api/js?key=${API_KEY}&libraries=places,geometry,drawing&callback=initGoogleMaps`;
     script.async = true;
@@ -49,20 +72,23 @@ export function useGoogleMaps() {
     // Global callback
     window.initGoogleMaps = () => {
       if (window.google && window.google.maps && window.google.maps.places) {
+        googleMapsLoaded = true;
+        isGoogleMapsLoading = false;
         setIsLoaded(true);
       } else {
+        isGoogleMapsLoading = false;
         setLoadError(new Error('Google Maps loaded but places library not available'));
       }
     };
 
     script.onerror = () => {
+      isGoogleMapsLoading = false;
       setLoadError(new Error('Failed to load Google Maps'));
     };
 
     document.head.appendChild(script);
 
     return () => {
-      // Cleanup callback
       delete window.initGoogleMaps;
     };
   }, [configs]);
