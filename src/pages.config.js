@@ -34,6 +34,7 @@ import TransactionHistory from './pages/TransactionHistory';
 import NotificationSettings from './pages/NotificationSettings';
 import SystemTest from './pages/SystemTest';
 import QuickSetup from './pages/QuickSetup';
+import ArchitectureAnalysis from './pages/ArchitectureAnalysis';
 import Layout from './Layout.jsx';
 
 
@@ -74,6 +75,7 @@ export const PAGES = {
     "NotificationSettings": NotificationSettings,
     "SystemTest": SystemTest,
     "QuickSetup": QuickSetup,
+    "ArchitectureAnalysis": ArchitectureAnalysis,
 }
 
 export const pagesConfig = {
