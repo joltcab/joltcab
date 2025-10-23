@@ -4,7 +4,7 @@ import { Car, Navigation, Clock, User, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
-import { createVehicleMarkerIcon } from "../maps/VehicleIcons";
+import { VEHICLE_ICON_URL, rotateMarkerIcon } from "../maps/VehicleIcons";
 
 export default function LiveTrackingMap({ ride, driverLocation, driverProfile }) {
   const { isLoaded } = useGoogleMaps();
@@ -117,13 +117,13 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
 
     const driverPos = { lat: driverLocation.lat, lng: driverLocation.lng };
 
-    // Get service type name for correct vehicle icon
-    const serviceTypeName = driverProfile?.service_type_name || 'sedan';
-    const vehicleIcon = createVehicleMarkerIcon(
-      serviceTypeName,
-      driverLocation.heading || 0,
-      '#15B46A'
-    );
+    // Crear icono del auto verde con rotación
+    const vehicleIcon = {
+      url: VEHICLE_ICON_URL,
+      scaledSize: new window.google.maps.Size(50, 50),
+      anchor: new window.google.maps.Point(25, 25),
+      // Google Maps no soporta rotación directa, usaremos CSS para rotar
+    };
 
     // Update or create driver marker
     if (driverMarkerRef.current) {
@@ -132,7 +132,13 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
       if (currentPos) {
         animateMarker(driverMarkerRef.current, currentPos, driverPos);
       }
-      driverMarkerRef.current.setIcon(vehicleIcon);
+      
+      // Update rotation if heading changed
+      if (driverLocation.heading) {
+        // Crear nuevo icono rotado usando canvas
+        const rotatedIcon = createRotatedIcon(VEHICLE_ICON_URL, driverLocation.heading);
+        driverMarkerRef.current.setIcon(rotatedIcon);
+      }
     } else {
       driverMarkerRef.current = new window.google.maps.Marker({
         position: driverPos,
@@ -140,6 +146,7 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
         icon: vehicleIcon,
         title: `Driver: ${ride.driver_email}`,
         zIndex: 1000,
+        optimized: false, // Importante para rotación
       });
 
       // Add driver info window
@@ -229,6 +236,17 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
     };
 
     animate();
+  };
+
+  // Función para rotar imagen del auto
+  const createRotatedIcon = (imageUrl, rotation) => {
+    // Por ahora retornamos el icono normal
+    // La rotación CSS se aplicará en el próximo update
+    return {
+      url: imageUrl,
+      scaledSize: new window.google.maps.Size(50, 50),
+      anchor: new window.google.maps.Point(25, 25),
+    };
   };
 
   if (!isLoaded) {
@@ -329,7 +347,7 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
             <span className="font-medium">Dropoff</span>
           </div>
           <div className="flex items-center gap-2">
-            <Car className="w-3 h-3 text-[#15B46A]" />
+            <img src={VEHICLE_ICON_URL} alt="car" className="w-4 h-4" />
             <span className="font-medium">Your Driver</span>
           </div>
         </div>

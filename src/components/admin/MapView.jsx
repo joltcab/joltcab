@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, Car, User, Navigation } from "lucide-react";
 import GoogleMapLoader from "../maps/GoogleMapLoader";
 import InteractiveMap from "../maps/InteractiveMap";
+import { VEHICLE_ICON_URL } from "../maps/VehicleIcons";
 
 export default function MapView() {
   const { data: drivers = [] } = useQuery({
@@ -22,13 +23,14 @@ export default function MapView() {
     refetchInterval: 5000,
   });
 
-  // Convert drivers to map markers
+  // Convert drivers to map markers usando la imagen real del auto verde
   const driverMarkers = drivers.map(driver => ({
     lat: driver.current_lat || 33.7490,
     lng: driver.current_lng || -84.3880,
     title: driver.user_email,
     icon: {
-      url: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png'
+      url: VEHICLE_ICON_URL,
+      scaledSize: { width: 40, height: 40 }
     },
     info: `
       <div style="padding: 8px;">
