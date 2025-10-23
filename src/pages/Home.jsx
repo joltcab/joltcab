@@ -20,11 +20,14 @@ import {
   ChevronDown, LogIn, UserPlus
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import RideBookingDialog from "../components/booking/RideBookingDialog"; // Added import for RideBookingDialog
 
 export default function Home() {
   const [showAdminLink, setShowAdminLink] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [email, setEmail] = useState("");
+  const [showBookingDialog, setShowBookingDialog] = useState(false); // Added state for booking dialog
+  const [currentUser, setCurrentUser] = useState(null); // Added state for current user
 
   useEffect(() => {
     checkAdmin();
@@ -33,11 +36,23 @@ export default function Home() {
   const checkAdmin = async () => {
     try {
       const user = await base44.auth.me();
+      setCurrentUser(user); // Set current user state
       if (user && user.role === 'admin') {
         setShowAdminLink(true);
       }
     } catch (error) {
       console.log("Not logged in");
+    }
+  };
+
+  const handleBookNow = async () => {
+    try {
+      const user = await base44.auth.me();
+      setCurrentUser(user); // Ensure current user is set if not already
+      setShowBookingDialog(true);
+    } catch (error) {
+      // User not logged in, redirect to login
+      window.location.href = createPageUrl("PassengerAuth");
     }
   };
 
@@ -326,10 +341,10 @@ export default function Home() {
               <Button
                 size="lg"
                 className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white px-10 py-7 text-lg rounded-full shadow-2xl hover:shadow-green-500/50 transition-all hover:scale-105"
-                onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
+                onClick={handleBookNow} // Changed onClick to handleBookNow
               >
-                <MessageCircle className="w-6 h-6 mr-3" />
-                Request via WhatsApp
+                <Car className="w-6 h-6 mr-3" /> {/* Changed icon to Car */}
+                Book Ride Now {/* Changed text */}
               </Button>
               <Button
                 size="lg"
@@ -1125,6 +1140,15 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* Booking Dialog */}
+      {showBookingDialog && currentUser && (
+        <RideBookingDialog
+          isOpen={showBookingDialog}
+          onClose={() => setShowBookingDialog(false)}
+          user={currentUser}
+        />
+      )}
     </div>
   );
 }

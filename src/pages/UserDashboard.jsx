@@ -17,9 +17,11 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import AIChat from "../components/AIChat";
+import RideBookingDialog from "../components/booking/RideBookingDialog"; // Added import
 
 export default function UserDashboard() {
   const [user, setUser] = useState(null);
+  const [showBookingDialog, setShowBookingDialog] = useState(false); // Added state
 
   useEffect(() => {
     loadUser();
@@ -91,18 +93,19 @@ export default function UserDashboard() {
           <Button
             size="lg"
             className="h-24 bg-[#15B46A] hover:bg-[#0F9456] text-white text-lg rounded-2xl shadow-lg"
-            onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
+            onClick={() => setShowBookingDialog(true)} // Modified onClick
           >
-            <MessageCircle className="w-6 h-6 mr-3" />
-            Request Ride via WhatsApp
+            <Car className="w-6 h-6 mr-3" /> {/* Modified icon */}
+            Book Ride Now {/* Modified text */}
           </Button>
           <Button
             size="lg"
             variant="outline"
             className="h-24 border-2 border-[#15B46A] text-[#15B46A] hover:bg-[#15B46A] hover:text-white text-lg rounded-2xl"
+            onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")} // Modified onClick (moved from first button)
           >
-            <Plus className="w-6 h-6 mr-3" />
-            Schedule a Ride
+            <MessageCircle className="w-6 h-6 mr-3" /> {/* Modified icon */}
+            WhatsApp Booking {/* Modified text */}
           </Button>
         </div>
 
@@ -207,6 +210,15 @@ export default function UserDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Booking Dialog */}
+      {showBookingDialog && user && (
+        <RideBookingDialog
+          isOpen={showBookingDialog}
+          onClose={() => setShowBookingDialog(false)}
+          user={user}
+        />
+      )}
 
       {/* AI Chat Component */}
       <AIChat role="user" />
