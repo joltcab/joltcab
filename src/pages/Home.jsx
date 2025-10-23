@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { 
+import {
   MessageCircle, Download, Shield, Car, Users, Star, CheckCircle,
   TrendingUp, Calendar, Clock, MapPin, ArrowRight, Menu, X,
   Briefcase, Hotel, Radio, Facebook, Twitter, Linkedin, Instagram,
@@ -69,7 +69,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center gap-3"
@@ -102,13 +102,13 @@ export default function Home() {
               <a href={createPageUrl("Blog")} className="text-white/90 hover:text-white font-medium transition-colors">
                 Blog
               </a>
-              
+
               {/* Sign In Button */}
               <Button
                 variant="outline"
                 size="sm"
                 className="bg-white/10 border-white/30 text-white hover:bg-white hover:text-[#15B46A] backdrop-blur-sm"
-                onClick={() => window.location.href = createPageUrl("Login")}
+                onClick={() => base44.auth.redirectToLogin()}
               >
                 <LogIn className="w-4 h-4 mr-2" />
                 Sign In
@@ -127,7 +127,7 @@ export default function Home() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("Login")}>
+                  <DropdownMenuItem onClick={() => base44.auth.redirectToLogin()}>
                     <Users className="w-4 h-4 mr-2 text-blue-600" />
                     <div>
                       <p className="font-semibold">Sign Up as Passenger</p>
@@ -208,22 +208,22 @@ export default function Home() {
                 <a href={createPageUrl("Blog")} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
                   Blog
                 </a>
-                
+
                 <div className="pt-4 border-t border-white/20 space-y-2">
                   <Button
                     className="w-full bg-white/10 border border-white/30 text-white hover:bg-white hover:text-[#15B46A]"
-                    onClick={() => window.location.href = createPageUrl("Login")}
+                    onClick={() => base44.auth.redirectToLogin()}
                   >
                     <LogIn className="w-4 h-4 mr-2" />
                     Sign In
                   </Button>
-                  
+
                   <div className="space-y-2">
                     <p className="text-white/70 text-sm font-semibold px-2">Sign Up As:</p>
                     <Button
                       variant="outline"
                       className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
-                      onClick={() => window.location.href = createPageUrl("Login")}
+                      onClick={() => base44.auth.redirectToLogin()}
                     >
                       <Users className="w-4 h-4 mr-2" />
                       Passenger
@@ -311,7 +311,7 @@ export default function Home() {
                 </span>
               </h1>
               <p className="text-xl md:text-2xl text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed">
-                Request a taxi, negotiate your fare, and travel safely with JoltCab. 
+                Request a taxi, negotiate your fare, and travel safely with JoltCab.
                 The smartest way to get around town.
               </p>
             </motion.div>
@@ -953,7 +953,7 @@ export default function Home() {
                 </div>
               </div>
               <p className="text-gray-400 max-w-md mb-6 leading-relaxed">
-                The revolutionary ride-hailing platform where you negotiate your own fare. 
+                The revolutionary ride-hailing platform where you negotiate your own fare.
                 Safe, fair, and available 24/7 in major cities.
               </p>
               <div className="flex gap-4">
