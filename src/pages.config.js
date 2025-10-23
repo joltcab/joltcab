@@ -29,6 +29,8 @@ import PassengerAuth from './pages/PassengerAuth';
 import RideHistory from './pages/RideHistory';
 import RideDetail from './pages/RideDetail';
 import TrackRide from './pages/TrackRide';
+import PaymentMethods from './pages/PaymentMethods';
+import TransactionHistory from './pages/TransactionHistory';
 import Layout from './Layout.jsx';
 
 
@@ -64,6 +66,8 @@ export const PAGES = {
     "RideHistory": RideHistory,
     "RideDetail": RideDetail,
     "TrackRide": TrackRide,
+    "PaymentMethods": PaymentMethods,
+    "TransactionHistory": TransactionHistory,
 }
 
 export const pagesConfig = {
