@@ -59,7 +59,7 @@ export const PAGES = {
 }
 
 export const pagesConfig = {
-    mainPage: "DriverRegister",
+    mainPage: "Home",
     Pages: PAGES,
     Layout: Layout,
 };
