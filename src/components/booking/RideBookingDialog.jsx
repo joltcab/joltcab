@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -19,7 +20,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 export default function RideBookingDialog({ isOpen, onClose, user }) {
   const [bookingType, setBookingType] = useState("now");
   const [pickupLocation, setPickupLocation] = useState(null);
+  const [pickupAddress, setPickupAddress] = useState(""); // New state for input value
   const [dropoffLocation, setDropoffLocation] = useState(null);
+  const [dropoffAddress, setDropoffAddress] = useState(""); // New state for input value
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTime, setScheduledTime] = useState("");
   const [passengerCount, setPassengerCount] = useState(1);
@@ -70,7 +73,9 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
   // Reset form
   const resetForm = () => {
     setPickupLocation(null);
+    setPickupAddress(""); // Reset address input
     setDropoffLocation(null);
+    setDropoffAddress(""); // Reset address input
     setScheduledDate("");
     setScheduledTime("");
     setPassengerCount(1);
@@ -182,28 +187,34 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
             geocoder.geocode({ location: { lat, lng } }, (results, status) => {
               setLoadingLocation(false);
               if (status === 'OK' && results[0]) {
+                const address = results[0].formatted_address;
                 setPickupLocation({
-                  address: results[0].formatted_address,
+                  address: address,
                   lat,
                   lng,
                   place_id: results[0].place_id,
                 });
+                setPickupAddress(address); // Update address input value
               } else {
                 // Fallback to coordinates
+                const coordAddress = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
                 setPickupLocation({
-                  address: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+                  address: coordAddress,
                   lat,
                   lng,
                 });
+                setPickupAddress(coordAddress); // Update address input value
               }
             });
           } else {
             setLoadingLocation(false);
+            const coordAddress = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
             setPickupLocation({
-              address: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+              address: coordAddress,
               lat,
               lng,
             });
+            setPickupAddress(coordAddress); // Update address input value
           }
         },
         (error) => {
@@ -214,6 +225,16 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
     } else {
       alert("Geolocation is not supported by your browser.");
     }
+  };
+
+  const handlePickupSelected = (location) => {
+    setPickupLocation(location);
+    setPickupAddress(location ? location.address : ""); // Update both location object and input string
+  };
+
+  const handleDropoffSelected = (location) => {
+    setDropoffLocation(location);
+    setDropoffAddress(location ? location.address : ""); // Update both location object and input string
   };
 
   const handleServiceSelect = (priceItem) => {
@@ -394,8 +415,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </div>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      value={pickupLocation?.address || ""}
-                      onPlaceSelected={setPickupLocation}
+                      value={pickupAddress} // Use new state
+                      onPlaceSelected={handlePickupSelected} // Use new handler
                       placeholder="Enter pickup address..."
                     />
                   </GoogleMapLoader>
@@ -408,8 +429,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </Label>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      value={dropoffLocation?.address || ""}
-                      onPlaceSelected={setDropoffLocation}
+                      value={dropoffAddress} // Use new state
+                      onPlaceSelected={handleDropoffSelected} // Use new handler
                       placeholder="Enter dropoff address..."
                     />
                   </GoogleMapLoader>
@@ -656,8 +677,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </div>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      value={pickupLocation?.address || ""}
-                      onPlaceSelected={setPickupLocation}
+                      value={pickupAddress} // Use new state
+                      onPlaceSelected={handlePickupSelected} // Use new handler
                       placeholder="Enter pickup address..."
                     />
                   </GoogleMapLoader>
@@ -670,8 +691,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </Label>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      value={dropoffLocation?.address || ""}
-                      onPlaceSelected={setDropoffLocation}
+                      value={dropoffAddress} // Use new state
+                      onPlaceSelected={handleDropoffSelected} // Use new handler
                       placeholder="Enter dropoff address..."
                     />
                   </GoogleMapLoader>

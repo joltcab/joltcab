@@ -13,11 +13,13 @@ export default function AddressAutocomplete({
   const autocompleteRef = useRef(null);
   const [inputValue, setInputValue] = useState(value || '');
   const { isLoaded } = useGoogleMaps();
-  const listenerRef = useRef(null);
+  const preventBlur = useRef(false);
 
   // Update internal value when prop changes
   useEffect(() => {
-    setInputValue(value || '');
+    if (value !== inputValue) {
+      setInputValue(value || '');
+    }
   }, [value]);
 
   useEffect(() => {
@@ -26,45 +28,48 @@ export default function AddressAutocomplete({
     }
 
     try {
-      // Clean up previous autocomplete if exists
-      if (autocompleteRef.current) {
-        if (listenerRef.current) {
-          window.google.maps.event.removeListener(listenerRef.current);
-        }
-        window.google.maps.event.clearInstanceListeners(autocompleteRef.current);
-      }
-
-      // Create new autocomplete
-      autocompleteRef.current = new window.google.maps.places.Autocomplete(inputRef.current, {
+      // Create autocomplete instance
+      const autocomplete = new window.google.maps.places.Autocomplete(inputRef.current, {
         types: ['address'],
         componentRestrictions: { country: 'us' }
       });
 
-      // Add place_changed listener
-      listenerRef.current = autocompleteRef.current.addListener('place_changed', () => {
-        const place = autocompleteRef.current.getPlace();
+      autocompleteRef.current = autocomplete;
+
+      // Listen for place selection
+      const placeChangedListener = autocomplete.addListener('place_changed', () => {
+        const place = autocomplete.getPlace();
         
         if (place && place.geometry && place.formatted_address) {
+          const selectedAddress = place.formatted_address;
+          
+          // Update input value immediately
+          setInputValue(selectedAddress);
+          
+          // Also update the actual input element to ensure it shows
+          if (inputRef.current) {
+            inputRef.current.value = selectedAddress;
+          }
+          
+          // Prepare location data
           const location = {
-            address: place.formatted_address,
+            address: selectedAddress,
             lat: place.geometry.location.lat(),
             lng: place.geometry.location.lng(),
             place_id: place.place_id,
           };
           
-          // Update input value
-          setInputValue(place.formatted_address);
-          
-          // Call parent callback
+          // Notify parent component
           if (onPlaceSelected) {
             onPlaceSelected(location);
           }
         }
       });
 
+      // Cleanup
       return () => {
-        if (listenerRef.current) {
-          window.google.maps.event.removeListener(listenerRef.current);
+        if (placeChangedListener) {
+          window.google.maps.event.removeListener(placeChangedListener);
         }
         if (autocompleteRef.current) {
           window.google.maps.event.clearInstanceListeners(autocompleteRef.current);
@@ -73,17 +78,16 @@ export default function AddressAutocomplete({
     } catch (error) {
       console.error('Error initializing Google Maps Autocomplete:', error);
     }
-  }, [isLoaded]);
+  }, [isLoaded, onPlaceSelected]);
 
   const handleInputChange = (e) => {
-    const newValue = e.target.value;
-    setInputValue(newValue);
+    setInputValue(e.target.value);
   };
 
-  const handleInputBlur = () => {
-    // If input is empty after blur, reset to prop value
-    if (!inputValue && value) {
-      setInputValue(value);
+  const handleKeyDown = (e) => {
+    // Prevent form submission on Enter
+    if (e.key === 'Enter') {
+      e.preventDefault();
     }
   };
 
@@ -108,7 +112,7 @@ export default function AddressAutocomplete({
         ref={inputRef}
         value={inputValue}
         onChange={handleInputChange}
-        onBlur={handleInputBlur}
+        onKeyDown={handleKeyDown}
         placeholder={placeholder}
         className={`pl-10 ${className}`}
         autoComplete="off"
