@@ -38,6 +38,7 @@ import ArchitectureAnalysis from './pages/ArchitectureAnalysis';
 import DriverVerification from './pages/DriverVerification';
 import DeploymentChecklist from './pages/DeploymentChecklist';
 import ProductionMonitoring from './pages/ProductionMonitoring';
+import TestRegistration from './pages/TestRegistration';
 import Layout from './Layout.jsx';
 
 
@@ -82,6 +83,7 @@ export const PAGES = {
     "DriverVerification": DriverVerification,
     "DeploymentChecklist": DeploymentChecklist,
     "ProductionMonitoring": ProductionMonitoring,
+    "TestRegistration": TestRegistration,
 }
 
 export const pagesConfig = {

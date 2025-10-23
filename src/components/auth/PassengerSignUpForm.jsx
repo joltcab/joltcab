@@ -8,7 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, AlertCircle, CheckCircle } from "lucide-react";
 import { createPageUrl } from "@/utils";
 
-export default function PassengerSignUpForm() {
+export default function PassengerSignUpForm({ onSuccess }) {
   const [formData, setFormData] = useState({
     full_name: "",
     email: "",
@@ -32,22 +32,45 @@ export default function PassengerSignUpForm() {
     }
 
     try {
+      console.log("Registering user:", formData.email);
+
+      // 1. Register user with Base44 auth
       await base44.auth.register({
         email: formData.email,
         password: formData.password,
         full_name: formData.full_name,
       });
 
+      console.log("User registered successfully");
+
+      // 2. Update user profile with additional data
       await base44.auth.updateMe({
         phone: formData.phone,
         role: "user",
-        status: "active",
+        status: "active", // Passengers are active immediately
       });
 
+      console.log("User profile updated");
+
+      // 3. Create wallet for user
+      try {
+        await base44.entities.Wallet.create({
+          user_email: formData.email,
+          balance: 0,
+          currency: "USD"
+        });
+        console.log("Wallet created");
+      } catch (walletError) {
+        console.error("Wallet creation failed (non-critical):", walletError);
+      }
+
       setSuccess(true);
+      
+      // Redirect to user dashboard after 2 seconds
       setTimeout(() => {
         window.location.href = createPageUrl("UserDashboard");
       }, 2000);
+
     } catch (err) {
       console.error("Registration error:", err);
       setError(err.message || "Registration failed. Please try again.");
@@ -56,12 +79,9 @@ export default function PassengerSignUpForm() {
     }
   };
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
+  const updateField = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    setError(null);
   };
 
   if (success) {
@@ -70,9 +90,10 @@ export default function PassengerSignUpForm() {
         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <CheckCircle className="w-10 h-10 text-green-600" />
         </div>
-        <h3 className="text-2xl font-bold text-gray-900 mb-2">Welcome to JoltCab!</h3>
-        <p className="text-gray-600 mb-4">Your account has been created successfully.</p>
+        <h3 className="text-2xl font-bold text-gray-900 mb-2">Welcome to JoltCab! 🎉</h3>
+        <p className="text-gray-600 mb-4">Your account has been created successfully</p>
         <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#15B46A]" />
+        <p className="text-sm text-gray-500 mt-2">Redirecting to your dashboard...</p>
       </div>
     );
   }
@@ -91,11 +112,11 @@ export default function PassengerSignUpForm() {
           <Label htmlFor="full_name">Full Name *</Label>
           <Input
             id="full_name"
-            name="full_name"
             value={formData.full_name}
-            onChange={handleChange}
+            onChange={(e) => updateField("full_name", e.target.value)}
             placeholder="John Doe"
             required
+            disabled={loading}
           />
         </div>
 
@@ -103,12 +124,12 @@ export default function PassengerSignUpForm() {
           <Label htmlFor="email">Email *</Label>
           <Input
             id="email"
-            name="email"
             type="email"
             value={formData.email}
-            onChange={handleChange}
+            onChange={(e) => updateField("email", e.target.value)}
             placeholder="john@example.com"
             required
+            disabled={loading}
           />
         </div>
 
@@ -116,12 +137,12 @@ export default function PassengerSignUpForm() {
           <Label htmlFor="phone">Phone Number *</Label>
           <Input
             id="phone"
-            name="phone"
             type="tel"
             value={formData.phone}
-            onChange={handleChange}
+            onChange={(e) => updateField("phone", e.target.value)}
             placeholder="+1 (555) 000-0000"
             required
+            disabled={loading}
           />
         </div>
 
@@ -129,22 +150,23 @@ export default function PassengerSignUpForm() {
           <Label htmlFor="password">Password *</Label>
           <Input
             id="password"
-            name="password"
             type="password"
             value={formData.password}
-            onChange={handleChange}
+            onChange={(e) => updateField("password", e.target.value)}
             placeholder="••••••••"
             required
             minLength={6}
+            disabled={loading}
           />
+          <p className="text-xs text-gray-500 mt-1">Minimum 6 characters</p>
         </div>
 
         <div className="flex items-start gap-2">
           <Checkbox
             id="acceptTerms"
-            name="acceptTerms"
             checked={formData.acceptTerms}
-            onCheckedChange={(checked) => setFormData(prev => ({ ...prev, acceptTerms: checked }))}
+            onCheckedChange={(checked) => updateField("acceptTerms", checked)}
+            disabled={loading}
           />
           <Label htmlFor="acceptTerms" className="text-sm leading-relaxed cursor-pointer">
             I accept the{" "}
@@ -160,13 +182,14 @@ export default function PassengerSignUpForm() {
 
         <Button
           type="submit"
-          className="w-full bg-[#15B46A] hover:bg-[#0F9456] h-12 text-lg"
+          size="lg"
+          className="w-full h-12 bg-[#15B46A] hover:bg-[#0F9456] text-white rounded-xl"
           disabled={loading}
         >
           {loading ? (
             <>
               <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-              Creating account...
+              Creating Account...
             </>
           ) : (
             "Create Account"
