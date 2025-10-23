@@ -4,20 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  MapPin,
-  Calendar,
-  Clock,
-  DollarSign,
-  Star,
-  User,
-  Car,
-  Phone,
-  Mail,
-  Navigation,
-  ArrowLeft,
-  Download,
+import { 
+  MapPin, Calendar, Clock, DollarSign, Star, Download, 
+  Phone, MessageCircle, Navigation, ArrowLeft, Loader2,
+  CheckCircle, XCircle, User
 } from "lucide-react";
+import { motion } from "framer-motion";
+import { format } from "date-fns";
 import { createPageUrl } from "@/utils";
 import GoogleMapLoader from "../components/maps/GoogleMapLoader";
 import RouteMap from "../components/maps/RouteMap";
@@ -25,13 +18,12 @@ import RatingDialog from "../components/ratings/RatingDialog";
 
 export default function RideDetail() {
   const [user, setUser] = useState(null);
-  const [rideId, setRideId] = useState(null);
   const [showRatingDialog, setShowRatingDialog] = useState(false);
+  const urlParams = new URLSearchParams(window.location.search);
+  const rideId = urlParams.get('ride_id');
 
   useEffect(() => {
     loadUser();
-    const params = new URLSearchParams(window.location.search);
-    setRideId(params.get("id"));
   }, []);
 
   const loadUser = async () => {
@@ -39,12 +31,12 @@ export default function RideDetail() {
       const userData = await base44.auth.me();
       setUser(userData);
     } catch (error) {
-      window.location.href = createPageUrl("PassengerAuth");
+      console.error("Error loading user");
     }
   };
 
-  const { data: ride } = useQuery({
-    queryKey: ["ride", rideId],
+  const { data: ride, isLoading } = useQuery({
+    queryKey: ['rideDetail', rideId],
     queryFn: async () => {
       const rides = await base44.entities.Ride.filter({ id: rideId });
       return rides[0];
@@ -52,299 +44,260 @@ export default function RideDetail() {
     enabled: !!rideId,
   });
 
-  const { data: review } = useQuery({
-    queryKey: ["review", rideId],
-    queryFn: () => base44.entities.Review.filter({ ride_id: rideId }),
-    enabled: !!rideId,
-  });
-
   const { data: driverProfile } = useQuery({
-    queryKey: ["driverProfile", ride?.driver_email],
-    queryFn: () => base44.entities.DriverProfile.filter({ user_email: ride?.driver_email }),
+    queryKey: ['driverProfile', ride?.driver_email],
+    queryFn: () => base44.entities.DriverProfile.filter({ user_email: ride.driver_email }),
     enabled: !!ride?.driver_email,
   });
 
-  if (!ride || !user) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
+  const { data: transaction } = useQuery({
+    queryKey: ['rideTransaction', rideId],
+    queryFn: async () => {
+      const transactions = await base44.entities.Transaction.filter({ ride_id: rideId });
+      return transactions[0];
+    },
+    enabled: !!rideId && ride?.status === 'completed',
+  });
+
+  const getStatusIcon = (status) => {
+    const icons = {
+      completed: <CheckCircle className="w-6 h-6 text-green-600" />,
+      cancelled: <XCircle className="w-6 h-6 text-red-600" />,
+      in_progress: <Navigation className="w-6 h-6 text-blue-600" />,
+      accepted: <CheckCircle className="w-6 h-6 text-green-600" />,
+      requested: <Clock className="w-6 h-6 text-yellow-600" />,
+    };
+    return icons[status] || <Clock className="w-6 h-6 text-gray-600" />;
+  };
 
   const getStatusColor = (status) => {
     const colors = {
       completed: "bg-green-100 text-green-800",
       cancelled: "bg-red-100 text-red-800",
       in_progress: "bg-blue-100 text-blue-800",
+      accepted: "bg-green-100 text-green-800",
       requested: "bg-yellow-100 text-yellow-800",
     };
     return colors[status] || "bg-gray-100 text-gray-800";
   };
 
-  const driver = driverProfile?.[0];
-  const myReview = review?.[0];
+  const downloadReceipt = () => {
+    const receiptData = `
+JoltCab - Ride Receipt
+=====================
+Date: ${format(new Date(ride.created_date), 'MMM d, yyyy • h:mm a')}
+Ride ID: ${ride.id}
+
+TRIP DETAILS
+------------
+From: ${ride.pickup_location}
+To: ${ride.dropoff_location}
+Distance: ${ride.distance_km?.toFixed(1) || 0} km
+Duration: ${ride.duration_minutes || 0} minutes
+
+FARE BREAKDOWN
+--------------
+Base Fare: $${((ride.agreed_price || 0) * 0.6).toFixed(2)}
+Distance: $${((ride.agreed_price || 0) * 0.3).toFixed(2)}
+Time: $${((ride.agreed_price || 0) * 0.1).toFixed(2)}
+--------------
+Total: $${ride.agreed_price?.toFixed(2) || '0.00'}
+
+${user?.role === 'driver' ? 'EARNINGS' : 'PAYMENT'}
+--------------
+${user?.role === 'driver' ? 'Your earnings (85%):' : 'Paid:'} $${((ride.agreed_price || 0) * (user?.role === 'driver' ? 0.85 : 1)).toFixed(2)}
+${user?.role === 'driver' ? `Platform fee (15%): $${((ride.agreed_price || 0) * 0.15).toFixed(2)}` : ''}
+
+Thank you for using JoltCab!
+    `;
+
+    const blob = new Blob([receiptData], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `joltcab-receipt-${ride.id}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    a.remove();
+  };
+
+  const canRate = () => {
+    if (!ride || ride.status !== 'completed') return false;
+    if (user?.role === 'driver') {
+      return !ride.rating_passenger;
+    } else {
+      return !ride.rating_driver;
+    }
+  };
+
+  if (!user || isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+      </div>
+    );
+  }
+
+  if (!ride) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+        <div className="max-w-4xl mx-auto text-center py-12">
+          <XCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Ride Not Found</h2>
+          <p className="text-gray-600 mb-4">The ride you're looking for doesn't exist.</p>
+          <Button onClick={() => window.history.back()}>Go Back</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Header */}
         <div className="flex items-center gap-4">
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             onClick={() => window.history.back()}
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Ride Details</h1>
-            <p className="text-gray-600 mt-1">
-              {new Date(ride.created_date).toLocaleString()}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <Badge className={getStatusColor(ride.status)} style={{ fontSize: '1rem', padding: '0.5rem 1rem' }}>
-            {ride.status}
-          </Badge>
-          <Button variant="outline" className="gap-2">
-            <Download className="w-4 h-4" />
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex-1"
+          >
+            <h1 className="text-2xl font-bold text-gray-900">Ride Details</h1>
+            <p className="text-sm text-gray-600">Trip #{ride.id.substring(0, 8)}</p>
+          </motion.div>
+          <Button
+            variant="outline"
+            onClick={downloadReceipt}
+            disabled={ride.status !== 'completed'}
+          >
+            <Download className="w-4 h-4 mr-2" />
             Receipt
           </Button>
         </div>
-      </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Left Column */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Map */}
+        {/* Status Card */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                {getStatusIcon(ride.status)}
+                <div>
+                  <p className="text-sm text-gray-600">Status</p>
+                  <Badge className={`${getStatusColor(ride.status)} mt-1`}>
+                    {ride.status.replace('_', ' ')}
+                  </Badge>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-sm text-gray-600">Total Fare</p>
+                <p className="text-3xl font-bold text-[#15B46A]">
+                  ${ride.agreed_price?.toFixed(2) || '0.00'}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Map */}
+        {ride.pickup_lat && ride.dropoff_lat && (
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Navigation className="w-5 h-5" />
-                Route
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {ride.pickup_lat && ride.dropoff_lat && (
-                <GoogleMapLoader>
-                  <RouteMap
-                    pickup={{
-                      lat: ride.pickup_lat,
-                      lng: ride.pickup_lng,
-                      address: ride.pickup_location,
-                    }}
-                    dropoff={{
-                      lat: ride.dropoff_lat,
-                      lng: ride.dropoff_lng,
-                      address: ride.dropoff_location,
-                    }}
-                    height="400px"
-                  />
-                </GoogleMapLoader>
-              )}
+            <CardContent className="p-6">
+              <GoogleMapLoader>
+                <RouteMap
+                  pickup={{ lat: ride.pickup_lat, lng: ride.pickup_lng }}
+                  dropoff={{ lat: ride.dropoff_lat, lng: ride.dropoff_lng }}
+                  height="300px"
+                />
+              </GoogleMapLoader>
             </CardContent>
           </Card>
+        )}
 
-          {/* Locations */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MapPin className="w-5 h-5" />
-                Trip Details
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+        {/* Trip Details */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Trip Information</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Date Time */}
+            <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
+              <Calendar className="w-5 h-5 text-gray-600" />
+              <div>
+                <p className="text-sm text-gray-600">Date & Time</p>
+                <p className="font-semibold text-gray-900">
+                  {format(new Date(ride.created_date), 'MMMM d, yyyy • h:mm a')}
+                </p>
+              </div>
+            </div>
+
+            {/* Locations */}
+            <div className="space-y-3">
               <div className="flex items-start gap-3 p-4 bg-green-50 rounded-lg">
-                <MapPin className="w-5 h-5 text-green-600 mt-1" />
-                <div>
-                  <p className="font-semibold text-gray-900">Pickup Location</p>
-                  <p className="text-gray-600">{ride.pickup_location}</p>
+                <div className="w-4 h-4 bg-green-500 rounded-full mt-1"></div>
+                <div className="flex-1">
+                  <p className="text-sm text-gray-600">Pickup Location</p>
+                  <p className="font-semibold text-gray-900">{ride.pickup_location}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3 p-4 bg-red-50 rounded-lg">
-                <MapPin className="w-5 h-5 text-red-600 mt-1" />
-                <div>
-                  <p className="font-semibold text-gray-900">Dropoff Location</p>
-                  <p className="text-gray-600">{ride.dropoff_location}</p>
+                <div className="w-4 h-4 bg-red-500 rounded-full mt-1"></div>
+                <div className="flex-1">
+                  <p className="text-sm text-gray-600">Dropoff Location</p>
+                  <p className="font-semibold text-gray-900">{ride.dropoff_location}</p>
                 </div>
               </div>
+            </div>
 
-              <div className="grid md:grid-cols-2 gap-4 pt-4">
-                {ride.distance_km && (
-                  <div className="flex items-center gap-2">
-                    <Navigation className="w-4 h-4 text-gray-500" />
-                    <div>
-                      <p className="text-sm text-gray-600">Distance</p>
-                      <p className="font-semibold">{ride.distance_km} km</p>
-                    </div>
+            {/* Stats */}
+            <div className="grid grid-cols-2 gap-4">
+              {ride.distance_km && (
+                <div className="p-4 bg-blue-50 rounded-lg">
+                  <div className="flex items-center gap-2 text-blue-600 mb-1">
+                    <MapPin className="w-4 h-4" />
+                    <p className="text-sm">Distance</p>
                   </div>
-                )}
+                  <p className="text-2xl font-bold text-gray-900">
+                    {ride.distance_km.toFixed(1)} km
+                  </p>
+                </div>
+              )}
 
-                {ride.duration_minutes && (
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-gray-500" />
-                    <div>
-                      <p className="text-sm text-gray-600">Duration</p>
-                      <p className="font-semibold">{ride.duration_minutes} min</p>
-                    </div>
+              {ride.duration_minutes && (
+                <div className="p-4 bg-purple-50 rounded-lg">
+                  <div className="flex items-center gap-2 text-purple-600 mb-1">
+                    <Clock className="w-4 h-4" />
+                    <p className="text-sm">Duration</p>
                   </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                  <p className="text-2xl font-bold text-gray-900">
+                    {ride.duration_minutes} min
+                  </p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
-          {/* Review Section */}
-          {ride.status === 'completed' && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Star className="w-5 h-5" />
-                  Rating & Review
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {myReview ? (
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Star
-                          key={star}
-                          className={`w-6 h-6 ${
-                            star <= myReview.rating
-                              ? 'fill-yellow-400 text-yellow-400'
-                              : 'text-gray-300'
-                          }`}
-                        />
-                      ))}
-                      <span className="text-lg font-bold ml-2">{myReview.rating}/5</span>
-                    </div>
-                    {myReview.comment && (
-                      <div className="p-4 bg-gray-50 rounded-lg">
-                        <p className="text-gray-700">{myReview.comment}</p>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <Star className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                    <p className="text-gray-600 mb-4">You haven't rated this ride yet</p>
-                    <Button
-                      onClick={() => setShowRatingDialog(true)}
-                      className="bg-[#15B46A] hover:bg-[#0F9456]"
-                    >
-                      <Star className="w-4 h-4 mr-2" />
-                      Rate {user.role === 'driver' ? 'Passenger' : 'Driver'}
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
-        </div>
-
-        {/* Right Column */}
-        <div className="space-y-6">
-          {/* Price Breakdown */}
+        {/* Driver/Passenger Info */}
+        {user?.role === 'driver' ? (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <DollarSign className="w-5 h-5" />
-                Payment
+                <User className="w-5 h-5" />
+                Passenger Information
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
-                {ride.passenger_offer && (
-                  <div className="flex justify-between text-gray-600">
-                    <span>Passenger Offer:</span>
-                    <span>${ride.passenger_offer}</span>
-                  </div>
-                )}
-                
-                {ride.driver_offer && ride.driver_offer !== ride.passenger_offer && (
-                  <div className="flex justify-between text-gray-600">
-                    <span>Driver Counter:</span>
-                    <span>${ride.driver_offer}</span>
-                  </div>
-                )}
-
-                <div className="border-t pt-3">
-                  <div className="flex justify-between items-center">
-                    <span className="font-semibold text-gray-900">Final Price:</span>
-                    <span className="text-2xl font-bold text-[#15B46A]">
-                      ${ride.agreed_price || ride.passenger_offer || 0}
-                    </span>
-                  </div>
-                </div>
-
-                {ride.payment_method && (
-                  <div className="flex justify-between text-sm text-gray-600 pt-2">
-                    <span>Payment Method:</span>
-                    <Badge variant="outline">{ride.payment_method}</Badge>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Driver Info */}
-          {user.role !== 'driver' && driver && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Car className="w-5 h-5" />
-                  Driver Info
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <CardContent>
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white text-2xl font-bold">
-                    {ride.driver_email?.charAt(0).toUpperCase()}
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900">{ride.driver_email}</p>
-                    {driver.rating && (
-                      <div className="flex items-center gap-1 mt-1">
-                        <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                        <span className="text-sm font-medium">{driver.rating}/5</span>
-                        <span className="text-xs text-gray-500">
-                          ({driver.total_trips} trips)
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {driver.vehicle_make && (
-                  <div className="p-4 bg-gray-50 rounded-lg space-y-2">
-                    <p className="text-sm text-gray-600">Vehicle</p>
-                    <p className="font-semibold text-gray-900">
-                      {driver.vehicle_color} {driver.vehicle_make} {driver.vehicle_model}
-                    </p>
-                    <p className="text-sm text-gray-600">
-                      Plate: <span className="font-medium">{driver.vehicle_plate}</span>
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Passenger Info (for drivers) */}
-          {user.role === 'driver' && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <User className="w-5 h-5" />
-                  Passenger Info
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
                     {ride.passenger_email?.charAt(0).toUpperCase()}
                   </div>
                   <div>
@@ -352,52 +305,140 @@ export default function RideDetail() {
                     {ride.rating_passenger && (
                       <div className="flex items-center gap-1 mt-1">
                         <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                        <span className="text-sm font-medium">{ride.rating_passenger}/5</span>
+                        <span className="text-sm text-gray-600">
+                          You rated: {ride.rating_passenger}/5
+                        </span>
                       </div>
                     )}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Scheduled Info */}
-          {ride.scheduled_date && (
+                <div className="flex gap-2">
+                  <Button size="icon" variant="outline">
+                    <Phone className="w-4 h-4" />
+                  </Button>
+                  <Button size="icon" variant="outline">
+                    <MessageCircle className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          driverProfile?.[0] && (
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Calendar className="w-5 h-5" />
-                  Scheduled Time
+                  <User className="w-5 h-5" />
+                  Driver Information
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-gray-500" />
-                    <span>{new Date(ride.scheduled_date).toLocaleDateString()}</span>
-                  </div>
-                  {ride.scheduled_time && (
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-gray-500" />
-                      <span>{ride.scheduled_time}</span>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white text-2xl font-bold">
+                      {ride.driver_email?.charAt(0).toUpperCase()}
                     </div>
-                  )}
+                    <div>
+                      <p className="font-semibold text-gray-900">{ride.driver_email}</p>
+                      <p className="text-sm text-gray-600">
+                        {driverProfile[0].vehicle_make} {driverProfile[0].vehicle_model}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {driverProfile[0].vehicle_plate} • {driverProfile[0].vehicle_color}
+                      </p>
+                      {driverProfile[0].rating && (
+                        <div className="flex items-center gap-1 mt-1">
+                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                          <span className="text-sm text-gray-600">
+                            {driverProfile[0].rating}/5 ({driverProfile[0].total_trips} trips)
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="icon" variant="outline">
+                      <Phone className="w-4 h-4" />
+                    </Button>
+                    <Button size="icon" variant="outline">
+                      <MessageCircle className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
-          )}
-        </div>
-      </div>
+          )
+        )}
 
-      {/* Rating Dialog */}
-      {showRatingDialog && (
-        <RatingDialog
-          isOpen={showRatingDialog}
-          onClose={() => setShowRatingDialog(false)}
-          ride={ride}
-          userRole={user.role}
-        />
-      )}
+        {/* Payment Details */}
+        {transaction && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <DollarSign className="w-5 h-5" />
+                Payment Details
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-gray-600">Base Fare</span>
+                <span className="font-semibold">${((ride.agreed_price || 0) * 0.6).toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Distance Charge</span>
+                <span className="font-semibold">${((ride.agreed_price || 0) * 0.3).toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Time Charge</span>
+                <span className="font-semibold">${((ride.agreed_price || 0) * 0.1).toFixed(2)}</span>
+              </div>
+              <div className="border-t pt-3 flex justify-between text-lg font-bold">
+                <span>Total</span>
+                <span className="text-[#15B46A]">${ride.agreed_price?.toFixed(2)}</span>
+              </div>
+              {user?.role === 'driver' && (
+                <>
+                  <div className="border-t pt-3 space-y-2">
+                    <div className="flex justify-between text-green-600">
+                      <span>Your Earnings (85%)</span>
+                      <span className="font-bold">${((ride.agreed_price || 0) * 0.85).toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-gray-500 text-sm">
+                      <span>Platform Fee (15%)</span>
+                      <span>${((ride.agreed_price || 0) * 0.15).toFixed(2)}</span>
+                    </div>
+                  </div>
+                </>
+              )}
+              <div className="pt-3 flex items-center justify-between">
+                <span className="text-sm text-gray-600">Payment Method</span>
+                <Badge variant="outline">{transaction.payment_method}</Badge>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Rate Button */}
+        {canRate() && (
+          <Button
+            onClick={() => setShowRatingDialog(true)}
+            className="w-full h-14 bg-[#15B46A] hover:bg-[#0F9456] text-lg"
+          >
+            <Star className="w-5 h-5 mr-2" />
+            Rate {user?.role === 'driver' ? 'Passenger' : 'Driver'}
+          </Button>
+        )}
+
+        {/* Rating Dialog */}
+        {showRatingDialog && (
+          <RatingDialog
+            isOpen={showRatingDialog}
+            onClose={() => setShowRatingDialog(false)}
+            ride={ride}
+            userRole={user?.role}
+          />
+        )}
+      </div>
     </div>
   );
 }
