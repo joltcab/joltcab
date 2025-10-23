@@ -32,37 +32,28 @@ export default function HotelSignUpForm({ onSuccess }) {
   const validateForm = () => {
     const errors = {};
 
-    // Personal Information
     if (!formData.full_name.trim()) errors.full_name = "Full name is required";
-    
     if (!formData.email.trim()) {
       errors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = "Invalid email format";
     }
-
     if (!formData.phone.trim()) {
       errors.phone = "Phone is required";
     } else if (!/^\+?[\d\s\-\(\)]+$/.test(formData.phone)) {
       errors.phone = "Invalid phone format";
     }
-
     if (!formData.password) {
       errors.password = "Password is required";
     } else if (formData.password.length < 6) {
       errors.password = "Password must be at least 6 characters";
     }
-
     if (formData.password !== formData.confirmPassword) {
       errors.confirmPassword = "Passwords do not match";
     }
-
-    // Hotel Information
     if (!formData.hotel_name.trim()) errors.hotel_name = "Hotel name is required";
     if (!formData.contact_name.trim()) errors.contact_name = "Contact person name is required";
     if (!formData.hotel_phone.trim()) errors.hotel_phone = "Hotel phone is required";
-    if (!formData.address.trim()) errors.address = "Hotel address is required";
-    
     if (!formData.acceptTerms) errors.acceptTerms = "You must accept the Terms and Conditions";
 
     setValidationErrors(errors);
@@ -81,33 +72,28 @@ export default function HotelSignUpForm({ onSuccess }) {
     setLoading(true);
 
     try {
-      // 1. Register user
       await base44.auth.register({
         email: formData.email.trim(),
         password: formData.password,
         full_name: formData.full_name.trim(),
       });
 
-      // 2. Update user profile
       await base44.auth.updateMe({
         phone: formData.phone.trim(),
         role: "hotel",
         status: "pending",
       });
 
-      // 3. Create hotel profile
       await base44.entities.HotelProfile.create({
         user_email: formData.email.trim(),
         hotel_name: formData.hotel_name.trim(),
         contact_name: formData.contact_name.trim(),
         hotel_phone: formData.hotel_phone.trim(),
-        address: formData.address.trim(),
-        star_rating: formData.star_rating ? parseInt(formData.star_rating) : 0,
+        address: formData.address.trim() || null,
+        star_rating: formData.star_rating ? parseInt(formData.star_rating) : null,
         status: "pending",
-        commission_rate: 10 // Default 10%
       });
 
-      // 4. Create verification record
       await base44.entities.VerificationData.create({
         user_email: formData.email.trim(),
         email_verified: false,
@@ -116,12 +102,11 @@ export default function HotelSignUpForm({ onSuccess }) {
         verification_status: "pending"
       });
 
-      // 5. Send welcome notification
       try {
         await base44.functions.invoke('sendNotification', {
           user_email: formData.email.trim(),
           type: 'info',
-          title: '🏨 Welcome to JoltCab Hotel Partners!',
+          title: '🏨 Welcome to JoltCab Hotels!',
           message: 'Your hotel partner account has been created. Please complete verification.',
           action_url: '/pages/CompleteVerification',
           channels: ['email']
@@ -158,7 +143,7 @@ export default function HotelSignUpForm({ onSuccess }) {
           <CheckCircle className="w-12 h-12 text-green-600" />
         </div>
         <h3 className="text-3xl font-bold text-gray-900 mb-3">
-          🏨 Registration Successful!
+          🎉 Registration Successful!
         </h3>
         <p className="text-gray-600 text-lg mb-4">
           Your hotel partner account has been created
@@ -181,7 +166,7 @@ export default function HotelSignUpForm({ onSuccess }) {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Personal Information Section */}
+        {/* Personal Information */}
         <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-2xl p-6 border-2 border-orange-100">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center">
@@ -192,8 +177,8 @@ export default function HotelSignUpForm({ onSuccess }) {
 
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="full_name" className="flex items-center gap-2">
-                <User className="w-4 h-4" />
+              <Label htmlFor="full_name">
+                <User className="w-4 h-4 inline mr-2" />
                 Full Name *
               </Label>
               <Input
@@ -204,14 +189,12 @@ export default function HotelSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.full_name ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.full_name && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.full_name}</p>
-              )}
+              {validationErrors.full_name && <p className="text-xs text-red-600 mt-1">{validationErrors.full_name}</p>}
             </div>
 
             <div>
-              <Label htmlFor="email" className="flex items-center gap-2">
-                <Mail className="w-4 h-4" />
+              <Label htmlFor="email">
+                <Mail className="w-4 h-4 inline mr-2" />
                 Email *
               </Label>
               <Input
@@ -219,18 +202,16 @@ export default function HotelSignUpForm({ onSuccess }) {
                 type="email"
                 value={formData.email}
                 onChange={(e) => updateField("email", e.target.value)}
-                placeholder="contact@hotel.com"
+                placeholder="manager@hotel.com"
                 className={`h-12 ${validationErrors.email ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.email && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.email}</p>
-              )}
+              {validationErrors.email && <p className="text-xs text-red-600 mt-1">{validationErrors.email}</p>}
             </div>
 
             <div>
-              <Label htmlFor="phone" className="flex items-center gap-2">
-                <Phone className="w-4 h-4" />
+              <Label htmlFor="phone">
+                <Phone className="w-4 h-4 inline mr-2" />
                 Phone *
               </Label>
               <Input
@@ -242,14 +223,12 @@ export default function HotelSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.phone ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.phone && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.phone}</p>
-              )}
+              {validationErrors.phone && <p className="text-xs text-red-600 mt-1">{validationErrors.phone}</p>}
             </div>
 
             <div>
-              <Label htmlFor="password" className="flex items-center gap-2">
-                <Lock className="w-4 h-4" />
+              <Label htmlFor="password">
+                <Lock className="w-4 h-4 inline mr-2" />
                 Password *
               </Label>
               <Input
@@ -262,14 +241,12 @@ export default function HotelSignUpForm({ onSuccess }) {
                 required
                 minLength={6}
               />
-              {validationErrors.password && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.password}</p>
-              )}
+              {validationErrors.password && <p className="text-xs text-red-600 mt-1">{validationErrors.password}</p>}
             </div>
 
             <div className="md:col-span-2">
-              <Label htmlFor="confirmPassword" className="flex items-center gap-2">
-                <Lock className="w-4 h-4" />
+              <Label htmlFor="confirmPassword">
+                <Lock className="w-4 h-4 inline mr-2" />
                 Confirm Password *
               </Label>
               <Input
@@ -281,17 +258,15 @@ export default function HotelSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.confirmPassword ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.confirmPassword && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.confirmPassword}</p>
-              )}
+              {validationErrors.confirmPassword && <p className="text-xs text-red-600 mt-1">{validationErrors.confirmPassword}</p>}
             </div>
           </div>
         </div>
 
-        {/* Hotel Information Section */}
-        <div className="bg-gradient-to-br from-pink-50 to-rose-50 rounded-2xl p-6 border-2 border-pink-100">
+        {/* Hotel Information */}
+        <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 border-2 border-blue-100">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-pink-600 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
               <HotelIcon className="w-6 h-6 text-white" />
             </div>
             <h3 className="text-xl font-bold text-gray-900">Hotel Information</h3>
@@ -299,44 +274,40 @@ export default function HotelSignUpForm({ onSuccess }) {
           
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="hotel_name" className="flex items-center gap-2">
-                <HotelIcon className="w-4 h-4" />
+              <Label htmlFor="hotel_name">
+                <HotelIcon className="w-4 h-4 inline mr-2" />
                 Hotel Name *
               </Label>
               <Input
                 id="hotel_name"
                 value={formData.hotel_name}
                 onChange={(e) => updateField("hotel_name", e.target.value)}
-                placeholder="Grand Plaza Hotel"
+                placeholder="Grand Hotel"
                 className={`h-12 ${validationErrors.hotel_name ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.hotel_name && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.hotel_name}</p>
-              )}
+              {validationErrors.hotel_name && <p className="text-xs text-red-600 mt-1">{validationErrors.hotel_name}</p>}
             </div>
 
             <div>
-              <Label htmlFor="contact_name" className="flex items-center gap-2">
-                <User className="w-4 h-4" />
+              <Label htmlFor="contact_name">
+                <User className="w-4 h-4 inline mr-2" />
                 Contact Person *
               </Label>
               <Input
                 id="contact_name"
                 value={formData.contact_name}
                 onChange={(e) => updateField("contact_name", e.target.value)}
-                placeholder="Jane Smith"
+                placeholder="Jane Manager"
                 className={`h-12 ${validationErrors.contact_name ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.contact_name && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.contact_name}</p>
-              )}
+              {validationErrors.contact_name && <p className="text-xs text-red-600 mt-1">{validationErrors.contact_name}</p>}
             </div>
 
             <div>
-              <Label htmlFor="hotel_phone" className="flex items-center gap-2">
-                <Phone className="w-4 h-4" />
+              <Label htmlFor="hotel_phone">
+                <Phone className="w-4 h-4 inline mr-2" />
                 Hotel Phone *
               </Label>
               <Input
@@ -348,81 +319,46 @@ export default function HotelSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.hotel_phone ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.hotel_phone && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.hotel_phone}</p>
-              )}
+              {validationErrors.hotel_phone && <p className="text-xs text-red-600 mt-1">{validationErrors.hotel_phone}</p>}
             </div>
 
             <div>
-              <Label htmlFor="star_rating" className="flex items-center gap-2">
-                <Star className="w-4 h-4" />
+              <Label htmlFor="star_rating">
+                <Star className="w-4 h-4 inline mr-2" />
                 Star Rating
               </Label>
-              <Select 
-                value={formData.star_rating} 
-                onValueChange={(value) => updateField("star_rating", value)}
-              >
+              <Select value={formData.star_rating} onValueChange={(value) => updateField("star_rating", value)}>
                 <SelectTrigger className="h-12">
                   <SelectValue placeholder="Select rating" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="5">⭐⭐⭐⭐⭐ (5 Stars)</SelectItem>
-                  <SelectItem value="4">⭐⭐⭐⭐ (4 Stars)</SelectItem>
-                  <SelectItem value="3">⭐⭐⭐ (3 Stars)</SelectItem>
-                  <SelectItem value="2">⭐⭐ (2 Stars)</SelectItem>
-                  <SelectItem value="1">⭐ (1 Star)</SelectItem>
+                  <SelectItem value="1">⭐ 1 Star</SelectItem>
+                  <SelectItem value="2">⭐⭐ 2 Stars</SelectItem>
+                  <SelectItem value="3">⭐⭐⭐ 3 Stars</SelectItem>
+                  <SelectItem value="4">⭐⭐⭐⭐ 4 Stars</SelectItem>
+                  <SelectItem value="5">⭐⭐⭐⭐⭐ 5 Stars</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="md:col-span-2">
-              <Label htmlFor="address" className="flex items-center gap-2">
-                <MapPin className="w-4 h-4" />
-                Hotel Address *
+              <Label htmlFor="address">
+                <MapPin className="w-4 h-4 inline mr-2" />
+                Hotel Address
               </Label>
               <Textarea
                 id="address"
                 value={formData.address}
                 onChange={(e) => updateField("address", e.target.value)}
-                placeholder="123 Main St, City, State, ZIP"
+                placeholder="123 Hotel Avenue, City, State, ZIP"
                 rows={3}
-                className={`resize-none ${validationErrors.address ? 'border-red-500' : ''}`}
-                required
+                className="resize-none"
               />
-              {validationErrors.address && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.address}</p>
-              )}
             </div>
           </div>
         </div>
 
-        {/* Benefits Info */}
-        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border-2 border-green-200">
-          <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-green-600" />
-            Partner Benefits
-          </h4>
-          <ul className="space-y-2 text-sm text-gray-700">
-            <li className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" />
-              <span>Provide seamless transportation for your guests</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" />
-              <span>Earn 10% commission on all guest bookings</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" />
-              <span>Dedicated dashboard to manage guest rides</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" />
-              <span>Priority support and account management</span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Terms and Conditions */}
+        {/* Terms */}
         <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl">
           <Checkbox
             id="acceptTerms"
@@ -432,21 +368,15 @@ export default function HotelSignUpForm({ onSuccess }) {
           />
           <Label htmlFor="acceptTerms" className="text-sm leading-relaxed cursor-pointer flex-1">
             I accept the{" "}
-            <a href="#" className="text-[#15B46A] hover:underline font-semibold">
-              Terms and Conditions
-            </a>{" "}
+            <a href="#" className="text-[#15B46A] hover:underline font-semibold">Terms and Conditions</a>{" "}
             and{" "}
-            <a href="#" className="text-[#15B46A] hover:underline font-semibold">
-              Privacy Policy
-            </a>
-            . I understand that my account will be reviewed before activation.
+            <a href="#" className="text-[#15B46A] hover:underline font-semibold">Privacy Policy</a>.
+            I understand that my account will be reviewed before activation.
           </Label>
         </div>
-        {validationErrors.acceptTerms && (
-          <p className="text-sm text-red-600 -mt-4">{validationErrors.acceptTerms}</p>
-        )}
+        {validationErrors.acceptTerms && <p className="text-sm text-red-600 -mt-4">{validationErrors.acceptTerms}</p>}
 
-        {/* Submit Button */}
+        {/* Submit */}
         <Button
           type="submit"
           size="lg"
@@ -461,17 +391,10 @@ export default function HotelSignUpForm({ onSuccess }) {
           ) : (
             <>
               <HotelIcon className="w-6 h-6 mr-2" />
-              Complete Hotel Partner Registration
+              Complete Hotel Registration
             </>
           )}
         </Button>
-
-        <p className="text-center text-sm text-gray-600">
-          Already have an account?{" "}
-          <a href={createPageUrl("HotelRegister")} className="text-[#15B46A] hover:underline font-semibold">
-            Sign in here
-          </a>
-        </p>
       </form>
     </div>
   );

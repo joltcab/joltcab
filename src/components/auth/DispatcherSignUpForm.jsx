@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { base44 } from "@/api/base44Client";
-import { Loader2, AlertCircle, CheckCircle, Radio as RadioIcon, User, Phone, Mail, Lock, Briefcase } from "lucide-react";
+import { Loader2, AlertCircle, CheckCircle, Radio as RadioIcon, User, Phone, Mail, Lock } from "lucide-react";
 import { createPageUrl } from "@/utils";
 
 export default function DispatcherSignUpForm({ onSuccess }) {
@@ -27,36 +27,26 @@ export default function DispatcherSignUpForm({ onSuccess }) {
     const errors = {};
 
     if (!formData.full_name.trim()) errors.full_name = "Full name is required";
-    
     if (!formData.email.trim()) {
       errors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = "Invalid email format";
     }
-
     if (!formData.phone.trim()) {
       errors.phone = "Phone is required";
     } else if (!/^\+?[\d\s\-\(\)]+$/.test(formData.phone)) {
       errors.phone = "Invalid phone format";
     }
-
     if (!formData.password) {
       errors.password = "Password is required";
     } else if (formData.password.length < 6) {
       errors.password = "Password must be at least 6 characters";
     }
-
     if (formData.password !== formData.confirmPassword) {
       errors.confirmPassword = "Passwords do not match";
     }
-
-    if (!formData.dispatcher_name.trim()) {
-      errors.dispatcher_name = "Dispatcher/Company name is required";
-    }
-    
-    if (!formData.acceptTerms) {
-      errors.acceptTerms = "You must accept the Terms and Conditions";
-    }
+    if (!formData.dispatcher_name.trim()) errors.dispatcher_name = "Dispatcher name is required";
+    if (!formData.acceptTerms) errors.acceptTerms = "You must accept the Terms and Conditions";
 
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
@@ -74,30 +64,24 @@ export default function DispatcherSignUpForm({ onSuccess }) {
     setLoading(true);
 
     try {
-      // 1. Register user
       await base44.auth.register({
         email: formData.email.trim(),
         password: formData.password,
         full_name: formData.full_name.trim(),
       });
 
-      // 2. Update user profile
       await base44.auth.updateMe({
         phone: formData.phone.trim(),
         role: "dispatcher",
         status: "pending",
       });
 
-      // 3. Create dispatcher profile
       await base44.entities.DispatcherProfile.create({
         user_email: formData.email.trim(),
         dispatcher_name: formData.dispatcher_name.trim(),
         status: "pending",
-        total_dispatched: 0,
-        commission_rate: 5 // Default 5% commission
       });
 
-      // 4. Create verification record
       await base44.entities.VerificationData.create({
         user_email: formData.email.trim(),
         email_verified: false,
@@ -106,12 +90,11 @@ export default function DispatcherSignUpForm({ onSuccess }) {
         verification_status: "pending"
       });
 
-      // 5. Send welcome notification
       try {
         await base44.functions.invoke('sendNotification', {
           user_email: formData.email.trim(),
           type: 'info',
-          title: '📡 Welcome to JoltCab Dispatch Network!',
+          title: '📡 Welcome to JoltCab Dispatch!',
           message: 'Your dispatcher account has been created. Please complete verification.',
           action_url: '/pages/CompleteVerification',
           channels: ['email']
@@ -148,7 +131,7 @@ export default function DispatcherSignUpForm({ onSuccess }) {
           <CheckCircle className="w-12 h-12 text-green-600" />
         </div>
         <h3 className="text-3xl font-bold text-gray-900 mb-3">
-          📡 Registration Successful!
+          🎉 Registration Successful!
         </h3>
         <p className="text-gray-600 text-lg mb-4">
           Your dispatcher account has been created
@@ -171,7 +154,7 @@ export default function DispatcherSignUpForm({ onSuccess }) {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Personal Information Section */}
+        {/* Personal Information */}
         <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-6 border-2 border-indigo-100">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center">
@@ -182,8 +165,8 @@ export default function DispatcherSignUpForm({ onSuccess }) {
 
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="full_name" className="flex items-center gap-2">
-                <User className="w-4 h-4" />
+              <Label htmlFor="full_name">
+                <User className="w-4 h-4 inline mr-2" />
                 Full Name *
               </Label>
               <Input
@@ -194,14 +177,12 @@ export default function DispatcherSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.full_name ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.full_name && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.full_name}</p>
-              )}
+              {validationErrors.full_name && <p className="text-xs text-red-600 mt-1">{validationErrors.full_name}</p>}
             </div>
 
             <div>
-              <Label htmlFor="email" className="flex items-center gap-2">
-                <Mail className="w-4 h-4" />
+              <Label htmlFor="email">
+                <Mail className="w-4 h-4 inline mr-2" />
                 Email *
               </Label>
               <Input
@@ -209,18 +190,16 @@ export default function DispatcherSignUpForm({ onSuccess }) {
                 type="email"
                 value={formData.email}
                 onChange={(e) => updateField("email", e.target.value)}
-                placeholder="john@dispatcher.com"
+                placeholder="dispatcher@company.com"
                 className={`h-12 ${validationErrors.email ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.email && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.email}</p>
-              )}
+              {validationErrors.email && <p className="text-xs text-red-600 mt-1">{validationErrors.email}</p>}
             </div>
 
             <div>
-              <Label htmlFor="phone" className="flex items-center gap-2">
-                <Phone className="w-4 h-4" />
+              <Label htmlFor="phone">
+                <Phone className="w-4 h-4 inline mr-2" />
                 Phone *
               </Label>
               <Input
@@ -232,14 +211,12 @@ export default function DispatcherSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.phone ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.phone && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.phone}</p>
-              )}
+              {validationErrors.phone && <p className="text-xs text-red-600 mt-1">{validationErrors.phone}</p>}
             </div>
 
             <div>
-              <Label htmlFor="password" className="flex items-center gap-2">
-                <Lock className="w-4 h-4" />
+              <Label htmlFor="password">
+                <Lock className="w-4 h-4 inline mr-2" />
                 Password *
               </Label>
               <Input
@@ -252,14 +229,12 @@ export default function DispatcherSignUpForm({ onSuccess }) {
                 required
                 minLength={6}
               />
-              {validationErrors.password && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.password}</p>
-              )}
+              {validationErrors.password && <p className="text-xs text-red-600 mt-1">{validationErrors.password}</p>}
             </div>
 
             <div className="md:col-span-2">
-              <Label htmlFor="confirmPassword" className="flex items-center gap-2">
-                <Lock className="w-4 h-4" />
+              <Label htmlFor="confirmPassword">
+                <Lock className="w-4 h-4 inline mr-2" />
                 Confirm Password *
               </Label>
               <Input
@@ -271,71 +246,38 @@ export default function DispatcherSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.confirmPassword ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.confirmPassword && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.confirmPassword}</p>
-              )}
+              {validationErrors.confirmPassword && <p className="text-xs text-red-600 mt-1">{validationErrors.confirmPassword}</p>}
             </div>
           </div>
         </div>
 
-        {/* Dispatcher Information Section */}
-        <div className="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-2xl p-6 border-2 border-cyan-100">
+        {/* Dispatcher Information */}
+        <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 border-2 border-blue-100">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-cyan-600 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
               <RadioIcon className="w-6 h-6 text-white" />
             </div>
             <h3 className="text-xl font-bold text-gray-900">Dispatcher Information</h3>
           </div>
           
           <div>
-            <Label htmlFor="dispatcher_name" className="flex items-center gap-2">
-              <Briefcase className="w-4 h-4" />
+            <Label htmlFor="dispatcher_name">
+              <RadioIcon className="w-4 h-4 inline mr-2" />
               Dispatcher Name / Company *
             </Label>
             <Input
               id="dispatcher_name"
               value={formData.dispatcher_name}
               onChange={(e) => updateField("dispatcher_name", e.target.value)}
-              placeholder="Acme Dispatch Services"
+              placeholder="Dispatch Services Inc."
               className={`h-12 ${validationErrors.dispatcher_name ? 'border-red-500' : ''}`}
               required
             />
-            {validationErrors.dispatcher_name && (
-              <p className="text-xs text-red-600 mt-1">{validationErrors.dispatcher_name}</p>
-            )}
-            <p className="text-xs text-gray-500 mt-2">
-              Enter your dispatcher service name or company name
-            </p>
+            {validationErrors.dispatcher_name && <p className="text-xs text-red-600 mt-1">{validationErrors.dispatcher_name}</p>}
           </div>
         </div>
 
-        {/* Benefits Info */}
-        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border-2 border-green-200">
-          <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-green-600" />
-            Dispatcher Benefits
-          </h4>
-          <ul className="space-y-2 text-sm text-gray-700">
-            <li className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" />
-              <span>Coordinate rides across your network efficiently</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" />
-              <span>Earn 5% commission on every dispatched ride</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" />
-              <span>Real-time dashboard for ride management</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" />
-              <span>Access to driver and passenger network</span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Terms and Conditions */}
+        {/* Terms */}
         <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl">
           <Checkbox
             id="acceptTerms"
@@ -345,21 +287,15 @@ export default function DispatcherSignUpForm({ onSuccess }) {
           />
           <Label htmlFor="acceptTerms" className="text-sm leading-relaxed cursor-pointer flex-1">
             I accept the{" "}
-            <a href="#" className="text-[#15B46A] hover:underline font-semibold">
-              Terms and Conditions
-            </a>{" "}
+            <a href="#" className="text-[#15B46A] hover:underline font-semibold">Terms and Conditions</a>{" "}
             and{" "}
-            <a href="#" className="text-[#15B46A] hover:underline font-semibold">
-              Privacy Policy
-            </a>
-            . I understand that my account will be reviewed before activation.
+            <a href="#" className="text-[#15B46A] hover:underline font-semibold">Privacy Policy</a>.
+            I understand that my account will be reviewed before activation.
           </Label>
         </div>
-        {validationErrors.acceptTerms && (
-          <p className="text-sm text-red-600 -mt-4">{validationErrors.acceptTerms}</p>
-        )}
+        {validationErrors.acceptTerms && <p className="text-sm text-red-600 -mt-4">{validationErrors.acceptTerms}</p>}
 
-        {/* Submit Button */}
+        {/* Submit */}
         <Button
           type="submit"
           size="lg"
@@ -378,13 +314,6 @@ export default function DispatcherSignUpForm({ onSuccess }) {
             </>
           )}
         </Button>
-
-        <p className="text-center text-sm text-gray-600">
-          Already have an account?{" "}
-          <a href={createPageUrl("DispatcherRegister")} className="text-[#15B46A] hover:underline font-semibold">
-            Sign in here
-          </a>
-        </p>
       </form>
     </div>
   );

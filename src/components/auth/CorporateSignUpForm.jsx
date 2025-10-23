@@ -100,7 +100,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
         full_name: formData.full_name.trim(),
       });
 
-      // 2. Update user profile with additional data
+      // 2. Update user profile
       await base44.auth.updateMe({
         phone: formData.phone.trim(),
         role: "corporate",
@@ -144,7 +144,6 @@ export default function CorporateSignUpForm({ onSuccess }) {
 
       setSuccess(true);
       
-      // Redirect after 2 seconds
       setTimeout(() => {
         window.location.href = createPageUrl("CompleteVerification");
       }, 2000);
@@ -159,7 +158,6 @@ export default function CorporateSignUpForm({ onSuccess }) {
 
   const updateField = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    // Clear validation error for this field
     if (validationErrors[field]) {
       setValidationErrors(prev => ({ ...prev, [field]: null }));
     }
@@ -463,14 +461,6 @@ export default function CorporateSignUpForm({ onSuccess }) {
             </>
           )}
         </Button>
-
-        {/* Help Text */}
-        <p className="text-center text-sm text-gray-600">
-          Already have an account?{" "}
-          <a href={createPageUrl("CorporateRegister")} className="text-[#15B46A] hover:underline font-semibold">
-            Sign in here
-          </a>
-        </p>
       </form>
     </div>
   );
