@@ -136,7 +136,6 @@ Respond ONLY with JSON in this exact format:
         const verificationData = {
           user_email: doc[0].user_email,
           email_verified: true,
-          // Guardar extracted_data como metadata (podrías agregar campos a VerificationData)
         };
 
         if (existingVerification[0]) {
