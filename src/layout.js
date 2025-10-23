@@ -2,7 +2,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,24 +18,19 @@ import { motion, AnimatePresence } from "framer-motion";
 export default function Layout({ children, currentPageName }) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   
-  // Páginas de admin que NO necesitan layout
-  const adminPages = ["AdminPanel"];
+  // Páginas sin layout
+  const noLayoutPages = ["AdminPanel"];
   
-  // Si es página de admin, no aplicar layout
-  if (adminPages.includes(currentPageName)) {
+  if (noLayoutPages.includes(currentPageName)) {
     return <>{children}</>;
   }
 
-  const scrollToSection = (id) => {
-    // Si estamos en Home, hacer scroll
+  const scrollToHome = (section) => {
     if (currentPageName === "Home") {
-      const element = document.getElementById(id);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
+      const element = document.getElementById(section);
+      if (element) element.scrollIntoView({ behavior: 'smooth' });
     } else {
-      // Si no estamos en Home, ir a Home y luego hacer scroll
-      window.location.href = `${createPageUrl("Home")}#${id}`;
+      window.location.href = `${createPageUrl("Home")}#${section}`;
     }
     setMobileMenuOpen(false);
   };
@@ -62,23 +56,13 @@ export default function Layout({ children, currentPageName }) {
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-6">
-              <button onClick={() => scrollToSection('features')} className="text-white/90 hover:text-white font-medium transition-colors">
-                Features
-              </button>
-              <button onClick={() => scrollToSection('passengers')} className="text-white/90 hover:text-white font-medium transition-colors">
-                Passengers
-              </button>
-              <button onClick={() => scrollToSection('drivers')} className="text-white/90 hover:text-white font-medium transition-colors">
-                Drivers
-              </button>
-              <button onClick={() => scrollToSection('business')} className="text-white/90 hover:text-white font-medium transition-colors">
-                Business
-              </button>
+              <Link to={createPageUrl("Home")} className="text-white/90 hover:text-white font-medium transition-colors">
+                Home
+              </Link>
               <Link to={createPageUrl("Blog")} className="text-white/90 hover:text-white font-medium transition-colors">
                 Blog
               </Link>
               
-              {/* Sign In Button */}
               <Button
                 variant="outline"
                 size="sm"
@@ -89,13 +73,9 @@ export default function Layout({ children, currentPageName }) {
                 Sign In
               </Button>
 
-              {/* Sign Up Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    size="sm"
-                    className="bg-white text-[#15B46A] hover:bg-white/90 shadow-lg font-semibold"
-                  >
+                  <Button size="sm" className="bg-white text-[#15B46A] hover:bg-white/90 shadow-lg font-semibold">
                     <UserPlus className="w-4 h-4 mr-2" />
                     Sign Up
                     <ChevronDown className="w-4 h-4 ml-2" />
@@ -105,36 +85,15 @@ export default function Layout({ children, currentPageName }) {
                   <DropdownMenuItem onClick={() => window.location.href = createPageUrl("PassengerAuth")}>
                     <Users className="w-4 h-4 mr-2 text-blue-600" />
                     <div>
-                      <p className="font-semibold">Sign Up as Passenger</p>
-                      <p className="text-xs text-gray-500">Book rides instantly</p>
+                      <p className="font-semibold">Passenger</p>
+                      <p className="text-xs text-gray-500">Book rides</p>
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => window.location.href = createPageUrl("DriverRegister")}>
                     <Car className="w-4 h-4 mr-2 text-green-600" />
                     <div>
-                      <p className="font-semibold">Sign Up as Driver</p>
-                      <p className="text-xs text-gray-500">Start earning today</p>
-                    </div>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("CorporateRegister")}>
-                    <Briefcase className="w-4 h-4 mr-2 text-purple-600" />
-                    <div>
-                      <p className="font-semibold">Corporate Account</p>
-                      <p className="text-xs text-gray-500">Manage team transport</p>
-                    </div>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("HotelRegister")}>
-                    <Hotel className="w-4 h-4 mr-2 text-orange-600" />
-                    <div>
-                      <p className="font-semibold">Hotel Partner</p>
-                      <p className="text-xs text-gray-500">Guest transportation</p>
-                    </div>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("DispatcherRegister")}>
-                    <Radio className="w-4 h-4 mr-2 text-indigo-600" />
-                    <div>
-                      <p className="font-semibold">Dispatcher</p>
-                      <p className="text-xs text-gray-500">Coordinate rides</p>
+                      <p className="font-semibold">Driver</p>
+                      <p className="text-xs text-gray-500">Start earning</p>
                     </div>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -159,74 +118,27 @@ export default function Layout({ children, currentPageName }) {
                 exit={{ opacity: 0, height: 0 }}
                 className="lg:hidden mt-4 pb-4 space-y-3"
               >
-                <button onClick={() => scrollToSection('features')} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
-                  Features
-                </button>
-                <button onClick={() => scrollToSection('passengers')} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
-                  Passengers
-                </button>
-                <button onClick={() => scrollToSection('drivers')} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
-                  Drivers
-                </button>
-                <button onClick={() => scrollToSection('business')} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
-                  Business
-                </button>
+                <Link to={createPageUrl("Home")} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
+                  Home
+                </Link>
                 <Link to={createPageUrl("Blog")} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
                   Blog
                 </Link>
-
-                <div className="pt-4 border-t border-white/20 space-y-2">
+                <div className="pt-4 border-t border-white/20">
                   <Button
-                    className="w-full bg-white/10 border border-white/30 text-white hover:bg-white hover:text-[#15B46A]"
+                    className="w-full bg-white/10 border border-white/30 text-white hover:bg-white hover:text-[#15B46A] mb-2"
                     onClick={() => window.location.href = createPageUrl("PassengerAuth")}
                   >
                     <LogIn className="w-4 h-4 mr-2" />
                     Sign In
                   </Button>
-
-                  <div className="space-y-2">
-                    <p className="text-white/70 text-sm font-semibold px-2">Sign Up As:</p>
-                    <Button
-                      variant="outline"
-                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
-                      onClick={() => window.location.href = createPageUrl("PassengerAuth")}
-                    >
-                      <Users className="w-4 h-4 mr-2" />
-                      Passenger
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
-                      onClick={() => window.location.href = createPageUrl("DriverRegister")}
-                    >
-                      <Car className="w-4 h-4 mr-2" />
-                      Driver
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
-                      onClick={() => window.location.href = createPageUrl("CorporateRegister")}
-                    >
-                      <Briefcase className="w-4 h-4 mr-2" />
-                      Corporate
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
-                      onClick={() => window.location.href = createPageUrl("HotelRegister")}
-                    >
-                      <Hotel className="w-4 h-4 mr-2" />
-                      Hotel
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
-                      onClick={() => window.location.href = createPageUrl("DispatcherRegister")}
-                    >
-                      <Radio className="w-4 h-4 mr-2" />
-                      Dispatcher
-                    </Button>
-                  </div>
+                  <Button
+                    className="w-full bg-white text-[#15B46A] hover:bg-white/90"
+                    onClick={() => window.location.href = createPageUrl("PassengerAuth")}
+                  >
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    Sign Up
+                  </Button>
                 </div>
               </motion.div>
             )}
@@ -243,7 +155,6 @@ export default function Layout({ children, currentPageName }) {
       <footer className="bg-gray-900 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-12 mb-12">
-            {/* Brand Column */}
             <div className="col-span-2">
               <div className="flex items-center gap-3 mb-6">
                 <img
@@ -258,7 +169,6 @@ export default function Layout({ children, currentPageName }) {
               </div>
               <p className="text-gray-400 max-w-md mb-6 leading-relaxed">
                 The revolutionary ride-hailing platform where you negotiate your own fare.
-                Safe, fair, and available 24/7 in major cities.
               </p>
               <div className="flex gap-4">
                 <a href="#" className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all">
@@ -276,19 +186,15 @@ export default function Layout({ children, currentPageName }) {
               </div>
             </div>
 
-            {/* Quick Links */}
             <div>
               <h4 className="font-bold text-lg mb-6">Quick Links</h4>
               <ul className="space-y-3">
-                <li><button onClick={() => scrollToSection('features')} className="text-gray-400 hover:text-white transition-colors">Features</button></li>
-                <li><button onClick={() => scrollToSection('passengers')} className="text-gray-400 hover:text-white transition-colors">For Passengers</button></li>
-                <li><Link to={createPageUrl("DriverRegister")} className="text-gray-400 hover:text-white transition-colors">Become a Driver</Link></li>
+                <li><Link to={createPageUrl("Home")} className="text-gray-400 hover:text-white transition-colors">Home</Link></li>
                 <li><Link to={createPageUrl("Blog")} className="text-gray-400 hover:text-white transition-colors">Blog</Link></li>
-                <li><button onClick={() => scrollToSection('business')} className="text-gray-400 hover:text-white transition-colors">Business Solutions</button></li>
+                <li><Link to={createPageUrl("DriverRegister")} className="text-gray-400 hover:text-white transition-colors">Become a Driver</Link></li>
               </ul>
             </div>
 
-            {/* Contact */}
             <div>
               <h4 className="font-bold text-lg mb-6">Contact</h4>
               <div className="space-y-4">
@@ -318,7 +224,6 @@ export default function Layout({ children, currentPageName }) {
               <div className="flex gap-6 text-sm">
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">Terms of Service</a>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">Cookie Policy</a>
               </div>
             </div>
           </div>
