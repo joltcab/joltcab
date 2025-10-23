@@ -1,8 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
- * UPDATE DRIVER LOCATION - Actualiza ubicación del conductor
- * Se llama desde la app móvil cada 5-10 segundos cuando está online
+ * UPDATE DRIVER LOCATION - Actualizar ubicación del conductor en tiempo real
+ * Actualiza:
+ * - Ubicación actual (lat, lng)
+ * - Dirección/heading
+ * - Velocidad
+ * - Timestamp
+ * - Si tiene viaje activo, actualiza también el ride tracking
  */
 
 Deno.serve(async (req) => {
@@ -11,92 +16,89 @@ Deno.serve(async (req) => {
     const user = await base44.auth.me();
 
     if (!user || user.role !== 'driver') {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      return Response.json({ error: 'Unauthorized - Driver only' }, { status: 401 });
     }
 
     const { 
-      latitude, 
-      longitude, 
-      heading = 0,      // Dirección en grados (0-360)
-      speed = 0,        // Velocidad en km/h
-      accuracy = 10     // Precisión en metros
+      lat, 
+      lng,
+      heading = null, // 0-360 grados
+      speed = null, // km/h
+      accuracy = null // metros
     } = await req.json();
 
-    if (!latitude || !longitude) {
-      return Response.json({ 
-        error: 'Location required' 
-      }, { status: 400 });
+    if (!lat || !lng) {
+      return Response.json({ error: 'Missing coordinates' }, { status: 400 });
     }
 
-    // 1. Obtener perfil del conductor
+    // 1. Actualizar ubicación en DriverProfile
     const drivers = await base44.entities.DriverProfile.filter({
       user_email: user.email
     });
 
     if (!drivers[0]) {
-      return Response.json({ 
-        error: 'Driver profile not found' 
-      }, { status: 404 });
+      return Response.json({ error: 'Driver profile not found' }, { status: 404 });
     }
 
-    const driver = drivers[0];
-
-    // 2. Actualizar ubicación del conductor
-    await base44.entities.DriverProfile.update(driver.id, {
-      current_lat: latitude,
-      current_lng: longitude,
+    await base44.entities.DriverProfile.update(drivers[0].id, {
+      current_lat: lat,
+      current_lng: lng,
       driver_heading: heading,
       driver_speed: speed,
       last_location_update: new Date().toISOString()
     });
 
-    // 3. Si tiene un viaje activo, actualizar también la ubicación del viaje
+    // 2. Verificar si tiene viaje activo
     const activeRides = await base44.entities.Ride.filter({
       driver_email: user.email,
       status: 'in_progress'
     });
 
+    let updatedRide = null;
+
     if (activeRides[0]) {
       const ride = activeRides[0];
-      
+
+      // Actualizar ubicación del conductor en el viaje
       await base44.entities.Ride.update(ride.id, {
-        driver_current_lat: latitude,
-        driver_current_lng: longitude,
+        driver_current_lat: lat,
+        driver_current_lng: lng,
         driver_heading: heading,
         driver_speed: speed
       });
 
-      // Enviar notificación push al pasajero (si está implementado)
-      try {
-        await base44.functions.invoke('sendNotification', {
-          user_email: ride.passenger_email,
-          type: 'driver_location_update',
-          title: 'Driver Location Updated',
-          message: 'Your driver is on the way',
-          data: {
-            ride_id: ride.id,
-            driver_lat: latitude,
-            driver_lng: longitude,
-            driver_heading: heading,
-            driver_speed: speed
-          }
-        });
-      } catch (notifError) {
-        console.log('Could not send notification:', notifError.message);
-      }
+      // Calcular nuevo ETA al destino
+      const etaResponse = await base44.functions.invoke('calculateETA', {
+        from_lat: lat,
+        from_lng: lng,
+        to_lat: ride.dropoff_lat,
+        to_lng: ride.dropoff_lng
+      });
+
+      updatedRide = {
+        ride_id: ride.id,
+        passenger_email: ride.passenger_email,
+        new_eta_minutes: etaResponse.data?.eta_minutes || null,
+        distance_to_destination_km: etaResponse.data?.distance_km || null
+      };
+
+      // Notificar al pasajero cada 30 segundos (controlar en frontend)
+      // La notificación real se enviaría desde el frontend o un servicio de polling
     }
 
+    // 3. Retornar confirmación
     return Response.json({
       success: true,
-      location: {
-        latitude,
-        longitude,
+      location_updated: {
+        lat,
+        lng,
         heading,
         speed,
         accuracy,
         timestamp: new Date().toISOString()
       },
-      active_ride: activeRides[0]?.id || null
+      active_ride: updatedRide,
+      driver_status: drivers[0].is_online ? 'online' : 'offline'
     });
 
   } catch (error) {

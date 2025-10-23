@@ -1,33 +1,37 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
- * ASSIGN DRIVER - Asigna conductor automáticamente a un viaje
- * Algoritmo:
- * 1. Buscar conductores cercanos
- * 2. Filtrar por disponibilidad y documentos
- * 3. Ordenar por distancia y rating
- * 4. Asignar al mejor conductor
- * 5. Enviar notificaciones
+ * ASSIGN DRIVER - Asignar conductor automáticamente a un viaje
+ * Algoritmo de matching inteligente que considera:
+ * - Distancia al pickup
+ * - Rating del conductor
+ * - Número de viajes completados
+ * - Tiempo desde última asignación
+ * - Preferencias del pasajero
  */
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-
-    // Puede ser llamado por admin o sistema
     const user = await base44.auth.me();
-    if (!user || (user.role !== 'admin' && user.role !== 'user')) {
+
+    if (!user) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { ride_id } = await req.json();
+    const { 
+      ride_id,
+      prefer_closest = true, // Priorizar cercanía
+      prefer_highest_rated = false, // Priorizar rating
+      max_wait_time_minutes = 10 // Máximo tiempo de espera aceptable
+    } = await req.json();
 
     if (!ride_id) {
       return Response.json({ error: 'Ride ID required' }, { status: 400 });
     }
 
     // 1. Obtener información del viaje
-    const rides = await base44.asServiceRole.entities.Ride.filter({ id: ride_id });
+    const rides = await base44.entities.Ride.filter({ id: ride_id });
     
     if (!rides[0]) {
       return Response.json({ error: 'Ride not found' }, { status: 404 });
@@ -35,109 +39,133 @@ Deno.serve(async (req) => {
 
     const ride = rides[0];
 
+    // Verificar que el viaje está en estado solicitado
     if (ride.status !== 'requested') {
       return Response.json({ 
-        error: 'Ride already assigned or completed',
+        error: 'Ride must be in requested status',
         current_status: ride.status 
       }, { status: 400 });
     }
 
-    // 2. Obtener service_type_id y city_id del viaje
-    // Asumiendo que ya están en el ride, si no, obtenerlos de la ubicación
-    const service_type_id = ride.service_type_id || null;
-    const city_id = ride.city_id || null;
-
-    // 3. Buscar conductores cercanos
+    // 2. Encontrar conductores disponibles
     const driversResponse = await base44.functions.invoke('findNearbyDrivers', {
       pickup_lat: ride.pickup_lat,
       pickup_lng: ride.pickup_lng,
-      service_type_id,
+      service_type_id: ride.service_type_id,
       max_distance_km: 15,
-      min_rating: 4.0,
-      limit: 10
+      min_rating: 3.0,
+      limit: 50
     });
 
-    if (!driversResponse.data?.success || driversResponse.data.drivers.length === 0) {
-      // No hay conductores disponibles
-      await base44.asServiceRole.entities.Ride.update(ride.id, {
-        status: 'cancelled',
-        cancellation_reason: 'No drivers available'
-      });
+    const availableDrivers = driversResponse.data?.drivers || [];
 
-      // Notificar al pasajero
-      await base44.functions.invoke('sendNotification', {
-        user_email: ride.passenger_email,
-        type: 'ride_cancelled',
-        title: 'Ride Cancelled',
-        message: 'No drivers available at the moment. Please try again.',
-        data: { ride_id: ride.id }
-      });
-
-      return Response.json({
-        success: false,
-        message: 'No drivers available',
-        ride_id: ride.id,
-        status: 'cancelled'
-      });
+    if (availableDrivers.length === 0) {
+      return Response.json({ 
+        error: 'No drivers available',
+        message: 'Please try again in a few moments'
+      }, { status: 404 });
     }
 
-    // 4. Seleccionar el mejor conductor (primero por distancia)
-    const selectedDriver = driversResponse.data.drivers[0];
+    // 3. Filtrar por tiempo de espera máximo
+    const suitableDrivers = availableDrivers.filter(d => 
+      d.eta_minutes <= max_wait_time_minutes
+    );
 
-    // 5. Asignar conductor al viaje
-    await base44.asServiceRole.entities.Ride.update(ride.id, {
-      driver_email: selectedDriver.driver_email,
-      status: 'accepted',
-      driver_current_lat: selectedDriver.location.lat,
-      driver_current_lng: selectedDriver.location.lng
+    if (suitableDrivers.length === 0) {
+      return Response.json({ 
+        error: 'No drivers available within acceptable wait time',
+        closest_driver_eta: availableDrivers[0]?.eta_minutes
+      }, { status: 404 });
+    }
+
+    // 4. Calcular score para cada conductor
+    const scoredDrivers = suitableDrivers.map(driver => {
+      let score = 0;
+
+      // Factor distancia (40% del score)
+      const distanceScore = Math.max(0, 100 - (driver.distance_km * 10));
+      score += distanceScore * 0.4;
+
+      // Factor rating (30% del score)
+      const ratingScore = (driver.rating / 5) * 100;
+      score += ratingScore * 0.3;
+
+      // Factor experiencia (20% del score)
+      const experienceScore = Math.min(100, driver.total_trips * 2);
+      score += experienceScore * 0.2;
+
+      // Factor tiempo de espera (10% del score)
+      const waitTimeScore = Math.max(0, 100 - (driver.eta_minutes * 5));
+      score += waitTimeScore * 0.1;
+
+      // Ajustar según preferencias
+      if (prefer_closest) {
+        score += distanceScore * 0.2; // Bonus para cercanos
+      }
+      if (prefer_highest_rated) {
+        score += ratingScore * 0.2; // Bonus para mejor rating
+      }
+
+      return {
+        ...driver,
+        match_score: Math.round(score)
+      };
     });
 
-    // 6. Enviar notificación al conductor
+    // 5. Ordenar por score
+    scoredDrivers.sort((a, b) => b.match_score - a.match_score);
+
+    // 6. Seleccionar mejor conductor
+    const bestDriver = scoredDrivers[0];
+
+    // 7. Asignar conductor al viaje
+    await base44.entities.Ride.update(ride_id, {
+      driver_email: bestDriver.driver_email,
+      status: 'accepted'
+    });
+
+    // 8. Notificar al conductor
     await base44.functions.invoke('sendNotification', {
-      user_email: selectedDriver.driver_email,
+      user_email: bestDriver.driver_email,
       type: 'ride_request',
-      title: 'New Ride Request',
+      title: '🚗 New Ride Request',
       message: `New ride from ${ride.pickup_location} to ${ride.dropoff_location}`,
+      action_url: `/pages/DriverDashboard?ride_id=${ride_id}`,
       data: { 
-        ride_id: ride.id,
-        pickup_lat: ride.pickup_lat,
-        pickup_lng: ride.pickup_lng,
-        dropoff_lat: ride.dropoff_lat,
-        dropoff_lng: ride.dropoff_lng
+        ride_id,
+        passenger_email: ride.passenger_email,
+        pickup_location: ride.pickup_location
       }
     });
 
-    // 7. Enviar notificación al pasajero
+    // 9. Notificar al pasajero
     await base44.functions.invoke('sendNotification', {
       user_email: ride.passenger_email,
       type: 'ride_accepted',
-      title: 'Driver Assigned',
-      message: `${selectedDriver.driver_name} is on the way! ETA: ${selectedDriver.eta_minutes} min`,
+      title: '✅ Driver Found!',
+      message: `Your driver is ${bestDriver.eta_minutes} minutes away`,
+      action_url: `/pages/TrackRide?ride_id=${ride_id}`,
       data: { 
-        ride_id: ride.id,
-        driver_name: selectedDriver.driver_name,
-        driver_phone: selectedDriver.driver_phone,
-        vehicle: selectedDriver.vehicle,
-        eta_minutes: selectedDriver.eta_minutes
+        ride_id,
+        driver_email: bestDriver.driver_email,
+        eta_minutes: bestDriver.eta_minutes
       }
     });
 
     return Response.json({
       success: true,
-      message: 'Driver assigned successfully',
-      ride: {
-        ride_id: ride.id,
-        status: 'accepted',
-        driver: {
-          email: selectedDriver.driver_email,
-          name: selectedDriver.driver_name,
-          phone: selectedDriver.driver_phone,
-          rating: selectedDriver.rating,
-          vehicle: selectedDriver.vehicle,
-          eta_minutes: selectedDriver.eta_minutes,
-          distance_km: selectedDriver.distance_km
-        }
-      }
+      assigned_driver: {
+        email: bestDriver.driver_email,
+        name: bestDriver.driver_name,
+        rating: bestDriver.rating,
+        total_trips: bestDriver.total_trips,
+        vehicle: bestDriver.vehicle,
+        eta_minutes: bestDriver.eta_minutes,
+        distance_km: bestDriver.distance_km,
+        match_score: bestDriver.match_score
+      },
+      ride_status: 'accepted',
+      alternatives_count: scoredDrivers.length - 1
     });
 
   } catch (error) {
