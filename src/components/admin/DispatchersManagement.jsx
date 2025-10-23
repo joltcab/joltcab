@@ -4,10 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Radio, Edit, Trash2, Search, CheckCircle, XCircle, Clock } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Radio, Search, CheckCircle, XCircle, Clock, Trash2, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function DispatchersManagement() {
@@ -15,7 +13,7 @@ export default function DispatchersManagement() {
   const [statusFilter, setStatusFilter] = useState("all");
   const queryClient = useQueryClient();
 
-  const { data: dispatchers = [] } = useQuery({
+  const { data: dispatchers = [], isLoading } = useQuery({
     queryKey: ['dispatcherProfiles'],
     queryFn: () => base44.entities.DispatcherProfile.list('-created_date'),
   });
@@ -58,6 +56,14 @@ export default function DispatchersManagement() {
       default: return 'bg-gray-100 text-gray-800';
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
