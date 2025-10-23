@@ -36,6 +36,8 @@ import SystemTest from './pages/SystemTest';
 import QuickSetup from './pages/QuickSetup';
 import ArchitectureAnalysis from './pages/ArchitectureAnalysis';
 import DriverVerification from './pages/DriverVerification';
+import DeploymentChecklist from './pages/DeploymentChecklist';
+import ProductionMonitoring from './pages/ProductionMonitoring';
 import Layout from './Layout.jsx';
 
 
@@ -78,6 +80,8 @@ export const PAGES = {
     "QuickSetup": QuickSetup,
     "ArchitectureAnalysis": ArchitectureAnalysis,
     "DriverVerification": DriverVerification,
+    "DeploymentChecklist": DeploymentChecklist,
+    "ProductionMonitoring": ProductionMonitoring,
 }
 
 export const pagesConfig = {
