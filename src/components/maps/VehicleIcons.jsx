@@ -19,10 +19,11 @@ export const getVehicleIcon = (serviceTypeName = 'sedan') => {
 export const createVehicleMarkerIcon = (serviceTypeName, heading = 0, scale = 1) => {
   const vehicleInfo = getVehicleIcon(serviceTypeName);
   
+  // Retornar objeto plano que Google Maps puede interpretar
   return {
     url: vehicleInfo.iconUrl,
-    scaledSize: new google.maps.Size(50 * scale, 50 * scale),
-    anchor: new google.maps.Point(25 * scale, 25 * scale),
+    scaledSize: { width: 50 * scale, height: 50 * scale },
+    anchor: { x: 25 * scale, y: 25 * scale },
     rotation: heading, // Rotación según dirección del conductor
   };
 };
