@@ -31,6 +31,7 @@ import RideDetail from './pages/RideDetail';
 import TrackRide from './pages/TrackRide';
 import PaymentMethods from './pages/PaymentMethods';
 import TransactionHistory from './pages/TransactionHistory';
+import NotificationSettings from './pages/NotificationSettings';
 import Layout from './Layout.jsx';
 
 
@@ -68,6 +69,7 @@ export const PAGES = {
     "TrackRide": TrackRide,
     "PaymentMethods": PaymentMethods,
     "TransactionHistory": TransactionHistory,
+    "NotificationSettings": NotificationSettings,
 }
 
 export const pagesConfig = {

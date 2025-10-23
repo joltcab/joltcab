@@ -1,0 +1,23 @@
+{
+  "name": "NotificationSettings",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "User email"
+    },
+    "setting_key": {
+      "type": "string",
+      "description": "Setting key (e.g., ride_request, channel_push, etc.)"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Is this notification type enabled"
+    }
+  },
+  "required": [
+    "user_email",
+    "setting_key"
+  ]
+}

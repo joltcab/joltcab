@@ -1,0 +1,54 @@
+{
+  "name": "Notification",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "User who receives the notification"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "ride_request",
+        "ride_accepted",
+        "ride_started",
+        "ride_completed",
+        "ride_cancelled",
+        "payment",
+        "message",
+        "rating",
+        "alert",
+        "info",
+        "promo"
+      ],
+      "description": "Notification type"
+    },
+    "title": {
+      "type": "string",
+      "description": "Notification title"
+    },
+    "message": {
+      "type": "string",
+      "description": "Notification message"
+    },
+    "is_read": {
+      "type": "boolean",
+      "default": false,
+      "description": "Read status"
+    },
+    "action_url": {
+      "type": "string",
+      "description": "URL to navigate when clicked"
+    },
+    "data": {
+      "type": "object",
+      "description": "Additional data (ride_id, payment_id, etc.)"
+    }
+  },
+  "required": [
+    "user_email",
+    "type",
+    "title",
+    "message"
+  ]
+}
