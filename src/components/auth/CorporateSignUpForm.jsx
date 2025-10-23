@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,8 +7,8 @@ import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
 import { Loader2 } from "lucide-react";
-import { createPageUrl } from "@/lib/utils"; // Assuming createPageUrl utility path
-import SocialLogin from "@/components/auth/SocialLogin"; // Assuming SocialLogin component path
+import { createPageUrl } from "@/utils";
+import SocialLogin from "@/components/auth/SocialLogin";
 
 export default function CorporateSignUpForm() {
   const { toast } = useToast();
@@ -22,7 +21,7 @@ export default function CorporateSignUpForm() {
     billing_address: "",
     employee_count: "",
   });
-  const [error, setError] = useState(null); // State for general errors, especially from social login
+  const [error, setError] = useState(null);
 
   const registerMutation = useMutation({
     mutationFn: async (data) => {
@@ -42,9 +41,6 @@ export default function CorporateSignUpForm() {
         title: "Registration successful! 🎉",
         description: "Please login to access your corporate dashboard",
       });
-      // The original onSuccess prop was removed as per the outline.
-      // If a parent component needs to react to form submission,
-      // a different mechanism (e.g., context, ref callback) would be required.
     },
     onError: () => {
       toast({
@@ -57,11 +53,11 @@ export default function CorporateSignUpForm() {
 
   const handleSocialSuccess = async (userData) => {
     try {
-      setError(null); // Clear any previous errors
+      setError(null);
       await base44.entities.CorporateProfile.create({
         user_email: userData.email,
-        company_name: "", // Company name is not typically provided by social login
-        contact_name: userData.full_name || "", // Use full_name from social data
+        company_name: "",
+        contact_name: userData.full_name || "",
         status: "pending",
       });
       window.location.href = createPageUrl("CompleteVerification");
@@ -78,7 +74,7 @@ export default function CorporateSignUpForm() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError(null); // Clear any social login errors before manual submission
+    setError(null);
     registerMutation.mutate(formData);
   };
 
@@ -93,21 +89,18 @@ export default function CorporateSignUpForm() {
         <p className="text-gray-600">Manage your company's transportation</p>
       </div>
 
-      {/* Social Login */}
       <SocialLogin 
         onSuccess={handleSocialSuccess}
         onError={setError}
         buttonText="Sign up with"
       />
 
-      {/* Display errors from social login or other general issues */}
       {error && (
         <div className="p-3 bg-red-100 text-red-700 rounded-md text-sm text-center">
           {error}
         </div>
       )}
 
-      {/* Separator */}
       <div className="relative my-6">
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t border-gray-300"></span>
