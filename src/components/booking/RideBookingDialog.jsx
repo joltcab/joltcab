@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -84,6 +85,14 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
     }
   };
 
+  const handlePickupSelected = (location) => {
+    setPickupLocation(location);
+  };
+
+  const handleDropoffSelected = (location) => {
+    setDropoffLocation(location);
+  };
+
   const handleBookViaApp = () => {
     if (!pickupLocation || !dropoffLocation) {
       alert("Please select pickup and dropoff locations");
@@ -140,7 +149,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
           // Reverse geocode to get address
           try {
             const response = await fetch(
-              `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=YOUR_GOOGLE_MAPS_KEY`
+              `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`
             );
             const data = await response.json();
             if (data.results[0]) {
@@ -254,9 +263,9 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </div>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      onPlaceSelected={setPickupLocation}
+                      onPlaceSelected={handlePickupSelected}
                       placeholder="Enter pickup address..."
-                      value={pickupLocation?.address}
+                      value={pickupLocation?.address || ''}
                     />
                   </GoogleMapLoader>
                 </div>
@@ -268,9 +277,9 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </Label>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      onPlaceSelected={setDropoffLocation}
+                      onPlaceSelected={handleDropoffSelected}
                       placeholder="Enter dropoff address..."
-                      value={dropoffLocation?.address}
+                      value={dropoffLocation?.address || ''}
                     />
                   </GoogleMapLoader>
                 </div>
@@ -387,9 +396,9 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </Label>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      onPlaceSelected={setPickupLocation}
+                      onPlaceSelected={handlePickupSelected}
                       placeholder="Enter pickup address..."
-                      value={pickupLocation?.address}
+                      value={pickupLocation?.address || ''}
                     />
                   </GoogleMapLoader>
                 </div>
@@ -401,9 +410,9 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   </Label>
                   <GoogleMapLoader>
                     <AddressAutocomplete
-                      onPlaceSelected={setDropoffLocation}
+                      onPlaceSelected={handleDropoffSelected}
                       placeholder="Enter dropoff address..."
-                      value={dropoffLocation?.address}
+                      value={dropoffLocation?.address || ''}
                     />
                   </GoogleMapLoader>
                 </div>
