@@ -106,7 +106,7 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Social Login Buttons */}
+                {/* Social Login - SOLO EN LOGIN */}
                 <SocialLogin role={role} />
 
                 <div className="relative">
@@ -126,10 +126,10 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                       <Input
                         id="email"
                         type="email"
-                        placeholder="your@email.com"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
-                        className="pl-10 h-12 text-base"
+                        placeholder="your@email.com"
+                        className="pl-10 h-12"
                         required
                       />
                     </div>
@@ -142,10 +142,10 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                       <Input
                         id="password"
                         type="password"
-                        placeholder="••••••••"
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
-                        className="pl-10 h-12 text-base"
+                        placeholder="••••••••"
+                        className="pl-10 h-12"
                         required
                       />
                     </div>
@@ -154,7 +154,7 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                   <Button
                     type="submit"
                     size="lg"
-                    className="w-full h-12 bg-[#15B46A] hover:bg-[#0F9456] text-white text-base rounded-xl"
+                    className="w-full h-12 bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A]"
                     disabled={loginMutation.isPending}
                   >
                     {loginMutation.isPending ? (
@@ -168,19 +168,14 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                   </Button>
                 </form>
 
-                <div className="text-center">
+                <div className="text-center text-sm text-gray-600">
+                  Don't have an account?{" "}
                   <button
                     onClick={() => setActiveTab("signup")}
-                    className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
+                    className="text-[#15B46A] hover:underline font-semibold"
                   >
-                    Don't have an account? Sign Up
+                    Sign Up
                   </button>
-                </div>
-
-                <div className="text-center text-sm text-gray-500">
-                  <a href="#" className="hover:text-[#15B46A]">
-                    Forgot password?
-                  </a>
                 </div>
               </CardContent>
             </>
@@ -197,28 +192,17 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                   Create your account and start using JoltCab
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                {/* Social Login Buttons */}
-                <SocialLogin role={role} />
+              <CardContent className="space-y-6">
+                {/* SOLO EL FORMULARIO - SIN SOCIAL LOGIN NI SEPARADOR */}
+                <SignUpForm onSuccess={() => {}} />
 
-                <div className="relative my-6">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-300"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-4 bg-white text-gray-500">Or register with email</span>
-                  </div>
-                </div>
-
-                {/* Render the signup form passed as prop */}
-                <SignUpForm onSuccess={() => setActiveTab("login")} />
-                
-                <div className="text-center mt-6">
+                <div className="text-center text-sm text-gray-600 pt-4 border-t">
+                  Already have an account?{" "}
                   <button
                     onClick={() => setActiveTab("login")}
-                    className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
+                    className="text-[#15B46A] hover:underline font-semibold"
                   >
-                    Already have an account? Login
+                    Login
                   </button>
                 </div>
               </CardContent>
