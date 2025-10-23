@@ -33,6 +33,7 @@ import PaymentMethods from './pages/PaymentMethods';
 import TransactionHistory from './pages/TransactionHistory';
 import NotificationSettings from './pages/NotificationSettings';
 import SystemTest from './pages/SystemTest';
+import QuickSetup from './pages/QuickSetup';
 import Layout from './Layout.jsx';
 
 
@@ -72,6 +73,7 @@ export const PAGES = {
     "TransactionHistory": TransactionHistory,
     "NotificationSettings": NotificationSettings,
     "SystemTest": SystemTest,
+    "QuickSetup": QuickSetup,
 }
 
 export const pagesConfig = {
