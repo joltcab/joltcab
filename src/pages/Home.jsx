@@ -81,7 +81,7 @@ export default function Home() {
 
       {/* Header */}
       <header className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] shadow-lg sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             {/* Logo */}
             <motion.div
@@ -908,111 +908,6 @@ export default function Home() {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Technology Stack Section */}
-      <section className="py-24 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <Badge className="mb-4 bg-white/20 text-white border-0">Technology</Badge>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Built on Industry-Proven Technology</h2>
-            <p className="text-xl text-white/80 max-w-2xl mx-auto">
-              We use cutting-edge, scalable technologies to ensure reliability and performance
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              {
-                category: "Frontend",
-                icon: "📱",
-                technologies: ["React Native", "Kotlin (Android)", "Swift (iOS)", "React.js"],
-                color: "from-blue-500 to-blue-600"
-              },
-              {
-                category: "Backend",
-                icon: "⚙️",
-                technologies: ["Node.js", "Express.js", "RESTful APIs"],
-                color: "from-green-500 to-green-600"
-              },
-              {
-                category: "Database",
-                icon: "🗄️",
-                technologies: ["MySQL", "High-speed data handling", "Scalable storage"],
-                color: "from-orange-500 to-orange-600"
-              },
-              {
-                category: "Real-Time",
-                icon: "⚡",
-                technologies: ["Socket.io", "SocketCluster", "Live fare negotiation", "Real-time tracking"],
-                color: "from-purple-500 to-purple-600"
-              },
-              {
-                category: "Cloud & Infrastructure",
-                icon: "☁️",
-                technologies: ["AWS (Amazon Web Services)", "Google Cloud Platform", "Linux servers"],
-                color: "from-indigo-500 to-indigo-600"
-              },
-              {
-                category: "Integrations",
-                icon: "🔌",
-                technologies: ["Google Maps API", "Payment Gateways", "SMS/Push Notifications", "Email Services"],
-                color: "from-pink-500 to-pink-600"
-              }
-            ].map((tech, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-              >
-                <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all h-full">
-                  <CardContent className="p-6">
-                    <div className={`w-16 h-16 bg-gradient-to-br ${tech.color} rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-lg`}>
-                      {tech.icon}
-                    </div>
-                    <h3 className="text-2xl font-bold mb-4">{tech.category}</h3>
-                    <ul className="space-y-2">
-                      {tech.technologies.map((item, i) => (
-                        <li key={i} className="flex items-center gap-2 text-white/80">
-                          <CheckCircle className="w-4 h-4 text-green-400" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Key Features */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mt-16 grid md:grid-cols-4 gap-6"
-          >
-            {[
-              { icon: "🚀", title: "Fast & Scalable", desc: "Handles millions of requests" },
-              { icon: "🔒", title: "Secure", desc: "Enterprise-grade security" },
-              { icon: "📊", title: "Real-Time", desc: "Instant updates & notifications" },
-              { icon: "🌐", title: "Global", desc: "Multi-region deployment" }
-            ].map((feature, index) => (
-              <div key={index} className="text-center">
-                <div className="text-5xl mb-3">{feature.icon}</div>
-                <h4 className="text-xl font-bold mb-2">{feature.title}</h4>
-                <p className="text-white/70">{feature.desc}</p>
-              </div>
-            ))}
           </motion.div>
         </div>
       </section>
