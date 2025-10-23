@@ -108,7 +108,7 @@ export default function Home() {
                 variant="outline"
                 size="sm"
                 className="bg-white/10 border-white/30 text-white hover:bg-white hover:text-[#15B46A] backdrop-blur-sm"
-                onClick={() => base44.auth.redirectToLogin()}
+                onClick={() => window.location.href = createPageUrl("PassengerAuth")}
               >
                 <LogIn className="w-4 h-4 mr-2" />
                 Sign In
@@ -127,7 +127,7 @@ export default function Home() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem onClick={() => base44.auth.redirectToLogin()}>
+                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("PassengerAuth")}>
                     <Users className="w-4 h-4 mr-2 text-blue-600" />
                     <div>
                       <p className="font-semibold">Sign Up as Passenger</p>
@@ -212,7 +212,7 @@ export default function Home() {
                 <div className="pt-4 border-t border-white/20 space-y-2">
                   <Button
                     className="w-full bg-white/10 border border-white/30 text-white hover:bg-white hover:text-[#15B46A]"
-                    onClick={() => base44.auth.redirectToLogin()}
+                    onClick={() => window.location.href = createPageUrl("PassengerAuth")}
                   >
                     <LogIn className="w-4 h-4 mr-2" />
                     Sign In
@@ -223,7 +223,7 @@ export default function Home() {
                     <Button
                       variant="outline"
                       className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
-                      onClick={() => base44.auth.redirectToLogin()}
+                      onClick={() => window.location.href = createPageUrl("PassengerAuth")}
                     >
                       <Users className="w-4 h-4 mr-2" />
                       Passenger

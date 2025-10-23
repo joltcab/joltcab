@@ -25,6 +25,7 @@ import Events from './pages/Events';
 import Event from './pages/Event';
 import Page from './pages/Page';
 import Test from './pages/Test';
+import PassengerAuth from './pages/PassengerAuth';
 import Layout from './Layout.jsx';
 
 
@@ -56,6 +57,7 @@ export const PAGES = {
     "Event": Event,
     "Page": Page,
     "Test": Test,
+    "PassengerAuth": PassengerAuth,
 }
 
 export const pagesConfig = {
