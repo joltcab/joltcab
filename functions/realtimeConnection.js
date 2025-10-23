@@ -20,8 +20,8 @@ Deno.serve(async (req) => {
     }
 
     const url = new URL(req.url);
-    const channel = url.searchParams.get('channel'); // ride_tracking, driver_updates, chat, etc.
-    const entityId = url.searchParams.get('entity_id'); // ride_id, driver_email, etc.
+    const channel = url.searchParams.get('channel');
+    const entityId = url.searchParams.get('entity_id');
 
     if (!channel) {
       return Response.json({ error: 'Channel required' }, { status: 400 });
@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
 
     // Crear stream de Server-Sent Events
     const stream = new ReadableStream({
-      async start(controller) {
+      start(controller) {
         const encoder = new TextEncoder();
         
         // Función para enviar evento
@@ -45,7 +45,6 @@ Deno.serve(async (req) => {
         const intervalId = setInterval(async () => {
           try {
             if (channel === 'ride_tracking' && entityId) {
-              // Obtener última ubicación del conductor
               const rides = await base44.entities.Ride.filter({ id: entityId });
               
               if (rides[0]) {
@@ -64,7 +63,6 @@ Deno.serve(async (req) => {
                   timestamp: new Date().toISOString()
                 });
 
-                // Si el viaje terminó, cerrar stream
                 if (ride.status === 'completed' || ride.status === 'cancelled') {
                   sendEvent({ type: 'ride_ended', ride_id: entityId });
                   clearInterval(intervalId);
@@ -72,20 +70,16 @@ Deno.serve(async (req) => {
                 }
               }
             } else if (channel === 'driver_updates' && user.role === 'driver') {
-              // Buscar nuevos viajes disponibles para el conductor
               const driverProfiles = await base44.entities.DriverProfile.filter({
                 user_email: user.email
               });
 
               if (driverProfiles[0]) {
                 const driverProfile = driverProfiles[0];
-                
-                // Buscar viajes solicitados cerca del conductor
                 const nearbyRides = await base44.entities.Ride.filter({
                   status: 'requested'
                 });
 
-                // Filtrar por distancia (simplificado)
                 const closeRides = nearbyRides.filter(ride => {
                   if (!driverProfile.current_lat || !ride.pickup_lat) return false;
                   
@@ -94,20 +88,19 @@ Deno.serve(async (req) => {
                     Math.pow(ride.pickup_lng - driverProfile.current_lng, 2)
                   ) * 111;
                   
-                  return distance <= 10; // 10km radius
+                  return distance <= 10;
                 });
 
                 if (closeRides.length > 0) {
                   sendEvent({
                     type: 'new_rides_available',
                     count: closeRides.length,
-                    rides: closeRides.slice(0, 5), // Top 5 más cercanos
+                    rides: closeRides.slice(0, 5),
                     timestamp: new Date().toISOString()
                   });
                 }
               }
             } else if (channel === 'notifications') {
-              // Buscar nuevas notificaciones
               const notifications = await base44.entities.Notification.filter({
                 user_email: user.email,
                 is_read: false
@@ -122,7 +115,6 @@ Deno.serve(async (req) => {
                 });
               }
             } else if (channel === 'admin_dashboard' && user.role === 'admin') {
-              // Dashboard stats en tiempo real
               const activeRides = await base44.entities.Ride.filter({
                 status: 'in_progress'
               });
@@ -144,9 +136,8 @@ Deno.serve(async (req) => {
             console.error('SSE error:', error);
             sendEvent({ type: 'error', message: error.message });
           }
-        }, 5000); // Actualizar cada 5 segundos
+        }, 5000);
 
-        // Cleanup cuando se cierra la conexión
         req.signal.addEventListener('abort', () => {
           clearInterval(intervalId);
           controller.close();

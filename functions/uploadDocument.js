@@ -19,7 +19,6 @@ Deno.serve(async (req) => {
     const documentType = formData.get('document_type');
     const userEmail = formData.get('user_email') || user.email;
 
-    // Solo admin puede subir docs de otros usuarios
     if (userEmail !== user.email && user.role !== 'admin') {
       return Response.json({ error: 'Unauthorized' }, { status: 403 });
     }
@@ -41,11 +40,9 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Invalid document type' }, { status: 400 });
     }
 
-    // 1. Subir archivo a storage
     const uploadResponse = await base44.integrations.Core.UploadFile({ file });
     const fileUrl = uploadResponse.file_url;
 
-    // 2. Crear registro de documento
     const document = await base44.entities.Document.create({
       user_email: userEmail,
       document_type: documentType,
@@ -53,9 +50,7 @@ Deno.serve(async (req) => {
       status: 'pending'
     });
 
-    // 3. Si es licencia de conducir, procesar con IA automáticamente
     if (documentType === 'license_front' || documentType === 'license_back') {
-      // Llamar a verificación automática
       try {
         await base44.functions.invoke('verifyDocumentAI', {
           document_id: document.id,
@@ -64,16 +59,14 @@ Deno.serve(async (req) => {
         });
       } catch (error) {
         console.error('Auto-verification failed:', error);
-        // No fallar el upload si la verificación falla
       }
     }
 
-    // 4. Notificar a admin
     await base44.functions.invoke('sendNotification', {
       user_email: 'admin@joltcab.com',
       type: 'info',
       title: '📄 New Document Uploaded',
-      message: `${user Email} uploaded ${documentType}`,
+      message: `${userEmail} uploaded ${documentType}`,
       data: { document_id: document.id, user_email: userEmail }
     });
 
