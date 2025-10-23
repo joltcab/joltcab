@@ -12,27 +12,47 @@ export function useGoogleMaps() {
   });
 
   useEffect(() => {
-    if (window.google && window.google.maps) {
+    if (window.google && window.google.maps && window.google.maps.places) {
       setIsLoaded(true);
       return;
     }
 
     // Get Google Maps API key from database
-    const googleApiKey = configs.find(c => c.config_key === 'web_google')?.config_value;
+    const googleApiKey = configs.find(c => c.config_key === 'google_maps_api_key')?.config_value;
     
     if (!googleApiKey) {
-      console.warn('Google Maps API key not configured. Using default.');
+      console.warn('Google Maps API key not configured in Integration Settings.');
     }
 
     const API_KEY = googleApiKey || "AIzaSyAg_Cy59g0GfGOGh9bvoDX5kQvqCYmf0NU";
 
+    // Check if script already exists
+    const existingScript = document.querySelector('script[src*="maps.googleapis.com"]');
+    if (existingScript) {
+      // Wait for it to load
+      const checkGoogleMaps = setInterval(() => {
+        if (window.google && window.google.maps && window.google.maps.places) {
+          setIsLoaded(true);
+          clearInterval(checkGoogleMaps);
+        }
+      }, 100);
+      
+      setTimeout(() => clearInterval(checkGoogleMaps), 10000); // Timeout after 10s
+      return;
+    }
+
     const script = document.createElement('script');
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${API_KEY}&libraries=places,geometry,drawing`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${API_KEY}&libraries=places,geometry,drawing&callback=initGoogleMaps`;
     script.async = true;
     script.defer = true;
 
-    script.onload = () => {
-      setIsLoaded(true);
+    // Global callback
+    window.initGoogleMaps = () => {
+      if (window.google && window.google.maps && window.google.maps.places) {
+        setIsLoaded(true);
+      } else {
+        setLoadError(new Error('Google Maps loaded but places library not available'));
+      }
     };
 
     script.onerror = () => {
@@ -42,7 +62,8 @@ export function useGoogleMaps() {
     document.head.appendChild(script);
 
     return () => {
-      // Cleanup if needed
+      // Cleanup callback
+      delete window.initGoogleMaps;
     };
   }, [configs]);
 
@@ -55,7 +76,8 @@ export default function GoogleMapLoader({ children }) {
   if (loadError) {
     return (
       <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-800">
-        Error loading Google Maps. Please check your API key in Integration Settings.
+        <p className="font-semibold">Error loading Google Maps</p>
+        <p className="text-sm mt-1">Please check your API key in Admin Panel → Integration Settings</p>
       </div>
     );
   }

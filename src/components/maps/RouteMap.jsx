@@ -3,8 +3,8 @@ import { Card } from '@/components/ui/card';
 import { useGoogleMaps } from './GoogleMapLoader';
 
 export default function RouteMap({ 
-  origin, 
-  destination, 
+  pickup,
+  dropoff,
   height = "400px",
   onRouteCalculated 
 }) {
@@ -14,53 +14,58 @@ export default function RouteMap({
   const { isLoaded } = useGoogleMaps();
 
   useEffect(() => {
-    if (!isLoaded || !mapRef.current || !origin || !destination) return;
+    if (!isLoaded || !mapRef.current || !pickup || !dropoff) return;
+    if (!window.google?.maps?.DirectionsService) return;
 
-    // Initialize map
-    mapInstanceRef.current = new window.google.maps.Map(mapRef.current, {
-      zoom: 12,
-      center: origin,
-    });
+    try {
+      // Initialize map
+      mapInstanceRef.current = new window.google.maps.Map(mapRef.current, {
+        zoom: 12,
+        center: pickup,
+      });
 
-    // Initialize directions renderer
-    directionsRendererRef.current = new window.google.maps.DirectionsRenderer({
-      map: mapInstanceRef.current,
-      suppressMarkers: false,
-    });
+      // Initialize directions renderer
+      directionsRendererRef.current = new window.google.maps.DirectionsRenderer({
+        map: mapInstanceRef.current,
+        suppressMarkers: false,
+      });
 
-    // Calculate route
-    const directionsService = new window.google.maps.DirectionsService();
-    directionsService.route(
-      {
-        origin: origin,
-        destination: destination,
-        travelMode: window.google.maps.TravelMode.DRIVING,
-      },
-      (result, status) => {
-        if (status === 'OK') {
-          directionsRendererRef.current.setDirections(result);
-          
-          if (onRouteCalculated) {
-            const route = result.routes[0].legs[0];
-            onRouteCalculated({
-              distance: route.distance.value / 1000, // km
-              duration: route.duration.value / 60, // minutes
-              distanceText: route.distance.text,
-              durationText: route.duration.text,
-            });
+      // Calculate route
+      const directionsService = new window.google.maps.DirectionsService();
+      directionsService.route(
+        {
+          origin: pickup,
+          destination: dropoff,
+          travelMode: window.google.maps.TravelMode.DRIVING,
+        },
+        (result, status) => {
+          if (status === 'OK' && result) {
+            directionsRendererRef.current.setDirections(result);
+            
+            if (onRouteCalculated && result.routes[0]?.legs[0]) {
+              const route = result.routes[0].legs[0];
+              onRouteCalculated({
+                distance: route.distance.value / 1000, // km
+                duration: route.duration.value / 60, // minutes
+                distanceText: route.distance.text,
+                durationText: route.duration.text,
+              });
+            }
+          } else {
+            console.error('Directions request failed:', status);
           }
-        } else {
-          console.error('Directions request failed:', status);
         }
-      }
-    );
+      );
+    } catch (error) {
+      console.error('Error initializing route map:', error);
+    }
 
     return () => {
       if (directionsRendererRef.current) {
         directionsRendererRef.current.setMap(null);
       }
     };
-  }, [isLoaded, origin, destination, onRouteCalculated]);
+  }, [isLoaded, pickup, dropoff, onRouteCalculated]);
 
   if (!isLoaded) {
     return (
