@@ -608,7 +608,7 @@ export default function Home() {
                     <p className="text-gray-700 mb-6 leading-relaxed">{solution.desc}</p>
                     <Button
                       variant="outline"
-                      className={`w-full border-2 border-${solution.color}-600 text-${solution.color}-600 hover:bg-${solution.color}-600 hover:text-white transition-all`}
+                      className="w-full border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white transition-all"
                     >
                       {solution.linkText}
                       <ArrowRight className="w-4 h-4 ml-2" />
