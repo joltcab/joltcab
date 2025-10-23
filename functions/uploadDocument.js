@@ -1,8 +1,12 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
- * UPLOAD DOCUMENT - Subir documento de conductor
- * Tipos: license_front, license_back, vehicle_registration, vehicle_insurance, profile_photo
+ * UPLOAD DOCUMENT - Upload driver documents for verification
+ * Handles:
+ * - Driver license (front/back)
+ * - Vehicle registration
+ * - Vehicle insurance
+ * - Selfie with ID
  */
 
 Deno.serve(async (req) => {
@@ -14,75 +18,85 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    // Only drivers can upload documents
+    if (user.role !== 'driver' && user.role !== 'admin') {
+      return Response.json({ error: 'Only drivers can upload documents' }, { status: 403 });
+    }
+
     const formData = await req.formData();
     const file = formData.get('file');
-    const documentType = formData.get('document_type');
-    const userEmail = formData.get('user_email') || user.email;
+    const document_type = formData.get('document_type');
+    const user_email = formData.get('user_email') || user.email;
 
-    if (userEmail !== user.email && user.role !== 'admin') {
-      return Response.json({ error: 'Unauthorized' }, { status: 403 });
+    if (!file || !document_type) {
+      return Response.json({ error: 'Missing file or document_type' }, { status: 400 });
     }
 
-    if (!file || !documentType) {
-      return Response.json({ error: 'File and document_type required' }, { status: 400 });
-    }
-
+    // Valid document types
     const validTypes = [
       'license_front',
       'license_back',
       'vehicle_registration',
       'vehicle_insurance',
-      'profile_photo',
-      'selfie_with_id'
+      'selfie_with_id',
+      'profile_photo'
     ];
 
-    if (!validTypes.includes(documentType)) {
+    if (!validTypes.includes(document_type)) {
       return Response.json({ error: 'Invalid document type' }, { status: 400 });
     }
 
-    const uploadResponse = await base44.integrations.Core.UploadFile({ file });
-    const fileUrl = uploadResponse.file_url;
+    // Upload file to storage
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
 
-    const document = await base44.entities.Document.create({
-      user_email: userEmail,
-      document_type: documentType,
-      file_url: fileUrl,
-      status: 'pending'
+    // Check if document already exists
+    const existing = await base44.entities.Document.filter({
+      user_email: user_email,
+      document_type: document_type
     });
 
-    if (documentType === 'license_front' || documentType === 'license_back') {
-      try {
-        await base44.functions.invoke('verifyDocumentAI', {
-          document_id: document.id,
-          file_url: fileUrl,
-          document_type: documentType
-        });
-      } catch (error) {
-        console.error('Auto-verification failed:', error);
-      }
+    let document;
+
+    if (existing[0]) {
+      // Update existing document
+      document = await base44.entities.Document.update(existing[0].id, {
+        file_url: file_url,
+        status: 'pending',
+        rejection_reason: null
+      });
+    } else {
+      // Create new document
+      document = await base44.entities.Document.create({
+        user_email: user_email,
+        document_type: document_type,
+        file_url: file_url,
+        status: 'pending'
+      });
     }
 
-    await base44.functions.invoke('sendNotification', {
-      user_email: 'admin@joltcab.com',
+    // Send notification to admins
+    await base44.asServiceRole.functions.invoke('sendNotification', {
+      user_email: 'admin@joltcab.com', // Should be all admins
       type: 'info',
-      title: '📄 New Document Uploaded',
-      message: `${userEmail} uploaded ${documentType}`,
-      data: { document_id: document.id, user_email: userEmail }
+      title: 'New Document Uploaded',
+      message: `${user_email} uploaded ${document_type}`,
+      action_url: '/admin/driver-verification'
     });
 
     return Response.json({
       success: true,
       document: {
         id: document.id,
-        type: documentType,
-        file_url: fileUrl,
-        status: 'pending',
+        file_url: document.file_url,
+        status: document.status,
         uploaded_at: document.created_date
       }
     });
 
   } catch (error) {
     console.error('Upload document error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json({ 
+      error: error.message || 'Failed to upload document' 
+    }, { status: 500 });
   }
 });

@@ -1,9 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
- * VERIFY SELFIE ID - Comparar selfie con ID usando IA
- * Verifica que la persona en la selfie sea la misma que en la licencia
- * Anti-fraude: detecta si es una foto de una foto, deepfake, etc.
+ * VERIFY SELFIE ID - Verificar que selfie coincide con ID usando IA
+ * Compara:
+ * - Selfie con foto de la licencia
+ * - Detecta liveness (no es una foto de una foto)
+ * - Verifica que la persona sostiene la ID
  */
 
 Deno.serve(async (req) => {
@@ -18,86 +20,111 @@ Deno.serve(async (req) => {
     const { selfie_file_url, license_file_url } = await req.json();
 
     if (!selfie_file_url || !license_file_url) {
-      return Response.json({ error: 'Both selfie and license URLs required' }, { status: 400 });
+      return Response.json({ error: 'Missing file URLs' }, { status: 400 });
     }
 
-    // Usar IA para comparar las dos imágenes
-    const prompt = `You are an identity verification AI. Compare these two images:
-1. A selfie photo
-2. A driver's license photo
+    // Usar IA para comparar rostros
+    const verificationPrompt = `Compare these two images:
 
-Analyze and return JSON:
+Image 1: A selfie of a person holding their driver's license
+Image 2: The person's driver's license photo
+
+Analyze and determine:
+1. Does the person in the selfie match the person in the license photo?
+2. Is this a real selfie (liveness check) or a photo of a photo?
+3. Is the license clearly visible in the selfie?
+4. Are there any suspicious indicators?
+
+Respond ONLY with JSON in this exact format:
 {
-  "match": boolean (do they appear to be the same person?),
-  "confidence": number (0-1),
-  "liveness_check": boolean (is the selfie a real person, not a photo of a photo?),
-  "face_quality": number (0-1),
-  "issues": ["list any suspicious elements"],
-  "recommendation": "approve" | "review" | "reject"
+  "face_match": boolean,
+  "match_confidence": 0.92,
+  "liveness_check": boolean,
+  "license_visible": boolean,
+  "issues": ["list of any concerns"],
+  "recommendation": "approve" or "reject" or "manual_review",
+  "reasoning": "Brief explanation"
 }`;
 
     const aiResponse = await base44.integrations.Core.InvokeLLM({
-      prompt: prompt,
+      prompt: verificationPrompt,
       file_urls: [selfie_file_url, license_file_url],
       response_json_schema: {
         type: "object",
         properties: {
-          match: { type: "boolean" },
-          confidence: { type: "number" },
+          face_match: { type: "boolean" },
+          match_confidence: { type: "number" },
           liveness_check: { type: "boolean" },
-          face_quality: { type: "number" },
+          license_visible: { type: "boolean" },
           issues: { type: "array", items: { type: "string" } },
-          recommendation: { type: "string", enum: ["approve", "review", "reject"] }
+          recommendation: { type: "string" },
+          reasoning: { type: "string" }
         }
       }
     });
+
+    // Determinar si verificar
+    const verified = aiResponse.face_match && 
+                     aiResponse.liveness_check && 
+                     aiResponse.license_visible &&
+                     aiResponse.match_confidence > 0.85 &&
+                     aiResponse.recommendation === 'approve';
 
     // Actualizar VerificationData
     const verificationData = await base44.entities.VerificationData.filter({
       user_email: user.email
     });
 
-    const isVerified = aiResponse.match && 
-                       aiResponse.confidence > 0.8 && 
-                       aiResponse.liveness_check &&
-                       aiResponse.recommendation === 'approve';
-
     if (verificationData[0]) {
       await base44.entities.VerificationData.update(verificationData[0].id, {
-        selfie_verification_url: selfie_file_url,
-        selfie_verified: isVerified,
-        verification_status: isVerified ? 'verified' : 'in_review'
+        selfie_verified: verified,
+        selfie_verification_url: selfie_file_url
       });
     } else {
       await base44.entities.VerificationData.create({
         user_email: user.email,
-        selfie_verification_url: selfie_file_url,
-        selfie_verified: isVerified,
-        verification_status: isVerified ? 'verified' : 'in_review'
+        selfie_verified: verified,
+        selfie_verification_url: selfie_file_url
       });
     }
 
-    // Notificar
-    await base44.functions.invoke('sendNotification', {
-      user_email: user.email,
-      type: isVerified ? 'info' : 'alert',
-      title: isVerified ? '✅ Identity Verified' : '⚠️ Verification Pending',
-      message: isVerified 
-        ? 'Your identity has been verified successfully'
-        : 'Your verification is under review. We\'ll notify you once complete.',
-      data: { verified: isVerified }
-    });
+    // Si todo está verificado, iniciar background check automáticamente
+    if (verified) {
+      // Verificar si tiene todos los documentos aprobados
+      const documents = await base44.entities.Document.filter({
+        user_email: user.email,
+        status: 'approved'
+      });
+
+      const requiredDocs = ['license_front', 'license_back', 'vehicle_registration', 'selfie_with_id'];
+      const hasAllDocs = requiredDocs.every(docType => 
+        documents.some(doc => doc.document_type === docType)
+      );
+
+      if (hasAllDocs) {
+        // Iniciar background check
+        await base44.functions.invoke('backgroundCheck', {
+          driver_email: user.email
+        });
+      }
+    }
 
     return Response.json({
       success: true,
       verification: {
-        verified: isVerified,
-        ai_analysis: aiResponse
+        verified: verified,
+        face_match: aiResponse.face_match,
+        confidence: aiResponse.match_confidence,
+        liveness: aiResponse.liveness_check,
+        issues: aiResponse.issues,
+        reasoning: aiResponse.reasoning
       }
     });
 
   } catch (error) {
-    console.error('Verify selfie ID error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('Selfie verification error:', error);
+    return Response.json({ 
+      error: error.message || 'Selfie verification failed' 
+    }, { status: 500 });
   }
 });
