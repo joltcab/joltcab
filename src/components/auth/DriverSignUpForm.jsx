@@ -7,10 +7,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, AlertCircle, CheckCircle, Upload, ChevronRight, ChevronLeft } from "lucide-react";
 import { createPageUrl } from "@/utils";
-import SocialLogin from "./SocialLogin";
 import { Card, CardContent } from "@/components/ui/card";
 
-export default function DriverSignUpForm() {
+export default function DriverSignUpForm({ onSuccess }) {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     full_name: "",
@@ -30,27 +29,11 @@ export default function DriverSignUpForm() {
     license_back: null,
     vehicle_registration: null,
     vehicle_insurance: null,
-    profile_photo: null,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   const [uploadingDoc, setUploadingDoc] = useState(null);
-
-  const handleSocialSuccess = async (userData) => {
-    try {
-      await base44.entities.DriverProfile.create({
-        user_email: userData.email,
-        vehicle_make: "",
-        vehicle_model: "",
-        background_check_status: "pending",
-        is_online: false,
-      });
-      window.location.href = createPageUrl("CompleteVerification");
-    } catch (err) {
-      setError("Failed to create driver profile. Please try again.");
-    }
-  };
 
   const handleFileUpload = async (docType, file) => {
     if (!file) return;
@@ -180,33 +163,18 @@ export default function DriverSignUpForm() {
 
   return (
     <div className="space-y-6">
-      <div className="text-center mb-6">
-        <h2 className="text-3xl font-bold text-gray-900 mb-2">Become a Driver</h2>
-        <p className="text-gray-600">Start earning with JoltCab</p>
-        
-        {/* Progress Indicator */}
-        <div className="flex items-center justify-center gap-2 mt-4">
-          {[1, 2, 3, 4].map(i => (
-            <div
-              key={i}
-              className={`h-2 rounded-full transition-all ${
-                i === step ? 'w-8 bg-[#15B46A]' : i < step ? 'w-2 bg-[#15B46A]' : 'w-2 bg-gray-300'
-              }`}
-            />
-          ))}
-        </div>
-        <p className="text-sm text-gray-500 mt-2">Step {step} of 4</p>
+      {/* Progress Indicator */}
+      <div className="flex items-center justify-center gap-2">
+        {[1, 2, 3, 4].map(i => (
+          <div
+            key={i}
+            className={`h-2 rounded-full transition-all ${
+              i === step ? 'w-8 bg-[#15B46A]' : i < step ? 'w-2 bg-[#15B46A]' : 'w-2 bg-gray-300'
+            }`}
+          />
+        ))}
       </div>
-
-      {/* Social Login - Only on Step 1 */}
-      {step === 1 && (
-        <SocialLogin 
-          onSuccess={handleSocialSuccess}
-          onError={setError}
-          buttonText="Sign up with"
-          role="driver"
-        />
-      )}
+      <p className="text-sm text-gray-500 text-center">Step {step} of 4</p>
 
       {error && (
         <Alert variant="destructive">
@@ -418,7 +386,7 @@ export default function DriverSignUpForm() {
                 ) : (
                   <>
                     <Upload className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm text-gray-600 mb-2">Click to upload or drag and drop</p>
+                    <p className="text-sm text-gray-600 mb-2">Click to upload</p>
                     <input
                       type="file"
                       accept="image/*"
