@@ -8,9 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Globe, Loader2, Smartphone } from "lucide-react";
+import { Plus, Edit, Trash2, Globe, Loader2 } from "lucide-react"; // Removed Smartphone
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+// Removed Tabs imports
 
 export default function CountryManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -60,26 +60,6 @@ export default function CountryManagement() {
       bonus_to_user: parseFloat(formData.get('bonus_to_user')) || 150,
       bonus_to_referral: parseFloat(formData.get('bonus_to_referral')) || 150,
       referral_max_usage: parseInt(formData.get('referral_max_usage')) || 10,
-      
-      // App URLs
-      ios_app_url: formData.get('ios_app_url') || '',
-      ios_client_app_url: formData.get('ios_client_app_url') || '',
-      ios_driver_app_url: formData.get('ios_driver_app_url') || '',
-      android_app_url: formData.get('android_app_url') || '',
-      android_client_app_url: formData.get('android_client_app_url') || '',
-      android_driver_app_url: formData.get('android_driver_app_url') || '',
-      
-      // Panel Names
-      admin_panel_name: formData.get('admin_panel_name') || 'Admin Panel',
-      partner_panel_name: formData.get('partner_panel_name') || 'Partner Panel',
-      dispatcher_panel_name: formData.get('dispatcher_panel_name') || 'Dispatcher Panel',
-      hotel_panel_name: formData.get('hotel_panel_name') || 'Hotel Panel',
-      
-      // App Versions
-      android_user_app_version: formData.get('android_user_app_version') || '1.0.0',
-      android_provider_app_version: formData.get('android_provider_app_version') || '1.0.0',
-      ios_user_app_version: formData.get('ios_user_app_version') || '1.0.0',
-      ios_provider_app_version: formData.get('ios_provider_app_version') || '1.0.0',
     };
 
     if (editingCountry) {
@@ -111,247 +91,92 @@ export default function CountryManagement() {
               Add Country
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl"> {/* Changed max-w and removed max-h/overflow */}
             <DialogHeader>
               <DialogTitle>{editingCountry ? 'Edit Country' : 'Add New Country'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-              <Tabs defaultValue="basic" className="w-full">
-                <TabsList className="grid w-full grid-cols-4">
-                  <TabsTrigger value="basic">Basic</TabsTrigger>
-                  <TabsTrigger value="apps">Apps</TabsTrigger>
-                  <TabsTrigger value="panels">Panels</TabsTrigger>
-                  <TabsTrigger value="versions">Versions</TabsTrigger>
-                </TabsList>
+              <div className="grid md:grid-cols-2 gap-4"> {/* Kept only the basic fields */}
+                <div>
+                  <Label>Country Name *</Label>
+                  <Input
+                    name="name"
+                    defaultValue={editingCountry?.name}
+                    placeholder="e.g., United States"
+                    required
+                  />
+                </div>
 
-                <TabsContent value="basic" className="space-y-4 mt-4">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Country Name *</Label>
-                      <Input
-                        name="name"
-                        defaultValue={editingCountry?.name}
-                        placeholder="e.g., United States"
-                        required
-                      />
-                    </div>
+                <div>
+                  <Label>Currency Code *</Label>
+                  <Input
+                    name="currency"
+                    defaultValue={editingCountry?.currency}
+                    placeholder="e.g., USD"
+                    required
+                  />
+                </div>
 
-                    <div>
-                      <Label>Currency Code *</Label>
-                      <Input
-                        name="currency"
-                        defaultValue={editingCountry?.currency}
-                        placeholder="e.g., USD"
-                        required
-                      />
-                    </div>
+                <div>
+                  <Label>Currency Symbol *</Label>
+                  <Input
+                    name="currency_sign"
+                    defaultValue={editingCountry?.currency_sign}
+                    placeholder="e.g., $"
+                    required
+                  />
+                </div>
 
-                    <div>
-                      <Label>Currency Symbol *</Label>
-                      <Input
-                        name="currency_sign"
-                        defaultValue={editingCountry?.currency_sign}
-                        placeholder="e.g., $"
-                        required
-                      />
-                    </div>
+                <div>
+                  <Label>Country Phone Code *</Label>
+                  <Input
+                    name="country_code"
+                    defaultValue={editingCountry?.country_code}
+                    placeholder="e.g., +1"
+                    required
+                  />
+                </div>
 
-                    <div>
-                      <Label>Country Phone Code *</Label>
-                      <Input
-                        name="country_code"
-                        defaultValue={editingCountry?.country_code}
-                        placeholder="e.g., +1"
-                        required
-                      />
-                    </div>
+                <div>
+                  <Label>Bonus to User</Label>
+                  <Input
+                    name="bonus_to_user"
+                    type="number"
+                    step="0.01"
+                    defaultValue={editingCountry?.bonus_to_user || 150}
+                    placeholder="150"
+                  />
+                </div>
 
-                    <div>
-                      <Label>Bonus to User</Label>
-                      <Input
-                        name="bonus_to_user"
-                        type="number"
-                        step="0.01"
-                        defaultValue={editingCountry?.bonus_to_user || 150}
-                        placeholder="150"
-                      />
-                    </div>
+                <div>
+                  <Label>Bonus to Referral</Label>
+                  <Input
+                    name="bonus_to_referral"
+                    type="number"
+                    step="0.01"
+                    defaultValue={editingCountry?.bonus_to_referral || 150}
+                    placeholder="150"
+                  />
+                </div>
 
-                    <div>
-                      <Label>Bonus to Referral</Label>
-                      <Input
-                        name="bonus_to_referral"
-                        type="number"
-                        step="0.01"
-                        defaultValue={editingCountry?.bonus_to_referral || 150}
-                        placeholder="150"
-                      />
-                    </div>
+                <div>
+                  <Label>Referral Max Usage</Label>
+                  <Input
+                    name="referral_max_usage"
+                    type="number"
+                    defaultValue={editingCountry?.referral_max_usage || 10}
+                    placeholder="10"
+                  />
+                </div>
 
-                    <div>
-                      <Label>Referral Max Usage</Label>
-                      <Input
-                        name="referral_max_usage"
-                        type="number"
-                        defaultValue={editingCountry?.referral_max_usage || 10}
-                        placeholder="10"
-                      />
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        name="business_status"
-                        defaultChecked={editingCountry?.business_status !== false}
-                      />
-                      <Label>Business Active</Label>
-                    </div>
-                  </div>
-                </TabsContent>
-
-                <TabsContent value="apps" className="space-y-4 mt-4">
-                  <div className="space-y-4">
-                    <div>
-                      <h4 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                        <Smartphone className="w-5 h-5" />
-                        iOS App URLs
-                      </h4>
-                      <div className="grid gap-3">
-                        <div>
-                          <Label>iOS App Store URL</Label>
-                          <Input
-                            name="ios_app_url"
-                            defaultValue={editingCountry?.ios_app_url}
-                            placeholder="https://apps.apple.com/..."
-                          />
-                        </div>
-                        <div>
-                          <Label>iOS Client App URL</Label>
-                          <Input
-                            name="ios_client_app_url"
-                            defaultValue={editingCountry?.ios_client_app_url}
-                            placeholder="https://apps.apple.com/..."
-                          />
-                        </div>
-                        <div>
-                          <Label>iOS Driver App URL</Label>
-                          <Input
-                            name="ios_driver_app_url"
-                            defaultValue={editingCountry?.ios_driver_app_url}
-                            placeholder="https://apps.apple.com/..."
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border-t pt-4">
-                      <h4 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                        <Smartphone className="w-5 h-5" />
-                        Android App URLs
-                      </h4>
-                      <div className="grid gap-3">
-                        <div>
-                          <Label>Android Play Store URL</Label>
-                          <Input
-                            name="android_app_url"
-                            defaultValue={editingCountry?.android_app_url}
-                            placeholder="https://play.google.com/store/apps/..."
-                          />
-                        </div>
-                        <div>
-                          <Label>Android Client App URL</Label>
-                          <Input
-                            name="android_client_app_url"
-                            defaultValue={editingCountry?.android_client_app_url}
-                            placeholder="https://play.google.com/store/apps/..."
-                          />
-                        </div>
-                        <div>
-                          <Label>Android Driver App URL</Label>
-                          <Input
-                            name="android_driver_app_url"
-                            defaultValue={editingCountry?.android_driver_app_url}
-                            placeholder="https://play.google.com/store/apps/..."
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </TabsContent>
-
-                <TabsContent value="panels" className="space-y-4 mt-4">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Admin Panel Name</Label>
-                      <Input
-                        name="admin_panel_name"
-                        defaultValue={editingCountry?.admin_panel_name || 'Admin Panel'}
-                        placeholder="Admin Panel"
-                      />
-                    </div>
-                    <div>
-                      <Label>Partner Panel Name</Label>
-                      <Input
-                        name="partner_panel_name"
-                        defaultValue={editingCountry?.partner_panel_name || 'Partner Panel'}
-                        placeholder="Partner Panel"
-                      />
-                    </div>
-                    <div>
-                      <Label>Dispatcher Panel Name</Label>
-                      <Input
-                        name="dispatcher_panel_name"
-                        defaultValue={editingCountry?.dispatcher_panel_name || 'Dispatcher Panel'}
-                        placeholder="Dispatcher Panel"
-                      />
-                    </div>
-                    <div>
-                      <Label>Hotel Panel Name</Label>
-                      <Input
-                        name="hotel_panel_name"
-                        defaultValue={editingCountry?.hotel_panel_name || 'Hotel Panel'}
-                        placeholder="Hotel Panel"
-                      />
-                    </div>
-                  </div>
-                </TabsContent>
-
-                <TabsContent value="versions" className="space-y-4 mt-4">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Android User App Version</Label>
-                      <Input
-                        name="android_user_app_version"
-                        defaultValue={editingCountry?.android_user_app_version || '1.0.0'}
-                        placeholder="1.0.0"
-                      />
-                    </div>
-                    <div>
-                      <Label>Android Provider App Version</Label>
-                      <Input
-                        name="android_provider_app_version"
-                        defaultValue={editingCountry?.android_provider_app_version || '1.0.0'}
-                        placeholder="1.0.0"
-                      />
-                    </div>
-                    <div>
-                      <Label>iOS User App Version</Label>
-                      <Input
-                        name="ios_user_app_version"
-                        defaultValue={editingCountry?.ios_user_app_version || '1.0.0'}
-                        placeholder="1.0.0"
-                      />
-                    </div>
-                    <div>
-                      <Label>iOS Provider App Version</Label>
-                      <Input
-                        name="ios_provider_app_version"
-                        defaultValue={editingCountry?.ios_provider_app_version || '1.0.0'}
-                        placeholder="1.0.0"
-                      />
-                    </div>
-                  </div>
-                </TabsContent>
-              </Tabs>
+                <div className="flex items-center gap-2">
+                  <Switch
+                    name="business_status"
+                    defaultChecked={editingCountry?.business_status !== false}
+                  />
+                  <Label>Business Active</Label>
+                </div>
+              </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t">
                 <Button

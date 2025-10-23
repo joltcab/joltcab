@@ -7,10 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Car, Loader2, Smartphone } from "lucide-react";
+import { Plus, Edit, Trash2, Car, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ServiceTypes() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -59,26 +58,6 @@ export default function ServiceTypes() {
       business_status: formData.get('business_status') === 'on',
       default_selected: formData.get('default_selected') === 'on',
       icon_url: formData.get('icon_url') || '',
-      
-      // App URLs
-      ios_app_url: formData.get('ios_app_url') || '',
-      ios_client_app_url: formData.get('ios_client_app_url') || '',
-      ios_driver_app_url: formData.get('ios_driver_app_url') || '',
-      android_app_url: formData.get('android_app_url') || '',
-      android_client_app_url: formData.get('android_client_app_url') || '',
-      android_driver_app_url: formData.get('android_driver_app_url') || '',
-      
-      // Panel Names
-      admin_panel_name: formData.get('admin_panel_name') || 'Admin Panel',
-      partner_panel_name: formData.get('partner_panel_name') || 'Partner Panel',
-      dispatcher_panel_name: formData.get('dispatcher_panel_name') || 'Dispatcher Panel',
-      hotel_panel_name: formData.get('hotel_panel_name') || 'Hotel Panel',
-      
-      // App Versions
-      android_user_app_version: formData.get('android_user_app_version') || '1.0.0',
-      android_provider_app_version: formData.get('android_provider_app_version') || '1.0.0',
-      ios_user_app_version: formData.get('ios_user_app_version') || '1.0.0',
-      ios_provider_app_version: formData.get('ios_provider_app_version') || '1.0.0',
     };
 
     if (editingService) {
@@ -110,238 +89,83 @@ export default function ServiceTypes() {
               Add Service Type
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>{editingService ? 'Edit Service Type' : 'Add New Service Type'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-              <Tabs defaultValue="basic" className="w-full">
-                <TabsList className="grid w-full grid-cols-4">
-                  <TabsTrigger value="basic">Basic</TabsTrigger>
-                  <TabsTrigger value="apps">Apps</TabsTrigger>
-                  <TabsTrigger value="panels">Panels</TabsTrigger>
-                  <TabsTrigger value="versions">Versions</TabsTrigger>
-                </TabsList>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Service Name *</Label>
+                  <Input
+                    name="name"
+                    defaultValue={editingService?.name}
+                    placeholder="e.g., JoltCab X"
+                    required
+                  />
+                </div>
 
-                <TabsContent value="basic" className="space-y-4 mt-4">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Service Name *</Label>
-                      <Input
-                        name="name"
-                        defaultValue={editingService?.name}
-                        placeholder="e.g., JoltCab X"
-                        required
-                      />
-                    </div>
+                <div>
+                  <Label>Service Category *</Label>
+                  <Select name="service_type" defaultValue={editingService?.service_type || "Normal"} required>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Normal">Normal</SelectItem>
+                      <SelectItem value="Business">Business</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-                    <div>
-                      <Label>Service Category *</Label>
-                      <Select name="service_type" defaultValue={editingService?.service_type || "Normal"} required>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Normal">Normal</SelectItem>
-                          <SelectItem value="Business">Business</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                <div className="md:col-span-2">
+                  <Label>Description</Label>
+                  <Input
+                    name="description"
+                    defaultValue={editingService?.description}
+                    placeholder="Short description of the service"
+                  />
+                </div>
 
-                    <div className="md:col-span-2">
-                      <Label>Description</Label>
-                      <Input
-                        name="description"
-                        defaultValue={editingService?.description}
-                        placeholder="Short description of the service"
-                      />
-                    </div>
+                <div>
+                  <Label>Maximum Passengers *</Label>
+                  <Input
+                    name="max_space"
+                    type="number"
+                    defaultValue={editingService?.max_space || 4}
+                    min="1"
+                    max="20"
+                    required
+                  />
+                </div>
 
-                    <div>
-                      <Label>Maximum Passengers *</Label>
-                      <Input
-                        name="max_space"
-                        type="number"
-                        defaultValue={editingService?.max_space || 4}
-                        min="1"
-                        max="20"
-                        required
-                      />
-                    </div>
+                <div>
+                  <Label>Icon URL (Optional)</Label>
+                  <Input
+                    name="icon_url"
+                    defaultValue={editingService?.icon_url}
+                    placeholder="https://..."
+                  />
+                </div>
 
-                    <div>
-                      <Label>Icon URL (Optional)</Label>
-                      <Input
-                        name="icon_url"
-                        defaultValue={editingService?.icon_url}
-                        placeholder="https://..."
-                      />
-                    </div>
-
-                    <div className="flex items-center gap-6">
-                      <div className="flex items-center gap-2">
-                        <Switch
-                          name="business_status"
-                          defaultChecked={editingService?.business_status !== false}
-                        />
-                        <Label>Active</Label>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <Switch
-                          name="default_selected"
-                          defaultChecked={editingService?.default_selected === true}
-                        />
-                        <Label>Default</Label>
-                      </div>
-                    </div>
+                <div className="flex items-center gap-6">
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      name="business_status"
+                      defaultChecked={editingService?.business_status !== false}
+                    />
+                    <Label>Active</Label>
                   </div>
-                </TabsContent>
 
-                <TabsContent value="apps" className="space-y-4 mt-4">
-                  <div className="space-y-4">
-                    <div>
-                      <h4 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                        <Smartphone className="w-5 h-5" />
-                        iOS App URLs
-                      </h4>
-                      <div className="grid gap-3">
-                        <div>
-                          <Label>iOS App Store URL</Label>
-                          <Input
-                            name="ios_app_url"
-                            defaultValue={editingService?.ios_app_url}
-                            placeholder="https://apps.apple.com/..."
-                          />
-                        </div>
-                        <div>
-                          <Label>iOS Client App URL</Label>
-                          <Input
-                            name="ios_client_app_url"
-                            defaultValue={editingService?.ios_client_app_url}
-                            placeholder="https://apps.apple.com/..."
-                          />
-                        </div>
-                        <div>
-                          <Label>iOS Driver App URL</Label>
-                          <Input
-                            name="ios_driver_app_url"
-                            defaultValue={editingService?.ios_driver_app_url}
-                            placeholder="https://apps.apple.com/..."
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border-t pt-4">
-                      <h4 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                        <Smartphone className="w-5 h-5" />
-                        Android App URLs
-                      </h4>
-                      <div className="grid gap-3">
-                        <div>
-                          <Label>Android Play Store URL</Label>
-                          <Input
-                            name="android_app_url"
-                            defaultValue={editingService?.android_app_url}
-                            placeholder="https://play.google.com/store/apps/..."
-                          />
-                        </div>
-                        <div>
-                          <Label>Android Client App URL</Label>
-                          <Input
-                            name="android_client_app_url"
-                            defaultValue={editingService?.android_client_app_url}
-                            placeholder="https://play.google.com/store/apps/..."
-                          />
-                        </div>
-                        <div>
-                          <Label>Android Driver App URL</Label>
-                          <Input
-                            name="android_driver_app_url"
-                            defaultValue={editingService?.android_driver_app_url}
-                            placeholder="https://play.google.com/store/apps/..."
-                          />
-                        </div>
-                      </div>
-                    </div>
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      name="default_selected"
+                      defaultChecked={editingService?.default_selected === true}
+                    />
+                    <Label>Default</Label>
                   </div>
-                </TabsContent>
-
-                <TabsContent value="panels" className="space-y-4 mt-4">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Admin Panel Name</Label>
-                      <Input
-                        name="admin_panel_name"
-                        defaultValue={editingService?.admin_panel_name || 'Admin Panel'}
-                        placeholder="Admin Panel"
-                      />
-                    </div>
-                    <div>
-                      <Label>Partner Panel Name</Label>
-                      <Input
-                        name="partner_panel_name"
-                        defaultValue={editingService?.partner_panel_name || 'Partner Panel'}
-                        placeholder="Partner Panel"
-                      />
-                    </div>
-                    <div>
-                      <Label>Dispatcher Panel Name</Label>
-                      <Input
-                        name="dispatcher_panel_name"
-                        defaultValue={editingService?.dispatcher_panel_name || 'Dispatcher Panel'}
-                        placeholder="Dispatcher Panel"
-                      />
-                    </div>
-                    <div>
-                      <Label>Hotel Panel Name</Label>
-                      <Input
-                        name="hotel_panel_name"
-                        defaultValue={editingService?.hotel_panel_name || 'Hotel Panel'}
-                        placeholder="Hotel Panel"
-                      />
-                    </div>
-                  </div>
-                </TabsContent>
-
-                <TabsContent value="versions" className="space-y-4 mt-4">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Android User App Version</Label>
-                      <Input
-                        name="android_user_app_version"
-                        defaultValue={editingService?.android_user_app_version || '1.0.0'}
-                        placeholder="1.0.0"
-                      />
-                    </div>
-                    <div>
-                      <Label>Android Provider App Version</Label>
-                      <Input
-                        name="android_provider_app_version"
-                        defaultValue={editingService?.android_provider_app_version || '1.0.0'}
-                        placeholder="1.0.0"
-                      />
-                    </div>
-                    <div>
-                      <Label>iOS User App Version</Label>
-                      <Input
-                        name="ios_user_app_version"
-                        defaultValue={editingService?.ios_user_app_version || '1.0.0'}
-                        placeholder="1.0.0"
-                      />
-                    </div>
-                    <div>
-                      <Label>iOS Provider App Version</Label>
-                      <Input
-                        name="ios_provider_app_version"
-                        defaultValue={editingService?.ios_provider_app_version || '1.0.0'}
-                        placeholder="1.0.0"
-                      />
-                    </div>
-                  </div>
-                </TabsContent>
-              </Tabs>
+                </div>
+              </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t">
                 <Button

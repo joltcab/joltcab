@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -10,7 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Map, CreditCard, MessageSquare, Mail, Bell, Database, 
-  Cloud, Shield, CheckCircle, XCircle, Loader2, Save, Eye, EyeOff 
+  Cloud, Shield, CheckCircle, XCircle, Loader2, Save, Eye, EyeOff,
+  Smartphone // Added Smartphone icon
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -131,14 +133,14 @@ export default function IntegrationSettings() {
       </div>
 
       <Alert>
-        <Shield className="h-4 h-4" />
+        <Shield className="h-4 w-4" />
         <AlertDescription>
           <strong>Security Note:</strong> All API keys and secrets are encrypted in the database. Never share these credentials.
         </AlertDescription>
       </Alert>
 
       <Tabs defaultValue="maps" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8">
+        <TabsList className="grid w-full grid-cols-4 lg:grid-cols-9"> {/* Changed from grid-cols-8 to grid-cols-9 */}
           <TabsTrigger value="maps">
             <Map className="w-4 h-4 mr-2" />
             Maps
@@ -166,6 +168,10 @@ export default function IntegrationSettings() {
           <TabsTrigger value="storage">
             <Cloud className="w-4 h-4 mr-2" />
             Storage
+          </TabsTrigger>
+          <TabsTrigger value="apps"> {/* New Apps Tab Trigger */}
+            <Smartphone className="w-4 h-4 mr-2" />
+            Apps
           </TabsTrigger>
           <TabsTrigger value="general">
             <Shield className="w-4 h-4 mr-2" />
@@ -493,6 +499,147 @@ export default function IntegrationSettings() {
           </Card>
         </TabsContent>
 
+        {/* Apps Tab - NEW */}
+        <TabsContent value="apps">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Smartphone className="w-5 h-5" />
+                Mobile Apps Configuration
+              </CardTitle>
+              <CardDescription>
+                Configure mobile app URLs and versions
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* iOS Apps */}
+              <div className="space-y-4">
+                <h4 className="font-semibold text-lg flex items-center gap-2">
+                  <Smartphone className="w-5 h-5" />
+                  iOS Apps
+                </h4>
+                <div className="grid gap-4">
+                  <ConfigInput
+                    configKey="ios_app_url"
+                    label="iOS App Store URL"
+                    category="app_info"
+                    description="Main iOS app store link"
+                    placeholder="https://apps.apple.com/..."
+                  />
+                  <ConfigInput
+                    configKey="ios_client_app_url"
+                    label="iOS Client App URL"
+                    category="app_info"
+                    description="Passenger iOS app link"
+                    placeholder="https://apps.apple.com/..."
+                  />
+                  <ConfigInput
+                    configKey="ios_driver_app_url"
+                    label="iOS Driver App URL"
+                    category="app_info"
+                    description="Driver iOS app link"
+                    placeholder="https://apps.apple.com/..."
+                  />
+                  <ConfigInput
+                    configKey="ios_user_app_version"
+                    label="iOS User App Version"
+                    category="app_info"
+                    description="Current version for user app"
+                    placeholder="1.0.0"
+                  />
+                  <ConfigInput
+                    configKey="ios_provider_app_version"
+                    label="iOS Provider App Version"
+                    category="app_info"
+                    description="Current version for driver app"
+                    placeholder="1.0.0"
+                  />
+                </div>
+              </div>
+
+              {/* Android Apps */}
+              <div className="space-y-4 pt-6 border-t">
+                <h4 className="font-semibold text-lg flex items-center gap-2">
+                  <Smartphone className="w-5 h-5" />
+                  Android Apps
+                </h4>
+                <div className="grid gap-4">
+                  <ConfigInput
+                    configKey="android_app_url"
+                    label="Android Play Store URL"
+                    category="app_info"
+                    description="Main Android play store link"
+                    placeholder="https://play.google.com/store/apps/..."
+                  />
+                  <ConfigInput
+                    configKey="android_client_app_url"
+                    label="Android Client App URL"
+                    category="app_info"
+                    description="Passenger Android app link"
+                    placeholder="https://play.google.com/store/apps/..."
+                  />
+                  <ConfigInput
+                    configKey="android_driver_app_url"
+                    label="Android Driver App URL"
+                    category="app_info"
+                    description="Driver Android app link"
+                    placeholder="https://play.google.com/store/apps/..."
+                  />
+                  <ConfigInput
+                    configKey="android_user_app_version"
+                    label="Android User App Version"
+                    category="app_info"
+                    description="Current version for user app"
+                    placeholder="1.0.0"
+                  />
+                  <ConfigInput
+                    configKey="android_provider_app_version"
+                    label="Android Provider App Version"
+                    category="app_info"
+                    description="Current version for driver app"
+                    placeholder="1.0.0"
+                  />
+                </div>
+              </div>
+
+              {/* Panel Names */}
+              <div className="space-y-4 pt-6 border-t">
+                <h4 className="font-semibold text-lg">Panel Names</h4>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <ConfigInput
+                    configKey="admin_panel_name"
+                    label="Admin Panel Name"
+                    category="app_info"
+                    description="Name for admin dashboard"
+                    placeholder="Admin Panel"
+                  />
+                  <ConfigInput
+                    configKey="partner_panel_name"
+                    label="Partner Panel Name"
+                    category="app_info"
+                    description="Name for partner dashboard"
+                    placeholder="Partner Panel"
+                  />
+                  <ConfigInput
+                    configKey="dispatcher_panel_name"
+                    label="Dispatcher Panel Name"
+                    category="app_info"
+                    description="Name for dispatcher dashboard"
+                    placeholder="Dispatcher Panel"
+                  />
+                  <ConfigInput
+                    configKey="hotel_panel_name"
+                    label="Hotel Panel Name"
+                    category="app_info"
+                    description="Name for hotel dashboard"
+                    placeholder="Hotel Panel"
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         {/* General Tab */}
         <TabsContent value="general">
           <Card>
@@ -529,6 +676,7 @@ export default function IntegrationSettings() {
                 />
               </div>
 
+              {/* Removed Application Info from here, as it's now in the 'Apps' tab */}
               <div className="space-y-4 pt-6 border-t">
                 <h4 className="font-semibold text-lg">Application Info</h4>
                 <ConfigInput
