@@ -1,374 +1,521 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
-  Server,
-  Cloud,
-  Database,
-  Zap,
-  CheckCircle,
-  ExternalLink,
-  Copy,
-  Terminal,
+  CheckCircle, Server, Database, Cloud, Code, Shield,
+  Rocket, Settings, Map, CreditCard, MessageSquare, Mail,
+  Bell, Terminal, Book
 } from "lucide-react";
-import PreDeploymentChecklist from "../components/admin/PreDeploymentChecklist";
 
 export default function DeploymentGuide() {
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-    alert("Copied to clipboard!");
-  };
-
-  const deploymentOptions = [
-    {
-      name: "Vercel",
-      icon: Zap,
-      difficulty: "Easy",
-      time: "5 minutes",
-      cost: "Free - $20/mo",
-      bestFor: "Quick deployment, automatic scaling",
-      color: "bg-black",
-    },
-    {
-      name: "Railway",
-      icon: Server,
-      difficulty: "Easy",
-      time: "10 minutes",
-      cost: "$5 - $50/mo",
-      bestFor: "Full-stack apps, databases included",
-      color: "bg-purple-600",
-    },
-    {
-      name: "AWS",
-      icon: Cloud,
-      difficulty: "Advanced",
-      time: "30 minutes",
-      cost: "$50 - $500/mo",
-      bestFor: "Enterprise, full control",
-      color: "bg-orange-500",
-    },
-    {
-      name: "DigitalOcean",
-      icon: Server,
-      difficulty: "Medium",
-      time: "20 minutes",
-      cost: "$10 - $100/mo",
-      bestFor: "Balance between control and simplicity",
-      color: "bg-blue-500",
-    },
-  ];
-
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-3xl p-8 text-white shadow-xl">
-        <h1 className="text-4xl font-bold mb-2">🚀 Deployment Guide</h1>
-        <p className="text-blue-100 text-lg">
-          Step-by-step guide to deploy JoltCab to production
-        </p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
+      <div className="max-w-6xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="text-center">
+          <Badge className="mb-4 bg-[#15B46A] text-white">Deployment Guide</Badge>
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+            JoltCab Production Deployment
+          </h1>
+          <p className="text-xl text-gray-600">
+            Complete guide to deploy your ride-hailing platform
+          </p>
+        </div>
 
-      {/* Pre-Deployment Checklist */}
-      <PreDeploymentChecklist />
+        {/* Tech Stack */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Code className="w-5 h-5" />
+              Technology Stack
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-3 gap-6">
+              <div>
+                <h4 className="font-semibold text-lg mb-3">Frontend</h4>
+                <ul className="space-y-2 text-sm text-gray-700">
+                  <li>✅ React Native (Mobile Apps)</li>
+                  <li>✅ React.js (Web Dashboard)</li>
+                  <li>✅ Kotlin (Android Native)</li>
+                  <li>✅ Swift (iOS Native)</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold text-lg mb-3">Backend</h4>
+                <ul className="space-y-2 text-sm text-gray-700">
+                  <li>✅ Node.js + NestJS</li>
+                  <li>✅ PostgreSQL (with PostGIS)</li>
+                  <li>✅ Redis (Caching)</li>
+                  <li>✅ RESTful APIs</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold text-lg mb-3">Services</h4>
+                <ul className="space-y-2 text-sm text-gray-700">
+                  <li>✅ Firebase (Real-time)</li>
+                  <li>✅ Mapbox (Primary Maps)</li>
+                  <li>✅ Stripe (Payments)</li>
+                  <li>✅ Twilio (SMS)</li>
+                </ul>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-      {/* Deployment Options */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Choose Your Deployment Platform</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid md:grid-cols-2 gap-6">
-            {deploymentOptions.map((option, index) => {
-              const Icon = option.icon;
-              return (
-                <div
-                  key={index}
-                  className="border-2 border-gray-200 rounded-xl p-6 hover:border-blue-500 hover:shadow-lg transition-all cursor-pointer"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className={`w-12 h-12 ${option.color} rounded-xl flex items-center justify-center`}>
-                      <Icon className="w-6 h-6 text-white" />
-                    </div>
-                    <span className="text-xs px-3 py-1 bg-gray-100 rounded-full font-medium">
-                      {option.difficulty}
-                    </span>
-                  </div>
-                  
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">{option.name}</h3>
-                  <p className="text-sm text-gray-600 mb-4">{option.bestFor}</p>
-                  
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Setup Time:</span>
-                      <span className="font-medium">{option.time}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Cost:</span>
-                      <span className="font-medium">{option.cost}</span>
-                    </div>
-                  </div>
-                  
-                  <Button className="w-full mt-4" variant="outline">
-                    Deploy to {option.name}
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+        {/* Prerequisites */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CheckCircle className="w-5 h-5" />
+              Prerequisites
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Alert>
+              <Server className="h-4 w-4" />
+              <AlertDescription>
+                <strong>Server Requirements:</strong> Ubuntu 20.04+, 4GB RAM minimum, 50GB SSD
+              </AlertDescription>
+            </Alert>
 
-      {/* Detailed Instructions */}
-      <Tabs defaultValue="vercel" className="space-y-6">
-        <TabsList className="bg-white p-1 rounded-xl shadow-md">
-          <TabsTrigger value="vercel">Vercel (Recommended)</TabsTrigger>
-          <TabsTrigger value="railway">Railway</TabsTrigger>
-          <TabsTrigger value="aws">AWS</TabsTrigger>
-          <TabsTrigger value="docker">Docker</TabsTrigger>
-        </TabsList>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <h4 className="font-semibold mb-2">Required Accounts</h4>
+                <ul className="space-y-1 text-sm text-gray-700">
+                  <li>☐ AWS/Google Cloud account</li>
+                  <li>☐ Mapbox account</li>
+                  <li>☐ Stripe account</li>
+                  <li>☐ Firebase project</li>
+                  <li>☐ Twilio account</li>
+                  <li>☐ SendGrid account</li>
+                  <li>☐ Domain name</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-2">Required Software</h4>
+                <ul className="space-y-1 text-sm text-gray-700">
+                  <li>☐ Node.js 18+</li>
+                  <li>☐ PostgreSQL 14+</li>
+                  <li>☐ Redis 6+</li>
+                  <li>☐ Nginx</li>
+                  <li>☐ PM2</li>
+                  <li>☐ SSL Certificate</li>
+                </ul>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-        <TabsContent value="vercel">
+        {/* Step-by-Step Guide */}
+        <div className="space-y-6">
+          {/* Step 1 */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Zap className="w-5 h-5" />
-                Deploy to Vercel
+                <div className="w-8 h-8 bg-[#15B46A] text-white rounded-full flex items-center justify-center font-bold">
+                  1
+                </div>
+                Setup Cloud Infrastructure
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                <p className="text-sm text-blue-900">
-                  ✨ Vercel offers the easiest deployment with automatic CI/CD and scaling
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-green-500" />
-                    Step 1: Install Vercel CLI
-                  </h4>
-                  <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm relative">
-                    <code>npm i -g vercel</code>
-                    <button
-                      onClick={() => copyToClipboard("npm i -g vercel")}
-                      className="absolute top-2 right-2 p-2 hover:bg-gray-800 rounded"
-                    >
-                      <Copy className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-green-500" />
-                    Step 2: Login to Vercel
-                  </h4>
-                  <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm relative">
-                    <code>vercel login</code>
-                    <button
-                      onClick={() => copyToClipboard("vercel login")}
-                      className="absolute top-2 right-2 p-2 hover:bg-gray-800 rounded"
-                    >
-                      <Copy className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-green-500" />
-                    Step 3: Deploy
-                  </h4>
-                  <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm relative">
-                    <code>vercel --prod</code>
-                    <button
-                      onClick={() => copyToClipboard("vercel --prod")}
-                      className="absolute top-2 right-2 p-2 hover:bg-gray-800 rounded"
-                    >
-                      <Copy className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-green-500" />
-                    Step 4: Configure Environment Variables
-                  </h4>
-                  <p className="text-sm text-gray-600 mb-2">
-                    Go to Vercel Dashboard → Your Project → Settings → Environment Variables
-                  </p>
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm font-mono space-y-1">
-                    <div>DATABASE_URL=postgresql://...</div>
-                    <div>JWT_SECRET=your-secret-key</div>
-                    <div>REDIS_URL=redis://...</div>
-                    <div>STRIPE_SECRET_KEY=sk_live_...</div>
-                    <div>GOOGLE_MAPS_API_KEY=AIza...</div>
-                  </div>
+            <CardContent className="space-y-4">
+              <div>
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <Cloud className="w-4 h-4" />
+                  AWS/Google Cloud Setup
+                </h4>
+                <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm overflow-x-auto">
+                  <pre>{`# Launch EC2 instance or Google Compute Engine
+# Ubuntu 20.04 LTS, t3.medium or equivalent
+# Configure security groups (ports 80, 443, 22)`}</pre>
                 </div>
               </div>
 
-              <div className="flex gap-3">
-                <Button className="bg-black hover:bg-gray-800">
-                  <ExternalLink className="w-4 h-4 mr-2" />
-                  Deploy to Vercel
-                </Button>
-                <Button variant="outline">
-                  View Full Vercel Guide
-                </Button>
+              <div>
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <Database className="w-4 h-4" />
+                  Database Setup (PostgreSQL)
+                </h4>
+                <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm overflow-x-auto">
+                  <pre>{`# Install PostgreSQL
+sudo apt update
+sudo apt install postgresql postgresql-contrib postgis
+
+# Create database
+sudo -u postgres psql
+CREATE DATABASE joltcab;
+CREATE USER joltcab_user WITH PASSWORD 'your_strong_password';
+GRANT ALL PRIVILEGES ON DATABASE joltcab TO joltcab_user;
+
+# Enable PostGIS extension
+\\c joltcab
+CREATE EXTENSION postgis;`}</pre>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-semibold mb-2">Redis Setup</h4>
+                <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm overflow-x-auto">
+                  <pre>{`# Install Redis
+sudo apt install redis-server
+sudo systemctl enable redis-server
+sudo systemctl start redis-server`}</pre>
+                </div>
               </div>
             </CardContent>
           </Card>
-        </TabsContent>
 
-        <TabsContent value="railway">
+          {/* Step 2 */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Server className="w-5 h-5" />
-                Deploy to Railway
+                <div className="w-8 h-8 bg-[#15B46A] text-white rounded-full flex items-center justify-center font-bold">
+                  2
+                </div>
+                Configure Third-Party Services
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
-                <p className="text-sm text-purple-900">
-                  🚂 Railway includes PostgreSQL and Redis out of the box
-                </p>
+              <div>
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <Map className="w-4 h-4" />
+                  Mapbox Setup (Primary)
+                </h4>
+                <ol className="list-decimal list-inside space-y-1 text-sm text-gray-700">
+                  <li>Sign up at <a href="https://account.mapbox.com" className="text-[#15B46A] hover:underline" target="_blank">mapbox.com</a></li>
+                  <li>Create a new access token</li>
+                  <li>Enable all scopes for your token</li>
+                  <li>Add your domain to the URL restrictions</li>
+                  <li>Save token in Admin Panel → Integration Settings</li>
+                </ol>
+                <Alert className="mt-3">
+                  <AlertDescription>
+                    💡 <strong>Cost Savings:</strong> Mapbox is ~60% cheaper than Google Maps and offers better customization
+                  </AlertDescription>
+                </Alert>
               </div>
 
-              <div className="space-y-4">
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Step 1: Create New Project</h4>
-                  <p className="text-sm text-gray-600">
-                    Go to <a href="https://railway.app" className="text-purple-600 hover:underline">railway.app</a> and click "New Project"
-                  </p>
-                </div>
-
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Step 2: Connect GitHub</h4>
-                  <p className="text-sm text-gray-600">
-                    Connect your GitHub repository to Railway
-                  </p>
-                </div>
-
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Step 3: Add Database</h4>
-                  <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm">
-                    <code>railway add postgresql redis</code>
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Step 4: Configure Environment</h4>
-                  <p className="text-sm text-gray-600 mb-2">
-                    Railway will automatically set DATABASE_URL and REDIS_URL
-                  </p>
-                </div>
+              <div>
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <CreditCard className="w-4 h-4" />
+                  Stripe Setup (Payments)
+                </h4>
+                <ol className="list-decimal list-inside space-y-1 text-sm text-gray-700">
+                  <li>Create account at <a href="https://dashboard.stripe.com/register" className="text-[#15B46A] hover:underline" target="_blank">stripe.com</a></li>
+                  <li>Complete business verification</li>
+                  <li>Get Publishable and Secret keys</li>
+                  <li>Setup webhooks for your domain</li>
+                  <li>Configure in Admin Panel</li>
+                </ol>
               </div>
 
-              <Button className="bg-purple-600 hover:bg-purple-700">
-                <ExternalLink className="w-4 h-4 mr-2" />
-                Deploy to Railway
-              </Button>
+              <div>
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <Bell className="w-4 h-4" />
+                  Firebase Setup (Real-time + Push)
+                </h4>
+                <ol className="list-decimal list-inside space-y-1 text-sm text-gray-700">
+                  <li>Create project at <a href="https://console.firebase.google.com" className="text-[#15B46A] hover:underline" target="_blank">firebase.google.com</a></li>
+                  <li>Enable Realtime Database</li>
+                  <li>Enable Cloud Messaging</li>
+                  <li>Download google-services.json (Android) and GoogleService-Info.plist (iOS)</li>
+                  <li>Get API key, Project ID, and Sender ID</li>
+                </ol>
+              </div>
+
+              <div>
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <MessageSquare className="w-4 h-4" />
+                  Twilio Setup (SMS)
+                </h4>
+                <ol className="list-decimal list-inside space-y-1 text-sm text-gray-700">
+                  <li>Sign up at <a href="https://www.twilio.com/try-twilio" className="text-[#15B46A] hover:underline" target="_blank">twilio.com</a></li>
+                  <li>Verify your phone number</li>
+                  <li>Buy a phone number</li>
+                  <li>Get Account SID and Auth Token</li>
+                  <li>Configure in Admin Panel</li>
+                </ol>
+              </div>
+
+              <div>
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <Mail className="w-4 h-4" />
+                  SendGrid Setup (Email)
+                </h4>
+                <ol className="list-decimal list-inside space-y-1 text-sm text-gray-700">
+                  <li>Create account at <a href="https://signup.sendgrid.com" className="text-[#15B46A] hover:underline" target="_blank">sendgrid.com</a></li>
+                  <li>Verify your domain</li>
+                  <li>Create API key with "Full Access"</li>
+                  <li>Setup sender authentication</li>
+                  <li>Configure in Admin Panel</li>
+                </ol>
+              </div>
             </CardContent>
           </Card>
-        </TabsContent>
 
-        <TabsContent value="aws">
+          {/* Step 3 */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Cloud className="w-5 h-5" />
-                Deploy to AWS
+                <div className="w-8 h-8 bg-[#15B46A] text-white rounded-full flex items-center justify-center font-bold">
+                  3
+                </div>
+                Deploy Backend Application
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 mb-6">
-                <p className="text-sm text-orange-900">
-                  ☁️ AWS offers maximum control and scalability for enterprise deployments
-                </p>
-              </div>
+              <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm overflow-x-auto">
+                <pre>{`# Install Node.js
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt install -y nodejs
 
-              <div className="space-y-4 text-sm text-gray-600">
-                <p>Full AWS deployment guide available in the documentation:</p>
-                <Button variant="outline">
-                  <ExternalLink className="w-4 h-4 mr-2" />
-                  View AWS Deployment Guide
-                </Button>
+# Clone repository
+git clone https://github.com/yourusername/joltcab-backend.git
+cd joltcab-backend
+
+# Install dependencies
+npm install
+
+# Setup environment variables
+cp .env.example .env
+nano .env  # Edit with your configuration
+
+# Run migrations
+npm run migration:run
+
+# Install PM2
+sudo npm install -g pm2
+
+# Start application
+pm2 start dist/main.js --name joltcab-api
+pm2 startup
+pm2 save
+
+# Setup Nginx
+sudo apt install nginx
+sudo nano /etc/nginx/sites-available/joltcab
+
+# Nginx configuration:
+server {
+    listen 80;
+    server_name api.joltcab.com;
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+
+# Enable site
+sudo ln -s /etc/nginx/sites-available/joltcab /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+
+# Setup SSL with Let's Encrypt
+sudo apt install certbot python3-certbot-nginx
+sudo certbot --nginx -d api.joltcab.com`}</pre>
               </div>
             </CardContent>
           </Card>
-        </TabsContent>
 
-        <TabsContent value="docker">
+          {/* Step 4 */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Terminal className="w-5 h-5" />
-                Deploy with Docker
+                <div className="w-8 h-8 bg-[#15B46A] text-white rounded-full flex items-center justify-center font-bold">
+                  4
+                </div>
+                Deploy Mobile Apps
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-                <p className="text-sm text-gray-900">
-                  🐳 Deploy anywhere using Docker containers
-                </p>
+            <CardContent className="space-y-4">
+              <div>
+                <h4 className="font-semibold mb-2">Android Deployment</h4>
+                <ol className="list-decimal list-inside space-y-1 text-sm text-gray-700">
+                  <li>Open Android Studio</li>
+                  <li>Build → Generate Signed Bundle / APK</li>
+                  <li>Create keystore if needed</li>
+                  <li>Upload to Google Play Console</li>
+                  <li>Complete store listing</li>
+                  <li>Submit for review</li>
+                </ol>
               </div>
 
-              <div className="space-y-4">
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Quick Start</h4>
-                  <div className="bg-gray-900 text-gray-100 p-4 rounded-lg font-mono text-sm space-y-2">
-                    <div># Build and start all services</div>
-                    <div>docker-compose up -d --build</div>
-                    <div></div>
-                    <div># Check logs</div>
-                    <div>docker-compose logs -f</div>
-                    <div></div>
-                    <div># Stop services</div>
-                    <div>docker-compose down</div>
+              <div>
+                <h4 className="font-semibold mb-2">iOS Deployment</h4>
+                <ol className="list-decimal list-inside space-y-1 text-sm text-gray-700">
+                  <li>Open Xcode</li>
+                  <li>Product → Archive</li>
+                  <li>Distribute App → App Store Connect</li>
+                  <li>Complete App Store Connect listing</li>
+                  <li>Submit for TestFlight</li>
+                  <li>Submit for App Store review</li>
+                </ol>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Step 5 */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-[#15B46A] text-white rounded-full flex items-center justify-center font-bold">
+                  5
+                </div>
+                Post-Deployment Configuration
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <Alert>
+                  <Settings className="h-4 w-4" />
+                  <AlertDescription>
+                    <strong>Important:</strong> Complete these configurations in Admin Panel before going live
+                  </AlertDescription>
+                </Alert>
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <h5 className="font-semibold">✅ Required Setup</h5>
+                    <ul className="text-sm text-gray-700 space-y-1">
+                      <li>☐ Configure all API keys in Integration Settings</li>
+                      <li>☐ Add countries and cities</li>
+                      <li>☐ Create service types (JoltCab X, XL, etc.)</li>
+                      <li>☐ Configure pricing for each city</li>
+                      <li>☐ Setup zone pricing if needed</li>
+                      <li>☐ Create promo codes</li>
+                      <li>☐ Test all integrations</li>
+                    </ul>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-semibold">🔒 Security Checklist</h5>
+                    <ul className="text-sm text-gray-700 space-y-1">
+                      <li>☐ Enable firewall (UFW)</li>
+                      <li>☐ Setup SSL certificates</li>
+                      <li>☐ Configure rate limiting</li>
+                      <li>☐ Enable CORS properly</li>
+                      <li>☐ Setup backup system</li>
+                      <li>☐ Configure monitoring (PM2/CloudWatch)</li>
+                      <li>☐ Test disaster recovery</li>
+                    </ul>
                   </div>
                 </div>
               </div>
-
-              <Button variant="outline">
-                <ExternalLink className="w-4 h-4 mr-2" />
-                View Docker Documentation
-              </Button>
             </CardContent>
           </Card>
-        </TabsContent>
-      </Tabs>
 
-      {/* Post-Deployment */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Post-Deployment Checklist</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {[
-              "Verify all API endpoints are accessible",
-              "Test user registration and login",
-              "Create test trip and verify payment",
-              "Check real-time WebSocket connections",
-              "Test AI agent conversations",
-              "Verify email and SMS notifications",
-              "Set up monitoring and alerts",
-              "Configure backups",
-              "Update DNS records",
-              "Test mobile app integration",
-            ].map((item, index) => (
-              <div key={index} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg">
-                <input type="checkbox" className="w-5 h-5 rounded" />
-                <span className="text-sm text-gray-700">{item}</span>
+          {/* Cost Estimate */}
+          <Card className="border-2 border-[#15B46A]">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="w-5 h-5" />
+                Estimated Monthly Costs
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h5 className="font-semibold mb-3">Infrastructure</h5>
+                  <ul className="space-y-2 text-sm">
+                    <li className="flex justify-between">
+                      <span>Server (t3.medium)</span>
+                      <span className="font-semibold">$40/mo</span>
+                    </li>
+                    <li className="flex justify-between">
+                      <span>PostgreSQL (RDS)</span>
+                      <span className="font-semibold">$50/mo</span>
+                    </li>
+                    <li className="flex justify-between">
+                      <span>Redis (ElastiCache)</span>
+                      <span className="font-semibold">$20/mo</span>
+                    </li>
+                    <li className="flex justify-between">
+                      <span>S3 Storage</span>
+                      <span className="font-semibold">$10/mo</span>
+                    </li>
+                  </div>
+
+                  <div>
+                    <h5 className="font-semibold mb-3">Services</h5>
+                    <ul className="space-y-2 text-sm">
+                      <li className="flex justify-between">
+                        <span>Mapbox (10k MAU)</span>
+                        <span className="font-semibold">$30/mo</span>
+                      </li>
+                      <li className="flex justify-between">
+                        <span>Firebase</span>
+                        <span className="font-semibold">$25/mo</span>
+                      </li>
+                      <li className="flex justify-between">
+                        <span>Twilio SMS</span>
+                        <span className="font-semibold">$20/mo</span>
+                      </li>
+                      <li className="flex justify-between">
+                        <span>SendGrid</span>
+                        <span className="font-semibold">$15/mo</span>
+                      </li>
+                      <li className="flex justify-between">
+                        <span>Stripe (2.9% + 30¢)</span>
+                        <span className="font-semibold">Per transaction</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="bg-[#15B46A]/5 rounded-lg p-6">
+                  <h5 className="font-semibold text-2xl text-[#15B46A] mb-2">~$210/month</h5>
+                  <p className="text-sm text-gray-700 mb-4">
+                    Estimated starting cost for small scale deployment (up to 10,000 active users)
+                  </p>
+                  <Alert>
+                    <AlertDescription className="text-xs">
+                      <strong>Note:</strong> Costs will scale with usage. Mapbox and Firebase have generous free tiers.
+                    </AlertDescription>
+                  </Alert>
+                </div>
               </div>
-            ))}
+            </CardContent>
+          </Card>
+
+          {/* Support */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Book className="w-5 h-5" />
+                Need Help?
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3 text-sm">
+                <p>If you need assistance with deployment:</p>
+                <ul className="space-y-2 text-gray-700">
+                  <li>📧 Email: <a href="mailto:support@joltcab.com" className="text-[#15B46A] hover:underline">support@joltcab.com</a></li>
+                  <li>💬 WhatsApp: <a href="https://wa.me/14707484747" className="text-[#15B46A] hover:underline">+1 (470) 748-4747</a></li>
+                  <li>📚 Documentation: <a href="#" className="text-[#15B46A] hover:underline">docs.joltcab.com</a></li>
+                </ul>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Success Message */}
+        <div className="text-center py-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-[#15B46A] rounded-full mb-4">
+            <Rocket className="w-8 h-8 text-white" />
           </div>
-        </CardContent>
-      </Card>
+          <h3 className="text-2xl font-bold text-gray-900 mb-2">Ready to Launch! 🚀</h3>
+          <p className="text-gray-600">
+            Follow these steps carefully and you'll have JoltCab running in production
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

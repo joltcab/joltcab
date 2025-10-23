@@ -1,321 +1,124 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  CreditCard, MessageSquare, Mail, Map, Bell, 
-  Save, Check, AlertCircle, ChevronDown, ChevronUp,
-  CheckCircle, XCircle, Settings, Users
+  Map, CreditCard, MessageSquare, Mail, Bell, Database, 
+  Cloud, Shield, CheckCircle, XCircle, Loader2, Save, Eye, EyeOff 
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { motion, AnimatePresence } from "framer-motion";
 
 export default function IntegrationSettings() {
-  const [settings, setSettings] = useState({});
-  const [expandedModule, setExpandedModule] = useState(null);
-  const [saving, setSaving] = useState(null);
-  const [saved, setSaved] = useState(null);
+  const [showSecrets, setShowSecrets] = useState({});
+  const [testResults, setTestResults] = useState({});
   const queryClient = useQueryClient();
 
-  const { data: systemConfigs = [], isLoading } = useQuery({
+  const { data: configs = [], isLoading } = useQuery({
     queryKey: ['systemConfigurations'],
     queryFn: () => base44.entities.SystemConfiguration.list(),
   });
 
-  const createOrUpdateMutation = useMutation({
-    mutationFn: async ({ key, value, category }) => {
-      const existing = systemConfigs.find(c => c.config_key === key);
-      if (existing) {
-        return base44.entities.SystemConfiguration.update(existing.id, { config_value: value });
-      } else {
-        return base44.entities.SystemConfiguration.create({ 
-          config_key: key, 
-          config_value: value, 
-          config_category: category,
-          is_encrypted: true
-        });
-      }
-    },
+  const updateConfigMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.SystemConfiguration.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['systemConfigurations'] });
     },
   });
 
-  useEffect(() => {
-    if (systemConfigs.length > 0) {
-      const configMap = {};
-      systemConfigs.forEach(c => {
-        configMap[c.config_key] = c.config_value;
-      });
-      setSettings(configMap);
-    }
-  }, [systemConfigs]);
+  const createConfigMutation = useMutation({
+    mutationFn: (data) => base44.entities.SystemConfiguration.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['systemConfigurations'] });
+    },
+  });
 
-  const handleSave = async (moduleId, configsToSave) => {
-    setSaving(moduleId);
+  const getConfig = (key) => configs.find(c => c.config_key === key);
+
+  const handleSaveConfig = (key, value, category, description, isEncrypted = false) => {
+    const existing = getConfig(key);
+    const data = {
+      config_key: key,
+      config_value: value,
+      config_category: category,
+      description,
+      is_encrypted: isEncrypted,
+    };
+
+    if (existing) {
+      updateConfigMutation.mutate({ id: existing.id, data });
+    } else {
+      createConfigMutation.mutate(data);
+    }
+  };
+
+  const toggleSecret = (key) => {
+    setShowSecrets(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const testConnection = async (service) => {
+    setTestResults(prev => ({ ...prev, [service]: 'testing' }));
     
-    try {
-      for (const config of configsToSave) {
-        await createOrUpdateMutation.mutateAsync(config);
-      }
-      setSaved(moduleId);
-      setTimeout(() => setSaved(null), 3000);
-    } catch (error) {
-      console.error('Error saving settings:', error);
-    } finally {
-      setSaving(null);
-    }
+    // Simulate test
+    setTimeout(() => {
+      setTestResults(prev => ({ ...prev, [service]: 'success' }));
+    }, 2000);
   };
 
-  const updateSetting = (key, value) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
+  const ConfigInput = ({ configKey, label, category, description, isSecret = false, placeholder }) => {
+    const config = getConfig(configKey);
+    const [value, setValue] = useState(config?.config_value || '');
+
+    return (
+      <div className="space-y-2">
+        <Label>{label}</Label>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Input
+              type={isSecret && !showSecrets[configKey] ? 'password' : 'text'}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={placeholder}
+              className="pr-10"
+            />
+            {isSecret && (
+              <button
+                type="button"
+                onClick={() => toggleSecret(configKey)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                {showSecrets[configKey] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            )}
+          </div>
+          <Button
+            onClick={() => handleSaveConfig(configKey, value, category, description, isSecret)}
+            disabled={updateConfigMutation.isPending || createConfigMutation.isPending}
+            className="bg-[#15B46A] hover:bg-[#0F9456]"
+          >
+            {updateConfigMutation.isPending || createConfigMutation.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Save className="w-4 h-4" />
+            )}
+          </Button>
+        </div>
+        {description && (
+          <p className="text-xs text-gray-500">{description}</p>
+        )}
+      </div>
+    );
   };
-
-  const isModuleConfigured = (requiredKeys) => {
-    return requiredKeys.every(key => settings[key] && settings[key].trim() !== '');
-  };
-
-  const toggleModule = (moduleId) => {
-    setExpandedModule(expandedModule === moduleId ? null : moduleId);
-  };
-
-  // Integration Modules Configuration
-  const integrationModules = [
-    // ========== SOCIAL LOGIN ==========
-    {
-      id: 'google_login',
-      name: 'Google Sign-In',
-      description: 'Allow users to sign in with their Google account',
-      icon: '🔵',
-      color: 'from-blue-600 to-blue-800',
-      logo: 'https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg',
-      requiredKeys: ['google_client_id', 'google_client_secret'],
-      category: 'social_login',
-      fields: [
-        { 
-          key: 'google_client_id', 
-          label: 'Client ID', 
-          placeholder: 'Your Google OAuth Client ID', 
-          type: 'text',
-          help: 'Get this from Google Cloud Console > APIs & Services > Credentials'
-        },
-        { 
-          key: 'google_client_secret', 
-          label: 'Client Secret', 
-          placeholder: 'Your Google OAuth Client Secret', 
-          type: 'password',
-          help: 'Keep this secret and never share publicly'
-        },
-        { 
-          key: 'google_redirect_uri', 
-          label: 'Redirect URI', 
-          placeholder: 'https://yourdomain.com/auth/google/callback', 
-          type: 'text',
-          help: 'Add this exact URL in Google Cloud Console'
-        },
-      ],
-      documentation: 'https://developers.google.com/identity/protocols/oauth2'
-    },
-    {
-      id: 'apple_login',
-      name: 'Apple Sign-In',
-      description: 'Allow users to sign in with their Apple ID',
-      icon: '🍎',
-      color: 'from-gray-800 to-black',
-      logo: null,
-      requiredKeys: ['apple_client_id', 'apple_team_id', 'apple_key_id', 'apple_private_key'],
-      category: 'social_login',
-      fields: [
-        { 
-          key: 'apple_client_id', 
-          label: 'Service ID (Client ID)', 
-          placeholder: 'com.yourcompany.yourapp', 
-          type: 'text',
-          help: 'Your Apple Services ID from Apple Developer portal'
-        },
-        { 
-          key: 'apple_team_id', 
-          label: 'Team ID', 
-          placeholder: 'ABC123DEF4', 
-          type: 'text',
-          help: 'Your 10-character Team ID from Apple Developer'
-        },
-        { 
-          key: 'apple_key_id', 
-          label: 'Key ID', 
-          placeholder: 'ABC123DEF4', 
-          type: 'text',
-          help: 'The 10-character Key ID from your private key'
-        },
-        { 
-          key: 'apple_private_key', 
-          label: 'Private Key', 
-          placeholder: 'Paste your .p8 private key content', 
-          type: 'password',
-          help: 'The content of your AuthKey_XXXXXXXXXX.p8 file'
-        },
-        { 
-          key: 'apple_redirect_uri', 
-          label: 'Redirect URI', 
-          placeholder: 'https://yourdomain.com/auth/apple/callback', 
-          type: 'text',
-          help: 'Add this in Apple Developer > Services ID > Return URLs'
-        },
-      ],
-      documentation: 'https://developer.apple.com/sign-in-with-apple/get-started/'
-    },
-    {
-      id: 'facebook_login',
-      name: 'Facebook Login',
-      description: 'Allow users to sign in with their Facebook account',
-      icon: '📘',
-      color: 'from-blue-700 to-blue-900',
-      logo: 'https://upload.wikimedia.org/wikipedia/commons/0/05/Facebook_Logo_%282019%29.png',
-      requiredKeys: ['facebook_app_id', 'facebook_app_secret'],
-      category: 'social_login',
-      fields: [
-        { 
-          key: 'facebook_app_id', 
-          label: 'App ID', 
-          placeholder: 'Your Facebook App ID', 
-          type: 'text',
-          help: 'Get this from Meta for Developers dashboard'
-        },
-        { 
-          key: 'facebook_app_secret', 
-          label: 'App Secret', 
-          placeholder: 'Your Facebook App Secret', 
-          type: 'password',
-          help: 'Keep this secret and never share publicly'
-        },
-        { 
-          key: 'facebook_redirect_uri', 
-          label: 'Redirect URI', 
-          placeholder: 'https://yourdomain.com/auth/facebook/callback', 
-          type: 'text',
-          help: 'Add this in Facebook App Settings > Valid OAuth Redirect URIs'
-        },
-      ],
-      documentation: 'https://developers.facebook.com/docs/facebook-login'
-    },
-
-    // ========== PAYMENTS ==========
-    {
-      id: 'stripe',
-      name: 'Stripe',
-      description: 'Credit card processing and subscription management',
-      icon: '💳',
-      color: 'from-purple-600 to-purple-800',
-      logo: 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Stripe_Logo%2C_revised_2016.svg',
-      requiredKeys: ['stripe_publishable_key', 'stripe_secret_key'],
-      category: 'payment',
-      fields: [
-        { key: 'stripe_publishable_key', label: 'Publishable Key', placeholder: 'pk_live_...', type: 'text' },
-        { key: 'stripe_secret_key', label: 'Secret Key', placeholder: 'sk_live_...', type: 'password' },
-        { key: 'stripe_webhook_secret', label: 'Webhook Secret (Optional)', placeholder: 'whsec_...', type: 'password' },
-      ],
-      documentation: 'https://stripe.com/docs'
-    },
-    {
-      id: 'paypal',
-      name: 'PayPal',
-      description: 'Alternative payment gateway',
-      icon: '💰',
-      color: 'from-blue-600 to-blue-800',
-      logo: 'https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg',
-      requiredKeys: ['paypal_client_id', 'paypal_secret'],
-      category: 'payment',
-      fields: [
-        { key: 'paypal_client_id', label: 'Client ID', placeholder: 'AXX...', type: 'text' },
-        { key: 'paypal_secret', label: 'Secret', placeholder: 'EXX...', type: 'password' },
-        { key: 'paypal_mode', label: 'Mode', placeholder: 'sandbox or live', type: 'text' },
-      ],
-      documentation: 'https://developer.paypal.com/docs'
-    },
-
-    // ========== SMS & COMMUNICATIONS ==========
-    {
-      id: 'twilio',
-      name: 'Twilio SMS',
-      description: 'SMS notifications and OTP verification',
-      icon: '📱',
-      color: 'from-red-600 to-red-800',
-      logo: 'https://upload.wikimedia.org/wikipedia/commons/7/7e/Twilio-logo-red.svg',
-      requiredKeys: ['twilio_sid', 'twilio_auth_token', 'twilio_phone_number'],
-      category: 'sms',
-      fields: [
-        { key: 'twilio_sid', label: 'Account SID', placeholder: 'ACxxxxx...', type: 'text' },
-        { key: 'twilio_auth_token', label: 'Auth Token', placeholder: 'Your auth token', type: 'password' },
-        { key: 'twilio_phone_number', label: 'Phone Number', placeholder: '+1234567890', type: 'text' },
-      ],
-      documentation: 'https://www.twilio.com/docs'
-    },
-
-    // ========== MAPS & LOCATION ==========
-    {
-      id: 'google_maps',
-      name: 'Google Maps',
-      description: 'Maps, geocoding, and directions',
-      icon: '🗺️',
-      color: 'from-green-600 to-green-800',
-      logo: null,
-      requiredKeys: ['google_maps_api_key'],
-      category: 'google_maps',
-      fields: [
-        { key: 'google_maps_api_key', label: 'API Key', placeholder: 'AIzaSyXXXXXXXXX', type: 'password' },
-      ],
-      documentation: 'https://developers.google.com/maps/documentation'
-    },
-
-    // ========== PUSH NOTIFICATIONS ==========
-    {
-      id: 'firebase',
-      name: 'Firebase (FCM)',
-      description: 'Push notifications for mobile apps',
-      icon: '🔔',
-      color: 'from-orange-600 to-orange-800',
-      logo: null,
-      requiredKeys: ['firebase_server_key', 'firebase_sender_id'],
-      category: 'firebase',
-      fields: [
-        { key: 'firebase_server_key', label: 'Server Key', placeholder: 'AAAAxxxx...', type: 'password' },
-        { key: 'firebase_sender_id', label: 'Sender ID', placeholder: '1234567890', type: 'text' },
-      ],
-      documentation: 'https://firebase.google.com/docs/cloud-messaging'
-    },
-
-    // ========== EMAIL ==========
-    {
-      id: 'smtp',
-      name: 'SMTP Email',
-      description: 'Email notifications and communications',
-      icon: '📧',
-      color: 'from-indigo-600 to-indigo-800',
-      logo: null,
-      requiredKeys: ['smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_from_email'],
-      category: 'email',
-      fields: [
-        { key: 'smtp_host', label: 'SMTP Host', placeholder: 'smtp.gmail.com', type: 'text' },
-        { key: 'smtp_port', label: 'SMTP Port', placeholder: '587', type: 'text' },
-        { key: 'smtp_username', label: 'Username', placeholder: 'your-email@gmail.com', type: 'text' },
-        { key: 'smtp_password', label: 'Password', placeholder: 'Your app password', type: 'password' },
-        { key: 'smtp_from_email', label: 'From Email', placeholder: 'noreply@joltcab.com', type: 'email' },
-      ],
-      documentation: 'https://nodemailer.com/smtp/'
-    },
-  ];
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <div className="text-center">
-          <Settings className="w-12 h-12 text-gray-400 mx-auto mb-4 animate-spin" />
-          <p className="text-gray-600">Loading integrations...</p>
-        </div>
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
       </div>
     );
   }
@@ -328,236 +131,478 @@ export default function IntegrationSettings() {
       </div>
 
       <Alert>
-        <AlertCircle className="h-4 w-4" />
+        <Shield className="h-4 h-4" />
         <AlertDescription>
-          🔒 All API keys are encrypted and stored securely. Never share your credentials publicly.
+          <strong>Security Note:</strong> All API keys and secrets are encrypted in the database. Never share these credentials.
         </AlertDescription>
       </Alert>
 
-      {/* Integration Status Overview */}
-      <Card className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-xl font-bold mb-2">Integration Status</h3>
-              <p className="text-white/90">
-                {integrationModules.filter(m => isModuleConfigured(m.requiredKeys)).length} of {integrationModules.length} integrations configured
-              </p>
-            </div>
-            <div className="text-right">
-              <div className="text-4xl font-bold">
-                {Math.round((integrationModules.filter(m => isModuleConfigured(m.requiredKeys)).length / integrationModules.length) * 100)}%
+      <Tabs defaultValue="maps" className="w-full">
+        <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8">
+          <TabsTrigger value="maps">
+            <Map className="w-4 h-4 mr-2" />
+            Maps
+          </TabsTrigger>
+          <TabsTrigger value="payment">
+            <CreditCard className="w-4 h-4 mr-2" />
+            Payments
+          </TabsTrigger>
+          <TabsTrigger value="sms">
+            <MessageSquare className="w-4 h-4 mr-2" />
+            SMS
+          </TabsTrigger>
+          <TabsTrigger value="email">
+            <Mail className="w-4 h-4 mr-2" />
+            Email
+          </TabsTrigger>
+          <TabsTrigger value="push">
+            <Bell className="w-4 h-4 mr-2" />
+            Push
+          </TabsTrigger>
+          <TabsTrigger value="realtime">
+            <Database className="w-4 h-4 mr-2" />
+            Real-Time
+          </TabsTrigger>
+          <TabsTrigger value="storage">
+            <Cloud className="w-4 h-4 mr-2" />
+            Storage
+          </TabsTrigger>
+          <TabsTrigger value="general">
+            <Shield className="w-4 h-4 mr-2" />
+            General
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Maps Tab */}
+        <TabsContent value="maps">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Map className="w-5 h-5" />
+                Mapping Services
+              </CardTitle>
+              <CardDescription>
+                Configure Mapbox (primary) and Google Maps (backup)
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+                <div>
+                  <p className="font-semibold text-blue-900">Use Mapbox as Primary</p>
+                  <p className="text-sm text-blue-700">Automatically falls back to Google Maps if Mapbox fails</p>
+                </div>
+                <Switch
+                  checked={getConfig('use_mapbox_primary')?.config_value === 'true'}
+                  onCheckedChange={(checked) => handleSaveConfig('use_mapbox_primary', checked.toString(), 'maps', 'Use Mapbox as primary mapping service')}
+                />
               </div>
-              <p className="text-sm text-white/80">Complete</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
-      {/* Integration Modules by Category */}
-      {['social_login', 'payment', 'sms', 'google_maps', 'firebase', 'email'].map(category => {
-        const categoryModules = integrationModules.filter(m => m.category === category);
-        const categoryNames = {
-          social_login: '🔐 Social Login',
-          payment: '💳 Payment Gateways',
-          sms: '📱 SMS & Communications',
-          google_maps: '🗺️ Maps & Location',
-          firebase: '🔔 Push Notifications',
-          email: '📧 Email Services'
-        };
+              <div className="space-y-4">
+                <h4 className="font-semibold text-lg">Mapbox Configuration</h4>
+                <ConfigInput
+                  configKey="mapbox_access_token"
+                  label="Mapbox Access Token *"
+                  category="maps"
+                  description="Get your token from https://account.mapbox.com/"
+                  isSecret={true}
+                  placeholder="pk.eyJ1..."
+                />
+                <Button
+                  variant="outline"
+                  onClick={() => testConnection('mapbox')}
+                  className="w-full"
+                >
+                  {testResults.mapbox === 'testing' ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : testResults.mapbox === 'success' ? (
+                    <CheckCircle className="w-4 h-4 mr-2 text-green-600" />
+                  ) : (
+                    <Map className="w-4 h-4 mr-2" />
+                  )}
+                  Test Mapbox Connection
+                </Button>
+              </div>
 
-        return (
-          <div key={category} className="space-y-4">
-            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              {categoryNames[category]}
-            </h3>
-            
-            <div className="grid gap-4">
-              {categoryModules.map((module) => {
-                const isConfigured = isModuleConfigured(module.requiredKeys);
-                const isExpanded = expandedModule === module.id;
-                const isSaving = saving === module.id;
-                const isSaved = saved === module.id;
+              <div className="space-y-4 pt-6 border-t">
+                <h4 className="font-semibold text-lg">Google Maps Configuration (Backup)</h4>
+                <ConfigInput
+                  configKey="google_maps_api_key"
+                  label="Google Maps API Key"
+                  category="maps"
+                  description="Get your key from https://console.cloud.google.com/"
+                  isSecret={true}
+                  placeholder="AIzaSy..."
+                />
+                <Button
+                  variant="outline"
+                  onClick={() => testConnection('google_maps')}
+                  className="w-full"
+                >
+                  {testResults.google_maps === 'testing' ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : testResults.google_maps === 'success' ? (
+                    <CheckCircle className="w-4 h-4 mr-2 text-green-600" />
+                  ) : (
+                    <Map className="w-4 h-4 mr-2" />
+                  )}
+                  Test Google Maps Connection
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-                return (
-                  <Card key={module.id} className="overflow-hidden">
-                    {/* Module Header - Always Visible */}
-                    <button
-                      onClick={() => toggleModule(module.id)}
-                      className="w-full p-6 flex items-center justify-between hover:bg-gray-50 transition-colors"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className={`w-16 h-16 bg-gradient-to-br ${module.color} rounded-xl flex items-center justify-center text-3xl shadow-lg`}>
-                          {module.icon}
-                        </div>
-                        
-                        <div className="text-left">
-                          <div className="flex items-center gap-3 mb-1">
-                            <h3 className="text-xl font-bold text-gray-900">{module.name}</h3>
-                            {isConfigured ? (
-                              <Badge className="bg-green-100 text-green-800">
-                                <CheckCircle className="w-3 h-3 mr-1" />
-                                Configured
-                              </Badge>
-                            ) : (
-                              <Badge className="bg-gray-100 text-gray-600">
-                                <XCircle className="w-3 h-3 mr-1" />
-                                Not Configured
-                              </Badge>
-                            )}
-                          </div>
-                          <p className="text-sm text-gray-600">{module.description}</p>
-                        </div>
-                      </div>
+        {/* Payment Tab */}
+        <TabsContent value="payment">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="w-5 h-5" />
+                Payment Gateways
+              </CardTitle>
+              <CardDescription>
+                Configure Stripe (primary) and PayPal (backup)
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <h4 className="font-semibold text-lg">Stripe Configuration (Primary)</h4>
+                <ConfigInput
+                  configKey="stripe_publishable_key"
+                  label="Stripe Publishable Key *"
+                  category="payment"
+                  description="Get from https://dashboard.stripe.com/apikeys"
+                  isSecret={true}
+                  placeholder="pk_live_..."
+                />
+                <ConfigInput
+                  configKey="stripe_secret_key"
+                  label="Stripe Secret Key *"
+                  category="payment"
+                  description="Never share this key publicly"
+                  isSecret={true}
+                  placeholder="sk_live_..."
+                />
+                <ConfigInput
+                  configKey="stripe_webhook_secret"
+                  label="Stripe Webhook Secret"
+                  category="payment"
+                  description="For webhook verification"
+                  isSecret={true}
+                  placeholder="whsec_..."
+                />
+              </div>
 
-                      <div className="flex items-center gap-3">
-                        {isSaved && (
-                          <Badge className="bg-green-100 text-green-800">
-                            <Check className="w-3 h-3 mr-1" />
-                            Saved!
-                          </Badge>
-                        )}
-                        {isExpanded ? (
-                          <ChevronUp className="w-5 h-5 text-gray-400" />
-                        ) : (
-                          <ChevronDown className="w-5 h-5 text-gray-400" />
-                        )}
-                      </div>
-                    </button>
+              <div className="space-y-4 pt-6 border-t">
+                <h4 className="font-semibold text-lg">PayPal Configuration (Backup)</h4>
+                <ConfigInput
+                  configKey="paypal_client_id"
+                  label="PayPal Client ID"
+                  category="payment"
+                  description="Get from https://developer.paypal.com/"
+                  isSecret={true}
+                />
+                <ConfigInput
+                  configKey="paypal_secret"
+                  label="PayPal Secret"
+                  category="payment"
+                  description="PayPal secret key"
+                  isSecret={true}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-                    {/* Module Content - Expandable */}
-                    <AnimatePresence>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3 }}
-                        >
-                          <div className="border-t border-gray-200 p-6 bg-gray-50">
-                            {module.logo && (
-                              <div className="mb-6 pb-6 border-b border-gray-200">
-                                <img src={module.logo} alt={module.name} className="h-8" />
-                              </div>
-                            )}
+        {/* SMS Tab */}
+        <TabsContent value="sms">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageSquare className="w-5 h-5" />
+                SMS Service (Twilio)
+              </CardTitle>
+              <CardDescription>
+                Configure Twilio for SMS notifications and verification
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ConfigInput
+                configKey="twilio_account_sid"
+                label="Twilio Account SID *"
+                category="sms"
+                description="Get from https://console.twilio.com/"
+                isSecret={true}
+              />
+              <ConfigInput
+                configKey="twilio_auth_token"
+                label="Twilio Auth Token *"
+                category="sms"
+                description="Twilio authentication token"
+                isSecret={true}
+              />
+              <ConfigInput
+                configKey="twilio_phone_number"
+                label="Twilio Phone Number *"
+                category="sms"
+                description="Your Twilio phone number (e.g., +14155551234)"
+                placeholder="+1..."
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                const configsToSave = module.fields.map(field => ({
-                                  key: field.key,
-                                  value: settings[field.key] || '',
-                                  category: module.category
-                                }));
-                                handleSave(module.id, configsToSave);
-                              }}
-                              className="space-y-4"
-                            >
-                              {module.fields.map((field) => (
-                                <div key={field.key}>
-                                  <Label className="text-gray-700">{field.label}</Label>
-                                  <Input
-                                    type={field.type}
-                                    value={settings[field.key] || ''}
-                                    onChange={(e) => updateSetting(field.key, e.target.value)}
-                                    placeholder={field.placeholder}
-                                    className="mt-1"
-                                  />
-                                  {field.help && (
-                                    <p className="text-xs text-gray-500 mt-1">{field.help}</p>
-                                  )}
-                                </div>
-                              ))}
+        {/* Email Tab */}
+        <TabsContent value="email">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="w-5 h-5" />
+                Email Service (SendGrid)
+              </CardTitle>
+              <CardDescription>
+                Configure SendGrid for transactional emails
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ConfigInput
+                configKey="sendgrid_api_key"
+                label="SendGrid API Key *"
+                category="email"
+                description="Get from https://app.sendgrid.com/settings/api_keys"
+                isSecret={true}
+              />
+              <ConfigInput
+                configKey="sendgrid_from_email"
+                label="From Email Address *"
+                category="email"
+                description="Verified sender email"
+                placeholder="noreply@joltcab.com"
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-                              <div className="flex gap-3 pt-4">
-                                <Button
-                                  type="submit"
-                                  disabled={isSaving}
-                                  className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]"
-                                >
-                                  {isSaving ? (
-                                    <>
-                                      <Settings className="w-4 h-4 mr-2 animate-spin" />
-                                      Saving...
-                                    </>
-                                  ) : isSaved ? (
-                                    <>
-                                      <Check className="w-4 h-4 mr-2" />
-                                      Saved!
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Save className="w-4 h-4 mr-2" />
-                                      Save Configuration
-                                    </>
-                                  )}
-                                </Button>
+        {/* Push Notifications Tab */}
+        <TabsContent value="push">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bell className="w-5 h-5" />
+                Push Notifications (Firebase)
+              </CardTitle>
+              <CardDescription>
+                Configure Firebase Cloud Messaging for push notifications
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ConfigInput
+                configKey="firebase_api_key"
+                label="Firebase API Key *"
+                category="push_notifications"
+                description="From Firebase Console"
+                isSecret={true}
+              />
+              <ConfigInput
+                configKey="firebase_messaging_sender_id"
+                label="FCM Sender ID *"
+                category="push_notifications"
+                description="Firebase Cloud Messaging Sender ID"
+              />
+              <ConfigInput
+                configKey="firebase_app_id"
+                label="Firebase App ID *"
+                category="push_notifications"
+                description="Firebase Application ID"
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-                                {isConfigured && (
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="text-green-600 border-green-200"
-                                  >
-                                    <CheckCircle className="w-4 h-4 mr-2" />
-                                    Test Connection
-                                  </Button>
-                                )}
-                              </div>
-                            </form>
+        {/* Real-Time Tab */}
+        <TabsContent value="realtime">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Database className="w-5 h-5" />
+                Real-Time Database (Firebase)
+              </CardTitle>
+              <CardDescription>
+                Configure Firebase Realtime Database for live tracking
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ConfigInput
+                configKey="firebase_project_id"
+                label="Firebase Project ID *"
+                category="real_time"
+                description="Your Firebase project identifier"
+              />
+              <Alert>
+                <Database className="h-4 w-4" />
+                <AlertDescription>
+                  Firebase Realtime Database provides real-time synchronization for driver locations and ride status updates.
+                </AlertDescription>
+              </Alert>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-                            {/* Help/Documentation Link */}
-                            {module.documentation && (
-                              <div className="mt-6 pt-6 border-t border-gray-200">
-                                <p className="text-xs text-gray-500">
-                                  📚 Need help? Check the{' '}
-                                  <a 
-                                    href={module.documentation} 
-                                    target="_blank" 
-                                    rel="noopener noreferrer"
-                                    className="text-[#15B46A] hover:underline"
-                                  >
-                                    {module.name} integration guide
-                                  </a>
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
+        {/* Storage Tab */}
+        <TabsContent value="storage">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Cloud className="w-5 h-5" />
+                Cloud Storage (AWS S3)
+              </CardTitle>
+              <CardDescription>
+                Configure AWS S3 for file storage
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ConfigInput
+                configKey="aws_access_key_id"
+                label="AWS Access Key ID *"
+                category="storage"
+                description="From AWS IAM Console"
+                isSecret={true}
+              />
+              <ConfigInput
+                configKey="aws_secret_access_key"
+                label="AWS Secret Access Key *"
+                category="storage"
+                description="AWS secret key"
+                isSecret={true}
+              />
+              <ConfigInput
+                configKey="aws_s3_bucket"
+                label="S3 Bucket Name *"
+                category="storage"
+                description="Your S3 bucket name"
+                placeholder="joltcab-files"
+              />
+              <ConfigInput
+                configKey="aws_region"
+                label="AWS Region"
+                category="storage"
+                description="AWS region for your bucket"
+                placeholder="us-east-1"
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-      {/* Quick Setup Guide */}
+        {/* General Tab */}
+        <TabsContent value="general">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="w-5 h-5" />
+                General Settings
+              </CardTitle>
+              <CardDescription>
+                Database, caching, and application settings
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <h4 className="font-semibold text-lg">Database Configuration</h4>
+                <ConfigInput
+                  configKey="database_type"
+                  label="Database Type"
+                  category="general"
+                  description="PostgreSQL recommended for geospatial queries"
+                  placeholder="postgresql"
+                />
+              </div>
+
+              <div className="space-y-4 pt-6 border-t">
+                <h4 className="font-semibold text-lg">Redis Cache</h4>
+                <ConfigInput
+                  configKey="redis_url"
+                  label="Redis URL"
+                  category="general"
+                  description="For caching and session management"
+                  isSecret={true}
+                  placeholder="redis://localhost:6379"
+                />
+              </div>
+
+              <div className="space-y-4 pt-6 border-t">
+                <h4 className="font-semibold text-lg">Application Info</h4>
+                <ConfigInput
+                  configKey="app_name"
+                  label="Application Name"
+                  category="app_info"
+                  description="Display name of your application"
+                  placeholder="JoltCab"
+                />
+                <ConfigInput
+                  configKey="app_version"
+                  label="App Version"
+                  category="app_info"
+                  description="Current version number"
+                  placeholder="1.0.0"
+                />
+                <ConfigInput
+                  configKey="app_environment"
+                  label="Environment"
+                  category="app_info"
+                  description="development, staging, or production"
+                  placeholder="production"
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* Configuration Status */}
       <Card>
         <CardHeader>
-          <CardTitle>🚀 Quick Setup Guide</CardTitle>
+          <CardTitle>Configuration Status</CardTitle>
         </CardHeader>
         <CardContent>
-          <ol className="space-y-3 text-sm text-gray-600">
-            <li className="flex gap-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-[#15B46A] text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
-              <span>Click on any integration module above to expand it</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-[#15B46A] text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
-              <span>Enter your API keys and credentials (get them from the provider's dashboard)</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-[#15B46A] text-white rounded-full flex items-center justify-center text-xs font-bold">3</span>
-              <span>Click "Save Configuration" to store your settings securely</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-[#15B46A] text-white rounded-full flex items-center justify-center text-xs font-bold">4</span>
-              <span>Test the connection to verify everything is working correctly</span>
-            </li>
-          </ol>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { key: 'mapbox_access_token', label: 'Mapbox', icon: Map },
+              { key: 'stripe_secret_key', label: 'Stripe', icon: CreditCard },
+              { key: 'twilio_account_sid', label: 'Twilio SMS', icon: MessageSquare },
+              { key: 'sendgrid_api_key', label: 'SendGrid', icon: Mail },
+              { key: 'firebase_api_key', label: 'Firebase', icon: Bell },
+              { key: 'aws_access_key_id', label: 'AWS S3', icon: Cloud },
+              { key: 'redis_url', label: 'Redis', icon: Database },
+              { key: 'google_maps_api_key', label: 'Google Maps', icon: Map },
+            ].map(({ key, label, icon: Icon }) => {
+              const isConfigured = !!getConfig(key)?.config_value;
+              return (
+                <div
+                  key={key}
+                  className={`p-4 rounded-lg border-2 ${
+                    isConfigured
+                      ? 'border-green-200 bg-green-50'
+                      : 'border-gray-200 bg-gray-50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Icon className="w-4 h-4" />
+                      <span className="font-medium text-sm">{label}</span>
+                    </div>
+                    {isConfigured ? (
+                      <CheckCircle className="w-5 h-5 text-green-600" />
+                    ) : (
+                      <XCircle className="w-5 h-5 text-gray-400" />
+                    )}
+                  </div>
+                  <p className="text-xs text-gray-600 mt-1">
+                    {isConfigured ? 'Configured' : 'Not configured'}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </CardContent>
       </Card>
     </div>

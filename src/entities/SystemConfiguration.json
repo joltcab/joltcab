@@ -4,7 +4,7 @@
   "properties": {
     "config_key": {
       "type": "string",
-      "description": "Unique configuration key (e.g., 'twilio_sid', 'stripe_secret')"
+      "description": "Unique configuration key"
     },
     "config_value": {
       "type": "string",
@@ -13,12 +13,14 @@
     "config_category": {
       "type": "string",
       "enum": [
-        "sms",
+        "maps",
         "payment",
+        "sms",
         "email",
-        "gcm",
-        "google_maps",
-        "firebase",
+        "push_notifications",
+        "real_time",
+        "storage",
+        "social_auth",
         "app_info",
         "general"
       ],
