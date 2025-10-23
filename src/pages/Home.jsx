@@ -4,16 +4,19 @@ import { createPageUrl } from "@/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { 
   MessageCircle, Download, Shield, Car, Users, Star, CheckCircle,
-  Briefcase, Hotel, Radio, ArrowRight, Menu, X, Globe, MapPin,
-  Clock, DollarSign, TrendingUp, Phone, Mail
+  TrendingUp, Calendar, Clock, MapPin, ArrowRight, Menu, X,
+  Briefcase, Hotel, Radio, Facebook, Twitter, Linkedin, Instagram,
+  Mail, Phone, Globe, Zap, Award, Heart, Target, DollarSign
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Home() {
   const [showAdminLink, setShowAdminLink] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [email, setEmail] = useState("");
 
   useEffect(() => {
     checkAdmin();
@@ -30,6 +33,14 @@ export default function Home() {
     }
   };
 
+  const scrollToSection = (id) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+      setMobileMenuOpen(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white">
       {/* Admin Link */}
@@ -38,49 +49,65 @@ export default function Home() {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           href={createPageUrl("AdminPanel")}
-          className="fixed bottom-8 right-8 z-50 bg-red-600 text-white px-6 py-3 rounded-full shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
+          className="fixed bottom-8 right-8 z-50 bg-red-600 text-white px-6 py-3 rounded-full shadow-2xl hover:shadow-red-500/50 transition-all flex items-center gap-2 hover:scale-110"
         >
           <Shield className="w-5 h-5" />
-          Admin
+          Admin Panel
         </motion.a>
       )}
 
       {/* Header */}
-      <header className="bg-white shadow-sm border-b sticky top-0 z-40">
+      <header className="bg-white/95 backdrop-blur-sm shadow-sm border-b sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            {/* Logo */}
+            <motion.div 
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="flex items-center gap-3"
+            >
               <img
                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
                 alt="JoltCab"
-                className="h-12 w-12 rounded-xl"
+                className="h-14 w-14 rounded-xl shadow-lg"
               />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">JoltCab</h1>
                 <p className="text-xs text-[#15B46A] font-semibold">Your Ride, Your Price</p>
               </div>
-            </div>
-            
-            {/* Desktop Nav */}
-            <nav className="hidden md:flex gap-6 items-center">
-              <a href="#features" className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">Features</a>
-              <a href="#drivers" className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">Drivers</a>
-              <a href="#business" className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">Business</a>
-              <a href={createPageUrl("Blog")} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">Blog</a>
+            </motion.div>
+
+            {/* Desktop Navigation */}
+            <nav className="hidden lg:flex items-center gap-8">
+              <button onClick={() => scrollToSection('features')} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">
+                Features
+              </button>
+              <button onClick={() => scrollToSection('passengers')} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">
+                Passengers
+              </button>
+              <button onClick={() => scrollToSection('drivers')} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">
+                Drivers
+              </button>
+              <button onClick={() => scrollToSection('business')} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">
+                Business
+              </button>
+              <a href={createPageUrl("Blog")} className="text-gray-700 hover:text-[#15B46A] font-medium transition-colors">
+                Blog
+              </a>
               <Button
                 size="sm"
-                className="bg-[#15B46A] hover:bg-[#0F9456] text-white"
+                className="bg-[#15B46A] hover:bg-[#0F9456] text-white shadow-lg hover:shadow-xl transition-all"
                 onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
-                Request Ride
+                Book Now
               </Button>
             </nav>
 
             {/* Mobile Menu Button */}
             <button
-              className="md:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -90,54 +117,89 @@ export default function Home() {
           <AnimatePresence>
             {mobileMenuOpen && (
               <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                className="md:hidden mt-4 pb-4"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="lg:hidden mt-4 pb-4 space-y-3"
               >
-                <div className="flex flex-col gap-4">
-                  <a href="#features" className="text-gray-700 hover:text-[#15B46A] font-medium">Features</a>
-                  <a href="#drivers" className="text-gray-700 hover:text-[#15B46A] font-medium">Drivers</a>
-                  <a href="#business" className="text-gray-700 hover:text-[#15B46A] font-medium">Business</a>
-                  <a href={createPageUrl("Blog")} className="text-gray-700 hover:text-[#15B46A] font-medium">Blog</a>
-                  <Button
-                    size="sm"
-                    className="bg-[#15B46A] hover:bg-[#0F9456] text-white w-full"
-                    onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
-                  >
-                    <MessageCircle className="w-4 h-4 mr-2" />
-                    Request Ride
-                  </Button>
-                </div>
+                <button onClick={() => scrollToSection('features')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                  Features
+                </button>
+                <button onClick={() => scrollToSection('passengers')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                  Passengers
+                </button>
+                <button onClick={() => scrollToSection('drivers')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                  Drivers
+                </button>
+                <button onClick={() => scrollToSection('business')} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                  Business
+                </button>
+                <a href={createPageUrl("Blog")} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                  Blog
+                </a>
+                <Button
+                  className="w-full bg-[#15B46A] hover:bg-[#0F9456] text-white"
+                  onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
+                >
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  Book Now
+                </Button>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-gray-50 via-white to-green-50 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center"
-          >
-            <Badge className="mb-6 bg-[#15B46A]/10 text-[#15B46A] hover:bg-[#15B46A]/20 text-base px-6 py-2">
-              🚀 Revolutionary Ride-Hailing Platform
-            </Badge>
-            <div className="text-8xl mb-8">🚕</div>
-            <h2 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
-              Your Ride, <span className="text-[#15B46A]">Your Price</span>
-            </h2>
-            <p className="text-xl md:text-2xl text-gray-600 mb-10 max-w-3xl mx-auto leading-relaxed">
-              Request a taxi, negotiate your fare, and travel safely with JoltCab. The future of transportation is here.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+      {/* Hero Section */}
+      <section className="relative bg-gradient-to-br from-gray-50 via-white to-green-50 py-24 overflow-hidden">
+        {/* Background Decorations */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-40 -right-40 w-80 h-80 bg-[#15B46A] rounded-full opacity-10 blur-3xl"></div>
+          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-500 rounded-full opacity-10 blur-3xl"></div>
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            {/* Badge */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <Badge className="mb-6 bg-[#15B46A]/10 text-[#15B46A] border-[#15B46A]/20 px-6 py-2 text-sm font-semibold">
+                🚀 Revolutionary Ride-Hailing Platform
+              </Badge>
+            </motion.div>
+
+            {/* Main Title */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+            >
+              <div className="text-9xl mb-8">🚕</div>
+              <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
+                Your Ride,{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#15B46A] to-[#0F9456]">
+                  Your Price
+                </span>
+              </h1>
+              <p className="text-xl md:text-2xl text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed">
+                Request a taxi, negotiate your fare, and travel safely with JoltCab. 
+                The smartest way to get around town.
+              </p>
+            </motion.div>
+
+            {/* CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center items-center"
+            >
               <Button
                 size="lg"
-                className="bg-[#15B46A] hover:bg-[#0F9456] text-white px-10 py-7 text-lg rounded-xl shadow-lg hover:shadow-xl transition-all"
+                className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white px-10 py-7 text-lg rounded-full shadow-2xl hover:shadow-green-500/50 transition-all hover:scale-105"
                 onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
               >
                 <MessageCircle className="w-6 h-6 mr-3" />
@@ -146,98 +208,86 @@ export default function Home() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white px-10 py-7 text-lg rounded-xl transition-all"
+                className="border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white px-10 py-7 text-lg rounded-full transition-all hover:scale-105"
               >
                 <Download className="w-6 h-6 mr-3" />
                 Download App
               </Button>
-            </div>
-            <div className="mt-12 flex flex-wrap justify-center gap-8 text-sm text-gray-600">
-              <motion.div 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="flex items-center gap-2"
-              >
-                <CheckCircle className="w-5 h-5 text-[#15B46A]" />
-                <span className="font-medium">100% Safe & Secure</span>
-              </motion.div>
-              <motion.div 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="flex items-center gap-2"
-              >
-                <CheckCircle className="w-5 h-5 text-[#15B46A]" />
-                <span className="font-medium">Fair Negotiated Prices</span>
-              </motion.div>
-              <motion.div 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="flex items-center gap-2"
-              >
-                <CheckCircle className="w-5 h-5 text-[#15B46A]" />
-                <span className="font-medium">24/7 Availability</span>
-              </motion.div>
-            </div>
-          </motion.div>
+            </motion.div>
+
+            {/* Trust Indicators */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.6 }}
+              className="mt-16 flex flex-wrap justify-center gap-8 text-sm text-gray-600"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                  <CheckCircle className="w-6 h-6 text-green-600" />
+                </div>
+                <div className="text-left">
+                  <p className="font-bold text-gray-900">100% Safe</p>
+                  <p className="text-xs">Verified drivers</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                  <DollarSign className="w-6 h-6 text-blue-600" />
+                </div>
+                <div className="text-left">
+                  <p className="font-bold text-gray-900">Fair Prices</p>
+                  <p className="text-xs">You negotiate</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                  <Clock className="w-6 h-6 text-purple-600" />
+                </div>
+                <div className="text-left">
+                  <p className="font-bold text-gray-900">24/7 Available</p>
+                  <p className="text-xs">Always ready</p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="bg-white py-16 border-y">
+      {/* Stats Section */}
+      <section className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              className="text-center"
-            >
-              <Car className="w-12 h-12 mx-auto mb-4 text-[#15B46A]" />
-              <div className="text-4xl font-bold text-gray-900 mb-2">1,000+</div>
-              <div className="text-gray-600">Active Drivers</div>
-            </motion.div>
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="text-center"
-            >
-              <Users className="w-12 h-12 mx-auto mb-4 text-[#15B46A]" />
-              <div className="text-4xl font-bold text-gray-900 mb-2">10,000+</div>
-              <div className="text-gray-600">Happy Users</div>
-            </motion.div>
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="text-center"
-            >
-              <Star className="w-12 h-12 mx-auto mb-4 text-[#15B46A]" />
-              <div className="text-4xl font-bold text-gray-900 mb-2">50,000+</div>
-              <div className="text-gray-600">Rides Completed</div>
-            </motion.div>
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3 }}
-              className="text-center"
-            >
-              <CheckCircle className="w-12 h-12 mx-auto mb-4 text-[#15B46A]" />
-              <div className="text-4xl font-bold text-gray-900 mb-2">5+</div>
-              <div className="text-gray-600">Cities Covered</div>
-            </motion.div>
+            {[
+              { icon: Car, label: "Active Drivers", value: "1,000+", color: "bg-white/20" },
+              { icon: Users, label: "Happy Users", value: "10,000+", color: "bg-white/20" },
+              { icon: Star, label: "Rides Completed", value: "50,000+", color: "bg-white/20" },
+              { icon: Globe, label: "Cities Covered", value: "5+", color: "bg-white/20" }
+            ].map((stat, index) => {
+              const Icon = stat.icon;
+              return (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                  className="text-center text-white"
+                >
+                  <div className={`w-16 h-16 ${stat.color} backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-4`}>
+                    <Icon className="w-8 h-8" />
+                  </div>
+                  <div className="text-4xl font-bold mb-2">{stat.value}</div>
+                  <div className="text-white/90 font-medium">{stat.label}</div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* How It Works */}
-      <section id="features" className="py-20 bg-gradient-to-br from-gray-50 to-white">
+      <section id="features" className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -245,79 +295,50 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">How It Works</h2>
-            <p className="text-xl text-gray-600">Get started in 3 simple steps</p>
+            <Badge className="mb-4 bg-blue-100 text-blue-600 border-0">How It Works</Badge>
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Get Started in 3 Simple Steps</h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Booking a ride has never been easier. Follow these simple steps.
+            </p>
           </motion.div>
-          <div className="grid md:grid-cols-3 gap-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center p-8 rounded-2xl bg-gradient-to-br from-blue-50 to-blue-100 hover:shadow-xl transition-shadow"
-            >
-              <div className="text-6xl mb-4">📱</div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-3">1. Request</h3>
-              <p className="text-gray-700 text-lg">Request a ride via WhatsApp or our app in seconds</p>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="text-center p-8 rounded-2xl bg-gradient-to-br from-green-50 to-green-100 hover:shadow-xl transition-shadow"
-            >
-              <div className="text-6xl mb-4">💰</div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-3">2. Negotiate</h3>
-              <p className="text-gray-700 text-lg">Set your price and negotiate with verified drivers</p>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="text-center p-8 rounded-2xl bg-gradient-to-br from-purple-50 to-purple-100 hover:shadow-xl transition-shadow"
-            >
-              <div className="text-6xl mb-4">🚗</div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-3">3. Travel</h3>
-              <p className="text-gray-700 text-lg">Enjoy your safe ride to your destination</p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
 
-      {/* Why Choose Us */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Why Choose JoltCab?</h2>
-            <p className="text-xl text-gray-600">Experience the future of ride-hailing</p>
-          </motion.div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: Shield, title: "100% Safe", desc: "Verified drivers and secure payments", color: "blue" },
-              { icon: DollarSign, title: "Fair Prices", desc: "You negotiate your own fare", color: "green" },
-              { icon: Clock, title: "24/7 Available", desc: "Always ready when you need us", color: "purple" },
-              { icon: Star, title: "Quality Service", desc: "Top-rated drivers and vehicles", color: "yellow" }
-            ].map((feature, index) => (
+              {
+                emoji: "📱",
+                title: "1. Request",
+                description: "Request a ride via WhatsApp or our mobile app. Enter your pickup and destination.",
+                gradient: "from-blue-50 to-blue-100",
+                iconBg: "bg-blue-500"
+              },
+              {
+                emoji: "💰",
+                title: "2. Negotiate",
+                description: "Set your price and let drivers respond. Accept the best offer that works for you.",
+                gradient: "from-green-50 to-green-100",
+                iconBg: "bg-green-500"
+              },
+              {
+                emoji: "🚗",
+                title: "3. Travel",
+                description: "Track your driver in real-time and enjoy a safe, comfortable ride to your destination.",
+                gradient: "from-purple-50 to-purple-100",
+                iconBg: "bg-purple-500"
+              }
+            ].map((step, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
+                transition={{ duration: 0.6, delay: index * 0.2 }}
+                whileHover={{ y: -10, transition: { duration: 0.3 } }}
               >
-                <Card className="hover:shadow-lg transition-shadow h-full">
-                  <CardContent className="p-6 text-center">
-                    <div className={`w-16 h-16 mx-auto mb-4 rounded-full bg-${feature.color}-100 flex items-center justify-center`}>
-                      <feature.icon className={`w-8 h-8 text-${feature.color}-600`} />
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">{feature.title}</h3>
-                    <p className="text-gray-600">{feature.desc}</p>
+                <Card className={`text-center p-8 rounded-3xl bg-gradient-to-br ${step.gradient} border-0 shadow-xl hover:shadow-2xl transition-all h-full`}>
+                  <CardContent className="p-0">
+                    <div className="text-7xl mb-6">{step.emoji}</div>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-4">{step.title}</h3>
+                    <p className="text-gray-700 leading-relaxed text-lg">{step.description}</p>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -326,111 +347,194 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Passengers */}
-      <section className="py-20 bg-gradient-to-br from-blue-50 to-indigo-50">
+      {/* Why Choose JoltCab */}
+      <section className="py-24 bg-gradient-to-br from-gray-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <Badge className="mb-4 bg-purple-100 text-purple-600 border-0">Why Choose Us</Badge>
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Built for Your Convenience</h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              We've thought of everything to make your ride experience exceptional
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { icon: Shield, title: "100% Safe", desc: "Verified drivers and secure payments", color: "bg-green-500" },
+              { icon: DollarSign, title: "Fair Prices", desc: "You negotiate your own fare", color: "bg-blue-500" },
+              { icon: Clock, title: "24/7 Available", desc: "Always ready when you need us", color: "bg-purple-500" },
+              { icon: Award, title: "Quality Service", desc: "Top-rated drivers and vehicles", color: "bg-orange-500" }
+            ].map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                  whileHover={{ scale: 1.05 }}
+                >
+                  <Card className="text-center p-6 rounded-2xl border-0 shadow-lg hover:shadow-2xl transition-all h-full">
+                    <CardContent className="p-0">
+                      <div className={`w-16 h-16 ${feature.color} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
+                        <Icon className="w-8 h-8 text-white" />
+                      </div>
+                      <h4 className="text-xl font-bold text-gray-900 mb-2">{feature.title}</h4>
+                      <p className="text-gray-600">{feature.desc}</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Passengers Section */}
+      <section id="passengers" className="py-24 bg-gradient-to-br from-blue-50 to-indigo-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
             >
-              <div className="text-6xl mb-6">👥</div>
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">For Passengers</h2>
-              <p className="text-xl text-gray-600 mb-8">Travel smart, pay less</p>
+              <Badge className="mb-6 bg-blue-600 text-white border-0 text-sm">For Passengers</Badge>
+              <div className="text-7xl mb-6">👥</div>
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Travel Smart, Pay Less</h2>
+              <p className="text-xl text-gray-600 mb-8">
+                Experience the future of ride-hailing where you're in control
+              </p>
+
               <div className="space-y-4 mb-8">
                 {[
                   "Negotiate your fare directly with drivers",
                   "Track your ride in real-time on the map",
-                  "Multiple secure payment options",
-                  "Rate and review your driver",
-                  "24/7 customer support",
-                  "Save your favorite locations"
+                  "Multiple payment options for your convenience",
+                  "Rate and review your experience"
                 ].map((feature, index) => (
                   <motion.div
                     key={index}
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex items-center gap-3"
+                    transition={{ duration: 0.6, delay: index * 0.1 }}
+                    className="flex items-start gap-4"
                   >
-                    <CheckCircle className="w-6 h-6 text-[#15B46A] flex-shrink-0" />
-                    <span className="text-gray-700 text-lg">{feature}</span>
+                    <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                      <CheckCircle className="w-5 h-5 text-white" />
+                    </div>
+                    <span className="text-lg text-gray-700">{feature}</span>
                   </motion.div>
                 ))}
               </div>
+
               <Button
                 size="lg"
-                className="bg-[#15B46A] hover:bg-[#0F9456] text-white px-8 py-6 text-lg rounded-xl"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-10 py-6 text-lg rounded-full shadow-xl hover:shadow-2xl transition-all"
                 onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
               >
                 Start Riding Now
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
             </motion.div>
+
             <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
               className="relative"
             >
-              <div className="aspect-square bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-3xl flex items-center justify-center text-white text-9xl shadow-2xl">
-                🚖
+              <div className="aspect-square bg-gradient-to-br from-blue-600 to-indigo-600 rounded-[3rem] flex items-center justify-center text-white shadow-2xl">
+                <div className="text-9xl">🚖</div>
+              </div>
+              <div className="absolute -top-6 -right-6 w-24 h-24 bg-yellow-400 rounded-full flex items-center justify-center shadow-xl">
+                <span className="text-4xl">⭐</span>
+              </div>
+              <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-white rounded-3xl flex items-center justify-center shadow-xl">
+                <div className="text-center">
+                  <p className="text-3xl font-bold text-gray-900">4.9</p>
+                  <p className="text-sm text-gray-600">Rating</p>
+                </div>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Drivers */}
-      <section id="drivers" className="py-20 bg-gradient-to-br from-green-50 to-emerald-50">
+      {/* Drivers Section */}
+      <section id="drivers" className="py-24 bg-gradient-to-br from-green-50 to-emerald-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
             <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, x: -50 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="relative order-2 md:order-1"
+              transition={{ duration: 0.8 }}
+              className="relative order-2 lg:order-1"
             >
-              <div className="aspect-square bg-gradient-to-br from-gray-900 to-gray-700 rounded-3xl flex items-center justify-center text-white text-9xl shadow-2xl">
-                🚗
+              <div className="aspect-square bg-gradient-to-br from-gray-900 to-gray-700 rounded-[3rem] flex items-center justify-center text-white shadow-2xl">
+                <div className="text-9xl">🚗</div>
+              </div>
+              <div className="absolute -top-6 -left-6 w-24 h-24 bg-green-500 rounded-full flex items-center justify-center shadow-xl">
+                <span className="text-4xl">💰</span>
+              </div>
+              <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-white rounded-3xl flex items-center justify-center shadow-xl">
+                <div className="text-center">
+                  <p className="text-3xl font-bold text-gray-900">85%</p>
+                  <p className="text-sm text-gray-600">You Keep</p>
+                </div>
               </div>
             </motion.div>
+
             <motion.div
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="order-1 md:order-2"
+              transition={{ duration: 0.8 }}
+              className="order-1 lg:order-2"
             >
-              <div className="text-6xl mb-6">👨‍✈️</div>
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Drive with JoltCab</h2>
-              <p className="text-xl text-gray-600 mb-8">Earn more, keep more. Be your own boss.</p>
+              <Badge className="mb-6 bg-gray-900 text-white border-0 text-sm">For Drivers</Badge>
+              <div className="text-7xl mb-6">👨‍✈️</div>
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Be Your Own Boss</h2>
+              <p className="text-xl text-gray-600 mb-8">
+                Earn more with better rates and flexible scheduling
+              </p>
+
               <div className="space-y-4 mb-8">
                 {[
-                  "Set your own schedule - work when you want",
-                  "Higher earnings with no hidden fees",
-                  "Fast weekly payouts directly to your account",
-                  "24/7 driver support team",
-                  "Bonus opportunities and incentives",
-                  "Complete flexibility and independence"
+                  "Work on your own schedule - anytime, anywhere",
+                  "Keep 85% of every ride - higher than competitors",
+                  "Weekly direct deposits to your bank account",
+                  "24/7 driver support and assistance"
                 ].map((feature, index) => (
                   <motion.div
                     key={index}
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex items-center gap-3"
+                    transition={{ duration: 0.6, delay: index * 0.1 }}
+                    className="flex items-start gap-4"
                   >
-                    <CheckCircle className="w-6 h-6 text-[#15B46A] flex-shrink-0" />
-                    <span className="text-gray-700 text-lg">{feature}</span>
+                    <div className="w-8 h-8 bg-gray-900 rounded-full flex items-center justify-center flex-shrink-0">
+                      <CheckCircle className="w-5 h-5 text-white" />
+                    </div>
+                    <span className="text-lg text-gray-700">{feature}</span>
                   </motion.div>
                 ))}
               </div>
+
               <Button
                 size="lg"
-                className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-lg rounded-xl"
+                className="bg-gray-900 hover:bg-gray-800 text-white px-10 py-6 text-lg rounded-full shadow-xl hover:shadow-2xl transition-all"
                 onClick={() => window.location.href = createPageUrl("DriverRegister")}
               >
                 Become a Driver
@@ -441,8 +545,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Business */}
-      <section id="business" className="py-20 bg-white">
+      {/* Business Solutions */}
+      <section id="business" className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -450,119 +554,75 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Business Solutions</h2>
-            <p className="text-xl text-gray-600">Tailored transportation solutions for your business</p>
+            <Badge className="mb-4 bg-orange-100 text-orange-600 border-0">Business Solutions</Badge>
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Tailored for Your Business</h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Whether you're a corporation, hotel, or dispatcher, we have the perfect solution
+            </p>
           </motion.div>
+
           <div className="grid md:grid-cols-3 gap-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              onClick={() => window.location.href = createPageUrl("CorporateRegister")}
-              className="cursor-pointer"
-            >
-              <Card className="hover:shadow-2xl transition-all h-full group">
-                <CardContent className="p-8 text-center">
-                  <div className="text-6xl mb-6">💼</div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">Corporate</h3>
-                  <p className="text-gray-700 mb-6">Manage employee transportation efficiently with dedicated accounts and reporting</p>
-                  <div className="space-y-2 text-left mb-6">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle className="w-4 h-4 text-[#15B46A]" />
-                      <span>Centralized billing</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle className="w-4 h-4 text-[#15B46A]" />
-                      <span>Expense tracking</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle className="w-4 h-4 text-[#15B46A]" />
-                      <span>Priority support</span>
-                    </div>
-                  </div>
-                  <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white group-hover:shadow-lg transition-all">
-                    Learn More
-                    <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              onClick={() => window.location.href = createPageUrl("HotelRegister")}
-              className="cursor-pointer"
-            >
-              <Card className="hover:shadow-2xl transition-all h-full group">
-                <CardContent className="p-8 text-center">
-                  <div className="text-6xl mb-6">🏨</div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">Hotels</h3>
-                  <p className="text-gray-700 mb-6">Provide premium transport services for your guests with seamless integration</p>
-                  <div className="space-y-2 text-left mb-6">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle className="w-4 h-4 text-[#15B46A]" />
-                      <span>Guest booking system</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle className="w-4 h-4 text-[#15B46A]" />
-                      <span>Commission tracking</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle className="w-4 h-4 text-[#15B46A]" />
-                      <span>API integration</span>
-                    </div>
-                  </div>
-                  <Button className="w-full bg-orange-600 hover:bg-orange-700 text-white group-hover:shadow-lg transition-all">
-                    Learn More
-                    <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              onClick={() => window.location.href = createPageUrl("DispatcherRegister")}
-              className="cursor-pointer"
-            >
-              <Card className="hover:shadow-2xl transition-all h-full group">
-                <CardContent className="p-8 text-center">
-                  <div className="text-6xl mb-6">📡</div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">Dispatchers</h3>
-                  <p className="text-gray-700 mb-6">Coordinate rides efficiently and earn commissions on every successful trip</p>
-                  <div className="space-y-2 text-left mb-6">
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle className="w-4 h-4 text-[#15B46A]" />
-                      <span>Real-time dashboard</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle className="w-4 h-4 text-[#15B46A]" />
-                      <span>Automated matching</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <CheckCircle className="w-4 h-4 text-[#15B46A]" />
-                      <span>Performance analytics</span>
-                    </div>
-                  </div>
-                  <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white group-hover:shadow-lg transition-all">
-                    Learn More
-                    <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
+            {[
+              {
+                title: "Corporate",
+                desc: "Manage employee transportation efficiently with corporate accounts and detailed reporting",
+                icon: "💼",
+                gradient: "from-purple-50 to-purple-100",
+                linkText: "Get Started",
+                link: "CorporateRegister",
+                color: "purple"
+              },
+              {
+                title: "Hotels",
+                desc: "Provide premium transport services for your guests with seamless booking integration",
+                icon: "🏨",
+                gradient: "from-orange-50 to-orange-100",
+                linkText: "Partner With Us",
+                link: "HotelRegister",
+                color: "orange"
+              },
+              {
+                title: "Dispatchers",
+                desc: "Coordinate rides across your network and earn commissions on every successful booking",
+                icon: "📡",
+                gradient: "from-blue-50 to-blue-100",
+                linkText: "Join Network",
+                link: "DispatcherRegister",
+                color: "blue"
+              }
+            ].map((solution, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: index * 0.2 }}
+                whileHover={{ y: -10, transition: { duration: 0.3 } }}
+                onClick={() => window.location.href = createPageUrl(solution.link)}
+                className="cursor-pointer"
+              >
+                <Card className={`text-center p-8 rounded-3xl bg-gradient-to-br ${solution.gradient} border-0 shadow-xl hover:shadow-2xl transition-all h-full`}>
+                  <CardContent className="p-0">
+                    <div className="text-7xl mb-6">{solution.icon}</div>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-4">{solution.title}</h3>
+                    <p className="text-gray-700 mb-6 leading-relaxed">{solution.desc}</p>
+                    <Button
+                      variant="outline"
+                      className={`w-full border-2 border-${solution.color}-600 text-${solution.color}-600 hover:bg-${solution.color}-600 hover:text-white transition-all`}
+                    >
+                      {solution.linkText}
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Testimonials */}
-      <section className="py-20 bg-gradient-to-br from-gray-50 to-white">
+      <section className="py-24 bg-gradient-to-br from-gray-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -570,31 +630,38 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
+            <Badge className="mb-4 bg-yellow-100 text-yellow-700 border-0">Testimonials</Badge>
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">What Our Users Say</h2>
-            <p className="text-xl text-gray-600">Real reviews from real people</p>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Real reviews from real people who love JoltCab
+            </p>
           </motion.div>
+
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
                 name: "María González",
                 role: "Regular User",
                 avatar: "👩‍💼",
-                text: "JoltCab me ayuda a ahorrar dinero en mis viajes diarios. ¡Puedo negociar el precio!",
-                rating: 5
+                rating: 5,
+                text: "JoltCab me ayuda a ahorrar dinero en mis viajes diarios. ¡Puedo negociar el precio y siempre encuentro buenos conductores!",
+                color: "bg-pink-50"
               },
               {
                 name: "John Smith",
-                role: "Driver",
+                role: "Driver Partner",
                 avatar: "👨‍✈️",
-                text: "Gano más con JoltCab que con otras apps. ¡Y tengo control total de mis tarifas!",
-                rating: 5
+                rating: 5,
+                text: "Gano más con JoltCab que con otras apps. ¡Y tengo control total de mis tarifas! El mejor cambio que he hecho.",
+                color: "bg-blue-50"
               },
               {
                 name: "Carlos Ruiz",
                 role: "Corporate Client",
                 avatar: "👔",
-                text: "Gestionar el transporte de nuestros empleados nunca fue tan fácil.",
-                rating: 5
+                rating: 5,
+                text: "Gestionar el transporte de nuestros empleados nunca fue tan fácil. La plataforma es intuitiva y el soporte excelente.",
+                color: "bg-green-50"
               }
             ].map((testimonial, index) => (
               <motion.div
@@ -602,10 +669,10 @@ export default function Home() {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
+                transition={{ duration: 0.6, delay: index * 0.2 }}
               >
-                <Card className="hover:shadow-lg transition-shadow h-full">
-                  <CardContent className="p-6">
+                <Card className={`p-6 rounded-2xl ${testimonial.color} border-0 shadow-lg hover:shadow-xl transition-all h-full`}>
+                  <CardContent className="p-0">
                     <div className="flex items-center gap-4 mb-4">
                       <div className="text-5xl">{testimonial.avatar}</div>
                       <div>
@@ -618,7 +685,7 @@ export default function Home() {
                         <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
                       ))}
                     </div>
-                    <p className="text-gray-700 italic">"{testimonial.text}"</p>
+                    <p className="text-gray-700 italic leading-relaxed">"{testimonial.text}"</p>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -627,8 +694,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Coverage Map */}
-      <section className="py-20 bg-white">
+      {/* Coverage Map Section */}
+      <section className="py-24 bg-gradient-to-br from-indigo-50 to-purple-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -636,64 +703,93 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
+            <Badge className="mb-4 bg-indigo-600 text-white border-0">Coverage</Badge>
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Where We Operate</h2>
-            <p className="text-xl text-gray-600">Available in major cities across the region</p>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Available in major cities and expanding rapidly
+            </p>
           </motion.div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { city: "Atlanta", state: "Georgia", icon: "🏙️", status: "Active" },
-              { city: "Miami", state: "Florida", icon: "🌴", status: "Active" },
-              { city: "New York", state: "New York", icon: "🗽", status: "Active" },
-              { city: "Chicago", state: "Illinois", icon: "🌆", status: "Coming Soon" },
-              { city: "Los Angeles", state: "California", icon: "🌟", status: "Coming Soon" },
-              { city: "Houston", state: "Texas", icon: "🤠", status: "Coming Soon" }
-            ].map((location, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card className="hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="text-4xl">{location.icon}</div>
-                      <Badge className={location.status === "Active" ? "bg-green-500" : "bg-gray-400"}>
-                        {location.status}
-                      </Badge>
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-1">{location.city}</h3>
-                    <p className="text-gray-600 flex items-center gap-1">
-                      <MapPin className="w-4 h-4" />
-                      {location.state}
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+          >
+            <Card className="rounded-3xl overflow-hidden border-0 shadow-2xl">
+              <CardContent className="p-0">
+                <div className="bg-gradient-to-br from-indigo-600 to-purple-600 p-16 text-center text-white">
+                  <div className="text-8xl mb-6">🗺️</div>
+                  <h3 className="text-3xl font-bold mb-4">Available in 5+ Cities</h3>
+                  <p className="text-xl text-white/90 mb-8">
+                    Atlanta • New York • Miami • Los Angeles • Chicago
+                  </p>
+                  <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-6 py-3 rounded-full">
+                    <Zap className="w-5 h-5" />
+                    <span>Expanding to 20+ cities in 2024</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-20 bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white">
+      {/* Newsletter Subscription */}
+      <section className="py-24 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <Card className="rounded-3xl bg-gradient-to-br from-[#15B46A] to-[#0F9456] border-0 shadow-2xl overflow-hidden">
+              <CardContent className="p-12 text-center text-white">
+                <div className="text-6xl mb-6">📧</div>
+                <h2 className="text-3xl md:text-4xl font-bold mb-4">Stay Updated</h2>
+                <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+                  Get the latest news, promotions, and updates delivered to your inbox
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+                  <Input
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="flex-1 h-14 px-6 text-lg bg-white/20 backdrop-blur-sm border-white/30 text-white placeholder:text-white/70"
+                  />
+                  <Button
+                    size="lg"
+                    className="bg-white text-[#15B46A] hover:bg-gray-100 h-14 px-8 text-lg font-semibold"
+                  >
+                    Subscribe
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="py-24 bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
+            <div className="text-7xl mb-8">🚀</div>
             <h2 className="text-4xl md:text-5xl font-bold mb-6">
               Ready to Start Your Journey?
             </h2>
             <p className="text-xl mb-10 text-white/90">
-              Join thousands of happy users and drivers on JoltCab
+              Join thousands of happy users and drivers on JoltCab today
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 size="lg"
-                className="bg-white text-[#15B46A] hover:bg-gray-100 px-10 py-6 text-lg rounded-xl"
+                className="bg-white text-[#15B46A] hover:bg-gray-100 px-10 py-7 text-lg rounded-full shadow-2xl hover:scale-105 transition-all"
                 onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
               >
                 <MessageCircle className="w-6 h-6 mr-3" />
@@ -702,7 +798,7 @@ export default function Home() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-2 border-white text-white hover:bg-white hover:text-[#15B46A] px-10 py-6 text-lg rounded-xl"
+                className="border-2 border-white text-white hover:bg-white hover:text-[#15B46A] px-10 py-7 text-lg rounded-full transition-all hover:scale-105"
                 onClick={() => window.location.href = createPageUrl("DriverRegister")}
               >
                 <Car className="w-6 h-6 mr-3" />
@@ -714,51 +810,87 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
+      <footer className="bg-gray-900 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
+          <div className="grid md:grid-cols-4 gap-12 mb-12">
+            {/* Brand Column */}
             <div className="col-span-2">
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex items-center gap-3 mb-6">
                 <img
                   src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
                   alt="JoltCab"
-                  className="h-12 w-12 rounded-lg"
+                  className="h-14 w-14 rounded-lg"
                 />
                 <div>
                   <span className="text-2xl font-bold">JoltCab</span>
                   <p className="text-sm text-gray-400">Your ride, your price</p>
                 </div>
               </div>
-              <p className="text-gray-400 max-w-md">
+              <p className="text-gray-400 max-w-md mb-6 leading-relaxed">
                 The revolutionary ride-hailing platform where you negotiate your own fare. 
-                Safe, fair, and available 24/7.
+                Safe, fair, and available 24/7 in major cities.
               </p>
+              <div className="flex gap-4">
+                <a href="#" className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all">
+                  <Facebook className="w-5 h-5" />
+                </a>
+                <a href="#" className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all">
+                  <Twitter className="w-5 h-5" />
+                </a>
+                <a href="#" className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all">
+                  <Instagram className="w-5 h-5" />
+                </a>
+                <a href="#" className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all">
+                  <Linkedin className="w-5 h-5" />
+                </a>
+              </div>
             </div>
+
+            {/* Quick Links */}
             <div>
-              <h4 className="font-bold mb-4">Quick Links</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#features" className="hover:text-white transition-colors">Features</a></li>
-                <li><a href={createPageUrl("DriverRegister")} className="hover:text-white transition-colors">Become a Driver</a></li>
-                <li><a href={createPageUrl("Blog")} className="hover:text-white transition-colors">Blog</a></li>
-                <li><a href="#business" className="hover:text-white transition-colors">Business</a></li>
+              <h4 className="font-bold text-lg mb-6">Quick Links</h4>
+              <ul className="space-y-3">
+                <li><button onClick={() => scrollToSection('features')} className="text-gray-400 hover:text-white transition-colors">Features</button></li>
+                <li><button onClick={() => scrollToSection('passengers')} className="text-gray-400 hover:text-white transition-colors">For Passengers</button></li>
+                <li><a href={createPageUrl("DriverRegister")} className="text-gray-400 hover:text-white transition-colors">Become a Driver</a></li>
+                <li><a href={createPageUrl("Blog")} className="text-gray-400 hover:text-white transition-colors">Blog</a></li>
+                <li><button onClick={() => scrollToSection('business')} className="text-gray-400 hover:text-white transition-colors">Business Solutions</button></li>
               </ul>
             </div>
+
+            {/* Contact */}
             <div>
-              <h4 className="font-bold mb-4">Contact</h4>
-              <div className="space-y-2 text-gray-400">
-                <p className="flex items-center gap-2">
-                  <Phone className="w-4 h-4" />
-                  +1 470 748 4747
-                </p>
-                <p className="flex items-center gap-2">
-                  <Mail className="w-4 h-4" />
-                  info@joltcab.com
-                </p>
+              <h4 className="font-bold text-lg mb-6">Contact</h4>
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <Phone className="w-5 h-5 text-[#15B46A] mt-1" />
+                  <div>
+                    <p className="text-sm text-gray-400">WhatsApp</p>
+                    <p className="text-white">+1 470 748 4747</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Mail className="w-5 h-5 text-[#15B46A] mt-1" />
+                  <div>
+                    <p className="text-sm text-gray-400">Email</p>
+                    <p className="text-white">info@joltcab.com</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-          <div className="border-t border-gray-800 pt-8 text-center text-gray-400 text-sm">
-            © 2024 JoltCab. All rights reserved.
+
+          <div className="border-t border-gray-800 pt-8">
+            <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+              <p className="text-gray-400 text-sm text-center md:text-left">
+                © 2024 JoltCab. All rights reserved.
+              </p>
+              <div className="flex gap-6 text-sm">
+                <a href="#" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
+                <a href="#" className="text-gray-400 hover:text-white transition-colors">Terms of Service</a>
+                <a href="#" className="text-gray-400 hover:text-white transition-colors">Cookie Policy</a>
+              </div>
+            </div>
           </div>
         </div>
       </footer>
