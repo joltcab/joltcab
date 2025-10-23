@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -196,6 +197,28 @@ export default function Layout({ children, currentPageName }) {
             </div>
 
             <div>
+              <h4 className="font-bold text-lg mb-6">Technology</h4>
+              <ul className="space-y-2 text-sm text-gray-400">
+                <li className="flex items-center gap-2">
+                  <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                  React Native & Node.js
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                  MySQL Database
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-2 h-2 bg-purple-500 rounded-full"></span>
+                  Socket.io Real-Time
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
+                  AWS & Google Cloud
+                </li>
+              </ul>
+            </div>
+
+            <div>
               <h4 className="font-bold text-lg mb-6">Contact</h4>
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
@@ -219,7 +242,7 @@ export default function Layout({ children, currentPageName }) {
           <div className="border-t border-gray-800 pt-8">
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
               <p className="text-gray-400 text-sm text-center md:text-left">
-                © 2024 JoltCab. All rights reserved.
+                © 2024 JoltCab. All rights reserved. Built with React Native, Node.js, MySQL & Socket.io
               </p>
               <div className="flex gap-6 text-sm">
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
