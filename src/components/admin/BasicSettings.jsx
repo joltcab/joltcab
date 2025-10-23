@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Settings, Globe, Bell, Image, Save, Check, Loader2 } from "lucide-react";
+import { Settings, Globe, Bell, Image, Save, Check, Loader2, Smartphone, Monitor } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -109,12 +109,15 @@ export default function BasicSettings() {
     setSaved(false);
     
     const configsToSave = [
+      // General
       { key: 'appName', value: settings.appName || 'JoltCab', category: 'general' },
       { key: 'adminEmail', value: settings.adminEmail || '', category: 'general' },
       { key: 'adminPhone', value: settings.adminPhone || '', category: 'general' },
       { key: 'contactEmail', value: settings.contactEmail || '', category: 'general' },
       { key: 'defaultSearchRadius', value: settings.defaultSearchRadius || 10, category: 'general' },
       { key: 'providerTimeout', value: settings.providerTimeout || 30, category: 'general' },
+      
+      // Regional
       { key: 'default_country_id', value: selectedCountryId || '', category: 'regional' },
       { key: 'default_city_id', value: selectedCityId || '', category: 'regional' },
       { key: 'default_currency', value: settings.default_currency || '', category: 'regional' },
@@ -122,10 +125,32 @@ export default function BasicSettings() {
       { key: 'default_timezone', value: settings.default_timezone || '', category: 'regional' },
       { key: 'default_lat', value: settings.default_lat || '', category: 'regional' },
       { key: 'default_lng', value: settings.default_lng || '', category: 'regional' },
+      
+      // Notifications
       { key: 'smsNotifications', value: settings.smsNotifications || false, category: 'notifications' },
       { key: 'emailNotifications', value: settings.emailNotifications || false, category: 'notifications' },
       { key: 'pushNotifications', value: settings.pushNotifications || false, category: 'notifications' },
       { key: 'userEmailVerification', value: settings.userEmailVerification || false, category: 'notifications' },
+      
+      // Mobile Apps
+      { key: 'ios_app_url', value: settings.ios_app_url || '', category: 'app_info' },
+      { key: 'ios_client_app_url', value: settings.ios_client_app_url || '', category: 'app_info' },
+      { key: 'ios_driver_app_url', value: settings.ios_driver_app_url || '', category: 'app_info' },
+      { key: 'android_app_url', value: settings.android_app_url || '', category: 'app_info' },
+      { key: 'android_client_app_url', value: settings.android_client_app_url || '', category: 'app_info' },
+      { key: 'android_driver_app_url', value: settings.android_driver_app_url || '', category: 'app_info' },
+      
+      // Panel Names
+      { key: 'admin_panel_name', value: settings.admin_panel_name || 'Admin Panel', category: 'app_info' },
+      { key: 'partner_panel_name', value: settings.partner_panel_name || 'Partner Panel', category: 'app_info' },
+      { key: 'dispatcher_panel_name', value: settings.dispatcher_panel_name || 'Dispatcher Panel', category: 'app_info' },
+      { key: 'hotel_panel_name', value: settings.hotel_panel_name || 'Hotel Panel', category: 'app_info' },
+      
+      // App Versions
+      { key: 'android_user_app_version', value: settings.android_user_app_version || '1.0.0', category: 'app_info' },
+      { key: 'android_provider_app_version', value: settings.android_provider_app_version || '1.0.0', category: 'app_info' },
+      { key: 'ios_user_app_version', value: settings.ios_user_app_version || '1.0.0', category: 'app_info' },
+      { key: 'ios_provider_app_version', value: settings.ios_provider_app_version || '1.0.0', category: 'app_info' },
     ];
     
     try {
@@ -206,6 +231,14 @@ export default function BasicSettings() {
           <TabsTrigger value="regional">
             <Globe className="w-4 h-4 mr-2" />
             Regional
+          </TabsTrigger>
+          <TabsTrigger value="mobile">
+            <Smartphone className="w-4 h-4 mr-2" />
+            Mobile Apps
+          </TabsTrigger>
+          <TabsTrigger value="panels">
+            <Monitor className="w-4 h-4 mr-2" />
+            Panel Names
           </TabsTrigger>
           <TabsTrigger value="notifications">
             <Bell className="w-4 h-4 mr-2" />
@@ -391,6 +424,166 @@ export default function BasicSettings() {
                     />
                   </div>
                   <p className="text-xs text-gray-500">Auto-filled from selected city</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="mobile">
+          <Card>
+            <CardHeader>
+              <CardTitle>Mobile Apps Configuration</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* iOS Apps */}
+              <div className="space-y-4">
+                <h4 className="font-semibold text-lg flex items-center gap-2">
+                  <Smartphone className="w-5 h-5" />
+                  iOS Apps
+                </h4>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>iOS App Store URL</Label>
+                    <Input 
+                      value={settings.ios_app_url || ''} 
+                      onChange={(e) => updateSetting('ios_app_url', e.target.value)} 
+                      placeholder="https://apps.apple.com/..."
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>iOS Client App URL</Label>
+                    <Input 
+                      value={settings.ios_client_app_url || ''} 
+                      onChange={(e) => updateSetting('ios_client_app_url', e.target.value)} 
+                      placeholder="https://apps.apple.com/..."
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>iOS Driver App URL</Label>
+                    <Input 
+                      value={settings.ios_driver_app_url || ''} 
+                      onChange={(e) => updateSetting('ios_driver_app_url', e.target.value)} 
+                      placeholder="https://apps.apple.com/..."
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>iOS User App Version</Label>
+                    <Input 
+                      value={settings.ios_user_app_version || ''} 
+                      onChange={(e) => updateSetting('ios_user_app_version', e.target.value)} 
+                      placeholder="1.0.0"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>iOS Provider App Version</Label>
+                    <Input 
+                      value={settings.ios_provider_app_version || ''} 
+                      onChange={(e) => updateSetting('ios_provider_app_version', e.target.value)} 
+                      placeholder="1.0.0"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Android Apps */}
+              <div className="space-y-4 pt-6 border-t">
+                <h4 className="font-semibold text-lg flex items-center gap-2">
+                  <Smartphone className="w-5 h-5" />
+                  Android Apps
+                </h4>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Android Play Store URL</Label>
+                    <Input 
+                      value={settings.android_app_url || ''} 
+                      onChange={(e) => updateSetting('android_app_url', e.target.value)} 
+                      placeholder="https://play.google.com/store/apps/..."
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Android Client App URL</Label>
+                    <Input 
+                      value={settings.android_client_app_url || ''} 
+                      onChange={(e) => updateSetting('android_client_app_url', e.target.value)} 
+                      placeholder="https://play.google.com/store/apps/..."
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Android Driver App URL</Label>
+                    <Input 
+                      value={settings.android_driver_app_url || ''} 
+                      onChange={(e) => updateSetting('android_driver_app_url', e.target.value)} 
+                      placeholder="https://play.google.com/store/apps/..."
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Android User App Version</Label>
+                    <Input 
+                      value={settings.android_user_app_version || ''} 
+                      onChange={(e) => updateSetting('android_user_app_version', e.target.value)} 
+                      placeholder="1.0.0"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Android Provider App Version</Label>
+                    <Input 
+                      value={settings.android_provider_app_version || ''} 
+                      onChange={(e) => updateSetting('android_provider_app_version', e.target.value)} 
+                      placeholder="1.0.0"
+                    />
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="panels">
+          <Card>
+            <CardHeader>
+              <CardTitle>Panel Names Configuration</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Alert>
+                <Monitor className="h-4 w-4" />
+                <AlertDescription>
+                  Customize the names of different admin panels in your system
+                </AlertDescription>
+              </Alert>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label>Admin Panel Name</Label>
+                  <Input 
+                    value={settings.admin_panel_name || ''} 
+                    onChange={(e) => updateSetting('admin_panel_name', e.target.value)} 
+                    placeholder="Admin Panel"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Partner Panel Name</Label>
+                  <Input 
+                    value={settings.partner_panel_name || ''} 
+                    onChange={(e) => updateSetting('partner_panel_name', e.target.value)} 
+                    placeholder="Partner Panel"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Dispatcher Panel Name</Label>
+                  <Input 
+                    value={settings.dispatcher_panel_name || ''} 
+                    onChange={(e) => updateSetting('dispatcher_panel_name', e.target.value)} 
+                    placeholder="Dispatcher Panel"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Hotel Panel Name</Label>
+                  <Input 
+                    value={settings.hotel_panel_name || ''} 
+                    onChange={(e) => updateSetting('hotel_panel_name', e.target.value)} 
+                    placeholder="Hotel Panel"
+                  />
                 </div>
               </div>
             </CardContent>
