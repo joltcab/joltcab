@@ -28,6 +28,7 @@ import Test from './pages/Test';
 import PassengerAuth from './pages/PassengerAuth';
 import RideHistory from './pages/RideHistory';
 import RideDetail from './pages/RideDetail';
+import TrackRide from './pages/TrackRide';
 import Layout from './Layout.jsx';
 
 
@@ -62,6 +63,7 @@ export const PAGES = {
     "PassengerAuth": PassengerAuth,
     "RideHistory": RideHistory,
     "RideDetail": RideDetail,
+    "TrackRide": TrackRide,
 }
 
 export const pagesConfig = {
