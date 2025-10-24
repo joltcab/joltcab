@@ -1,6 +1,5 @@
-
 import React, { useState } from "react";
-import { Car, Loader2, Camera, UploadCloud } from "lucide-react";
+import { Car, Loader2, Camera, UploadCloud, CheckCircle2, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -26,6 +25,7 @@ export default function DriverRegister() {
   });
 
   const [documents, setDocuments] = useState({});
+  const [uploadingDocs, setUploadingDocs] = useState({}); // Track which docs are uploading
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -43,29 +43,47 @@ export default function DriverRegister() {
 
   const handleFileChange = async (e, docType) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setLoading(true);
-      setError("");
-      try {
-        const { file_url } = await base44.integrations.Core.UploadFile({ file });
-        setDocuments((prevDocs) => ({ ...prevDocs, [docType]: file_url }));
-        
-        // If it's a selfie, also show preview
-        if (docType === "selfie") {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            setSelfiePreview(reader.result);
-          };
-          reader.readAsDataURL(file);
-        }
-        
-        setError("");
-      } catch (err) {
-        console.error(`Error uploading ${docType}:`, err);
-        setError(`Failed to upload ${docType}: ${err.message || "Unknown error"}`);
-      } finally {
-        setLoading(false);
+    if (!file) return;
+
+    // Mark this document as uploading
+    setUploadingDocs((prev) => ({ ...prev, [docType]: true }));
+    setError("");
+
+    try {
+      console.log(`📤 Uploading ${docType}...`);
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      
+      // Save the file URL
+      setDocuments((prevDocs) => ({ ...prevDocs, [docType]: file_url }));
+      
+      // If it's a selfie, also show preview
+      if (docType === "selfie") {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setSelfiePreview(reader.result);
+        };
+        reader.readAsDataURL(file);
       }
+      
+      console.log(`✅ ${docType} uploaded successfully`);
+      setError("");
+    } catch (err) {
+      console.error(`❌ Error uploading ${docType}:`, err);
+      setError(`Failed to upload ${docType}. Please try again.`);
+      
+      // Remove the failed document
+      setDocuments((prevDocs) => {
+        const newDocs = { ...prevDocs };
+        delete newDocs[docType];
+        return newDocs;
+      });
+    } finally {
+      // Mark this document as done uploading
+      setUploadingDocs((prev) => {
+        const newState = { ...prev };
+        delete newState[docType];
+        return newState;
+      });
     }
   };
 
@@ -116,6 +134,13 @@ export default function DriverRegister() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Check if any documents are still uploading
+    if (Object.keys(uploadingDocs).length > 0) {
+      setError("Please wait for all documents to finish uploading.");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -368,76 +393,72 @@ export default function DriverRegister() {
             <p className="text-sm text-gray-600 text-center mb-4">Upload clear images of your documents and a selfie</p>
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="license_front">Driver's License (Front)</Label>
-                  <Input 
-                    id="license_front" 
-                    type="file" 
-                    onChange={(e) => handleFileChange(e, "license_front")} 
-                    accept="image/*,application/pdf" 
-                    disabled={loading} 
-                  />
-                  {documents.license_front && (
-                    <p className="text-sm text-green-600">✓ Uploaded</p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="license_back">Driver's License (Back)</Label>
-                  <Input 
-                    id="license_back" 
-                    type="file" 
-                    onChange={(e) => handleFileChange(e, "license_back")} 
-                    accept="image/*,application/pdf" 
-                    disabled={loading} 
-                  />
-                  {documents.license_back && (
-                    <p className="text-sm text-green-600">✓ Uploaded</p>
-                  )}
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="vehicle_registration">Vehicle Registration</Label>
-                  <Input 
-                    id="vehicle_registration" 
-                    type="file" 
-                    onChange={(e) => handleFileChange(e, "vehicle_registration")} 
-                    accept="image/*,application/pdf" 
-                    disabled={loading} 
-                  />
-                  {documents.vehicle_registration && (
-                    <p className="text-sm text-green-600">✓ Uploaded</p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="vehicle_insurance">Vehicle Insurance</Label>
-                  <Input 
-                    id="vehicle_insurance" 
-                    type="file" 
-                    onChange={(e) => handleFileChange(e, "vehicle_insurance")} 
-                    accept="image/*,application/pdf" 
-                    disabled={loading} 
-                  />
-                  {documents.vehicle_insurance && (
-                    <p className="text-sm text-green-600">✓ Uploaded</p>
-                  )}
-                </div>
+                {/* License Front */}
+                <DocumentUploadField
+                  id="license_front"
+                  label="Driver's License (Front)"
+                  isUploading={uploadingDocs.license_front}
+                  isUploaded={!!documents.license_front}
+                  onChange={(e) => handleFileChange(e, "license_front")}
+                />
+
+                {/* License Back */}
+                <DocumentUploadField
+                  id="license_back"
+                  label="Driver's License (Back)"
+                  isUploading={uploadingDocs.license_back}
+                  isUploaded={!!documents.license_back}
+                  onChange={(e) => handleFileChange(e, "license_back")}
+                />
               </div>
 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Vehicle Registration */}
+                <DocumentUploadField
+                  id="vehicle_registration"
+                  label="Vehicle Registration"
+                  isUploading={uploadingDocs.vehicle_registration}
+                  isUploaded={!!documents.vehicle_registration}
+                  onChange={(e) => handleFileChange(e, "vehicle_registration")}
+                />
+
+                {/* Vehicle Insurance */}
+                <DocumentUploadField
+                  id="vehicle_insurance"
+                  label="Vehicle Insurance"
+                  isUploading={uploadingDocs.vehicle_insurance}
+                  isUploaded={!!documents.vehicle_insurance}
+                  onChange={(e) => handleFileChange(e, "vehicle_insurance")}
+                />
+              </div>
+
+              {/* Selfie */}
               <div className="space-y-2 mt-6 p-4 border rounded-md bg-gray-50">
                 <Label className="text-lg font-semibold block mb-2">Selfie Verification</Label>
                 <p className="text-sm text-gray-600 mb-3">
                   Take a selfie holding your ID next to your face
                 </p>
-                <Input 
-                  id="selfie" 
-                  type="file" 
-                  accept="image/*" 
-                  capture="user"
-                  onChange={(e) => handleFileChange(e, "selfie")} 
-                  disabled={loading}
-                  className="mb-3"
-                />
+                
+                <div className="flex items-center gap-4">
+                  <Input 
+                    id="selfie" 
+                    type="file" 
+                    accept="image/*" 
+                    capture="user"
+                    onChange={(e) => handleFileChange(e, "selfie")} 
+                    disabled={uploadingDocs.selfie}
+                    className="flex-1"
+                  />
+                  
+                  {uploadingDocs.selfie && (
+                    <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                  )}
+                  
+                  {documents.selfie && !uploadingDocs.selfie && (
+                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                  )}
+                </div>
+
                 {selfiePreview && (
                   <div className="mt-4">
                     <p className="text-sm text-gray-700 mb-2">Preview:</p>
@@ -447,9 +468,6 @@ export default function DriverRegister() {
                       className="max-w-full h-auto rounded-md border max-h-64 mx-auto"
                     />
                   </div>
-                )}
-                {documents.selfie && (
-                  <p className="text-sm text-green-600 mt-2">✓ Selfie uploaded</p>
                 )}
               </div>
 
@@ -542,13 +560,18 @@ export default function DriverRegister() {
             {currentStep === steps.length && (
               <Button 
                 type="submit" 
-                disabled={loading} 
+                disabled={loading || Object.keys(uploadingDocs).length > 0} 
                 className="w-full md:w-auto ml-auto"
               >
                 {loading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Registering...
+                  </>
+                ) : Object.keys(uploadingDocs).length > 0 ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Uploading documents...
                   </>
                 ) : (
                   <>
@@ -560,6 +583,31 @@ export default function DriverRegister() {
             )}
           </div>
         </form>
+      </div>
+    </div>
+  );
+}
+
+// Component for document upload fields with loading and check states
+function DocumentUploadField({ id, label, isUploading, isUploaded, onChange }) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-center gap-3">
+        <Input 
+          id={id} 
+          type="file" 
+          onChange={onChange} 
+          accept="image/*,application/pdf" 
+          disabled={isUploading}
+          className="flex-1"
+        />
+        {isUploading && (
+          <Loader2 className="w-5 h-5 animate-spin text-blue-600 flex-shrink-0" />
+        )}
+        {isUploaded && !isUploading && (
+          <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+        )}
       </div>
     </div>
   );
