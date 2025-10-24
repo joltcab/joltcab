@@ -1,38 +1,12 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { createPageUrl } from "@/utils";
-import { I18nProvider, useTranslation } from "@/components/i18n/useTranslation";
-import LanguageSelector from "@/components/i18n/LanguageSelector";
+import { Button } from "@/components/ui/button";
 import {
-  LayoutDashboard,
-  Map,
-  Car,
-  Users,
-  Radio,
-  Briefcase,
-  Hotel,
-  Settings,
-  Bell,
-  Globe,
-  MapPin,
-  List,
-  Shield,
-  Tag,
-  Menu,
-  X,
-  ChevronDown,
-  LogOut,
-  User,
-  FileText,
-  Palette,
-  Mail,
-  MessageCircle,
-  BookOpen,
-  TestTube
+  LayoutDashboard, Users, Car, Map, Settings, Briefcase, Hotel, Radio,
+  FileText, Tag, Globe, MapPin, List, Shield, Bell, Mail, MessageCircle,
+  Palette, BookOpen, TestTube, X, Menu, LogOut, User
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,26 +18,34 @@ import {
 // Import components
 import AdminDashboard from "../components/admin/AdminDashboard";
 import MapView from "../components/admin/MapView";
-import ServiceProviders from "../components/admin/ServiceProviders";
 import UserManagement from "../components/admin/UserManagement";
+import ServiceProviders from "../components/admin/ServiceProviders";
 import TripManagement from "../components/admin/TripManagement";
+import ServiceTypes from "../components/admin/ServiceTypes";
+import CountryManagement from "../components/admin/CountryManagement";
+import CityManagement from "../components/admin/CityManagement";
+import TypeCityAssociation from "../components/admin/TypeCityAssociation";
+import PromoCodes from "../components/admin/PromoCodes";
+import IntegrationSettings from "../components/admin/IntegrationSettings";
 import BasicSettings from "../components/admin/BasicSettings";
+import ContentManagement from "../components/admin/ContentManagement";
+import AppearanceManager from "../components/admin/AppearanceManager";
+import DispatchersManagement from "../components/admin/DispatchersManagement";
+import CorporateManagement from "../components/admin/CorporateManagement";
+import HotelsManagement from "../components/admin/HotelsManagement";
+import MassNotifications from "../components/admin/MassNotifications";
+import EmailSettings from "../components/admin/EmailSettings";
+import SMSSettings from "../components/admin/SMSSettings";
+import LanguageSelector from "../components/i18n/LanguageSelector";
+import { useTranslation } from "../components/i18n/useTranslation";
 
-// Lazy load components
-const ServiceTypes = React.lazy(() => import("../components/admin/ServiceTypes"));
-const CountryManagement = React.lazy(() => import("../components/admin/CountryManagement"));
-const CityManagement = React.lazy(() => import("../components/admin/CityManagement"));
-const TypeCityAssociation = React.lazy(() => import("../components/admin/TypeCityAssociation"));
-const PromoCodes = React.lazy(() => import("../components/admin/PromoCodes"));
-const IntegrationSettings = React.lazy(() => import("../components/admin/IntegrationSettings"));
-const DispatchersManagement = React.lazy(() => import("../components/admin/DispatchersManagement"));
-const CorporateManagement = React.lazy(() => import("../components/admin/CorporateManagement"));
-const HotelsManagement = React.lazy(() => import("../components/admin/HotelsManagement"));
-const ContentManagement = React.lazy(() => import("../components/admin/ContentManagement"));
-const AppearanceManager = React.lazy(() => import("../components/admin/AppearanceManager"));
-const MassNotifications = React.lazy(() => import("../components/admin/MassNotifications"));
-const EmailSettings = React.lazy(() => import("../components/admin/EmailSettings"));
-const SMSSettings = React.lazy(() => import("../components/admin/SMSSettings"));
+export default function AdminPanel() {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <AdminPanelContent />
+    </div>
+  );
+}
 
 function AdminPanelContent() {
   const { t, language } = useTranslation();
@@ -157,65 +139,64 @@ function AdminPanelContent() {
   ];
 
   const renderContent = () => {
-    const contentMap = {
-      dashboard: <AdminDashboard />,
-      map: <MapView />,
-      users: <UserManagement />,
-      providers: <ServiceProviders />,
-      trips: <TripManagement />,
-      settings: <BasicSettings />,
-      "service-types": <React.Suspense fallback={<div>Loading...</div>}><ServiceTypes /></React.Suspense>,
-      countries: <React.Suspense fallback={<div>Loading...</div>}><CountryManagement /></React.Suspense>,
-      cities: <React.Suspense fallback={<div>Loading...</div>}><CityManagement /></React.Suspense>,
-      "type-city": <React.Suspense fallback={<div>Loading...</div>}><TypeCityAssociation /></React.Suspense>,
-      "promo-codes": <React.Suspense fallback={<div>Loading...</div>}><PromoCodes /></React.Suspense>,
-      integrations: <React.Suspense fallback={<div>Loading...</div>}><IntegrationSettings /></React.Suspense>,
-      dispatchers: <React.Suspense fallback={<div>Loading...</div>}><DispatchersManagement /></React.Suspense>,
-      corporate: <React.Suspense fallback={<div>Loading...</div>}><CorporateManagement /></React.Suspense>,
-      hotels: <React.Suspense fallback={<div>Loading...</div>}><HotelsManagement /></React.Suspense>,
-      content: <React.Suspense fallback={<div>Loading...</div>}><ContentManagement /></React.Suspense>,
-      appearance: <React.Suspense fallback={<div>Loading...</div>}><AppearanceManager /></React.Suspense>,
-      "mass-notifications": <React.Suspense fallback={<div>Loading...</div>}><MassNotifications /></React.Suspense>,
-      "email-settings": <React.Suspense fallback={<div>Loading...</div>}><EmailSettings /></React.Suspense>,
-      "sms-settings": <React.Suspense fallback={<div>Loading...</div>}><SMSSettings /></React.Suspense>,
-      documentation: (
-        <div className="p-6">
-          <div className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white p-8 rounded-xl mb-6">
-            <h1 className="text-3xl font-bold mb-2">📚 JoltCab Documentation</h1>
-            <p className="text-white/90">Complete guides, deployment instructions, and technical documentation</p>
+    switch (currentSection) {
+      case "dashboard":
+        return <AdminDashboard />;
+      case "map":
+        return <MapView />;
+      case "users":
+        return <UserManagement />;
+      case "providers":
+        return <ServiceProviders />;
+      case "dispatchers":
+        return <DispatchersManagement />;
+      case "corporate":
+        return <CorporateManagement />;
+      case "hotels":
+        return <HotelsManagement />;
+      case "trips":
+        return <TripManagement />;
+      case "content":
+        return <ContentManagement />;
+      case "appearance":
+        return <AppearanceManager />;
+      case "mass-notifications":
+        return <MassNotifications />;
+      case "email-settings":
+        return <EmailSettings />;
+      case "sms-settings":
+        return <SMSSettings />;
+      case "service-types":
+        return <ServiceTypes />;
+      case "countries":
+        return <CountryManagement />;
+      case "cities":
+        return <CityManagement />;
+      case "type-city":
+        return <TypeCityAssociation />;
+      case "promo-codes":
+        return <PromoCodes />;
+      case "integrations":
+        return <IntegrationSettings />;
+      case "settings":
+        return <BasicSettings />;
+      case "documentation":
+        return (
+          <div className="p-8">
+            <h1 className="text-3xl font-bold mb-4">📚 Documentation</h1>
+            <p className="text-gray-600">Documentation coming soon...</p>
           </div>
-          <div className="grid md:grid-cols-2 gap-4">
-            <a href={createPageUrl("Documentation")} target="_blank" className="bg-white p-6 rounded-lg border-2 border-gray-200 hover:border-[#15B46A] hover:shadow-lg transition-all">
-              <BookOpen className="w-8 h-8 text-[#15B46A] mb-3" />
-              <h3 className="font-bold text-lg mb-2">Full Documentation</h3>
-              <p className="text-sm text-gray-600">Architecture, setup guides, API references</p>
-            </a>
-            <a href={createPageUrl("DeploymentGuide")} target="_blank" className="bg-white p-6 rounded-lg border-2 border-gray-200 hover:border-[#15B46A] hover:shadow-lg transition-all">
-              <FileText className="w-8 h-8 text-blue-600 mb-3" />
-              <h3 className="font-bold text-lg mb-2">Deployment Guide</h3>
-              <p className="text-sm text-gray-600">Step-by-step production deployment</p>
-            </a>
-            <a href={createPageUrl("TestingSuite")} target="_blank" className="bg-white p-6 rounded-lg border-2 border-gray-200 hover:border-[#15B46A] hover:shadow-lg transition-all">
-              <TestTube className="w-8 h-8 text-purple-600 mb-3" />
-              <h3 className="font-bold text-lg mb-2">Testing Suite</h3>
-              <p className="text-sm text-gray-600">Automated tests and QA tools</p>
-            </a>
-            <a href={createPageUrl("QuickSetup")} target="_blank" className="bg-white p-6 rounded-lg border-2 border-gray-200 hover:border-[#15B46A] hover:shadow-lg transition-all">
-              <Settings className="w-8 h-8 text-orange-600 mb-3" />
-              <h3 className="font-bold text-lg mb-2">Quick Setup</h3>
-              <p className="text-sm text-gray-600">Get started in 5 minutes</p>
-            </a>
+        );
+      case "testing":
+        return (
+          <div className="p-8">
+            <h1 className="text-3xl font-bold mb-4">🧪 Testing Suite</h1>
+            <p className="text-gray-600">Testing tools coming soon...</p>
           </div>
-        </div>
-      ),
-      testing: (
-        <div className="p-6">
-          <iframe src={createPageUrl("TestingSuite")} className="w-full h-screen rounded-lg border" />
-        </div>
-      ),
-    };
-
-    return contentMap[currentSection] || contentMap.dashboard;
+        );
+      default:
+        return <AdminDashboard />;
+    }
   };
 
   if (loading) {
@@ -230,8 +211,8 @@ function AdminPanelContent() {
   }
 
   return (
-    <div className="flex h-screen bg-gray-50" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-      {/* SIDEBAR MODERNO - FONDO NEGRO, BOTONES VERDES */}
+    <div className="flex h-screen bg-gray-50 overflow-hidden" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+      {/* SIDEBAR */}
       <AnimatePresence>
         {isSidebarOpen && (
           <motion.aside
@@ -258,17 +239,15 @@ function AdminPanelContent() {
               <LanguageSelector />
             </div>
 
-            {/* Menu Navigation - Acordeón Fijo */}
+            {/* Menu Navigation */}
             <nav className="flex-1 overflow-y-auto p-3 space-y-3 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent">
               {menuSections.map((section) => (
                 <div key={section.title} className="bg-white/5 rounded-xl p-3 backdrop-blur-sm border border-white/10">
-                  {/* Section Title */}
                   <h3 className="text-xs font-bold text-[#15B46A] uppercase tracking-wider mb-3 px-2 flex items-center gap-2">
                     <div className="w-1 h-4 bg-[#15B46A] rounded-full"></div>
                     {section.title}
                   </h3>
 
-                  {/* Section Items */}
                   <div className="space-y-1">
                     {section.items.map((item) => {
                       const Icon = item.icon;
@@ -306,28 +285,21 @@ function AdminPanelContent() {
                 <DropdownMenuTrigger asChild>
                   <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors group">
                     <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold shadow-md ring-2 ring-white/20 group-hover:ring-[#15B46A]">
-                      {user.full_name?.charAt(0).toUpperCase() || "A"}
+                      {user?.full_name?.charAt(0).toUpperCase() || "A"}
                     </div>
                     <div className="flex-1 text-left">
-                      <p className="text-sm font-semibold text-white truncate">{user.full_name}</p>
-                      <p className="text-xs text-gray-400 truncate">{user.email}</p>
+                      <p className="text-sm font-semibold text-white">{user?.full_name}</p>
+                      <p className="text-xs text-gray-400">{user?.email}</p>
                     </div>
-                    <ChevronDown className="w-4 h-4 text-gray-400 group-hover:text-[#15B46A] transition-colors" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 bg-gray-900 border-gray-700 text-white">
-                  <DropdownMenuItem 
-                    onClick={() => window.location.href = createPageUrl("Profile")}
-                    className="hover:bg-white/10 focus:bg-white/10"
-                  >
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem onClick={() => window.location.href = '/pages/Profile'}>
                     <User className="w-4 h-4 mr-2" />
                     Profile
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-gray-700" />
-                  <DropdownMenuItem 
-                    onClick={handleLogout} 
-                    className="text-red-400 hover:bg-red-500/10 focus:bg-red-500/10"
-                  >
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="text-red-600">
                     <LogOut className="w-4 h-4 mr-2" />
                     Logout
                   </DropdownMenuItem>
@@ -338,10 +310,10 @@ function AdminPanelContent() {
         )}
       </AnimatePresence>
 
-      {/* Main Content */}
+      {/* MAIN CONTENT */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Bar - NEGRO */}
-        <header className="bg-gray-900 shadow-lg border-b border-gray-800 px-6 py-4 flex items-center justify-between">
+        {/* Top Bar */}
+        <header className="h-16 bg-gradient-to-r from-gray-900 to-gray-800 border-b border-white/10 flex items-center justify-between px-6 shadow-lg">
           <div className="flex items-center gap-4">
             <Button
               variant="ghost"
@@ -349,45 +321,38 @@ function AdminPanelContent() {
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
               className="text-white hover:bg-white/10"
             >
-              {isSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isSidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </Button>
             <h2 className="text-xl font-bold text-white">
               {menuSections.flatMap(s => s.items).find(i => i.id === currentSection)?.label || "Dashboard"}
             </h2>
           </div>
+
           <div className="flex items-center gap-4">
             <Button
               variant="ghost"
-              size="icon"
-              className="text-white hover:bg-white/10 relative"
+              size="sm"
+              className="text-white hover:bg-white/10"
+              onClick={() => window.location.href = '/'}
             >
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-[#15B46A] rounded-full animate-pulse"></span>
+              View Site
             </Button>
           </div>
         </header>
 
-        {/* Content */}
+        {/* Content Area */}
         <main className="flex-1 overflow-y-auto bg-gray-50">
           <motion.div
             key={currentSection}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
+            className="h-full"
           >
             {renderContent()}
           </motion.div>
         </main>
       </div>
     </div>
-  );
-}
-
-// Wrap with I18nProvider
-export default function AdminPanel() {
-  return (
-    <I18nProvider>
-      <AdminPanelContent />
-    </I18nProvider>
   );
 }

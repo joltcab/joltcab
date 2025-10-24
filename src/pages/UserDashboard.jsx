@@ -10,6 +10,8 @@ import {
   MessageCircle,
   TrendingUp,
   Car,
+  Clock,
+  Calendar,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import AIChat from "../components/AIChat";
@@ -50,7 +52,6 @@ export default function UserDashboard() {
     enabled: !!user,
   });
 
-  // Show loading only initially
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -62,7 +63,6 @@ export default function UserDashboard() {
     );
   }
 
-  // If no user after loading, show error
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -107,7 +107,7 @@ export default function UserDashboard() {
 
   return (
     <>
-      <div className="space-y-8">
+      <div className="space-y-8 p-6">
         {/* Welcome Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -154,10 +154,10 @@ export default function UserDashboard() {
               >
                 <Card className="hover:shadow-lg transition-shadow">
                   <CardContent className="p-6">
-                    <div className={`w-12 h-12 ${stat.color} rounded-xl flex items-center justify-center mb-4`}>
+                    <div className={`w-12 h-12 ${stat.color} rounded-xl flex items-center justify-center mb-4 shadow-md`}>
                       <Icon className="w-6 h-6 text-white" />
                     </div>
-                    <p className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</p>
+                    <p className="text-3xl font-bold text-gray-900 mb-1">{stat.value}</p>
                     <p className="text-sm text-gray-600">{stat.label}</p>
                   </CardContent>
                 </Card>
@@ -169,46 +169,42 @@ export default function UserDashboard() {
         {/* Recent Rides */}
         <Card>
           <CardContent className="p-6">
-            <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-              <Car className="w-5 h-5 text-[#15B46A]" />
-              Recent Rides
-            </h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">Recent Rides</h2>
             {rides.length === 0 ? (
               <div className="text-center py-12">
                 <Car className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500 mb-4">No rides yet</p>
-                <Button 
-                  className="bg-[#15B46A] hover:bg-[#0F9456]"
+                <p className="text-gray-600 mb-4">No rides yet</p>
+                <Button
                   onClick={() => setShowBookingDialog(true)}
+                  className="bg-[#15B46A] hover:bg-[#0F9456]"
                 >
                   Book Your First Ride
                 </Button>
               </div>
             ) : (
               <div className="space-y-4">
-                {rides.map((ride) => (
+                {rides.slice(0, 5).map((ride) => (
                   <div
                     key={ride.id}
-                    className="flex items-center gap-4 p-4 rounded-xl border border-gray-200 hover:border-[#15B46A] hover:shadow-md transition-all"
+                    className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
                   >
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                      ride.status === 'completed' ? 'bg-green-100' :
-                      ride.status === 'in_progress' ? 'bg-blue-100' :
-                      'bg-gray-100'
-                    }`}>
-                      <MapPin className={`w-6 h-6 ${
-                        ride.status === 'completed' ? 'text-green-600' :
-                        ride.status === 'in_progress' ? 'text-blue-600' :
-                        'text-gray-600'
-                      }`} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-semibold text-gray-900">{ride.pickup_location}</p>
-                      <p className="text-sm text-gray-500">to {ride.dropoff_location}</p>
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-[#15B46A]/10 rounded-full flex items-center justify-center">
+                        <Car className="w-6 h-6 text-[#15B46A]" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-gray-900">
+                          {ride.pickup_location} → {ride.dropoff_location}
+                        </p>
+                        <p className="text-sm text-gray-600 flex items-center gap-2 mt-1">
+                          <Calendar className="w-4 h-4" />
+                          {new Date(ride.created_date).toLocaleDateString()}
+                        </p>
+                      </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-[#15B46A]">${ride.agreed_price}</p>
-                      <p className="text-xs text-gray-500 capitalize">{ride.status.replace('_', ' ')}</p>
+                      <p className="font-bold text-gray-900">${ride.agreed_price || "N/A"}</p>
+                      <p className="text-sm text-gray-600 capitalize">{ride.status}</p>
                     </div>
                   </div>
                 ))}
@@ -219,16 +215,16 @@ export default function UserDashboard() {
       </div>
 
       {/* Booking Dialog */}
-      {showBookingDialog && user && (
+      {showBookingDialog && (
         <RideBookingDialog
           isOpen={showBookingDialog}
           onClose={() => setShowBookingDialog(false)}
-          user={user}
+          userEmail={user.email}
         />
       )}
 
       {/* AI Chat */}
-      <AIChat role="user" />
+      <AIChat userRole="user" />
     </>
   );
 }
