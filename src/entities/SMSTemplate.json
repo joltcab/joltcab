@@ -1,0 +1,55 @@
+{
+  "name": "SMSTemplate",
+  "type": "object",
+  "properties": {
+    "template_key": {
+      "type": "string",
+      "enum": [
+        "phone_verification",
+        "ride_accepted",
+        "ride_completed",
+        "driver_arrived",
+        "payment_receipt",
+        "ride_cancelled",
+        "promo_code",
+        "password_reset",
+        "account_suspended"
+      ],
+      "description": "Template identifier"
+    },
+    "message": {
+      "type": "string",
+      "description": "SMS message (can use {{variables}})"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Available variables (e.g., {{user_name}}, {{code}})"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Template enabled"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "authentication",
+        "rides",
+        "payments",
+        "notifications"
+      ],
+      "description": "Template category"
+    },
+    "char_count": {
+      "type": "number",
+      "description": "Character count (auto-calculated)"
+    }
+  },
+  "required": [
+    "template_key",
+    "message"
+  ]
+}
