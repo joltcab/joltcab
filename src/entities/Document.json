@@ -27,7 +27,8 @@
       "enum": [
         "pending",
         "approved",
-        "rejected"
+        "rejected",
+        "expired"
       ],
       "default": "pending",
       "description": "Document verification status"
@@ -39,6 +40,72 @@
     "ai_verification_data": {
       "type": "string",
       "description": "JSON string with AI verification results"
+    },
+    "expiry_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Document expiry date (extracted by AI)"
+    },
+    "document_number": {
+      "type": "string",
+      "description": "Document number/ID (extracted by AI)"
+    },
+    "full_name_on_document": {
+      "type": "string",
+      "description": "Full name as appears on document"
+    },
+    "date_of_birth": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of birth (for license)"
+    },
+    "is_expired": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is document expired"
+    },
+    "expiry_notification_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Has 15-day warning been sent"
+    },
+    "last_expiry_reminder": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last time expiry reminder was sent"
+    },
+    "extracted_data": {
+      "type": "object",
+      "description": "All extracted data from document",
+      "properties": {
+        "license_number": {
+          "type": "string"
+        },
+        "vehicle_vin": {
+          "type": "string"
+        },
+        "policy_number": {
+          "type": "string"
+        },
+        "issuing_authority": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "vehicle_make": {
+          "type": "string"
+        },
+        "vehicle_model": {
+          "type": "string"
+        },
+        "vehicle_year": {
+          "type": "string"
+        },
+        "plate_number": {
+          "type": "string"
+        }
+      }
     }
   },
   "required": [
