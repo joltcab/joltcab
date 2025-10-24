@@ -5,17 +5,43 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Wallet, CreditCard, Building, Plus, Trash2, Check, Loader2 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import {
+  Wallet,
+  CreditCard,
+  Building2,
+  Plus,
+  Trash2,
+  CheckCircle,
+  ArrowLeft,
+  DollarSign,
+  Upload,
+  AlertCircle,
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { createPageUrl } from "@/utils";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements, CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
+
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "pk_test_...");
 
 export default function DriverPayments() {
   const [user, setUser] = useState(null);
-  const [showAddWallet, setShowAddWallet] = useState(false);
-  const [showAddCard, setShowAddCard] = useState(false);
-  const [showAddBank, setShowAddBank] = useState(false);
-  const [walletAmount, setWalletAmount] = useState("");
-  
+  const [activeTab, setActiveTab] = useState("wallet");
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -36,7 +62,14 @@ export default function DriverPayments() {
     queryKey: ["wallet", user?.email],
     queryFn: async () => {
       const wallets = await base44.entities.Wallet.filter({ user_email: user.email });
-      return wallets[0] || { balance: 0 };
+      if (wallets[0]) return wallets[0];
+      
+      // Create wallet if doesn't exist
+      return await base44.entities.Wallet.create({
+        user_email: user.email,
+        balance: 0,
+        currency: "USD",
+      });
     },
     enabled: !!user,
   });
@@ -53,72 +86,10 @@ export default function DriverPayments() {
     queryKey: ["driverProfile", user?.email],
     queryFn: async () => {
       const profiles = await base44.entities.DriverProfile.filter({ user_email: user.email });
-      return profiles[0];
+      return profiles[0] || null;
     },
     enabled: !!user,
   });
-
-  const addWalletMutation = useMutation({
-    mutationFn: async (amount) => {
-      const { data } = await base44.functions.invoke("stripePaymentIntent", {
-        amount: parseFloat(amount),
-        user_email: user.email,
-        description: "Add funds to wallet",
-      });
-      
-      if (data.success) {
-        // Update wallet
-        if (wallet?.id) {
-          await base44.entities.Wallet.update(wallet.id, {
-            balance: wallet.balance + parseFloat(amount),
-          });
-        } else {
-          await base44.entities.Wallet.create({
-            user_email: user.email,
-            balance: parseFloat(amount),
-            currency: "USD",
-          });
-        }
-      }
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["wallet"] });
-      setShowAddWallet(false);
-      setWalletAmount("");
-    },
-  });
-
-  const deleteCardMutation = useMutation({
-    mutationFn: (id) => base44.entities.PaymentMethod.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["paymentMethods"] });
-    },
-  });
-
-  const selectCardMutation = useMutation({
-    mutationFn: async (id) => {
-      // Set all to not default
-      await Promise.all(
-        paymentMethods.map((pm) =>
-          base44.entities.PaymentMethod.update(pm.id, { is_default: false })
-        )
-      );
-      // Set selected as default
-      await base44.entities.PaymentMethod.update(id, { is_default: true });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["paymentMethods"] });
-    },
-  });
-
-  if (!user) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
@@ -128,246 +99,644 @@ export default function DriverPayments() {
         animate={{ opacity: 1, y: 0 }}
         className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
       >
-        <h1 className="text-3xl font-bold mb-2">Payments & Banking</h1>
-        <p className="text-white/90">Manage your wallet, cards, and bank account</p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              className="text-white hover:bg-white/20"
+              onClick={() => window.location.href = createPageUrl("DriverDashboard")}
+            >
+              <ArrowLeft className="w-5 h-5 mr-2" />
+              Back
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold mb-2">Payment Methods 💳</h1>
+              <p className="text-white/90">Manage your wallet, cards, and bank details</p>
+            </div>
+          </div>
+        </div>
       </motion.div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
-        {/* Wallet Section */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <Wallet className="w-5 h-5 text-[#15B46A]" />
-              Wallet
-            </CardTitle>
-            <Button
-              size="icon"
-              onClick={() => setShowAddWallet(true)}
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
-            >
-              <Plus className="w-5 h-5" />
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-8">
-              <p className="text-sm text-gray-600 mb-2">Balance</p>
-              <p className="text-5xl font-bold text-[#15B46A]">
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="wallet" className="flex items-center gap-2">
+            <Wallet className="w-4 h-4" />
+            Wallet
+          </TabsTrigger>
+          <TabsTrigger value="cards" className="flex items-center gap-2">
+            <CreditCard className="w-4 h-4" />
+            Cards
+          </TabsTrigger>
+          <TabsTrigger value="bank" className="flex items-center gap-2">
+            <Building2 className="w-4 h-4" />
+            Bank Details
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Wallet Tab */}
+        <TabsContent value="wallet">
+          <WalletSection wallet={wallet} user={user} />
+        </TabsContent>
+
+        {/* Cards Tab */}
+        <TabsContent value="cards">
+          <CardsSection 
+            paymentMethods={paymentMethods} 
+            user={user} 
+            queryClient={queryClient}
+          />
+        </TabsContent>
+
+        {/* Bank Details Tab */}
+        <TabsContent value="bank">
+          <BankDetailsSection 
+            driverProfile={driverProfile} 
+            user={user}
+            queryClient={queryClient}
+          />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+// ============================================
+// WALLET SECTION
+// ============================================
+function WalletSection({ wallet, user }) {
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [amount, setAmount] = useState("");
+  const queryClient = useQueryClient();
+
+  const addFundsMutation = useMutation({
+    mutationFn: async (amount) => {
+      // Create Stripe payment intent
+      const { data } = await base44.functions.invoke("stripePaymentIntent", {
+        amount: parseFloat(amount),
+        currency: "usd",
+        description: "Add funds to wallet",
+      });
+
+      // If successful, update wallet
+      if (data.success) {
+        const newBalance = (wallet?.balance || 0) + parseFloat(amount);
+        await base44.entities.Wallet.update(wallet.id, { balance: newBalance });
+
+        // Create transaction record
+        await base44.entities.Transaction.create({
+          user_email: user.email,
+          type: "deposit",
+          amount: parseFloat(amount),
+          currency: "USD",
+          payment_method: "stripe",
+          status: "completed",
+          reference: data.payment_intent_id,
+          description: "Added funds to wallet",
+        });
+      }
+
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      setShowAddDialog(false);
+      setAmount("");
+    },
+  });
+
+  const handleAddFunds = () => {
+    if (!amount || parseFloat(amount) <= 0) {
+      alert("Please enter a valid amount");
+      return;
+    }
+    addFundsMutation.mutate(amount);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Balance Card */}
+      <Card className="bg-gradient-to-br from-[#15B46A] to-[#0F9456] text-white">
+        <CardContent className="p-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-white/80 mb-2">Current Balance</p>
+              <h2 className="text-5xl font-bold">
                 ${wallet?.balance?.toFixed(2) || "0.00"}
-              </p>
-              <p className="text-sm text-gray-500 mt-2">USD</p>
+              </h2>
+              <p className="text-white/60 mt-2 text-sm">{wallet?.currency || "USD"}</p>
             </div>
-          </CardContent>
-        </Card>
+            <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center">
+              <Wallet className="w-10 h-10" />
+            </div>
+          </div>
 
-        {/* Cards Section */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-[#15B46A]" />
-              Payment Cards
-            </CardTitle>
-            <Button
-              size="icon"
-              onClick={() => setShowAddCard(true)}
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
-            >
-              <Plus className="w-5 h-5" />
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {paymentMethods.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
-                  <CreditCard className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                  <p>No cards added yet</p>
-                </div>
-              ) : (
-                paymentMethods.map((pm) => (
-                  <div
-                    key={pm.id}
-                    className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                      pm.is_default
-                        ? "border-[#15B46A] bg-green-50"
-                        : "border-gray-200 hover:border-[#15B46A]"
-                    }`}
-                    onClick={() => !pm.is_default && selectCardMutation.mutate(pm.id)}
-                  >
-                    <div className="flex items-center gap-3">
-                      <CreditCard className="w-5 h-5 text-gray-600" />
-                      <div>
-                        <p className="font-semibold">**** **** **** {pm.last4}</p>
-                        <p className="text-sm text-gray-600">{pm.brand}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {pm.is_default && (
-                        <Check className="w-5 h-5 text-[#15B46A]" />
-                      )}
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteCardMutation.mutate(pm.id);
-                        }}
-                      >
-                        <Trash2 className="w-4 h-4 text-red-600" />
-                      </Button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Bank Details Section */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
-            <Building className="w-5 h-5 text-[#15B46A]" />
-            Bank Account Details
-          </CardTitle>
-          {!driverProfile?.bank_account_number && (
-            <Button
-              onClick={() => setShowAddBank(true)}
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Bank Account
-            </Button>
-          )}
-        </CardHeader>
-        <CardContent>
-          {driverProfile?.bank_account_number ? (
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <Label className="text-gray-600">Account Holder</Label>
-                <p className="font-semibold text-gray-900">
-                  {driverProfile.bank_account_holder || "N/A"}
-                </p>
-              </div>
-              <div>
-                <Label className="text-gray-600">Routing Number</Label>
-                <p className="font-semibold text-gray-900">
-                  {driverProfile.bank_routing_number || "N/A"}
-                </p>
-              </div>
-              <div>
-                <Label className="text-gray-600">Account Number</Label>
-                <p className="font-semibold text-gray-900">
-                  **** **** {driverProfile.bank_account_number?.slice(-4) || "N/A"}
-                </p>
-              </div>
-              <div className="flex items-end">
-                <Button
-                  variant="outline"
-                  onClick={() => setShowAddBank(true)}
-                  className="w-full"
-                >
-                  Update Bank Details
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <Building className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-gray-600 mb-4">No bank account added</p>
-              <p className="text-sm text-gray-500 mb-6">
-                Add your bank account to receive payouts
-              </p>
-            </div>
-          )}
+          <Button
+            onClick={() => setShowAddDialog(true)}
+            className="mt-6 bg-white text-[#15B46A] hover:bg-gray-100 w-full"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            Add Funds
+          </Button>
         </CardContent>
       </Card>
 
-      {/* Add Wallet Dialog */}
-      <Dialog open={showAddWallet} onOpenChange={setShowAddWallet}>
+      {/* Recent Transactions */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Transactions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <RecentTransactions userEmail={user?.email} />
+        </CardContent>
+      </Card>
+
+      {/* Add Funds Dialog */}
+      <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add Funds to Wallet</DialogTitle>
           </DialogHeader>
+
           <div className="space-y-4">
             <div>
               <Label>Amount (USD)</Label>
               <Input
                 type="number"
+                placeholder="0.00"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                min="1"
                 step="0.01"
-                value={walletAmount}
-                onChange={(e) => setWalletAmount(e.target.value)}
-                placeholder="Enter amount"
               />
             </div>
-            <Button
-              onClick={() => addWalletMutation.mutate(walletAmount)}
-              disabled={!walletAmount || addWalletMutation.isPending}
-              className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
-            >
-              {addWalletMutation.isPending ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                "Add Funds"
-              )}
-            </Button>
+
+            <div className="flex gap-2">
+              {[10, 25, 50, 100].map((preset) => (
+                <Button
+                  key={preset}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setAmount(preset.toString())}
+                >
+                  ${preset}
+                </Button>
+              ))}
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowAddDialog(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleAddFunds}
+                className="bg-[#15B46A] hover:bg-[#0F9456]"
+                disabled={addFundsMutation.isPending}
+              >
+                {addFundsMutation.isPending ? "Processing..." : "Add Funds"}
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+// ============================================
+// CARDS SECTION
+// ============================================
+function CardsSection({ paymentMethods, user, queryClient }) {
+  const [showAddDialog, setShowAddDialog] = useState(false);
+
+  const deleteMutation = useMutation({
+    mutationFn: (cardId) => base44.entities.PaymentMethod.delete(cardId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["paymentMethods"] });
+    },
+  });
+
+  const setDefaultMutation = useMutation({
+    mutationFn: async (cardId) => {
+      // Set all cards to non-default
+      await Promise.all(
+        paymentMethods.map((pm) =>
+          base44.entities.PaymentMethod.update(pm.id, { is_default: false })
+        )
+      );
+      // Set selected as default
+      return base44.entities.PaymentMethod.update(cardId, { is_default: true });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["paymentMethods"] });
+    },
+  });
+
+  const handleDelete = (cardId) => {
+    if (!confirm("Are you sure you want to delete this card?")) return;
+    deleteMutation.mutate(cardId);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Add Card Button */}
+      <Button
+        onClick={() => setShowAddDialog(true)}
+        className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+      >
+        <Plus className="w-5 h-5 mr-2" />
+        Add New Card
+      </Button>
+
+      {/* Cards List */}
+      {paymentMethods.length === 0 ? (
+        <Card>
+          <CardContent className="p-12 text-center">
+            <CreditCard className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              No cards added yet
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Add a card to receive your driver earnings
+            </p>
+            <Button
+              onClick={() => setShowAddDialog(true)}
+              className="bg-[#15B46A] hover:bg-[#0F9456]"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              Add Card
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid md:grid-cols-2 gap-4">
+          {paymentMethods.map((card) => (
+            <Card key={card.id} className="relative">
+              <CardContent className="p-6">
+                {card.is_default && (
+                  <Badge className="absolute top-4 right-4 bg-[#15B46A]">
+                    <CheckCircle className="w-3 h-3 mr-1" />
+                    Default
+                  </Badge>
+                )}
+
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-lg flex items-center justify-center">
+                    <CreditCard className="w-6 h-6 text-white" />
+                  </div>
+
+                  <div className="flex-1">
+                    <p className="font-semibold text-gray-900 capitalize">
+                      {card.brand} •••• {card.last4}
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1">
+                      {card.is_default ? "Default card" : "Backup card"}
+                    </p>
+
+                    <div className="flex gap-2 mt-4">
+                      {!card.is_default && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setDefaultMutation.mutate(card.id)}
+                        >
+                          Set as Default
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-red-600"
+                        onClick={() => handleDelete(card.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
       {/* Add Card Dialog */}
-      <Dialog open={showAddCard} onOpenChange={setShowAddCard}>
+      <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add Payment Card</DialogTitle>
+            <DialogTitle>Add New Card</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <p className="text-sm text-gray-600">
-              Use Stripe integration to add a card securely
-            </p>
-            {/* TODO: Add Stripe Elements here */}
-            <Button className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
-              Add Card with Stripe
-            </Button>
-          </div>
+          <Elements stripe={stripePromise}>
+            <AddCardForm
+              user={user}
+              onSuccess={() => {
+                queryClient.invalidateQueries({ queryKey: ["paymentMethods"] });
+                setShowAddDialog(false);
+              }}
+            />
+          </Elements>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
 
-      {/* Add Bank Dialog */}
-      <Dialog open={showAddBank} onOpenChange={setShowAddBank}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
-              {driverProfile?.bank_account_number ? "Update" : "Add"} Bank Account
-            </DialogTitle>
-          </DialogHeader>
-          <form className="space-y-4">
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <Label>Account Holder Name</Label>
-                <Input placeholder="John Doe" />
-              </div>
-              <div>
-                <Label>Routing Number</Label>
-                <Input placeholder="110000000" />
-              </div>
-              <div>
-                <Label>Account Number</Label>
-                <Input placeholder="000123456789" />
-              </div>
-              <div>
-                <Label>Confirm Account Number</Label>
-                <Input placeholder="000123456789" />
+// ============================================
+// ADD CARD FORM (with Stripe)
+// ============================================
+function AddCardForm({ user, onSuccess }) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!stripe || !elements) return;
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const cardElement = elements.getElement(CardElement);
+
+      // Create payment method
+      const { paymentMethod, error } = await stripe.createPaymentMethod({
+        type: "card",
+        card: cardElement,
+      });
+
+      if (error) {
+        setError(error.message);
+        setLoading(false);
+        return;
+      }
+
+      // Save to database
+      await base44.entities.PaymentMethod.create({
+        user_email: user.email,
+        gateway: "stripe",
+        token: paymentMethod.id,
+        last4: paymentMethod.card.last4,
+        brand: paymentMethod.card.brand,
+        is_default: false,
+      });
+
+      onSuccess();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <Label>Card Details</Label>
+        <div className="mt-2 p-3 border rounded-lg">
+          <CardElement
+            options={{
+              style: {
+                base: {
+                  fontSize: "16px",
+                  color: "#424770",
+                  "::placeholder": {
+                    color: "#aab7c4",
+                  },
+                },
+                invalid: {
+                  color: "#9e2146",
+                },
+              },
+            }}
+          />
+        </div>
+      </div>
+
+      {error && (
+        <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
+          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-red-800">{error}</p>
+        </div>
+      )}
+
+      <div className="flex justify-end gap-3 pt-4">
+        <Button
+          type="submit"
+          className="bg-[#15B46A] hover:bg-[#0F9456]"
+          disabled={!stripe || loading}
+        >
+          {loading ? "Adding..." : "Add Card"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// ============================================
+// BANK DETAILS SECTION
+// ============================================
+function BankDetailsSection({ driverProfile, user, queryClient }) {
+  const [formData, setFormData] = useState({
+    bank_account_holder: driverProfile?.bank_account_holder || "",
+    bank_routing_number: driverProfile?.bank_routing_number || "",
+    bank_account_number: driverProfile?.bank_account_number || "",
+  });
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const updateBankMutation = useMutation({
+    mutationFn: async (data) => {
+      if (driverProfile) {
+        return await base44.entities.DriverProfile.update(driverProfile.id, data);
+      } else {
+        // Create profile if doesn't exist
+        return await base44.entities.DriverProfile.create({
+          user_email: user.email,
+          ...data,
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["driverProfile"] });
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    },
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    updateBankMutation.mutate(formData);
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Building2 className="w-5 h-5 text-[#15B46A]" />
+          Bank Account Details
+        </CardTitle>
+        <p className="text-sm text-gray-600 mt-2">
+          Add your bank details to receive your driver earnings
+        </p>
+      </CardHeader>
+
+      <CardContent>
+        {showSuccess && (
+          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2">
+            <CheckCircle className="w-5 h-5 text-green-600" />
+            <p className="text-sm text-green-800">Bank details saved successfully!</p>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <Label>Account Holder Name *</Label>
+              <Input
+                placeholder="John Doe"
+                value={formData.bank_account_holder}
+                onChange={(e) =>
+                  setFormData({ ...formData, bank_account_holder: e.target.value })
+                }
+                required
+              />
+            </div>
+
+            <div>
+              <Label>Routing Number *</Label>
+              <Input
+                placeholder="110000000"
+                value={formData.bank_routing_number}
+                onChange={(e) =>
+                  setFormData({ ...formData, bank_routing_number: e.target.value })
+                }
+                required
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                9-digit routing number
+              </p>
+            </div>
+
+            <div className="md:col-span-2">
+              <Label>Account Number *</Label>
+              <Input
+                type="password"
+                placeholder="••••••••••"
+                value={formData.bank_account_number}
+                onChange={(e) =>
+                  setFormData({ ...formData, bank_account_number: e.target.value })
+                }
+                required
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Your account number is encrypted and secure
+              </p>
+            </div>
+          </div>
+
+          {/* Info Box */}
+          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex gap-3">
+              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <div className="text-sm text-blue-800">
+                <p className="font-semibold mb-1">Why do we need this?</p>
+                <ul className="list-disc list-inside space-y-1">
+                  <li>To transfer your driver earnings directly to your bank</li>
+                  <li>Payouts are processed weekly or on-demand</li>
+                  <li>All information is encrypted and secure</li>
+                </ul>
               </div>
             </div>
-            <Button type="submit" className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
-              {driverProfile?.bank_account_number ? "Update" : "Add"} Bank Account
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4">
+            <Button
+              type="submit"
+              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              disabled={updateBankMutation.isPending}
+            >
+              {updateBankMutation.isPending ? "Saving..." : "Save Bank Details"}
             </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ============================================
+// RECENT TRANSACTIONS COMPONENT
+// ============================================
+function RecentTransactions({ userEmail }) {
+  const { data: transactions = [], isLoading } = useQuery({
+    queryKey: ["transactions", userEmail],
+    queryFn: () =>
+      base44.entities.Transaction.filter(
+        { user_email: userEmail },
+        "-created_date",
+        10
+      ),
+    enabled: !!userEmail,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (transactions.length === 0) {
+    return (
+      <div className="text-center py-8 text-gray-500">
+        <DollarSign className="w-12 h-12 mx-auto mb-2 text-gray-300" />
+        <p>No transactions yet</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {transactions.map((tx) => (
+        <div
+          key={tx.id}
+          className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+        >
+          <div>
+            <p className="font-medium text-gray-900 capitalize">
+              {tx.type.replace("_", " ")}
+            </p>
+            <p className="text-xs text-gray-500">
+              {new Date(tx.created_date).toLocaleDateString()}
+            </p>
+          </div>
+          <div className="text-right">
+            <p
+              className={`font-semibold ${
+                tx.amount >= 0 ? "text-green-600" : "text-red-600"
+              }`}
+            >
+              {tx.amount >= 0 ? "+" : ""}${Math.abs(tx.amount).toFixed(2)}
+            </p>
+            <Badge
+              variant="outline"
+              className={
+                tx.status === "completed"
+                  ? "border-green-200 text-green-700"
+                  : "border-yellow-200 text-yellow-700"
+              }
+            >
+              {tx.status}
+            </Badge>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

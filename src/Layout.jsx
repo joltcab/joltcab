@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -14,10 +13,10 @@ import {
 import {
   Car, Users, Briefcase, Hotel, Radio, Menu, X, Home,
   User, LogOut, Wallet, History, Settings, MessageCircle,
-  BarChart3, Bell, MapPin, CreditCard, Star, DollarSign // Added DollarSign
+  BarChart3, Bell, MapPin, CreditCard, Star, DollarSign
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import NotificationCenter from "./components/notifications/NotificationCenter";
+import NotificationCenter from './components/notifications/NotificationCenter';
 import { I18nProvider } from './components/i18n/useTranslation';
 
 export default function Layout({ children, currentPageName }) {
