@@ -1,0 +1,89 @@
+{
+  "name": "AdminUser",
+  "type": "object",
+  "properties": {
+    "username": {
+      "type": "string",
+      "description": "Admin username"
+    },
+    "email": {
+      "type": "string",
+      "description": "Admin email"
+    },
+    "password": {
+      "type": "string",
+      "description": "Hashed password (MD5)"
+    },
+    "first_name": {
+      "type": "string",
+      "description": "First name"
+    },
+    "last_name": {
+      "type": "string",
+      "description": "Last name"
+    },
+    "avatar": {
+      "type": "string",
+      "description": "Profile image URL"
+    },
+    "type": {
+      "type": "number",
+      "enum": [
+        0,
+        1
+      ],
+      "default": 1,
+      "description": "Admin type: 0=Super Admin, 1=Regular Admin"
+    },
+    "url_array": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of allowed URL slugs for permissions"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Account status"
+    },
+    "login_by": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "google",
+        "apple",
+        "facebook"
+      ],
+      "default": "manual",
+      "description": "Login method"
+    },
+    "social_unique_id": {
+      "type": "string",
+      "description": "Unique ID from social provider"
+    },
+    "is_email_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Email verification status"
+    },
+    "reset_token": {
+      "type": "string",
+      "description": "Password reset token"
+    },
+    "reset_token_expiry": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Token expiry time"
+    },
+    "last_login": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last login timestamp"
+    }
+  },
+  "required": [
+    "email",
+    "username"
+  ]
+}

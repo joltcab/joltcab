@@ -39,6 +39,7 @@ import DriverVerification from './pages/DriverVerification';
 import DeploymentChecklist from './pages/DeploymentChecklist';
 import ProductionMonitoring from './pages/ProductionMonitoring';
 import TestRegistration from './pages/TestRegistration';
+import AdminLogin from './pages/AdminLogin';
 import Layout from './Layout.jsx';
 
 
@@ -84,6 +85,7 @@ export const PAGES = {
     "DeploymentChecklist": DeploymentChecklist,
     "ProductionMonitoring": ProductionMonitoring,
     "TestRegistration": TestRegistration,
+    "AdminLogin": AdminLogin,
 }
 
 export const pagesConfig = {
