@@ -231,41 +231,45 @@ function AdminPanelContent() {
 
   return (
     <div className="flex h-screen bg-gray-50" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-      {/* NUEVO SIDEBAR MODERNO - DOBLE COLUMNA */}
+      {/* SIDEBAR MODERNO - FONDO NEGRO, BOTONES VERDES */}
       <AnimatePresence>
         {isSidebarOpen && (
           <motion.aside
             initial={{ x: language === 'ar' ? 300 : -300 }}
-            animate={{ x: 0 }}
+            animate={{ opacity: 1, x: 0 }}
             exit={{ x: language === 'ar' ? 300 : -300 }}
-            className="w-80 bg-white border-r border-gray-200 shadow-xl flex flex-col overflow-hidden"
+            className="w-72 bg-gradient-to-b from-gray-900 via-gray-900 to-gray-800 shadow-2xl flex flex-col overflow-hidden"
           >
-            {/* Logo - NEGRO */}
-            <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-900 to-gray-800">
+            {/* Logo Section */}
+            <div className="p-6 border-b border-white/10">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-[#15B46A] rounded-xl flex items-center justify-center shadow-lg">
+                <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl flex items-center justify-center shadow-lg">
                   <span className="text-2xl font-bold text-white">J</span>
                 </div>
                 <div>
                   <h1 className="text-xl font-bold text-white">JoltCab</h1>
-                  <p className="text-xs text-gray-300">Admin Control</p>
+                  <p className="text-xs text-gray-400">Admin Panel</p>
                 </div>
               </div>
             </div>
 
             {/* Language Selector */}
-            <div className="p-4 border-b border-gray-200 bg-gray-50">
+            <div className="px-4 py-3 border-b border-white/10">
               <LanguageSelector />
             </div>
 
-            {/* Menu - DOBLE COLUMNA */}
-            <nav className="flex-1 overflow-y-auto p-4">
+            {/* Menu Navigation - Acordeón Fijo */}
+            <nav className="flex-1 overflow-y-auto p-3 space-y-3 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent">
               {menuSections.map((section) => (
-                <div key={section.title} className="mb-6">
-                  <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 px-2">
+                <div key={section.title} className="bg-white/5 rounded-xl p-3 backdrop-blur-sm border border-white/10">
+                  {/* Section Title */}
+                  <h3 className="text-xs font-bold text-[#15B46A] uppercase tracking-wider mb-3 px-2 flex items-center gap-2">
+                    <div className="w-1 h-4 bg-[#15B46A] rounded-full"></div>
                     {section.title}
                   </h3>
-                  <div className="grid grid-cols-2 gap-2">
+
+                  {/* Section Items */}
+                  <div className="space-y-1">
                     {section.items.map((item) => {
                       const Icon = item.icon;
                       const isActive = currentSection === item.id;
@@ -274,17 +278,20 @@ function AdminPanelContent() {
                           key={item.id}
                           onClick={() => setCurrentSection(item.id)}
                           className={`
-                            flex flex-col items-center justify-center gap-2 p-3 rounded-xl transition-all text-xs font-medium
+                            w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm font-medium
                             ${isActive
-                              ? 'bg-[#15B46A] text-white shadow-md'
+                              ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-lg shadow-green-500/30'
                               : item.highlight
-                                ? 'bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-700 hover:from-blue-100 hover:to-indigo-100'
-                                : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                                ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30'
+                                : 'text-gray-300 hover:bg-white/10 hover:text-white'
                             }
                           `}
                         >
-                          <Icon className="w-5 h-5 flex-shrink-0" />
-                          <span className="text-center leading-tight">{item.label}</span>
+                          <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'animate-pulse' : ''}`} />
+                          <span className="truncate">{item.label}</span>
+                          {isActive && (
+                            <div className="ml-auto w-2 h-2 bg-white rounded-full"></div>
+                          )}
                         </button>
                       );
                     })}
@@ -294,27 +301,33 @@ function AdminPanelContent() {
             </nav>
 
             {/* User Info */}
-            <div className="p-4 border-t border-gray-200 bg-gray-50">
+            <div className="p-4 border-t border-white/10 bg-black/20">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 transition-colors">
-                    <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold shadow-md">
+                  <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors group">
+                    <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold shadow-md ring-2 ring-white/20 group-hover:ring-[#15B46A]">
                       {user.full_name?.charAt(0).toUpperCase() || "A"}
                     </div>
                     <div className="flex-1 text-left">
-                      <p className="text-sm font-semibold text-gray-900 truncate">{user.full_name}</p>
-                      <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                      <p className="text-sm font-semibold text-white truncate">{user.full_name}</p>
+                      <p className="text-xs text-gray-400 truncate">{user.email}</p>
                     </div>
-                    <ChevronDown className="w-4 h-4 text-gray-400" />
+                    <ChevronDown className="w-4 h-4 text-gray-400 group-hover:text-[#15B46A] transition-colors" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("Profile")}>
+                <DropdownMenuContent align="end" className="w-56 bg-gray-900 border-gray-700 text-white">
+                  <DropdownMenuItem 
+                    onClick={() => window.location.href = createPageUrl("Profile")}
+                    className="hover:bg-white/10 focus:bg-white/10"
+                  >
                     <User className="w-4 h-4 mr-2" />
                     Profile
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+                  <DropdownMenuSeparator className="bg-gray-700" />
+                  <DropdownMenuItem 
+                    onClick={handleLogout} 
+                    className="text-red-400 hover:bg-red-500/10 focus:bg-red-500/10"
+                  >
                     <LogOut className="w-4 h-4 mr-2" />
                     Logout
                   </DropdownMenuItem>
@@ -346,10 +359,10 @@ function AdminPanelContent() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => window.location.reload()}
-              className="text-white hover:bg-white/10"
+              className="text-white hover:bg-white/10 relative"
             >
               <Bell className="w-5 h-5" />
+              <span className="absolute top-1 right-1 w-2 h-2 bg-[#15B46A] rounded-full animate-pulse"></span>
             </Button>
           </div>
         </header>
