@@ -50,6 +50,11 @@ import Register from './pages/Register';
 import VerificationPending from './pages/VerificationPending';
 import DocumentVerificationSystem from './pages/DocumentVerificationSystem';
 import PartnerRegister from './pages/PartnerRegister';
+import PartnerDashboard from './pages/PartnerDashboard';
+import PartnerProviders from './pages/PartnerProviders';
+import PartnerVehicles from './pages/PartnerVehicles';
+import PartnerEarnings from './pages/PartnerEarnings';
+import PartnerProfile from './pages/PartnerProfile';
 import Layout from './Layout.jsx';
 
 
@@ -106,6 +111,11 @@ export const PAGES = {
     "VerificationPending": VerificationPending,
     "DocumentVerificationSystem": DocumentVerificationSystem,
     "PartnerRegister": PartnerRegister,
+    "PartnerDashboard": PartnerDashboard,
+    "PartnerProviders": PartnerProviders,
+    "PartnerVehicles": PartnerVehicles,
+    "PartnerEarnings": PartnerEarnings,
+    "PartnerProfile": PartnerProfile,
 }
 
 export const pagesConfig = {
