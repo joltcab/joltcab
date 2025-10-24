@@ -7,9 +7,6 @@ import { createPageUrl } from "@/utils";
 export default function Header({ user, language, setLanguage }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Debug
-  console.log("Header - User:", user);
-
   const translations = {
     en: {
       passengers: "Passengers",
@@ -126,7 +123,7 @@ export default function Header({ user, language, setLanguage }) {
               </div>
             </div>
 
-            {/* Auth Buttons - SIEMPRE MOSTRAR SI NO HAY USER */}
+            {/* Auth Buttons - Desktop */}
             <div className="hidden lg:flex items-center gap-3">
               {user ? (
                 <Button
