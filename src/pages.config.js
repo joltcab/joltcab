@@ -49,6 +49,8 @@ import VehicleDocuments from './pages/VehicleDocuments';
 import Register from './pages/Register';
 import VerificationPending from './pages/VerificationPending';
 import DocumentVerificationSystem from './pages/DocumentVerificationSystem';
+import Verify2FA from './pages/Verify2FA';
+import AdminUserManagement from './pages/AdminUserManagement';
 import Layout from './Layout.jsx';
 
 
@@ -104,6 +106,8 @@ export const PAGES = {
     "Register": Register,
     "VerificationPending": VerificationPending,
     "DocumentVerificationSystem": DocumentVerificationSystem,
+    "Verify2FA": Verify2FA,
+    "AdminUserManagement": AdminUserManagement,
 }
 
 export const pagesConfig = {
