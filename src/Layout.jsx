@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -14,7 +13,8 @@ import {
 import {
   Car, Users, Briefcase, Hotel, Radio, Menu, X, Home,
   User, LogOut, Wallet, History, Settings, MessageCircle,
-  BarChart3, Bell, MapPin, CreditCard, Star, DollarSign, TrendingUp
+  BarChart3, Bell, MapPin, CreditCard, Star, DollarSign, TrendingUp,
+  Globe, Building2, FileText, Zap, Navigation, Clock, Gift, Percent
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotificationCenter from './components/notifications/NotificationCenter';
@@ -42,8 +42,13 @@ export default function Layout({ children, currentPageName }) {
     base44.auth.logout();
   };
 
-  // Páginas sin layout (landing pages, auth)
-  const noLayoutPages = ["Home", "Blog", "BlogPost", "Events", "Event", "Page", "PassengerAuth", "DriverRegister", "CorporateRegister", "HotelRegister", "DispatcherRegister", "AdminPanel", "CompleteVerification"];
+  // Páginas sin layout
+  const noLayoutPages = [
+    "Home", "Blog", "BlogPost", "Events", "Event", "Page", 
+    "PassengerAuth", "DriverRegister", "CorporateRegister", 
+    "HotelRegister", "DispatcherRegister", "PartnerRegister",
+    "CompleteVerification", "Register", "VerificationPending"
+  ];
   
   if (noLayoutPages.includes(currentPageName)) {
     return (
@@ -120,11 +125,125 @@ export default function Layout({ children, currentPageName }) {
       { id: "Support", label: "Support", icon: MessageCircle },
     ],
     admin: [
-      { id: "AdminPanel", label: "Admin Panel", icon: Settings },
+      { 
+        id: "admin-overview", 
+        label: "Overview", 
+        icon: BarChart3,
+        items: [
+          { id: "AdminPanel", label: "Dashboard", icon: Home },
+          { id: "SystemTest", label: "System Test", icon: Zap },
+          { id: "Documentation", label: "Documentation", icon: FileText },
+        ]
+      },
+      { 
+        id: "admin-operations", 
+        label: "Operations", 
+        icon: Car,
+        items: [
+          { id: "ProviderManagement", label: "Drivers", icon: Users },
+          { id: "TripManagement", label: "Trips", icon: Navigation },
+          { id: "RideHistory", label: "Ride History", icon: History },
+        ]
+      },
+      { 
+        id: "admin-location", 
+        label: "Location Setup", 
+        icon: Globe,
+        items: [
+          { id: "AdminCountries", label: "Countries", icon: Globe },
+          { id: "AdminCities", label: "Cities", icon: Building2 },
+          { id: "AdminZoneManagement", label: "Zones", icon: MapPin },
+        ]
+      },
+      { 
+        id: "admin-services", 
+        label: "Services & Pricing", 
+        icon: DollarSign,
+        items: [
+          { id: "AdminServiceTypes", label: "Service Types", icon: Car },
+          { id: "AdminPricingConfiguration", label: "Pricing Config", icon: DollarSign },
+          { id: "AdminZonePricing", label: "Zone Pricing", icon: Navigation },
+          { id: "AdminCarRentalPackages", label: "Car Rentals", icon: Clock },
+        ]
+      },
+      { 
+        id: "admin-marketing", 
+        label: "Marketing", 
+        icon: Gift,
+        items: [
+          { id: "AdminPromoCodes", label: "Promo Codes", icon: Gift },
+          { id: "AdminReferrals", label: "Referrals", icon: Users },
+        ]
+      },
+      { 
+        id: "admin-settings", 
+        label: "Settings", 
+        icon: Settings,
+        items: [
+          { id: "AdminSettings", label: "System Settings", icon: Settings },
+          { id: "NotificationSettings", label: "Notifications", icon: Bell },
+          { id: "Support", label: "Support", icon: MessageCircle },
+        ]
+      },
     ],
   };
 
   const currentMenu = menuItems[user.role] || menuItems.user;
+
+  // Render menu item (with or without submenu)
+  const renderMenuItem = (item) => {
+    if (item.items) {
+      // Submenu
+      return (
+        <div key={item.id} className="space-y-1">
+          <div className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            <item.icon className="w-4 h-4 inline mr-2" />
+            {item.label}
+          </div>
+          {item.items.map(subItem => {
+            const SubIcon = subItem.icon;
+            const isActive = currentPageName === subItem.id;
+            return (
+              <Link
+                key={subItem.id}
+                to={createPageUrl(subItem.id)}
+                className={`
+                  flex items-center gap-3 px-4 py-2 ml-4 rounded-lg transition-all duration-200
+                  ${isActive
+                    ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-md font-semibold'
+                    : 'text-gray-700 hover:bg-gray-100'
+                  }
+                `}
+              >
+                <SubIcon className="w-4 h-4" />
+                <span className="text-sm">{subItem.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      );
+    } else {
+      // Simple menu item
+      const Icon = item.icon;
+      const isActive = currentPageName === item.id;
+      return (
+        <Link
+          key={item.id}
+          to={createPageUrl(item.id)}
+          className={`
+            flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
+            ${isActive
+              ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-lg font-semibold'
+              : 'text-gray-700 hover:bg-gray-100'
+            }
+          `}
+        >
+          <Icon className="w-5 h-5" />
+          <span>{item.label}</span>
+        </Link>
+      );
+    }
+  };
 
   return (
     <I18nProvider>
@@ -156,26 +275,7 @@ export default function Layout({ children, currentPageName }) {
 
               {/* Menu */}
               <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-                {currentMenu.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = currentPageName === item.id;
-                  return (
-                    <Link
-                      key={item.id}
-                      to={createPageUrl(item.id)}
-                      className={`
-                        flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
-                        ${isActive
-                          ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-lg font-semibold'
-                          : 'text-gray-700 hover:bg-gray-100'
-                        }
-                      `}
-                    >
-                      <Icon className="w-5 h-5" />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
+                {currentMenu.map(item => renderMenuItem(item))}
               </nav>
 
               {/* User Info */}
@@ -296,27 +396,59 @@ export default function Layout({ children, currentPageName }) {
                   </Button>
                 </div>
 
-                <nav className="p-4 space-y-2">
-                  {currentMenu.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = currentPageName === item.id;
-                    return (
-                      <Link
-                        key={item.id}
-                        to={createPageUrl(item.id)}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={`
-                          flex items-center gap-3 px-4 py-3 rounded-xl transition-all
-                          ${isActive
-                            ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-lg'
-                            : 'text-gray-700 hover:bg-gray-100'
-                          }
-                        `}
-                      >
-                        <Icon className="w-5 h-5" />
-                        <span className="font-medium">{item.label}</span>
-                      </Link>
-                    );
+                <nav className="p-4 space-y-2 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 200px)' }}>
+                  {currentMenu.map(item => {
+                    if (item.items) {
+                      return (
+                        <div key={item.id} className="space-y-1">
+                          <div className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase">
+                            <item.icon className="w-4 h-4 inline mr-2" />
+                            {item.label}
+                          </div>
+                          {item.items.map(subItem => {
+                            const SubIcon = subItem.icon;
+                            const isActive = currentPageName === subItem.id;
+                            return (
+                              <Link
+                                key={subItem.id}
+                                to={createPageUrl(subItem.id)}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className={`
+                                  flex items-center gap-3 px-4 py-2 ml-4 rounded-lg transition-all
+                                  ${isActive
+                                    ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-lg'
+                                    : 'text-gray-700 hover:bg-gray-100'
+                                  }
+                                `}
+                              >
+                                <SubIcon className="w-4 h-4" />
+                                <span className="text-sm font-medium">{subItem.label}</span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      );
+                    } else {
+                      const Icon = item.icon;
+                      const isActive = currentPageName === item.id;
+                      return (
+                        <Link
+                          key={item.id}
+                          to={createPageUrl(item.id)}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={`
+                            flex items-center gap-3 px-4 py-3 rounded-xl transition-all
+                            ${isActive
+                              ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-lg'
+                              : 'text-gray-700 hover:bg-gray-100'
+                            }
+                          `}
+                        >
+                          <Icon className="w-5 h-5" />
+                          <span className="font-medium">{item.label}</span>
+                        </Link>
+                      );
+                    }
                   })}
                 </nav>
               </motion.div>
