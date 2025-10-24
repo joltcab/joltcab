@@ -4,8 +4,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, Phone, MapPin, Globe, Camera, Save } from "lucide-react";
+import { User, Mail, Phone, MapPin, Globe, Camera, Save, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
+import { createPageUrl } from "@/utils";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
@@ -64,7 +65,6 @@ export default function Profile() {
 
   const updateMutation = useMutation({
     mutationFn: async (data) => {
-      // TODO: Later connect to PATCH /api/users/me
       return await base44.auth.updateMe(data);
     },
     onSuccess: () => {
@@ -79,16 +79,38 @@ export default function Profile() {
     updateMutation.mutate(formData);
   };
 
+  const getDashboardUrl = () => {
+    const dashboards = {
+      user: "UserDashboard",
+      driver: "DriverDashboard",
+      corporate: "CorporateDashboard",
+      hotel: "HotelDashboard",
+      dispatcher: "DispatcherDashboard",
+      admin: "AdminPanel"
+    };
+    return createPageUrl(dashboards[user?.role] || "UserDashboard");
+  };
+
   return (
     <div className="space-y-8">
-      {/* Header */}
+      {/* Header with Back Button */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
       >
-        <h1 className="text-3xl font-bold mb-2">Profile Settings</h1>
-        <p className="text-white/90">Manage your account information</p>
+        <div className="flex items-center gap-4 mb-4">
+          <Button
+            variant="ghost"
+            className="text-white hover:bg-white/20"
+            onClick={() => window.location.href = getDashboardUrl()}
+          >
+            <ArrowLeft className="w-5 h-5 mr-2" />
+            Volver al Dashboard
+          </Button>
+        </div>
+        <h1 className="text-3xl font-bold mb-2">Configuración del Perfil</h1>
+        <p className="text-white/90">Administra la información de tu cuenta</p>
       </motion.div>
 
       {/* Success Toast */}
@@ -99,7 +121,7 @@ export default function Profile() {
           exit={{ opacity: 0, y: -20 }}
           className="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg z-50"
         >
-          ✓ Profile saved successfully!
+          ✓ Perfil guardado exitosamente!
         </motion.div>
       )}
 
@@ -140,7 +162,7 @@ export default function Profile() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <User className="w-5 h-5 text-[#15B46A]" />
-              Personal Information
+              Información Personal
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -148,12 +170,12 @@ export default function Profile() {
               {/* Full Name */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Full Name *
+                  Nombre Completo *
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                   <Input
-                    placeholder="John Doe"
+                    placeholder="Juan Pérez"
                     value={formData.full_name}
                     onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                     className="pl-10"
@@ -165,7 +187,7 @@ export default function Profile() {
               {/* Email (Read-only) */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Email Address
+                  Correo Electrónico
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -175,13 +197,13 @@ export default function Profile() {
                     disabled
                   />
                 </div>
-                <p className="text-xs text-gray-500 mt-1">Email cannot be changed</p>
+                <p className="text-xs text-gray-500 mt-1">El correo no se puede cambiar</p>
               </div>
 
               {/* Phone */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Phone Number *
+                  Teléfono *
                 </label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -200,12 +222,12 @@ export default function Profile() {
                 {/* City */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    City
+                    Ciudad
                   </label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <Input
-                      placeholder="New York"
+                      placeholder="Nueva York"
                       value={formData.city}
                       onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                       className="pl-10"
@@ -216,12 +238,12 @@ export default function Profile() {
                 {/* Country */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Country
+                    País
                   </label>
                   <div className="relative">
                     <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <Input
-                      placeholder="United States"
+                      placeholder="Estados Unidos"
                       value={formData.country}
                       onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                       className="pl-10"
@@ -231,23 +253,34 @@ export default function Profile() {
               </div>
 
               {/* Submit Button */}
-              <Button
-                type="submit"
-                className="w-full bg-[#15B46A] hover:bg-[#0F9456] text-white py-6 rounded-xl shadow-lg"
-                disabled={updateMutation.isPending}
-              >
-                {updateMutation.isPending ? (
-                  <span className="flex items-center gap-2">
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Saving...
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-2">
-                    <Save className="w-5 h-5" />
-                    Save Changes
-                  </span>
-                )}
-              </Button>
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => window.location.href = getDashboardUrl()}
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  className="flex-1 bg-[#15B46A] hover:bg-[#0F9456] text-white shadow-lg"
+                  disabled={updateMutation.isPending}
+                >
+                  {updateMutation.isPending ? (
+                    <span className="flex items-center gap-2">
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Guardando...
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <Save className="w-5 h-5" />
+                      Guardar Cambios
+                    </span>
+                  )}
+                </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
