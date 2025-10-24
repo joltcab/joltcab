@@ -41,6 +41,7 @@ import ProductionMonitoring from './pages/ProductionMonitoring';
 import TestRegistration from './pages/TestRegistration';
 import AdminLogin from './pages/AdminLogin';
 import Documentation from './pages/Documentation';
+import TestingSuite from './pages/TestingSuite';
 import Layout from './Layout.jsx';
 
 
@@ -88,6 +89,7 @@ export const PAGES = {
     "TestRegistration": TestRegistration,
     "AdminLogin": AdminLogin,
     "Documentation": Documentation,
+    "TestingSuite": TestingSuite,
 }
 
 export const pagesConfig = {
