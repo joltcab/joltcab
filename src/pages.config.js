@@ -47,6 +47,7 @@ import DriverPayments from './pages/DriverPayments';
 import VehicleManagement from './pages/VehicleManagement';
 import VehicleDocuments from './pages/VehicleDocuments';
 import Register from './pages/Register';
+import VerificationPending from './pages/VerificationPending';
 import Layout from './Layout.jsx';
 
 
@@ -100,6 +101,7 @@ export const PAGES = {
     "VehicleManagement": VehicleManagement,
     "VehicleDocuments": VehicleDocuments,
     "Register": Register,
+    "VerificationPending": VerificationPending,
 }
 
 export const pagesConfig = {
