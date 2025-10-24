@@ -106,17 +106,17 @@ export default function AdminPanel() {
 
   const menuSections = [
     {
-      title: t('menu.dashboard'),
+      title: "DASHBOARD",
       items: [
-        { id: "dashboard", label: t('menu.dashboard'), icon: LayoutDashboard },
-        { id: "map", label: t('menu.map_view'), icon: Map },
+        { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { id: "map", label: "Live Map", icon: Map },
       ],
     },
     {
       title: "USERS & PROVIDERS",
       items: [
-        { id: "users", label: t('menu.users'), icon: Users },
-        { id: "providers", label: t('menu.providers'), icon: Car },
+        { id: "users", label: "Users", icon: Users },
+        { id: "providers", label: "Drivers", icon: Car },
         { id: "dispatchers", label: "Dispatchers", icon: Radio },
         { id: "corporate", label: "Corporate", icon: Briefcase },
         { id: "hotels", label: "Hotels", icon: Hotel },
@@ -125,43 +125,43 @@ export default function AdminPanel() {
     {
       title: "OPERATIONS",
       items: [
-        { id: "trips", label: t('menu.trips'), icon: Car },
+        { id: "trips", label: "Trips", icon: Car },
       ],
     },
     {
       title: "CONTENT",
       items: [
-        { id: "content", label: t('menu.content'), icon: FileText },
-        { id: "appearance", label: t('menu.appearance'), icon: Palette },
+        { id: "content", label: "Blog & Events", icon: FileText },
+        { id: "appearance", label: "Appearance", icon: Palette },
       ],
     },
     {
       title: "COMMUNICATIONS",
       items: [
-        { id: "mass-notifications", label: t('menu.mass_notifications'), icon: Bell },
-        { id: "email-settings", label: t('menu.email_settings'), icon: Mail },
-        { id: "sms-settings", label: t('menu.sms_settings'), icon: MessageCircle },
+        { id: "mass-notifications", label: "Mass Notifications", icon: Bell },
+        { id: "email-settings", label: "Email Settings", icon: Mail },
+        { id: "sms-settings", label: "SMS Settings", icon: MessageCircle },
       ],
     },
     {
       title: "SERVICE CONFIG",
       items: [
-        { id: "service-types", label: t('menu.service_types'), icon: List },
-        { id: "countries", label: t('menu.countries'), icon: Globe },
-        { id: "cities", label: t('menu.cities'), icon: MapPin },
+        { id: "service-types", label: "Service Types", icon: List },
+        { id: "countries", label: "Countries", icon: Globe },
+        { id: "cities", label: "Cities", icon: MapPin },
         { id: "type-city", label: "Type & City Config", icon: Settings },
-        { id: "promo-codes", label: t('menu.promo_codes'), icon: Tag },
+        { id: "promo-codes", label: "Promo Codes", icon: Tag },
       ],
     },
     {
-      title: t('menu.settings').toUpperCase(),
+      title: "SETTINGS",
       items: [
-        { id: "basic-settings", label: t('menu.basic_settings'), icon: Settings },
+        { id: "basic-settings", label: "Basic Settings", icon: Settings },
         { id: "integration-settings", label: "Integration Settings", icon: Shield },
       ],
     },
     {
-      title: "DOCUMENTATION",
+      title: "📚 DOCUMENTATION",
       items: [
         { id: "documentation", label: "📚 Documentation", icon: BookOpen },
         { id: "testing", label: "🧪 Testing Suite", icon: TestTube },
@@ -271,8 +271,8 @@ export default function AdminPanel() {
                   className="h-12 w-12 rounded-xl bg-white p-1"
                 />
                 <div>
-                  <h1 className="text-2xl font-bold text-white">{t('app.name')}</h1>
-                  <p className="text-xs text-white/80">Admin Panel</p>
+                  <h1 className="text-2xl font-bold text-white">JoltCab</h1>
+                  <p className="text-xs text-white/80">Admin Panel v2.0</p>
                 </div>
               </div>
             </div>
@@ -394,16 +394,16 @@ export default function AdminPanel() {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem>
                     <User className="w-4 h-4 mr-2" />
-                    {t('button.profile')}
+                    Profile
                   </DropdownMenuItem>
                   <DropdownMenuItem>
                     <Settings className="w-4 h-4 mr-2" />
-                    {t('menu.settings')}
+                    Settings
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout} className="text-red-600">
                     <LogOut className="w-4 h-4 mr-2" />
-                    {t('button.logout')}
+                    Logout
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
