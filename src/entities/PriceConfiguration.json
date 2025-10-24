@@ -104,6 +104,11 @@
       "default": false,
       "description": "Surge hours enabled"
     },
+    "surge_multiplier": {
+      "type": "number",
+      "default": 1,
+      "description": "Default surge multiplier"
+    },
     "surge_times": {
       "type": "array",
       "items": {
@@ -133,6 +138,21 @@
         }
       },
       "description": "Surge time configurations"
+    },
+    "rich_area_surge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "zone_id": {
+            "type": "string"
+          },
+          "surge_multiplier": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Surge by zone (rich areas)"
     },
     "business_status": {
       "type": "boolean",
