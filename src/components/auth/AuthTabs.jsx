@@ -94,6 +94,7 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
         <Card className="shadow-2xl border-0">
           {activeTab === "login" ? (
             <>
+              {/* LOGIN TAB */}
               <CardHeader className="text-center space-y-2">
                 <div className="w-20 h-20 bg-[#15B46A]/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   <RoleIcon className="w-10 h-10 text-[#15B46A]" />
@@ -181,6 +182,7 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
             </>
           ) : (
             <>
+              {/* SIGN UP TAB - SIN SOCIAL LOGIN */}
               <CardHeader className="text-center space-y-2">
                 <div className="w-20 h-20 bg-[#15B46A]/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   <RoleIcon className="w-10 h-10 text-[#15B46A]" />
@@ -193,7 +195,7 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* SOLO EL FORMULARIO - SIN SOCIAL LOGIN NI SEPARADOR */}
+                {/* SOLO EL FORMULARIO - SIN SOCIAL LOGIN */}
                 <SignUpForm onSuccess={() => {}} />
 
                 <div className="text-center text-sm text-gray-600 pt-4 border-t">
