@@ -1,6 +1,8 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import { createPageUrl } from "@/utils";
+import { useTranslation } from "@/components/i18n/useTranslation";
+import LanguageSelector from "@/components/i18n/LanguageSelector";
 import {
   LayoutDashboard,
   Map,
@@ -26,8 +28,10 @@ import {
   Search,
   FileText,
   Palette,
-  Mail, // NEW ICON
-  MessageCircle, // NEW ICON
+  Mail,
+  MessageCircle,
+  BookOpen,
+  TestTube
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -63,11 +67,12 @@ const CorporateManagement = React.lazy(() => import("../components/admin/Corpora
 const HotelsManagement = React.lazy(() => import("../components/admin/HotelsManagement"));
 const ContentManagement = React.lazy(() => import("../components/admin/ContentManagement"));
 const AppearanceManager = React.lazy(() => import("../components/admin/AppearanceManager"));
-const MassNotifications = React.lazy(() => import("../components/admin/MassNotifications")); // NEW LAZY COMPONENT
-const EmailSettings = React.lazy(() => import("../components/admin/EmailSettings"));       // NEW LAZY COMPONENT
-const SMSSettings = React.lazy(() => import("../components/admin/SMSSettings"));           // NEW LAZY COMPONENT
+const MassNotifications = React.lazy(() => import("../components/admin/MassNotifications"));
+const EmailSettings = React.lazy(() => import("../components/admin/EmailSettings"));
+const SMSSettings = React.lazy(() => import("../components/admin/SMSSettings"));
 
 export default function AdminPanel() {
+  const { t } = useTranslation();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentSection, setCurrentSection] = useState("dashboard");
@@ -101,17 +106,17 @@ export default function AdminPanel() {
 
   const menuSections = [
     {
-      title: "DASHBOARD",
+      title: t('menu.dashboard'),
       items: [
-        { id: "dashboard", label: "Overview", icon: LayoutDashboard },
-        { id: "map", label: "Live Map", icon: Map },
+        { id: "dashboard", label: t('menu.dashboard'), icon: LayoutDashboard },
+        { id: "map", label: t('menu.map_view'), icon: Map },
       ],
     },
     {
       title: "USERS & PROVIDERS",
       items: [
-        { id: "users", label: "Users", icon: Users },
-        { id: "providers", label: "Drivers", icon: Car },
+        { id: "users", label: t('menu.users'), icon: Users },
+        { id: "providers", label: t('menu.providers'), icon: Car },
         { id: "dispatchers", label: "Dispatchers", icon: Radio },
         { id: "corporate", label: "Corporate", icon: Briefcase },
         { id: "hotels", label: "Hotels", icon: Hotel },
@@ -120,39 +125,46 @@ export default function AdminPanel() {
     {
       title: "OPERATIONS",
       items: [
-        { id: "trips", label: "Trips", icon: Car },
+        { id: "trips", label: t('menu.trips'), icon: Car },
       ],
     },
     {
       title: "CONTENT",
       items: [
-        { id: "content", label: "Blog & Events", icon: FileText },
-        { id: "appearance", label: "Appearance", icon: Palette },
+        { id: "content", label: t('menu.content'), icon: FileText },
+        { id: "appearance", label: t('menu.appearance'), icon: Palette },
       ],
     },
     {
-      title: "COMMUNICATIONS", // NEW SECTION
+      title: "COMMUNICATIONS",
       items: [
-        { id: "mass-notifications", label: "Mass Notifications", icon: Bell },
-        { id: "email-settings", label: "Email Settings", icon: Mail },
-        { id: "sms-settings", label: "SMS Settings", icon: MessageCircle },
+        { id: "mass-notifications", label: t('menu.mass_notifications'), icon: Bell },
+        { id: "email-settings", label: t('menu.email_settings'), icon: Mail },
+        { id: "sms-settings", label: t('menu.sms_settings'), icon: MessageCircle },
       ],
     },
     {
       title: "SERVICE CONFIG",
       items: [
-        { id: "service-types", label: "Service Types", icon: List },
-        { id: "countries", label: "Countries", icon: Globe },
-        { id: "cities", label: "Cities", icon: MapPin },
+        { id: "service-types", label: t('menu.service_types'), icon: List },
+        { id: "countries", label: t('menu.countries'), icon: Globe },
+        { id: "cities", label: t('menu.cities'), icon: MapPin },
         { id: "type-city", label: "Type & City Config", icon: Settings },
-        { id: "promo-codes", label: "Promo Codes", icon: Tag },
+        { id: "promo-codes", label: t('menu.promo_codes'), icon: Tag },
       ],
     },
     {
-      title: "SETTINGS",
+      title: t('menu.settings').toUpperCase(),
       items: [
-        { id: "basic-settings", label: "Basic Settings", icon: Settings },
+        { id: "basic-settings", label: t('menu.basic_settings'), icon: Settings },
         { id: "integration-settings", label: "Integration Settings", icon: Shield },
+      ],
+    },
+    {
+      title: "DOCUMENTATION",
+      items: [
+        { id: "documentation", label: "📚 Documentation", icon: BookOpen },
+        { id: "testing", label: "🧪 Testing Suite", icon: TestTube },
       ],
     },
   ];
@@ -180,11 +192,11 @@ export default function AdminPanel() {
           return <React.Suspense fallback={<LoadingFallback />}><ContentManagement /></React.Suspense>;
         case "appearance":
           return <React.Suspense fallback={<LoadingFallback />}><AppearanceManager /></React.Suspense>;
-        case "mass-notifications": // NEW CASE
+        case "mass-notifications":
           return <React.Suspense fallback={<LoadingFallback />}><MassNotifications /></React.Suspense>;
-        case "email-settings": // NEW CASE
+        case "email-settings":
           return <React.Suspense fallback={<LoadingFallback />}><EmailSettings /></React.Suspense>;
-        case "sms-settings": // NEW CASE
+        case "sms-settings":
           return <React.Suspense fallback={<LoadingFallback />}><SMSSettings /></React.Suspense>;
         case "basic-settings":
           return <BasicSettings />;
@@ -200,6 +212,12 @@ export default function AdminPanel() {
           return <React.Suspense fallback={<LoadingFallback />}><PromoCodes /></React.Suspense>;
         case "integration-settings":
           return <React.Suspense fallback={<LoadingFallback />}><IntegrationSettings /></React.Suspense>;
+        case "documentation":
+          window.location.href = createPageUrl("Documentation");
+          return <LoadingFallback />;
+        case "testing":
+          window.location.href = createPageUrl("TestingSuite");
+          return <LoadingFallback />;
         default:
           return <ComingSoon />;
       }
@@ -253,7 +271,7 @@ export default function AdminPanel() {
                   className="h-12 w-12 rounded-xl bg-white p-1"
                 />
                 <div>
-                  <h1 className="text-2xl font-bold text-white">JoltCab</h1>
+                  <h1 className="text-2xl font-bold text-white">{t('app.name')}</h1>
                   <p className="text-xs text-white/80">Admin Panel</p>
                 </div>
               </div>
@@ -322,6 +340,9 @@ export default function AdminPanel() {
 
             {/* Right Side */}
             <div className="flex items-center gap-4">
+              {/* Language Selector */}
+              <LanguageSelector />
+
               {/* Theme Toggle */}
               <div className="flex items-center gap-2">
                 <Sun className={`w-4 h-4 ${darkMode ? 'text-gray-400' : 'text-yellow-500'}`} />
@@ -373,16 +394,16 @@ export default function AdminPanel() {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem>
                     <User className="w-4 h-4 mr-2" />
-                    My Profile
+                    {t('button.profile')}
                   </DropdownMenuItem>
                   <DropdownMenuItem>
                     <Settings className="w-4 h-4 mr-2" />
-                    Settings
+                    {t('menu.settings')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout} className="text-red-600">
                     <LogOut className="w-4 h-4 mr-2" />
-                    Logout
+                    {t('button.logout')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
