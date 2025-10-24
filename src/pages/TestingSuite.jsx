@@ -1,269 +1,575 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { 
-  Users, Car, Briefcase, Hotel, Radio, Shield, 
-  Check, X, Loader2, Copy, Eye, EyeOff 
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Users, Car, Mail, MessageSquare, Database, Play, CheckCircle2,
+  XCircle, Loader2, Terminal, Copy, AlertTriangle, Info, Zap
 } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function TestingSuite() {
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [showPasswords, setShowPasswords] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [testResults, setTestResults] = useState({});
+  const [runningTest, setRunningTest] = useState(null);
 
-  const createTestUsers = async () => {
-    setLoading(true);
-    setResult(null);
+  useEffect(() => {
+    loadUser();
+  }, []);
 
+  const loadUser = async () => {
     try {
-      const { data } = await base44.functions.invoke('createTestUsers');
-      setResult(data);
+      const userData = await base44.auth.me();
+      if (userData.role !== 'admin') {
+        window.location.href = '/';
+        return;
+      }
+      setUser(userData);
     } catch (error) {
-      setResult({
-        success: false,
-        error: error.message
-      });
+      window.location.href = '/';
     } finally {
       setLoading(false);
     }
   };
 
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
+  const runTest = async (testName, testFn) => {
+    setRunningTest(testName);
+    const startTime = Date.now();
+    
+    try {
+      const result = await testFn();
+      const duration = Date.now() - startTime;
+      
+      setTestResults(prev => ({
+        ...prev,
+        [testName]: {
+          status: 'success',
+          message: result.message || 'Test passed',
+          data: result.data,
+          duration: `${duration}ms`,
+          timestamp: new Date().toISOString()
+        }
+      }));
+    } catch (error) {
+      const duration = Date.now() - startTime;
+      setTestResults(prev => ({
+        ...prev,
+        [testName]: {
+          status: 'error',
+          message: error.message || 'Test failed',
+          error: error,
+          duration: `${duration}ms`,
+          timestamp: new Date().toISOString()
+        }
+      }));
+    } finally {
+      setRunningTest(null);
+    }
   };
 
-  const userTypeIcons = {
-    'Passenger': Users,
-    'Driver': Car,
-    'Corporate': Briefcase,
-    'Hotel': Hotel,
-    'Dispatcher': Radio,
-    'Admin': Shield
+  // ============================================
+  // TEST FUNCTIONS
+  // ============================================
+
+  const testCreateUsers = async () => {
+    const { data } = await base44.functions.invoke('createTestUsers');
+    return {
+      message: 'Test users created successfully',
+      data: data
+    };
   };
 
-  const userTypeColors = {
-    'Passenger': 'from-blue-500 to-blue-600',
-    'Driver': 'from-green-500 to-green-600',
-    'Corporate': 'from-purple-500 to-purple-600',
-    'Hotel': 'from-orange-500 to-orange-600',
-    'Dispatcher': 'from-red-500 to-red-600',
-    'Admin': 'from-gray-700 to-gray-900'
+  const testEmailSystem = async () => {
+    const { data } = await base44.functions.invoke('sendTestEmail', {
+      to: user.email,
+      smtp_config: {} // Will use default config
+    });
+    
+    if (!data.success) {
+      throw new Error(data.error || 'Email test failed');
+    }
+    
+    return {
+      message: `Test email sent to ${user.email}`,
+      data: data
+    };
   };
+
+  const testDatabaseConnection = async () => {
+    const users = await base44.entities.User.list(undefined, 1);
+    const drivers = await base44.entities.DriverProfile.list(undefined, 1);
+    const rides = await base44.entities.Ride.list(undefined, 1);
+    
+    return {
+      message: 'Database connection successful',
+      data: {
+        users_count: users.length,
+        drivers_count: drivers.length,
+        rides_count: rides.length
+      }
+    };
+  };
+
+  const testSeedData = async () => {
+    const { data } = await base44.functions.invoke('seedCompleteTestData', {
+      environment: 'development'
+    });
+    
+    return {
+      message: 'Test data seeded successfully',
+      data: data.summary
+    };
+  };
+
+  const testSystemConfig = async () => {
+    const { data } = await base44.functions.invoke('seedSystemConfig');
+    
+    return {
+      message: 'System configuration seeded',
+      data: data.stats
+    };
+  };
+
+  const testEmailTemplates = async () => {
+    const { data } = await base44.functions.invoke('seedEmailTemplates');
+    
+    return {
+      message: 'Email templates seeded',
+      data: data.stats
+    };
+  };
+
+  const testSMSTemplates = async () => {
+    const { data } = await base44.functions.invoke('seedSMSTemplates');
+    
+    return {
+      message: 'SMS templates seeded',
+      data: data.stats
+    };
+  };
+
+  const testNotificationSystem = async () => {
+    const { data } = await base44.functions.invoke('sendNotification', {
+      user_email: user.email,
+      type: 'info',
+      title: 'Test Notification',
+      message: 'This is a test notification from Testing Suite',
+      channels: ['push']
+    });
+    
+    return {
+      message: 'Notification sent successfully',
+      data: data
+    };
+  };
+
+  const testFareCalculation = async () => {
+    const { data } = await base44.functions.invoke('calculateAdvancedFare', {
+      distance_km: 10,
+      duration_minutes: 20,
+      service_type_id: 'test',
+      pickup_lat: 33.7490,
+      pickup_lng: -84.3880,
+      dropoff_lat: 33.7926,
+      dropoff_lng: -84.3257
+    });
+    
+    return {
+      message: 'Fare calculation successful',
+      data: data
+    };
+  };
+
+  const testDriverMatching = async () => {
+    const { data } = await base44.functions.invoke('findNearbyDrivers', {
+      latitude: 33.7490,
+      longitude: -84.3880,
+      radius_km: 10,
+      service_type_id: 'test'
+    });
+    
+    return {
+      message: 'Driver matching successful',
+      data: {
+        drivers_found: data.drivers?.length || 0
+      }
+    };
+  };
+
+  // ============================================
+  // TEST CATEGORIES
+  // ============================================
+
+  const testCategories = [
+    {
+      title: "User Management",
+      icon: Users,
+      color: "from-blue-500 to-blue-600",
+      tests: [
+        {
+          id: 'create_users',
+          name: 'Create Test Users',
+          description: 'Create test users for all roles (Passenger, Driver, Corporate, Hotel, Dispatcher, Admin)',
+          action: () => runTest('create_users', testCreateUsers),
+          critical: true
+        },
+        {
+          id: 'db_connection',
+          name: 'Database Connection',
+          description: 'Test database connectivity and entity queries',
+          action: () => runTest('db_connection', testDatabaseConnection),
+          critical: true
+        }
+      ]
+    },
+    {
+      title: "Data Seeding",
+      icon: Database,
+      color: "from-purple-500 to-purple-600",
+      tests: [
+        {
+          id: 'seed_data',
+          name: 'Seed Complete Test Data',
+          description: 'Populate database with realistic test data (users, rides, transactions)',
+          action: () => runTest('seed_data', testSeedData),
+          critical: false
+        },
+        {
+          id: 'system_config',
+          name: 'Seed System Configuration',
+          description: 'Populate system configuration settings',
+          action: () => runTest('system_config', testSystemConfig),
+          critical: false
+        }
+      ]
+    },
+    {
+      title: "Communication",
+      icon: Mail,
+      color: "from-green-500 to-green-600",
+      tests: [
+        {
+          id: 'email_system',
+          name: 'Email System',
+          description: 'Test SMTP configuration and send test email',
+          action: () => runTest('email_system', testEmailSystem),
+          critical: true
+        },
+        {
+          id: 'email_templates',
+          name: 'Seed Email Templates',
+          description: 'Create default email templates',
+          action: () => runTest('email_templates', testEmailTemplates),
+          critical: false
+        },
+        {
+          id: 'sms_templates',
+          name: 'Seed SMS Templates',
+          description: 'Create default SMS templates',
+          action: () => runTest('sms_templates', testSMSTemplates),
+          critical: false
+        },
+        {
+          id: 'notifications',
+          name: 'Notification System',
+          description: 'Test push notification delivery',
+          action: () => runTest('notifications', testNotificationSystem),
+          critical: true
+        }
+      ]
+    },
+    {
+      title: "Core Features",
+      icon: Car,
+      color: "from-orange-500 to-orange-600",
+      tests: [
+        {
+          id: 'fare_calc',
+          name: 'Fare Calculation',
+          description: 'Test advanced fare calculation with surge, zones, etc.',
+          action: () => runTest('fare_calc', testFareCalculation),
+          critical: true
+        },
+        {
+          id: 'driver_matching',
+          name: 'Driver Matching',
+          description: 'Test nearby driver search algorithm',
+          action: () => runTest('driver_matching', testDriverMatching),
+          critical: true
+        }
+      ]
+    }
+  ];
+
+  const getTestStatus = (testId) => {
+    return testResults[testId];
+  };
+
+  const copyTestCredentials = () => {
+    const credentials = `
+JoltCab Test Credentials
+========================
+
+Passenger:
+Email: passenger@test.joltcab.com
+Password: Test123!
+
+Driver:
+Email: driver@test.joltcab.com
+Password: Test123!
+
+Corporate:
+Email: corporate@test.joltcab.com
+Password: Test123!
+
+Hotel:
+Email: hotel@test.joltcab.com
+Password: Test123!
+
+Dispatcher:
+Email: dispatcher@test.joltcab.com
+Password: Test123!
+
+Admin:
+Email: admin@test.joltcab.com
+Password: Test123!
+    `.trim();
+
+    navigator.clipboard.writeText(credentials);
+    alert('Test credentials copied to clipboard!');
+  };
+
+  const runAllCriticalTests = async () => {
+    const criticalTests = testCategories.flatMap(cat => 
+      cat.tests.filter(t => t.critical)
+    );
+
+    for (const test of criticalTests) {
+      await test.action();
+      // Wait 500ms between tests
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+      </div>
+    );
+  }
 
   return (
-    <div className="p-8 max-w-6xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <h1 className="text-4xl font-bold text-gray-900 mb-2">🧪 Testing Suite</h1>
-        <p className="text-gray-600 mb-8">Create test users for all roles to verify the system</p>
-
-        {/* Instructions */}
-        <Alert className="mb-8 bg-blue-50 border-blue-200">
-          <AlertDescription>
-            <strong>📋 Instructions:</strong>
-            <ol className="list-decimal list-inside mt-2 space-y-1">
-              <li>Click "Create Test Users" to generate accounts for all roles</li>
-              <li>Copy the credentials below</li>
-              <li>Use Base44's login system to sign in with each account</li>
-              <li>Verify that each dashboard loads correctly</li>
-            </ol>
-          </AlertDescription>
-        </Alert>
-
-        {/* Create Button */}
-        <Card className="mb-8">
-          <CardContent className="p-8 text-center">
-            <Button
-              size="lg"
-              onClick={createTestUsers}
-              disabled={loading}
-              className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white px-12 py-6 text-lg"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-6 h-6 mr-3 animate-spin" />
-                  Creating Test Users...
-                </>
-              ) : (
-                <>
-                  <Users className="w-6 h-6 mr-3" />
-                  Create Test Users
-                </>
-              )}
-            </Button>
-            <p className="text-sm text-gray-500 mt-4">
-              This will create 6 test accounts (one for each role)
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Results */}
-        {result && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+    <div className="p-8 space-y-8">
+      {/* Header */}
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">🧪 Testing Suite</h1>
+          <p className="text-gray-600">
+            Comprehensive testing tools for JoltCab application
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <Button
+            variant="outline"
+            onClick={copyTestCredentials}
+            className="gap-2"
           >
-            {result.success ? (
-              <>
-                <Alert className="mb-6 bg-green-50 border-green-200">
-                  <Check className="w-5 h-5 text-green-600" />
-                  <AlertDescription className="ml-2">
-                    <strong>✅ Success!</strong> Test users created successfully.
-                  </AlertDescription>
-                </Alert>
+            <Copy className="w-4 h-4" />
+            Copy Test Credentials
+          </Button>
+          <Button
+            onClick={runAllCriticalTests}
+            disabled={runningTest}
+            className="bg-[#15B46A] hover:bg-[#0F9456] gap-2"
+          >
+            <Zap className="w-4 h-4" />
+            Run All Critical Tests
+          </Button>
+        </div>
+      </div>
 
-                {/* Password Visibility Toggle */}
-                <div className="flex justify-end mb-4">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowPasswords(!showPasswords)}
-                  >
-                    {showPasswords ? (
-                      <>
-                        <EyeOff className="w-4 h-4 mr-2" />
-                        Hide Passwords
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="w-4 h-4 mr-2" />
-                        Show Passwords
-                      </>
-                    )}
-                  </Button>
-                </div>
-
-                {/* User Cards */}
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {result.users.map((user, index) => {
-                    const Icon = userTypeIcons[user.role];
-                    const colorClass = userTypeColors[user.role];
-                    const isSuccess = user.status === 'created';
+      {/* Test Categories */}
+      <div className="space-y-6">
+        {testCategories.map((category, catIndex) => {
+          const Icon = category.icon;
+          return (
+            <motion.div
+              key={category.title}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: catIndex * 0.1 }}
+            >
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${category.color} flex items-center justify-center`}>
+                      <Icon className="w-6 h-6 text-white" />
+                    </div>
+                    <span>{category.title}</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {category.tests.map((test) => {
+                    const status = getTestStatus(test.id);
+                    const isRunning = runningTest === test.id;
 
                     return (
-                      <motion.div
-                        key={index}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
+                      <div
+                        key={test.id}
+                        className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                       >
-                        <Card className={`${isSuccess ? 'border-green-200' : 'border-red-200'}`}>
-                          <CardHeader>
-                            <div className="flex items-center justify-between">
-                              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center shadow-lg`}>
-                                <Icon className="w-6 h-6 text-white" />
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h4 className="font-semibold text-gray-900">
+                              {test.name}
+                            </h4>
+                            {test.critical && (
+                              <Badge className="bg-red-100 text-red-800 text-xs">
+                                Critical
+                              </Badge>
+                            )}
+                            {status && (
+                              <Badge className={
+                                status.status === 'success' 
+                                  ? 'bg-green-100 text-green-800'
+                                  : 'bg-red-100 text-red-800'
+                              }>
+                                {status.status === 'success' ? 'Passed' : 'Failed'}
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-600">
+                            {test.description}
+                          </p>
+                          
+                          {/* Test Result */}
+                          {status && (
+                            <div className="mt-2 p-3 bg-white rounded border">
+                              <div className="flex items-start gap-2 mb-2">
+                                {status.status === 'success' ? (
+                                  <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5" />
+                                ) : (
+                                  <XCircle className="w-4 h-4 text-red-600 mt-0.5" />
+                                )}
+                                <div className="flex-1">
+                                  <p className="text-sm font-medium text-gray-900">
+                                    {status.message}
+                                  </p>
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    Duration: {status.duration} • {new Date(status.timestamp).toLocaleString()}
+                                  </p>
+                                </div>
                               </div>
-                              {isSuccess ? (
-                                <Check className="w-6 h-6 text-green-600" />
-                              ) : (
-                                <X className="w-6 h-6 text-red-600" />
+                              
+                              {status.data && (
+                                <details className="mt-2">
+                                  <summary className="text-xs text-gray-600 cursor-pointer hover:text-gray-900">
+                                    View Details
+                                  </summary>
+                                  <pre className="mt-2 p-2 bg-gray-50 rounded text-xs overflow-auto max-h-40">
+                                    {JSON.stringify(status.data, null, 2)}
+                                  </pre>
+                                </details>
+                              )}
+                              
+                              {status.error && (
+                                <div className="mt-2 p-2 bg-red-50 rounded">
+                                  <p className="text-xs text-red-800">
+                                    {status.error.message || 'Unknown error'}
+                                  </p>
+                                </div>
                               )}
                             </div>
-                            <CardTitle className="mt-4">{user.role}</CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            {isSuccess ? (
-                              <div className="space-y-3">
-                                <div>
-                                  <label className="text-xs font-semibold text-gray-600 block mb-1">
-                                    📧 Email
-                                  </label>
-                                  <div className="flex items-center gap-2">
-                                    <code className="flex-1 text-sm bg-gray-100 px-3 py-2 rounded">
-                                      {user.email}
-                                    </code>
-                                    <Button
-                                      size="sm"
-                                      variant="ghost"
-                                      onClick={() => copyToClipboard(user.email)}
-                                    >
-                                      <Copy className="w-4 h-4" />
-                                    </Button>
-                                  </div>
-                                </div>
+                          )}
+                        </div>
 
-                                <div>
-                                  <label className="text-xs font-semibold text-gray-600 block mb-1">
-                                    🔑 Password
-                                  </label>
-                                  <div className="flex items-center gap-2">
-                                    <code className="flex-1 text-sm bg-gray-100 px-3 py-2 rounded">
-                                      {showPasswords ? user.password : '••••••••'}
-                                    </code>
-                                    <Button
-                                      size="sm"
-                                      variant="ghost"
-                                      onClick={() => copyToClipboard(user.password)}
-                                    >
-                                      <Copy className="w-4 h-4" />
-                                    </Button>
-                                  </div>
-                                </div>
-
-                                <Button
-                                  size="sm"
-                                  className={`w-full bg-gradient-to-r ${colorClass} text-white mt-4`}
-                                  onClick={() => {
-                                    // Copy credentials to clipboard
-                                    copyToClipboard(`Email: ${user.email}\nPassword: ${user.password}`);
-                                  }}
-                                >
-                                  Copy Credentials
-                                </Button>
-                              </div>
-                            ) : (
-                              <Alert variant="destructive">
-                                <AlertDescription>
-                                  {user.status}
-                                </AlertDescription>
-                              </Alert>
-                            )}
-                          </CardContent>
-                        </Card>
-                      </motion.div>
+                        <Button
+                          onClick={test.action}
+                          disabled={isRunning || runningTest !== null}
+                          className="ml-4"
+                        >
+                          {isRunning ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Running...
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-4 h-4 mr-2" />
+                              Run Test
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     );
                   })}
-                </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          );
+        })}
+      </div>
 
-                {/* Login Instructions */}
-                <Card className="mt-8 bg-gradient-to-r from-gray-50 to-gray-100">
-                  <CardHeader>
-                    <CardTitle>🚀 Next Steps</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ol className="list-decimal list-inside space-y-2">
-                      <li><strong>Copy</strong> the credentials for the role you want to test</li>
-                      <li><strong>Click "Sign In"</strong> on the homepage</li>
-                      <li><strong>Enter</strong> the email and password</li>
-                      <li><strong>Verify</strong> that the dashboard loads correctly</li>
-                      <li><strong>Test</strong> the features available for that role</li>
-                    </ol>
+      {/* Test Credentials Card */}
+      <Card className="bg-gradient-to-br from-gray-800 to-gray-900 text-white">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Terminal className="w-5 h-5" />
+            Test Credentials
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-3 gap-4 font-mono text-sm">
+            <div>
+              <p className="text-gray-400 mb-1">Passenger</p>
+              <p>passenger@test.joltcab.com</p>
+            </div>
+            <div>
+              <p className="text-gray-400 mb-1">Driver</p>
+              <p>driver@test.joltcab.com</p>
+            </div>
+            <div>
+              <p className="text-gray-400 mb-1">Corporate</p>
+              <p>corporate@test.joltcab.com</p>
+            </div>
+            <div>
+              <p className="text-gray-400 mb-1">Hotel</p>
+              <p>hotel@test.joltcab.com</p>
+            </div>
+            <div>
+              <p className="text-gray-400 mb-1">Dispatcher</p>
+              <p>dispatcher@test.joltcab.com</p>
+            </div>
+            <div>
+              <p className="text-gray-400 mb-1">Admin</p>
+              <p>admin@test.joltcab.com</p>
+            </div>
+          </div>
+          <p className="text-gray-400 mt-4 text-sm">
+            Password for all accounts: <span className="text-white font-semibold">Test123!</span>
+          </p>
+        </CardContent>
+      </Card>
 
-                    <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                      <p className="text-sm text-yellow-800">
-                        <strong>⚠️ Note:</strong> These are test accounts with temporary passwords. 
-                        Change passwords after first login in production.
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </>
-            ) : (
-              <Alert variant="destructive">
-                <X className="w-5 h-5" />
-                <AlertDescription className="ml-2">
-                  <strong>Error:</strong> {result.error}
-                </AlertDescription>
-              </Alert>
-            )}
-          </motion.div>
-        )}
-      </motion.div>
+      {/* Info */}
+      <Card className="bg-blue-50 border-blue-200">
+        <CardContent className="p-4 flex gap-3">
+          <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-blue-900">
+            <p className="font-semibold mb-1">Testing Best Practices</p>
+            <ul className="list-disc list-inside space-y-1 text-blue-800">
+              <li>Run "Create Test Users" first before other tests</li>
+              <li>Seed data tests will populate the database with realistic test data</li>
+              <li>Email tests require SMTP configuration in Admin → Email Settings</li>
+              <li>All test credentials use password: Test123!</li>
+            </ul>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
