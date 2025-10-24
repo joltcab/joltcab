@@ -13,6 +13,7 @@ import WhatsAppSection from "../components/landing/WhatsAppSection";
 import Testimonials from "../components/landing/Testimonials";
 import CoverageMap from "../components/landing/CoverageMap";
 import Footer from "../components/landing/Footer";
+import PWAInstallPrompt from "../components/pwa/PWAInstallPrompt";
 
 export default function Home() {
   const [user, setUser] = useState(null);
@@ -20,6 +21,7 @@ export default function Home() {
 
   useEffect(() => {
     checkUser();
+    registerServiceWorker();
   }, []);
 
   const checkUser = async () => {
@@ -28,6 +30,24 @@ export default function Home() {
       setUser(userData);
     } catch (error) {
       // User not logged in
+    }
+  };
+
+  const registerServiceWorker = async () => {
+    if ('serviceWorker' in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.register('/sw.js');
+        console.log('✅ Service Worker registered:', registration);
+        
+        // Request notification permission
+        if ('Notification' in window && Notification.permission === 'default') {
+          setTimeout(() => {
+            Notification.requestPermission();
+          }, 5000);
+        }
+      } catch (error) {
+        console.error('❌ Service Worker registration failed:', error);
+      }
     }
   };
 
@@ -48,6 +68,9 @@ export default function Home() {
       <Testimonials t={landing.testimonials || {}} />
       <CoverageMap t={landing.coverage || {}} />
       <Footer language={language} />
+      
+      {/* PWA Install Prompt */}
+      <PWAInstallPrompt />
     </div>
   );
 }
