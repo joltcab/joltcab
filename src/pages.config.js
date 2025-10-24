@@ -61,6 +61,9 @@ import PartnerReferrals from './pages/PartnerReferrals';
 import ProviderManagement from './pages/ProviderManagement';
 import TripManagement from './pages/TripManagement';
 import AdminSettings from './pages/AdminSettings';
+import AdminCountries from './pages/AdminCountries';
+import AdminCities from './pages/AdminCities';
+import AdminServiceTypes from './pages/AdminServiceTypes';
 import Layout from './Layout.jsx';
 
 
@@ -128,6 +131,9 @@ export const PAGES = {
     "ProviderManagement": ProviderManagement,
     "TripManagement": TripManagement,
     "AdminSettings": AdminSettings,
+    "AdminCountries": AdminCountries,
+    "AdminCities": AdminCities,
+    "AdminServiceTypes": AdminServiceTypes,
 }
 
 export const pagesConfig = {
