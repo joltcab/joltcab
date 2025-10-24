@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Users, Car, Globe, Building2, MapPin, CheckCircle, XCircle,
   DollarSign, CreditCard, Wallet, TrendingUp, Calendar, Activity
@@ -37,7 +36,7 @@ export default function AdminDashboard() {
         base44.entities.Transaction.list()
       ]);
 
-      // Calculate stats (same logic as original)
+      // Calculate stats
       const totalUsers = users.filter(u => u.role === 'user').length;
       const totalProviders = drivers.length;
       const totalCountries = countries.length;
@@ -54,30 +53,19 @@ export default function AdminDashboard() {
       const completedRides = rides.filter(r => r.status === 'completed');
       const totalPayment = completedRides.reduce((sum, r) => sum + (r.agreed_price || 0), 0);
       
-      const cardPayment = completedRides
-        .filter(r => r.payment_method === 'card')
-        .reduce((sum, r) => sum + (r.agreed_price || 0), 0);
-      
-      const cashPayment = completedRides
-        .filter(r => r.payment_method === 'cash')
-        .reduce((sum, r) => sum + (r.agreed_price || 0), 0);
-      
-      const walletPayment = completedRides
-        .filter(r => r.payment_method === 'wallet')
-        .reduce((sum, r) => sum + (r.agreed_price || 0), 0);
+      const cardPayment = completedRides.filter(r => r.payment_method === 'card').reduce((sum, r) => sum + (r.agreed_price || 0), 0);
+      const cashPayment = completedRides.filter(r => r.payment_method === 'cash').reduce((sum, r) => sum + (r.agreed_price || 0), 0);
+      const walletPayment = completedRides.filter(r => r.payment_method === 'wallet').reduce((sum, r) => sum + (r.agreed_price || 0), 0);
 
-      // Referral and promo payments
       const referralTransactions = transactions.filter(t => t.type === 'referral_bonus');
       const promoTransactions = transactions.filter(t => t.type === 'promo_discount');
       
       const totalReferralPayment = referralTransactions.reduce((sum, t) => sum + t.amount, 0);
       const totalPromoPayment = promoTransactions.reduce((sum, t) => sum + t.amount, 0);
 
-      // Calculate earnings
-      const providerEarning = totalPayment * 0.85; // 85% to provider
-      const adminEarning = totalPayment * 0.15; // 15% admin commission
+      const providerEarning = totalPayment * 0.85;
+      const adminEarning = totalPayment * 0.15;
 
-      // Payment percentages
       const totalPaymentForPercentage = totalPayment || 1;
       const cardPaymentPer = (cardPayment / totalPaymentForPercentage) * 100;
       const cashPaymentPer = (cashPayment / totalPaymentForPercentage) * 100;
@@ -85,10 +73,8 @@ export default function AdminDashboard() {
       const referralPaymentPer = (totalReferralPayment / totalPaymentForPercentage) * 100;
       const promoPaymentPer = (totalPromoPayment / totalPaymentForPercentage) * 100;
 
-      // Monthly registration data
       const monthlyData = getMonthlyRegistrationData(users, drivers, cities, countries);
       
-      // Request chart data
       const requestData = [
         { name: 'Cancelled', value: cancelledScheduled },
         { name: 'Cancelled By Provider', value: cancelledByProvider },
@@ -96,46 +82,19 @@ export default function AdminDashboard() {
         { name: 'Completed', value: completedTrips }
       ];
 
-      // App version data
       const versionData = getAppVersionData(users, drivers);
 
       setStats({
-        // Totals
-        totalUsers,
-        totalProviders,
-        totalCountries,
-        totalCities,
-        totalTrips,
-        completedTrips,
-        cancelledByUser,
-        cancelledByProvider,
-        cancelledScheduled,
-        runningTrips,
-        
-        // Payments
-        totalPayment,
-        cardPayment,
-        cashPayment,
-        walletPayment,
-        totalReferralPayment,
-        totalPromoPayment,
+        totalUsers, totalProviders, totalCountries, totalCities,
+        totalTrips, completedTrips, cancelledByUser, cancelledByProvider,
+        cancelledScheduled, runningTrips,
+        totalPayment, cardPayment, cashPayment, walletPayment,
+        totalReferralPayment, totalPromoPayment,
         remainingPayment: totalPayment - (cardPayment + cashPayment + walletPayment),
-        
-        // Percentages
-        cardPaymentPer,
-        cashPaymentPer,
-        walletPaymentPer,
-        referralPaymentPer,
-        promoPaymentPer,
-        
-        // Earnings
-        providerEarning,
-        adminEarning,
-        
-        // Chart data
-        monthlyData,
-        requestData,
-        versionData
+        cardPaymentPer, cashPaymentPer, walletPaymentPer,
+        referralPaymentPer, promoPaymentPer,
+        providerEarning, adminEarning,
+        monthlyData, requestData, versionData
       });
 
     } catch (error) {
@@ -170,7 +129,6 @@ export default function AdminDashboard() {
         return date.getMonth() === index && date.getFullYear() === currentYear;
       }).length;
 
-      // Partners
       const monthPartners = users.filter(u => {
         const date = new Date(u.created_date);
         return date.getMonth() === index && date.getFullYear() === currentYear && u.role === 'partner';
@@ -256,7 +214,7 @@ export default function AdminDashboard() {
     <div className="space-y-6">
       {/* Stats Carousel Cards */}
       <div className="grid md:grid-cols-3 gap-6">
-        {/* Users & Providers Stats */}
+        {/* Platform Stats */}
         <Card>
           <CardHeader>
             <CardTitle className="text-sm font-medium text-gray-600">Platform Stats</CardTitle>
@@ -427,7 +385,6 @@ export default function AdminDashboard() {
 
       {/* Charts Row 1 */}
       <div className="grid md:grid-cols-2 gap-6">
-        {/* Payment Chart */}
         <Card>
           <CardHeader>
             <CardTitle>Payment Distribution</CardTitle>
@@ -455,7 +412,6 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
-        {/* Earning Chart */}
         <Card>
           <CardHeader>
             <CardTitle>Earning Breakdown</CardTitle>
@@ -480,7 +436,6 @@ export default function AdminDashboard() {
 
       {/* Charts Row 2 */}
       <div className="grid md:grid-cols-2 gap-6">
-        {/* Registration Chart */}
         <Card>
           <CardHeader>
             <CardTitle>Monthly Registrations</CardTitle>
@@ -503,7 +458,6 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
-        {/* Request Chart */}
         <Card>
           <CardHeader>
             <CardTitle>Request Status</CardTitle>
