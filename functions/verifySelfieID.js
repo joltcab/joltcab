@@ -2,10 +2,12 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
  * VERIFY SELFIE ID - Verificar que selfie coincide con ID usando IA
+ * 
  * Compara:
  * - Selfie con foto de la licencia
  * - Detecta liveness (no es una foto de una foto)
  * - Verifica que la persona sostiene la ID
+ * - Face matching con alta precisión
  */
 
 Deno.serve(async (req) => {
@@ -17,47 +19,105 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { selfie_file_url, license_file_url } = await req.json();
+    const { selfie_document_id } = await req.json();
 
-    if (!selfie_file_url || !license_file_url) {
-      return Response.json({ error: 'Missing file URLs' }, { status: 400 });
+    if (!selfie_document_id) {
+      return Response.json({ error: 'Missing selfie_document_id' }, { status: 400 });
     }
 
+    // Obtener selfie document
+    const selfieDoc = await base44.entities.Document.filter({ id: selfie_document_id });
+    if (!selfieDoc[0]) {
+      return Response.json({ error: 'Selfie document not found' }, { status: 404 });
+    }
+
+    const selfie = selfieDoc[0];
+
+    // Obtener licencia del mismo usuario
+    const licenseDoc = await base44.entities.Document.filter({
+      user_email: selfie.user_email,
+      document_type: 'license_front',
+      status: 'approved'
+    });
+
+    if (!licenseDoc[0]) {
+      return Response.json({ 
+        error: 'Approved driver license not found. Please upload and verify your license first.' 
+      }, { status: 400 });
+    }
+
+    const license = licenseDoc[0];
+
     // Usar IA para comparar rostros
-    const verificationPrompt = `Compare these two images:
+    const verificationPrompt = `Compare these two images for identity verification:
 
-Image 1: A selfie of a person holding their driver's license
-Image 2: The person's driver's license photo
+IMAGE 1: A selfie of a person holding their driver's license/ID card
+IMAGE 2: The person's driver's license/ID card photo
 
-Analyze and determine:
-1. Does the person in the selfie match the person in the license photo?
-2. Is this a real selfie (liveness check) or a photo of a photo?
-3. Is the license clearly visible in the selfie?
-4. Are there any suspicious indicators?
+ANALYZE AND DETERMINE:
+
+1. FACE MATCHING:
+   - Does the person in the selfie match the person in the license photo?
+   - Consider facial features, age, gender, ethnicity
+   - Account for aging, hairstyle changes, glasses
+
+2. LIVENESS CHECK:
+   - Is this a real selfie (taken in real-time)?
+   - Or is it a photo of a photo/screen?
+   - Look for depth, shadows, screen glare, pixelation
+
+3. ID VISIBILITY:
+   - Is the ID card clearly visible in the selfie?
+   - Can you read text on the ID?
+   - Is the ID physically present (not photoshopped)?
+
+4. QUALITY CHECKS:
+   - Is the selfie well-lit and clear?
+   - Is the person's face fully visible?
+   - Any signs of manipulation or forgery?
+
+5. SUSPICIOUS INDICATORS:
+   - Different lighting conditions suggesting photoshop
+   - Inconsistent shadows
+   - Digital artifacts
+   - Screen glare or pixelation
+   - Mismatched proportions
 
 Respond ONLY with JSON in this exact format:
 {
   "face_match": boolean,
   "match_confidence": 0.92,
+  "match_reasoning": "Detailed explanation of facial comparison",
   "liveness_check": boolean,
-  "license_visible": boolean,
-  "issues": ["list of any concerns"],
+  "liveness_confidence": 0.95,
+  "liveness_reasoning": "Why this is/isn't a real selfie",
+  "id_visible": boolean,
+  "id_legible": boolean,
+  "quality_score": 0.88,
+  "suspicious_indicators": ["list any red flags"],
   "recommendation": "approve" or "reject" or "manual_review",
-  "reasoning": "Brief explanation"
+  "overall_confidence": 0.90,
+  "reasoning": "Summary explanation of decision"
 }`;
 
     const aiResponse = await base44.integrations.Core.InvokeLLM({
       prompt: verificationPrompt,
-      file_urls: [selfie_file_url, license_file_url],
+      file_urls: [selfie.file_url, license.file_url],
       response_json_schema: {
         type: "object",
         properties: {
           face_match: { type: "boolean" },
           match_confidence: { type: "number" },
+          match_reasoning: { type: "string" },
           liveness_check: { type: "boolean" },
-          license_visible: { type: "boolean" },
-          issues: { type: "array", items: { type: "string" } },
+          liveness_confidence: { type: "number" },
+          liveness_reasoning: { type: "string" },
+          id_visible: { type: "boolean" },
+          id_legible: { type: "boolean" },
+          quality_score: { type: "number" },
+          suspicious_indicators: { type: "array", items: { type: "string" } },
           recommendation: { type: "string" },
+          overall_confidence: { type: "number" },
           reasoning: { type: "string" }
         }
       }
@@ -66,9 +126,20 @@ Respond ONLY with JSON in this exact format:
     // Determinar si verificar
     const verified = aiResponse.face_match && 
                      aiResponse.liveness_check && 
-                     aiResponse.license_visible &&
-                     aiResponse.match_confidence > 0.85 &&
+                     aiResponse.id_visible &&
+                     aiResponse.overall_confidence > 0.85 &&
                      aiResponse.recommendation === 'approve';
+
+    // Actualizar documento selfie
+    const newStatus = verified ? 'approved' : 
+                     aiResponse.recommendation === 'reject' ? 'rejected' : 
+                     'pending';
+
+    await base44.entities.Document.update(selfie_document_id, {
+      status: newStatus,
+      rejection_reason: verified ? null : aiResponse.suspicious_indicators.join(', '),
+      ai_verification_data: JSON.stringify(aiResponse)
+    });
 
     // Actualizar VerificationData
     const verificationData = await base44.entities.VerificationData.filter({
@@ -78,47 +149,58 @@ Respond ONLY with JSON in this exact format:
     if (verificationData[0]) {
       await base44.entities.VerificationData.update(verificationData[0].id, {
         selfie_verified: verified,
-        selfie_verification_url: selfie_file_url
+        selfie_verification_url: selfie.file_url
       });
     } else {
       await base44.entities.VerificationData.create({
         user_email: user.email,
         selfie_verified: verified,
-        selfie_verification_url: selfie_file_url
+        selfie_verification_url: selfie.file_url
       });
     }
 
-    // Si todo está verificado, iniciar background check automáticamente
+    // Si selfie verificada Y todos los documentos aprobados, iniciar background check automáticamente
     if (verified) {
-      // Verificar si tiene todos los documentos aprobados
-      const documents = await base44.entities.Document.filter({
+      const allDocuments = await base44.entities.Document.filter({
         user_email: user.email,
         status: 'approved'
       });
 
       const requiredDocs = ['license_front', 'license_back', 'vehicle_registration', 'selfie_with_id'];
       const hasAllDocs = requiredDocs.every(docType => 
-        documents.some(doc => doc.document_type === docType)
+        allDocuments.some(doc => doc.document_type === docType)
       );
 
       if (hasAllDocs) {
-        // Iniciar background check
-        await base44.functions.invoke('backgroundCheck', {
-          driver_email: user.email
+        // Notificar admin para iniciar background check
+        await base44.functions.invoke('notifyAdmin', {
+          title: 'Driver Ready for Background Check',
+          message: `${user.email} has completed all document verification. Ready for background check.`,
+          action_url: '/admin/drivers'
         });
       }
     }
 
+    // Notificar resultado al usuario
+    await base44.functions.invoke('sendNotification', {
+      user_email: user.email,
+      type: verified ? 'info' : 'alert',
+      title: verified ? '✅ Selfie Verified' : '❌ Selfie Verification Failed',
+      message: verified 
+        ? 'Your selfie has been verified successfully!'
+        : `Verification failed: ${aiResponse.reasoning}. Please try again.`,
+    });
+
     return Response.json({
       success: true,
-      verification: {
-        verified: verified,
-        face_match: aiResponse.face_match,
-        confidence: aiResponse.match_confidence,
-        liveness: aiResponse.liveness_check,
-        issues: aiResponse.issues,
-        reasoning: aiResponse.reasoning
-      }
+      verified: verified,
+      status: newStatus,
+      face_match: aiResponse.face_match,
+      match_confidence: aiResponse.match_confidence,
+      liveness: aiResponse.liveness_check,
+      overall_confidence: aiResponse.overall_confidence,
+      suspicious_indicators: aiResponse.suspicious_indicators,
+      reasoning: aiResponse.reasoning
     });
 
   } catch (error) {
