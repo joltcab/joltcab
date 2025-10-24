@@ -40,6 +40,7 @@ import DeploymentChecklist from './pages/DeploymentChecklist';
 import ProductionMonitoring from './pages/ProductionMonitoring';
 import TestRegistration from './pages/TestRegistration';
 import AdminLogin from './pages/AdminLogin';
+import Documentation from './pages/Documentation';
 import Layout from './Layout.jsx';
 
 
@@ -86,6 +87,7 @@ export const PAGES = {
     "ProductionMonitoring": ProductionMonitoring,
     "TestRegistration": TestRegistration,
     "AdminLogin": AdminLogin,
+    "Documentation": Documentation,
 }
 
 export const pagesConfig = {

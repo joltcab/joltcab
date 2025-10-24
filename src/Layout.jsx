@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotificationCenter from "./components/notifications/NotificationCenter";
+import { I18nProvider } from './components/i18n/useTranslation';
 
 export default function Layout({ children, currentPageName }) {
   const [user, setUser] = useState(null);
@@ -105,78 +107,137 @@ export default function Layout({ children, currentPageName }) {
   const currentMenu = menuItems[user.role] || menuItems.user;
 
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
-      {/* Sidebar - Desktop */}
-      <AnimatePresence>
-        {sidebarOpen && (
-          <motion.aside
-            initial={{ x: -300 }}
-            animate={{ x: 0 }}
-            exit={{ x: -300 }}
-            transition={{ type: "tween", duration: 0.2 }}
-            className="hidden lg:flex w-72 bg-white shadow-xl flex-col"
-          >
-            {/* Logo */}
-            <div className="p-6 border-b">
-              <Link to={createPageUrl("Home")} className="flex items-center gap-3">
-                <img
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-                  alt="JoltCab"
-                  className="h-12 w-12 rounded-xl shadow-lg"
-                />
-                <div>
-                  <h1 className="text-xl font-bold text-gray-900">JoltCab</h1>
-                  <p className="text-xs text-gray-500 capitalize">{user.role} Portal</p>
-                </div>
-              </Link>
+    <I18nProvider>
+      <div className="flex h-screen bg-gray-50 overflow-hidden">
+        {/* Sidebar - Desktop */}
+        <AnimatePresence>
+          {sidebarOpen && (
+            <motion.aside
+              initial={{ x: -300 }}
+              animate={{ x: 0 }}
+              exit={{ x: -300 }}
+              transition={{ type: "tween", duration: 0.2 }}
+              className="hidden lg:flex w-72 bg-white shadow-xl flex-col"
+            >
+              {/* Logo */}
+              <div className="p-6 border-b">
+                <Link to={createPageUrl("Home")} className="flex items-center gap-3">
+                  <img
+                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+                    alt="JoltCab"
+                    className="h-12 w-12 rounded-xl shadow-lg"
+                  />
+                  <div>
+                    <h1 className="text-xl font-bold text-gray-900">JoltCab</h1>
+                    <p className="text-xs text-gray-500 capitalize">{user.role} Portal</p>
+                  </div>
+                </Link>
+              </div>
+
+              {/* Menu */}
+              <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+                {currentMenu.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = currentPageName === item.id;
+                  return (
+                    <Link
+                      key={item.id}
+                      to={createPageUrl(item.id)}
+                      className={`
+                        flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
+                        ${isActive
+                          ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-lg font-semibold'
+                          : 'text-gray-700 hover:bg-gray-100'
+                        }
+                      `}
+                    >
+                      <Icon className="w-5 h-5" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              {/* User Info */}
+              <div className="p-4 border-t">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 transition-colors">
+                      <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold">
+                        {user.full_name?.charAt(0).toUpperCase() || "U"}
+                      </div>
+                      <div className="flex-1 text-left">
+                        <p className="text-sm font-semibold text-gray-900">{user.full_name}</p>
+                        <p className="text-xs text-gray-500">{user.email}</p>
+                      </div>
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuItem onClick={() => window.location.href = createPageUrl("Profile")}>
+                      <User className="w-4 h-4 mr-2" />
+                      My Profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => window.location.href = createPageUrl("NotificationSettings")}>
+                      <Bell className="w-4 h-4 mr-2" />
+                      Notification Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </motion.aside>
+          )}
+        </AnimatePresence>
+
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {/* Top Navbar */}
+          <header className="bg-white shadow-md border-b px-6 py-4 flex items-center justify-between">
+            {/* Left Side */}
+            <div className="flex items-center gap-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="hidden lg:flex"
+              >
+                {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden"
+              >
+                <Menu className="w-6 h-6" />
+              </Button>
+
+              <h2 className="text-xl font-bold text-gray-900 hidden md:block">
+                {currentPageName.replace(/([A-Z])/g, ' $1').trim()}
+              </h2>
             </div>
 
-            {/* Menu */}
-            <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-              {currentMenu.map((item) => {
-                const Icon = item.icon;
-                const isActive = currentPageName === item.id;
-                return (
-                  <Link
-                    key={item.id}
-                    to={createPageUrl(item.id)}
-                    className={`
-                      flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
-                      ${isActive
-                        ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-lg font-semibold'
-                        : 'text-gray-700 hover:bg-gray-100'
-                      }
-                    `}
-                  >
-                    <Icon className="w-5 h-5" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
+            {/* Right Side */}
+            <div className="flex items-center gap-4">
+              {/* Notification Center */}
+              <NotificationCenter />
 
-            {/* User Info */}
-            <div className="p-4 border-t">
+              {/* Profile - Mobile */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 transition-colors">
-                    <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold">
-                      {user.full_name?.charAt(0).toUpperCase() || "U"}
-                    </div>
-                    <div className="flex-1 text-left">
-                      <p className="text-sm font-semibold text-gray-900">{user.full_name}</p>
-                      <p className="text-xs text-gray-500">{user.email}</p>
-                    </div>
+                  <button className="lg:hidden w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold">
+                    {user.full_name?.charAt(0).toUpperCase() || "U"}
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={() => window.location.href = createPageUrl("Profile")}>
                     <User className="w-4 h-4 mr-2" />
-                    My Profile
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("NotificationSettings")}>
-                    <Bell className="w-4 h-4 mr-2" />
-                    Notification Settings
+                    Profile
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout} className="text-red-600">
@@ -186,132 +247,75 @@ export default function Layout({ children, currentPageName }) {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-          </motion.aside>
-        )}
-      </AnimatePresence>
+          </header>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Navbar */}
-        <header className="bg-white shadow-md border-b px-6 py-4 flex items-center justify-between">
-          {/* Left Side */}
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="hidden lg:flex"
-            >
-              {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </Button>
+          {/* Mobile Menu */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, x: -300 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -300 }}
+                transition={{ duration: 0.2 }}
+                className="lg:hidden fixed inset-0 z-50 bg-white"
+              >
+                <div className="p-6 border-b flex items-center justify-between">
+                  <Link to={createPageUrl("Home")} className="flex items-center gap-3">
+                    <img
+                      src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+                      alt="JoltCab"
+                      className="h-12 w-12 rounded-xl"
+                    />
+                    <div>
+                      <h1 className="text-xl font-bold">JoltCab</h1>
+                      <p className="text-xs text-gray-500 capitalize">{user.role}</p>
+                    </div>
+                  </Link>
+                  <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
+                    <X className="w-6 h-6" />
+                  </Button>
+                </div>
 
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden"
-            >
-              <Menu className="w-6 h-6" />
-            </Button>
+                <nav className="p-4 space-y-2">
+                  {currentMenu.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = currentPageName === item.id;
+                    return (
+                      <Link
+                        key={item.id}
+                        to={createPageUrl(item.id)}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`
+                          flex items-center gap-3 px-4 py-3 rounded-xl transition-all
+                          ${isActive
+                            ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-lg'
+                            : 'text-gray-700 hover:bg-gray-100'
+                          }
+                        `}
+                      >
+                        <Icon className="w-5 h-5" />
+                        <span className="font-medium">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-            <h2 className="text-xl font-bold text-gray-900 hidden md:block">
-              {currentPageName.replace(/([A-Z])/g, ' $1').trim()}
-            </h2>
-          </div>
-
-          {/* Right Side */}
-          <div className="flex items-center gap-4">
-            {/* Notification Center */}
-            <NotificationCenter />
-
-            {/* Profile - Mobile */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="lg:hidden w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold">
-                  {user.full_name?.charAt(0).toUpperCase() || "U"}
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => window.location.href = createPageUrl("Profile")}>
-                  <User className="w-4 h-4 mr-2" />
-                  Profile
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout} className="text-red-600">
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </header>
-
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
+          {/* Page Content */}
+          <main className="flex-1 overflow-y-auto p-6">
             <motion.div
-              initial={{ opacity: 0, x: -300 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -300 }}
-              transition={{ duration: 0.2 }}
-              className="lg:hidden fixed inset-0 z-50 bg-white"
+              key={currentPageName}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
             >
-              <div className="p-6 border-b flex items-center justify-between">
-                <Link to={createPageUrl("Home")} className="flex items-center gap-3">
-                  <img
-                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-                    alt="JoltCab"
-                    className="h-12 w-12 rounded-xl"
-                  />
-                  <div>
-                    <h1 className="text-xl font-bold">JoltCab</h1>
-                    <p className="text-xs text-gray-500 capitalize">{user.role}</p>
-                  </div>
-                </Link>
-                <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
-                  <X className="w-6 h-6" />
-                </Button>
-              </div>
-
-              <nav className="p-4 space-y-2">
-                {currentMenu.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = currentPageName === item.id;
-                  return (
-                    <Link
-                      key={item.id}
-                      to={createPageUrl(item.id)}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`
-                        flex items-center gap-3 px-4 py-3 rounded-xl transition-all
-                        ${isActive
-                          ? 'bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-lg'
-                          : 'text-gray-700 hover:bg-gray-100'
-                        }
-                      `}
-                    >
-                      <Icon className="w-5 h-5" />
-                      <span className="font-medium">{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
+              {children}
             </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Page Content */}
-        <main className="flex-1 overflow-y-auto p-6">
-          <motion.div
-            key={currentPageName}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            {children}
-          </motion.div>
-        </main>
+          </main>
+        </div>
       </div>
-    </div>
+    </I18nProvider>
   );
 }
