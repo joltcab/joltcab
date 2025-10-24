@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "@/components/ui/use-toast";
-import { createPageUrl } from "@/utils";
 
 export default function AdminSettings() {
   const [user, setUser] = useState(null);
@@ -74,11 +73,17 @@ export default function AdminSettings() {
     provider_passphrase: ''
   });
 
+  const [countries, setCountries] = useState([]);
+  const [timezones, setTimezones] = useState([]);
+  const [logoFiles, setLogoFiles] = useState({});
+
   const queryClient = useQueryClient();
 
   useEffect(() => {
     loadUser();
     loadSettings();
+    loadCountries();
+    loadTimezones();
   }, []);
 
   const loadUser = async () => {
@@ -99,7 +104,6 @@ export default function AdminSettings() {
         settingsMap[config.config_key] = config.config_value;
       });
 
-      // Parse basic settings
       setBasicSettings({
         countryname: settingsMap.admin_country || '',
         adminCurrencyCode: settingsMap.admin_currency_code || '',
@@ -120,7 +124,6 @@ export default function AdminSettings() {
         request_send_to_no_of_providers: parseInt(settingsMap.request_send_to_providers) || 5
       });
 
-      // Parse notification settings
       setNotificationSettings({
         sms_notification: settingsMap.sms_notification === 'true',
         email_notification: settingsMap.email_notification === 'true',
@@ -130,10 +133,10 @@ export default function AdminSettings() {
         get_referral_profit_on_cash_payment: settingsMap.referral_cash_payment === 'true',
         userEmailVerification: settingsMap.user_email_verification === 'true',
         providerEmailVerification: settingsMap.provider_email_verification === 'true',
-        userSms: settingsMap.user_sms_verification === 'true',
-        providerSms: settingsMap.provider_sms_verification === 'true',
-        is_tip: settingsMap.enable_tip === 'true',
-        is_toll: settingsMap.enable_toll === 'true',
+        userSms: settingsMap.user_sms === 'true',
+        providerSms: settingsMap.provider_sms === 'true',
+        is_tip: settingsMap.is_tip === 'true',
+        is_toll: settingsMap.is_toll === 'true',
         android_user_app_force_update: settingsMap.android_user_force_update === 'true',
         android_provider_app_force_update: settingsMap.android_provider_force_update === 'true',
         ios_user_app_force_update: settingsMap.ios_user_force_update === 'true',
@@ -144,7 +147,6 @@ export default function AdminSettings() {
         is_show_estimation_in_user_app: settingsMap.show_estimation_user === 'true'
       });
 
-      // Parse iOS settings
       setIosSettings({
         ios_certificate_mode: settingsMap.ios_cert_mode || 'sandbox',
         user_passphrase: settingsMap.ios_user_passphrase || '',
@@ -156,255 +158,165 @@ export default function AdminSettings() {
     }
   };
 
-  // Get countries list
-  const { data: countries = [] } = useQuery({
-    queryKey: ['countries'],
-    queryFn: () => base44.entities.Country.list(),
-  });
+  const loadCountries = async () => {
+    try {
+      const countries = await base44.entities.Country.list();
+      setCountries(countries);
+    } catch (error) {
+      console.error('Error loading countries:', error);
+    }
+  };
 
-  const timezones = [
-    'America/New_York',
-    'America/Chicago',
-    'America/Denver',
-    'America/Los_Angeles',
-    'America/Phoenix',
-    'America/Anchorage',
-    'Pacific/Honolulu',
-    'Europe/London',
-    'Europe/Paris',
-    'Europe/Berlin',
-    'Europe/Madrid',
-    'Europe/Rome',
-    'Europe/Moscow',
-    'Asia/Dubai',
-    'Asia/Kolkata',
-    'Asia/Singapore',
-    'Asia/Tokyo',
-    'Asia/Shanghai',
-    'Asia/Hong_Kong',
-    'Australia/Sydney',
-    'Australia/Melbourne',
-    'Pacific/Auckland'
-  ];
+  const loadTimezones = () => {
+    const tzList = [
+      'America/New_York',
+      'America/Chicago',
+      'America/Denver',
+      'America/Los_Angeles',
+      'America/Anchorage',
+      'Pacific/Honolulu',
+      'Europe/London',
+      'Europe/Paris',
+      'Asia/Dubai',
+      'Asia/Kolkata',
+      'Asia/Singapore',
+      'Asia/Tokyo',
+      'Australia/Sydney',
+      'Pacific/Auckland'
+    ];
+    setTimezones(tzList);
+  };
 
-  // Save basic settings
-  const saveBasicSettingsMutation = useMutation({
-    mutationFn: async (settings) => {
-      const configsToUpdate = [
-        { key: 'admin_country', value: settings.countryname, category: 'general' },
-        { key: 'admin_currency_code', value: settings.adminCurrencyCode, category: 'general' },
-        { key: 'admin_currency_sign', value: settings.adminCurrency, category: 'general' },
-        { key: 'admin_timezone', value: settings.adminTimeZone, category: 'general' },
-        { key: 'display_timezone', value: settings.timezone_for_display_date, category: 'general' },
-        { key: 'admin_phone', value: settings.admin_phone, category: 'contact' },
-        { key: 'admin_email', value: settings.admin_email, category: 'contact' },
-        { key: 'contact_email', value: settings.contactUsEmail, category: 'contact' },
-        { key: 'default_latitude', value: settings.latitude, category: 'general' },
-        { key: 'default_longitude', value: settings.longitude, category: 'general' },
-        { key: 'provider_timeout', value: String(settings.provider_timeout), category: 'operational' },
-        { key: 'provider_offline_min', value: String(settings.provider_offline_min), category: 'operational' },
-        { key: 'default_search_radius', value: String(settings.default_Search_radious), category: 'operational' },
-        { key: 'scheduled_pre_start_min', value: String(settings.scheduled_request_pre_start_minute), category: 'operational' },
-        { key: 'scheduled_retry_count', value: String(settings.number_of_try_for_scheduled_request), category: 'operational' },
-        { key: 'find_nearest_driver_type', value: settings.find_nearest_driver_type, category: 'operational' },
-        { key: 'request_send_to_providers', value: String(settings.request_send_to_no_of_providers), category: 'operational' }
+  // Save Basic Settings
+  const saveBasicMutation = useMutation({
+    mutationFn: async () => {
+      const configUpdates = [
+        { key: 'admin_country', value: basicSettings.countryname },
+        { key: 'admin_currency_code', value: basicSettings.adminCurrencyCode },
+        { key: 'admin_currency_sign', value: basicSettings.adminCurrency },
+        { key: 'admin_timezone', value: basicSettings.adminTimeZone },
+        { key: 'display_timezone', value: basicSettings.timezone_for_display_date },
+        { key: 'admin_phone', value: basicSettings.admin_phone },
+        { key: 'admin_email', value: basicSettings.admin_email },
+        { key: 'contact_email', value: basicSettings.contactUsEmail },
+        { key: 'default_latitude', value: basicSettings.latitude },
+        { key: 'default_longitude', value: basicSettings.longitude },
+        { key: 'provider_timeout', value: basicSettings.provider_timeout.toString() },
+        { key: 'provider_offline_min', value: basicSettings.provider_offline_min.toString() },
+        { key: 'default_search_radius', value: basicSettings.default_Search_radious.toString() },
+        { key: 'scheduled_pre_start_min', value: basicSettings.scheduled_request_pre_start_minute.toString() },
+        { key: 'scheduled_retry_count', value: basicSettings.number_of_try_for_scheduled_request.toString() },
+        { key: 'find_nearest_driver_type', value: basicSettings.find_nearest_driver_type },
+        { key: 'request_send_to_providers', value: basicSettings.request_send_to_no_of_providers.toString() }
       ];
 
-      for (const config of configsToUpdate) {
-        const existing = await base44.entities.SystemConfiguration.filter({
-          config_key: config.key
-        });
-
+      for (const update of configUpdates) {
+        const existing = await base44.entities.SystemConfiguration.filter({ config_key: update.key });
         if (existing[0]) {
           await base44.entities.SystemConfiguration.update(existing[0].id, {
-            config_value: config.value
+            config_value: update.value
           });
         } else {
           await base44.entities.SystemConfiguration.create({
-            config_key: config.key,
-            config_value: config.value,
-            config_category: config.category,
-            data_type: 'string',
-            is_public: false
+            config_key: update.key,
+            config_value: update.value,
+            config_category: 'operational'
           });
         }
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['settings'] });
-      toast({ title: "Basic settings saved successfully" });
-    },
-    onError: (error) => {
-      toast({ title: "Error saving settings", description: error.message, variant: "destructive" });
+      toast({
+        title: "Settings Saved",
+        description: "Basic settings have been updated successfully",
+      });
     }
   });
 
-  // Save notification settings
-  const saveNotificationSettingsMutation = useMutation({
-    mutationFn: async (settings) => {
-      const configsToUpdate = Object.entries(settings).map(([key, value]) => {
-        const keyMap = {
-          sms_notification: 'sms_notification',
-          email_notification: 'email_notification',
-          userPath: 'user_path',
-          providerPath: 'provider_path',
-          get_referral_profit_on_card_payment: 'referral_card_payment',
-          get_referral_profit_on_cash_payment: 'referral_cash_payment',
-          userEmailVerification: 'user_email_verification',
-          providerEmailVerification: 'provider_email_verification',
-          userSms: 'user_sms_verification',
-          providerSms: 'provider_sms_verification',
-          is_tip: 'enable_tip',
-          is_toll: 'enable_toll',
-          android_user_app_force_update: 'android_user_force_update',
-          android_provider_app_force_update: 'android_provider_force_update',
-          ios_user_app_force_update: 'ios_user_force_update',
-          ios_provider_app_force_update: 'ios_provider_force_update',
-          is_provider_initiate_trip: 'provider_initiate_trip',
-          twilio_call_masking: 'twilio_call_masking',
-          is_show_estimation_in_provider_app: 'show_estimation_provider',
-          is_show_estimation_in_user_app: 'show_estimation_user'
-        };
+  // Save Notification Settings
+  const saveNotificationMutation = useMutation({
+    mutationFn: async () => {
+      const configUpdates = Object.entries(notificationSettings).map(([key, value]) => ({
+        key: key,
+        value: value.toString()
+      }));
 
-        return {
-          key: keyMap[key],
-          value: String(value),
-          category: 'notifications'
-        };
-      });
-
-      for (const config of configsToUpdate) {
-        const existing = await base44.entities.SystemConfiguration.filter({
-          config_key: config.key
-        });
-
+      for (const update of configUpdates) {
+        const existing = await base44.entities.SystemConfiguration.filter({ config_key: update.key });
         if (existing[0]) {
           await base44.entities.SystemConfiguration.update(existing[0].id, {
-            config_value: config.value
+            config_value: update.value
           });
         } else {
           await base44.entities.SystemConfiguration.create({
-            config_key: config.key,
-            config_value: config.value,
-            config_category: config.category,
-            data_type: 'boolean',
-            is_public: false
+            config_key: update.key,
+            config_value: update.value,
+            config_category: 'notification'
           });
         }
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['settings'] });
-      toast({ title: "Notification settings saved successfully" });
+      toast({
+        title: "Notification Settings Saved",
+        description: "Notification preferences have been updated",
+      });
     }
   });
 
-  // Save iOS settings
-  const saveIosSettingsMutation = useMutation({
-    mutationFn: async (settings) => {
-      const configsToUpdate = [
-        { key: 'ios_cert_mode', value: settings.ios_certificate_mode, category: 'app_config' },
-        { key: 'ios_user_passphrase', value: settings.user_passphrase, category: 'app_config' },
-        { key: 'ios_provider_passphrase', value: settings.provider_passphrase, category: 'app_config' }
-      ];
+  // Upload Logo
+  const handleLogoUpload = async (fileType, file) => {
+    if (!file) return;
 
-      for (const config of configsToUpdate) {
-        const existing = await base44.entities.SystemConfiguration.filter({
-          config_key: config.key
-        });
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      
+      await base44.functions.invoke('uploadLogo', {
+        logo_type: fileType,
+        file_url: file_url
+      });
 
-        if (existing[0]) {
-          await base44.entities.SystemConfiguration.update(existing[0].id, {
-            config_value: config.value
-          });
-        } else {
-          await base44.entities.SystemConfiguration.create({
-            config_key: config.key,
-            config_value: config.value,
-            config_category: config.category,
-            data_type: 'string',
-            is_public: false
-          });
-        }
-      }
+      toast({
+        title: "Logo Uploaded",
+        description: `${fileType} has been uploaded successfully`,
+      });
+      
+      // Reload page to show new logo
+      setTimeout(() => window.location.reload(), 1000);
+    } catch (error) {
+      toast({
+        title: "Upload Failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  };
+
+  // Upload iOS Certificate
+  const uploadCertificateMutation = useMutation({
+    mutationFn: async (formData) => {
+      await base44.functions.invoke('uploadIosCertificate', formData);
     },
     onSuccess: () => {
-      toast({ title: "iOS settings saved successfully" });
+      toast({
+        title: "Certificate Uploaded",
+        description: "iOS certificates have been updated successfully",
+      });
     }
   });
-
-  const handleCountryChange = (countryName) => {
-    const country = countries.find(c => c.name === countryName);
-    if (country) {
-      setBasicSettings({
-        ...basicSettings,
-        countryname: country.name,
-        adminCurrencyCode: country.currency,
-        adminCurrency: country.currency_sign,
-        adminTimeZone: timezones[0] // Default timezone
-      });
-    }
-  };
-
-  const handleLogoUpload = async (file, type) => {
-    try {
-      const { data } = await base44.functions.invoke('uploadLogo', {
-        file,
-        type // 'logo', 'title', 'mail_title', 'authorised', 'user_logo'
-      });
-      
-      toast({ title: `${type} uploaded successfully` });
-      
-      // Reload the page to show new logo
-      window.location.reload();
-    } catch (error) {
-      toast({ 
-        title: "Error uploading logo", 
-        description: error.message, 
-        variant: "destructive" 
-      });
-    }
-  };
-
-  const handleIosCertUpload = async (file, certType) => {
-    try {
-      const { data } = await base44.functions.invoke('uploadIosCertificate', {
-        file,
-        cert_type: certType // 'user_cert', 'user_key', 'provider_cert', 'provider_key'
-      });
-      
-      toast({ title: `${certType} uploaded successfully` });
-    } catch (error) {
-      toast({ 
-        title: "Error uploading certificate", 
-        description: error.message, 
-        variant: "destructive" 
-      });
-    }
-  };
-
-  if (!user) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="w-16 h-16 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Admin Settings</h1>
-          <p className="text-gray-600 mt-1">Configure your JoltCab platform</p>
-        </div>
+        <h1 className="text-3xl font-bold">Admin Settings</h1>
       </div>
 
       <Tabs defaultValue="basic" className="space-y-6">
-        <TabsList className="grid grid-cols-4 w-full max-w-2xl">
+        <TabsList>
           <TabsTrigger value="basic">
-            <Globe className="w-4 h-4 mr-2" />
-            Basic
+            <Settings className="w-4 h-4 mr-2" />
+            Basic Settings
           </TabsTrigger>
           <TabsTrigger value="notifications">
             <Bell className="w-4 h-4 mr-2" />
@@ -420,27 +332,23 @@ export default function AdminSettings() {
           </TabsTrigger>
         </TabsList>
 
-        {/* Basic Settings */}
-        <TabsContent value="basic">
+        {/* Basic Settings Tab */}
+        <TabsContent value="basic" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings className="w-5 h-5" />
-                Basic Settings
-              </CardTitle>
+              <CardTitle>Basic Configuration</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-6">
-                {/* Country */}
-                <div className="space-y-2">
-                  <Label>Admin Country</Label>
+            <CardContent className="space-y-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Country</Label>
                   <Select
                     value={basicSettings.countryname}
-                    onValueChange={handleCountryChange}
+                    onValueChange={(value) => setBasicSettings(prev => ({ ...prev, countryname: value }))}
                     disabled={!!basicSettings.countryname}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select Country" />
+                      <SelectValue placeholder="Select country" />
                     </SelectTrigger>
                     <SelectContent>
                       {countries.map(country => (
@@ -450,43 +358,37 @@ export default function AdminSettings() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-gray-500">
-                    Country cannot be changed after initial setup
-                  </p>
                 </div>
 
-                {/* Currency Code */}
-                <div className="space-y-2">
+                <div>
                   <Label>Currency Code</Label>
                   <Input
                     value={basicSettings.adminCurrencyCode}
-                    onChange={(e) => setBasicSettings({ ...basicSettings, adminCurrencyCode: e.target.value })}
+                    onChange={(e) => setBasicSettings(prev => ({ ...prev, adminCurrencyCode: e.target.value }))}
                     placeholder="USD"
-                    disabled={!!basicSettings.countryname}
+                    disabled={!!basicSettings.adminCurrencyCode}
                   />
                 </div>
 
-                {/* Currency Symbol */}
-                <div className="space-y-2">
+                <div>
                   <Label>Currency Symbol</Label>
                   <Input
                     value={basicSettings.adminCurrency}
-                    onChange={(e) => setBasicSettings({ ...basicSettings, adminCurrency: e.target.value })}
+                    onChange={(e) => setBasicSettings(prev => ({ ...prev, adminCurrency: e.target.value }))}
                     placeholder="$"
-                    disabled={!!basicSettings.countryname}
+                    disabled={!!basicSettings.adminCurrency}
                   />
                 </div>
 
-                {/* Admin Timezone */}
-                <div className="space-y-2">
+                <div>
                   <Label>Admin Timezone</Label>
                   <Select
                     value={basicSettings.adminTimeZone}
-                    onValueChange={(value) => setBasicSettings({ ...basicSettings, adminTimeZone: value })}
-                    disabled={!!basicSettings.countryname}
+                    onValueChange={(value) => setBasicSettings(prev => ({ ...prev, adminTimeZone: value }))}
+                    disabled={!!basicSettings.adminTimeZone}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select Timezone" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {timezones.map(tz => (
@@ -496,15 +398,14 @@ export default function AdminSettings() {
                   </Select>
                 </div>
 
-                {/* Display Timezone */}
-                <div className="space-y-2 md:col-span-2">
-                  <Label>Display Date Timezone</Label>
+                <div>
+                  <Label>Display Timezone</Label>
                   <Select
                     value={basicSettings.timezone_for_display_date}
-                    onValueChange={(value) => setBasicSettings({ ...basicSettings, timezone_for_display_date: value })}
+                    onValueChange={(value) => setBasicSettings(prev => ({ ...prev, timezone_for_display_date: value }))}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select Display Timezone" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {timezones.map(tz => (
@@ -512,585 +413,498 @@ export default function AdminSettings() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-gray-500">
-                    This timezone will be used to display dates throughout the admin panel
-                  </p>
                 </div>
 
-                {/* Admin Phone */}
-                <div className="space-y-2">
-                  <Label>Admin Phone Number</Label>
+                <div>
+                  <Label>Admin Phone</Label>
                   <Input
                     type="tel"
                     value={basicSettings.admin_phone}
-                    onChange={(e) => setBasicSettings({ ...basicSettings, admin_phone: e.target.value })}
-                    placeholder="+1 234 567 8900"
+                    onChange={(e) => setBasicSettings(prev => ({ ...prev, admin_phone: e.target.value }))}
+                    placeholder="+1234567890"
                   />
                 </div>
 
-                {/* Admin Email */}
-                <div className="space-y-2">
-                  <Label>Admin Email Address</Label>
+                <div>
+                  <Label>Admin Email</Label>
                   <Input
                     type="email"
                     value={basicSettings.admin_email}
-                    onChange={(e) => setBasicSettings({ ...basicSettings, admin_email: e.target.value })}
+                    onChange={(e) => setBasicSettings(prev => ({ ...prev, admin_email: e.target.value }))}
                     placeholder="admin@joltcab.com"
                   />
                 </div>
 
-                {/* Contact Email */}
-                <div className="space-y-2 md:col-span-2">
-                  <Label>Contact Us Email</Label>
+                <div>
+                  <Label>Contact Email</Label>
                   <Input
                     type="email"
                     value={basicSettings.contactUsEmail}
-                    onChange={(e) => setBasicSettings({ ...basicSettings, contactUsEmail: e.target.value })}
+                    onChange={(e) => setBasicSettings(prev => ({ ...prev, contactUsEmail: e.target.value }))}
                     placeholder="support@joltcab.com"
                   />
                 </div>
 
-                {/* Latitude */}
-                <div className="space-y-2">
-                  <Label>Default Map Latitude</Label>
+                <div>
+                  <Label>Default Latitude</Label>
                   <Input
                     type="number"
                     step="any"
                     value={basicSettings.latitude}
-                    onChange={(e) => setBasicSettings({ ...basicSettings, latitude: e.target.value })}
+                    onChange={(e) => setBasicSettings(prev => ({ ...prev, latitude: e.target.value }))}
                     placeholder="40.7128"
                   />
                 </div>
 
-                {/* Longitude */}
-                <div className="space-y-2">
-                  <Label>Default Map Longitude</Label>
+                <div>
+                  <Label>Default Longitude</Label>
                   <Input
                     type="number"
                     step="any"
                     value={basicSettings.longitude}
-                    onChange={(e) => setBasicSettings({ ...basicSettings, longitude: e.target.value })}
+                    onChange={(e) => setBasicSettings(prev => ({ ...prev, longitude: e.target.value }))}
                     placeholder="-74.0060"
                   />
                 </div>
               </div>
 
-              {/* Operational Settings */}
-              <div className="border-t pt-6 mt-6">
-                <h3 className="text-lg font-semibold mb-4">Operational Settings</h3>
-                <div className="grid md:grid-cols-2 gap-6">
-                  {/* Provider Timeout */}
-                  <div className="space-y-2">
+              <div className="border-t pt-4 mt-6">
+                <h3 className="font-semibold mb-4">Operational Settings</h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
                     <Label>Provider Timeout (seconds)</Label>
                     <Input
                       type="number"
                       value={basicSettings.provider_timeout}
-                      onChange={(e) => setBasicSettings({ ...basicSettings, provider_timeout: parseInt(e.target.value) || 0 })}
-                      placeholder="60"
+                      onChange={(e) => setBasicSettings(prev => ({ ...prev, provider_timeout: parseInt(e.target.value) }))}
                     />
-                    <p className="text-xs text-gray-500">
-                      Maximum time for provider to respond to a request
-                    </p>
                   </div>
 
-                  {/* Provider Offline Minutes */}
-                  <div className="space-y-2">
-                    <Label>Provider Offline After (minutes)</Label>
+                  <div>
+                    <Label>Provider Offline Minutes</Label>
                     <Input
                       type="number"
                       value={basicSettings.provider_offline_min}
-                      onChange={(e) => setBasicSettings({ ...basicSettings, provider_offline_min: parseInt(e.target.value) || 0 })}
-                      placeholder="5"
+                      onChange={(e) => setBasicSettings(prev => ({ ...prev, provider_offline_min: parseInt(e.target.value) }))}
                     />
                   </div>
 
-                  {/* Default Search Radius */}
-                  <div className="space-y-2">
+                  <div>
                     <Label>Default Search Radius (km)</Label>
                     <Input
                       type="number"
                       value={basicSettings.default_Search_radious}
-                      onChange={(e) => setBasicSettings({ ...basicSettings, default_Search_radious: parseInt(e.target.value) || 0 })}
-                      placeholder="50"
+                      onChange={(e) => setBasicSettings(prev => ({ ...prev, default_Search_radious: parseInt(e.target.value) }))}
                     />
                   </div>
 
-                  {/* Scheduled Request Pre-Start */}
-                  <div className="space-y-2">
-                    <Label>Scheduled Request Pre-Start (minutes)</Label>
+                  <div>
+                    <Label>Scheduled Pre-Start Minutes</Label>
                     <Input
                       type="number"
                       value={basicSettings.scheduled_request_pre_start_minute}
-                      onChange={(e) => setBasicSettings({ ...basicSettings, scheduled_request_pre_start_minute: parseInt(e.target.value) || 0 })}
-                      placeholder="30"
+                      onChange={(e) => setBasicSettings(prev => ({ ...prev, scheduled_request_pre_start_minute: parseInt(e.target.value) }))}
                     />
-                    <p className="text-xs text-gray-500">
-                      Minutes before scheduled time to start searching for driver
-                    </p>
                   </div>
 
-                  {/* Number of Tries for Scheduled */}
-                  <div className="space-y-2">
-                    <Label>Scheduled Request Retry Count</Label>
+                  <div>
+                    <Label>Scheduled Retry Count</Label>
                     <Input
                       type="number"
                       value={basicSettings.number_of_try_for_scheduled_request}
-                      onChange={(e) => setBasicSettings({ ...basicSettings, number_of_try_for_scheduled_request: parseInt(e.target.value) || 0 })}
-                      placeholder="3"
+                      onChange={(e) => setBasicSettings(prev => ({ ...prev, number_of_try_for_scheduled_request: parseInt(e.target.value) }))}
                     />
                   </div>
 
-                  {/* Find Nearest Driver Type */}
-                  <div className="space-y-2">
+                  <div>
                     <Label>Find Nearest Driver Type</Label>
                     <Select
                       value={basicSettings.find_nearest_driver_type}
-                      onValueChange={(value) => setBasicSettings({ ...basicSettings, find_nearest_driver_type: value })}
+                      onValueChange={(value) => setBasicSettings(prev => ({ ...prev, find_nearest_driver_type: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="single">Single (Closest Driver Only)</SelectItem>
-                        <SelectItem value="multiple">Multiple (Send to Many Drivers)</SelectItem>
+                        <SelectItem value="single">Single</SelectItem>
+                        <SelectItem value="multiple">Multiple</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
-                  {/* Number of Providers (if multiple) */}
                   {basicSettings.find_nearest_driver_type === 'multiple' && (
-                    <div className="space-y-2">
-                      <Label>Request Send to Number of Providers</Label>
+                    <div>
+                      <Label>Send Request to Providers Count</Label>
                       <Input
                         type="number"
                         min="2"
                         max="50"
                         value={basicSettings.request_send_to_no_of_providers}
-                        onChange={(e) => setBasicSettings({ ...basicSettings, request_send_to_no_of_providers: parseInt(e.target.value) || 5 })}
-                        placeholder="5"
+                        onChange={(e) => setBasicSettings(prev => ({ ...prev, request_send_to_no_of_providers: parseInt(e.target.value) }))}
                       />
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="flex justify-end pt-4 border-t">
-                <Button 
-                  onClick={() => saveBasicSettingsMutation.mutate(basicSettings)}
-                  disabled={saveBasicSettingsMutation.isPending}
-                  className="bg-[#15B46A] hover:bg-[#0F9456]"
-                >
-                  <Save className="w-4 h-4 mr-2" />
-                  {saveBasicSettingsMutation.isPending ? 'Saving...' : 'Save Basic Settings'}
-                </Button>
-              </div>
+              <Button 
+                onClick={() => saveBasicMutation.mutate()}
+                disabled={saveBasicMutation.isPending}
+                className="w-full"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {saveBasicMutation.isPending ? 'Saving...' : 'Save Basic Settings'}
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
 
-        {/* Notification Settings */}
-        <TabsContent value="notifications">
+        {/* Notification Settings Tab */}
+        <TabsContent value="notifications" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Bell className="w-5 h-5" />
-                Notification & Feature Settings
-              </CardTitle>
+              <CardTitle>Notification Configuration</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
-                {/* SMS & Email Notifications */}
-                <div className="border-b pb-4">
-                  <h3 className="text-md font-semibold mb-4">Communication</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>SMS Notification</Label>
-                        <p className="text-xs text-gray-500">Send SMS notifications to users</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.sms_notification}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, sms_notification: checked })}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Email Notification</Label>
-                        <p className="text-xs text-gray-500">Send email notifications</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.email_notification}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, email_notification: checked })}
-                      />
-                    </div>
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>SMS Notification</Label>
+                    <p className="text-sm text-gray-500">Send SMS notifications to users</p>
                   </div>
+                  <Switch
+                    checked={notificationSettings.sms_notification}
+                    onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, sms_notification: checked }))}
+                  />
                 </div>
 
-                {/* Path Settings */}
-                <div className="border-b pb-4">
-                  <h3 className="text-md font-semibold mb-4">Path Tracking</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>User Path</Label>
-                        <p className="text-xs text-gray-500">Track passenger route</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.userPath}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, userPath: checked })}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Provider Path</Label>
-                        <p className="text-xs text-gray-500">Track driver route</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.providerPath}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, providerPath: checked })}
-                      />
-                    </div>
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Email Notification</Label>
+                    <p className="text-sm text-gray-500">Send email notifications</p>
                   </div>
+                  <Switch
+                    checked={notificationSettings.email_notification}
+                    onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, email_notification: checked }))}
+                  />
                 </div>
 
-                {/* Referral Settings */}
-                <div className="border-b pb-4">
-                  <h3 className="text-md font-semibold mb-4">Referral Settings</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Referral Profit on Card Payment</Label>
-                        <p className="text-xs text-gray-500">Cut referral bonus during card payment</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.get_referral_profit_on_card_payment}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, get_referral_profit_on_card_payment: checked })}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Referral Profit on Cash Payment</Label>
-                        <p className="text-xs text-gray-500">Cut referral bonus during cash payment</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.get_referral_profit_on_cash_payment}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, get_referral_profit_on_cash_payment: checked })}
-                      />
-                    </div>
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>User Path Tracking</Label>
+                    <p className="text-sm text-gray-500">Track user location path</p>
                   </div>
+                  <Switch
+                    checked={notificationSettings.userPath}
+                    onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, userPath: checked }))}
+                  />
                 </div>
 
-                {/* Verification Settings */}
-                <div className="border-b pb-4">
-                  <h3 className="text-md font-semibold mb-4">Verification</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>User Email Verification</Label>
-                        <p className="text-xs text-gray-500">Require email verification for users</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.userEmailVerification}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, userEmailVerification: checked })}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Provider Email Verification</Label>
-                        <p className="text-xs text-gray-500">Require email verification for drivers</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.providerEmailVerification}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, providerEmailVerification: checked })}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>User SMS Verification</Label>
-                        <p className="text-xs text-gray-500">Send SMS verification code to users</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.userSms}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, userSms: checked })}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Provider SMS Verification</Label>
-                        <p className="text-xs text-gray-500">Send SMS verification code to drivers</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.providerSms}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, providerSms: checked })}
-                      />
-                    </div>
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Provider Path Tracking</Label>
+                    <p className="text-sm text-gray-500">Track provider location path</p>
                   </div>
+                  <Switch
+                    checked={notificationSettings.providerPath}
+                    onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, providerPath: checked }))}
+                  />
                 </div>
 
-                {/* Trip Features */}
-                <div className="border-b pb-4">
-                  <h3 className="text-md font-semibold mb-4">Trip Features</h3>
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Referral Profit on Card Payment</Label>
+                    <p className="text-sm text-gray-500">Cut referral bonus from card payments</p>
+                  </div>
+                  <Switch
+                    checked={notificationSettings.get_referral_profit_on_card_payment}
+                    onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, get_referral_profit_on_card_payment: checked }))}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Referral Profit on Cash Payment</Label>
+                    <p className="text-sm text-gray-500">Cut referral bonus from cash payments</p>
+                  </div>
+                  <Switch
+                    checked={notificationSettings.get_referral_profit_on_cash_payment}
+                    onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, get_referral_profit_on_cash_payment: checked }))}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>User Email Verification</Label>
+                    <p className="text-sm text-gray-500">Require email verification for users</p>
+                  </div>
+                  <Switch
+                    checked={notificationSettings.userEmailVerification}
+                    onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, userEmailVerification: checked }))}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Provider Email Verification</Label>
+                    <p className="text-sm text-gray-500">Require email verification for providers</p>
+                  </div>
+                  <Switch
+                    checked={notificationSettings.providerEmailVerification}
+                    onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, providerEmailVerification: checked }))}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>User SMS Verification</Label>
+                    <p className="text-sm text-gray-500">Send SMS verification code to users</p>
+                  </div>
+                  <Switch
+                    checked={notificationSettings.userSms}
+                    onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, userSms: checked }))}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Provider SMS Verification</Label>
+                    <p className="text-sm text-gray-500">Send SMS verification code to providers</p>
+                  </div>
+                  <Switch
+                    checked={notificationSettings.providerSms}
+                    onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, providerSms: checked }))}
+                  />
+                </div>
+
+                <div className="border-t pt-4">
+                  <h3 className="font-semibold mb-4">Feature Toggles</h3>
+                  
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Enable Tip</Label>
-                        <p className="text-xs text-gray-500">Allow passengers to tip drivers</p>
+                      <div className="space-y-0.5">
+                        <Label>Enable Tips</Label>
+                        <p className="text-sm text-gray-500">Allow tips for trips</p>
                       </div>
                       <Switch
                         checked={notificationSettings.is_tip}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, is_tip: checked })}
+                        onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, is_tip: checked }))}
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Enable Toll</Label>
-                        <p className="text-xs text-gray-500">Add toll charges to trips</p>
+                      <div className="space-y-0.5">
+                        <Label>Enable Tolls</Label>
+                        <p className="text-sm text-gray-500">Allow toll charges</p>
                       </div>
                       <Switch
                         checked={notificationSettings.is_toll}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, is_toll: checked })}
+                        onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, is_toll: checked }))}
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Provider Initiate Trip</Label>
-                        <p className="text-xs text-gray-500">Allow drivers to initiate trips</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.is_provider_initiate_trip}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, is_provider_initiate_trip: checked })}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Twilio Call Masking</Label>
-                        <p className="text-xs text-gray-500">Hide real phone numbers</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.twilio_call_masking}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, twilio_call_masking: checked })}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Show Estimation in Provider App</Label>
-                        <p className="text-xs text-gray-500">Display fare estimates to drivers</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.is_show_estimation_in_provider_app}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, is_show_estimation_in_provider_app: checked })}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label>Show Estimation in User App</Label>
-                        <p className="text-xs text-gray-500">Display fare estimates to passengers</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.is_show_estimation_in_user_app}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, is_show_estimation_in_user_app: checked })}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Force Update Settings */}
-                <div className="border-b pb-4">
-                  <h3 className="text-md font-semibold mb-4">App Force Update</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
+                      <div className="space-y-0.5">
                         <Label>Android User App Force Update</Label>
-                        <p className="text-xs text-gray-500">Force update for Android passenger app</p>
+                        <p className="text-sm text-gray-500">Force update for Android user app</p>
                       </div>
                       <Switch
                         checked={notificationSettings.android_user_app_force_update}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, android_user_app_force_update: checked })}
+                        onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, android_user_app_force_update: checked }))}
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <div>
+                      <div className="space-y-0.5">
                         <Label>Android Provider App Force Update</Label>
-                        <p className="text-xs text-gray-500">Force update for Android driver app</p>
+                        <p className="text-sm text-gray-500">Force update for Android provider app</p>
                       </div>
                       <Switch
                         checked={notificationSettings.android_provider_app_force_update}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, android_provider_app_force_update: checked })}
+                        onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, android_provider_app_force_update: checked }))}
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <div>
+                      <div className="space-y-0.5">
                         <Label>iOS User App Force Update</Label>
-                        <p className="text-xs text-gray-500">Force update for iOS passenger app</p>
+                        <p className="text-sm text-gray-500">Force update for iOS user app</p>
                       </div>
                       <Switch
                         checked={notificationSettings.ios_user_app_force_update}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, ios_user_app_force_update: checked })}
+                        onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, ios_user_app_force_update: checked }))}
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <div>
+                      <div className="space-y-0.5">
                         <Label>iOS Provider App Force Update</Label>
-                        <p className="text-xs text-gray-500">Force update for iOS driver app</p>
+                        <p className="text-sm text-gray-500">Force update for iOS provider app</p>
                       </div>
                       <Switch
                         checked={notificationSettings.ios_provider_app_force_update}
-                        onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, ios_provider_app_force_update: checked })}
+                        onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, ios_provider_app_force_update: checked }))}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>Provider Initiate Trip</Label>
+                        <p className="text-sm text-gray-500">Allow providers to initiate trips</p>
+                      </div>
+                      <Switch
+                        checked={notificationSettings.is_provider_initiate_trip}
+                        onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, is_provider_initiate_trip: checked }))}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>Twilio Call Masking</Label>
+                        <p className="text-sm text-gray-500">Mask phone numbers with Twilio</p>
+                      </div>
+                      <Switch
+                        checked={notificationSettings.twilio_call_masking}
+                        onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, twilio_call_masking: checked }))}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>Show Estimation in Provider App</Label>
+                        <p className="text-sm text-gray-500">Show fare estimation to providers</p>
+                      </div>
+                      <Switch
+                        checked={notificationSettings.is_show_estimation_in_provider_app}
+                        onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, is_show_estimation_in_provider_app: checked }))}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>Show Estimation in User App</Label>
+                        <p className="text-sm text-gray-500">Show fare estimation to users</p>
+                      </div>
+                      <Switch
+                        checked={notificationSettings.is_show_estimation_in_user_app}
+                        onCheckedChange={(checked) => setNotificationSettings(prev => ({ ...prev, is_show_estimation_in_user_app: checked }))}
                       />
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-end pt-4 border-t">
-                <Button 
-                  onClick={() => saveNotificationSettingsMutation.mutate(notificationSettings)}
-                  disabled={saveNotificationSettingsMutation.isPending}
-                  className="bg-[#15B46A] hover:bg-[#0F9456]"
-                >
-                  <Save className="w-4 h-4 mr-2" />
-                  {saveNotificationSettingsMutation.isPending ? 'Saving...' : 'Save Notification Settings'}
-                </Button>
-              </div>
+              <Button 
+                onClick={() => saveNotificationMutation.mutate()}
+                disabled={saveNotificationMutation.isPending}
+                className="w-full"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {saveNotificationMutation.isPending ? 'Saving...' : 'Save Notification Settings'}
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
 
-        {/* Theme Settings */}
-        <TabsContent value="theme">
+        {/* Theme Settings Tab */}
+        <TabsContent value="theme" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ImageIcon className="w-5 h-5" />
-                Theme & Branding
-              </CardTitle>
+              <CardTitle>Theme & Branding</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="space-y-6">
-                {/* Logo Image */}
-                <div className="space-y-2">
+              <div className="space-y-4">
+                <div>
                   <Label>Logo Image</Label>
-                  <div className="flex items-center gap-4">
-                    <img 
-                      src="/web_images/logo.png" 
-                      alt="Current Logo" 
-                      className="h-12 border rounded"
-                    />
-                    <Input
-                      type="file"
-                      accept="image/png"
-                      onChange={(e) => handleLogoUpload(e.target.files[0], 'logo')}
-                    />
-                  </div>
-                  <p className="text-xs text-gray-500">Upload PNG image (recommended: 200x50px)</p>
+                  <p className="text-sm text-gray-500 mb-2">Recommended: 200 x 60 px, PNG format</p>
+                  <Input
+                    type="file"
+                    accept="image/png"
+                    onChange={(e) => handleLogoUpload('logo', e.target.files[0])}
+                  />
+                  <img 
+                    src="/web_images/logo.png" 
+                    alt="Current Logo" 
+                    className="mt-2 h-12"
+                  />
                 </div>
 
-                {/* Title Image */}
-                <div className="space-y-2">
+                <div>
                   <Label>Title Image</Label>
-                  <div className="flex items-center gap-4">
-                    <img 
-                      src="/web_images/title_image.png" 
-                      alt="Current Title" 
-                      className="h-12 border rounded"
-                    />
-                    <Input
-                      type="file"
-                      accept="image/png"
-                      onChange={(e) => handleLogoUpload(e.target.files[0], 'title')}
-                    />
-                  </div>
-                  <p className="text-xs text-gray-500">Upload PNG image (recommended: 32x32px)</p>
+                  <p className="text-sm text-gray-500 mb-2">Recommended: 32 x 32 px, PNG format</p>
+                  <Input
+                    type="file"
+                    accept="image/png"
+                    onChange={(e) => handleLogoUpload('title', e.target.files[0])}
+                  />
+                  <img 
+                    src="/web_images/title_image.png" 
+                    alt="Current Title" 
+                    className="mt-2 h-8"
+                  />
                 </div>
 
-                {/* Mail Title Image */}
-                <div className="space-y-2">
-                  <Label>Email Header Image</Label>
-                  <div className="flex items-center gap-4">
-                    <img 
-                      src="/web_images/mail_title_image.png" 
-                      alt="Current Mail Header" 
-                      className="h-12 border rounded"
-                    />
-                    <Input
-                      type="file"
-                      accept="image/png"
-                      onChange={(e) => handleLogoUpload(e.target.files[0], 'mail_title')}
-                    />
-                  </div>
-                  <p className="text-xs text-gray-500">Upload PNG image for email templates</p>
+                <div>
+                  <Label>Mail Title Image</Label>
+                  <p className="text-sm text-gray-500 mb-2">Recommended: 600 x 200 px, PNG format</p>
+                  <Input
+                    type="file"
+                    accept="image/png"
+                    onChange={(e) => handleLogoUpload('mail_title', e.target.files[0])}
+                  />
+                  <img 
+                    src="/web_images/mail_title_image.png" 
+                    alt="Current Mail Title" 
+                    className="mt-2 h-12"
+                  />
                 </div>
 
-                {/* Authorised Signature */}
-                <div className="space-y-2">
+                <div>
                   <Label>Authorized Signature</Label>
-                  <div className="flex items-center gap-4">
-                    <img 
-                      src="/web_images/authorised_image.png" 
-                      alt="Signature" 
-                      className="h-12 border rounded"
-                    />
-                    <Input
-                      type="file"
-                      accept="image/png"
-                      onChange={(e) => handleLogoUpload(e.target.files[0], 'authorised')}
-                    />
-                  </div>
-                  <p className="text-xs text-gray-500">Upload PNG signature image</p>
+                  <p className="text-sm text-gray-500 mb-2">Recommended: 200 x 80 px, PNG format</p>
+                  <Input
+                    type="file"
+                    accept="image/png"
+                    onChange={(e) => handleLogoUpload('signature', e.target.files[0])}
+                  />
+                  <img 
+                    src="/web_images/authorised_image.png" 
+                    alt="Current Signature" 
+                    className="mt-2 h-12"
+                  />
                 </div>
 
-                {/* User Panel Logo */}
-                <div className="space-y-2">
+                <div>
                   <Label>User Panel Logo</Label>
-                  <div className="flex items-center gap-4">
-                    <img 
-                      src="/web_images/user_logo.png" 
-                      alt="User Panel Logo" 
-                      className="h-12 border rounded"
-                    />
-                    <Input
-                      type="file"
-                      accept="image/png"
-                      onChange={(e) => handleLogoUpload(e.target.files[0], 'user_logo')}
-                    />
-                  </div>
-                  <p className="text-xs text-gray-500">Upload PNG logo for user panel</p>
+                  <p className="text-sm text-gray-500 mb-2">Recommended: 150 x 150 px, PNG format</p>
+                  <Input
+                    type="file"
+                    accept="image/png"
+                    onChange={(e) => handleLogoUpload('user_logo', e.target.files[0])}
+                  />
+                  <img 
+                    src="/web_images/user_logo.png" 
+                    alt="Current User Logo" 
+                    className="mt-2 h-12"
+                  />
                 </div>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        {/* iOS Certificates */}
-        <TabsContent value="ios">
+        {/* iOS Certificates Tab */}
+        <TabsContent value="ios" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Key className="w-5 h-5" />
-                iOS Push Notification Certificates
-              </CardTitle>
+              <CardTitle>iOS Push Notification Certificates</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Certificate Mode */}
-              <div className="space-y-2">
-                <Label>iOS Certificate Mode</Label>
+            <CardContent className="space-y-4">
+              <div>
+                <Label>Certificate Mode</Label>
                 <Select
                   value={iosSettings.ios_certificate_mode}
-                  onValueChange={(value) => setIosSettings({ ...iosSettings, ios_certificate_mode: value })}
+                  onValueChange={(value) => setIosSettings(prev => ({ ...prev, ios_certificate_mode: value }))}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -1102,84 +916,62 @@ export default function AdminSettings() {
                 </Select>
               </div>
 
-              {/* User App Certificates */}
-              <div className="border-t pt-6">
-                <h3 className="text-md font-semibold mb-4">User App (Passenger)</h3>
+              <div className="border-t pt-4">
+                <h3 className="font-semibold mb-4">User App Certificates</h3>
+                
                 <div className="space-y-4">
-                  <div className="space-y-2">
+                  <div>
                     <Label>User Certificate File (.pem)</Label>
-                    <Input
-                      type="file"
-                      accept=".pem"
-                      onChange={(e) => handleIosCertUpload(e.target.files[0], 'user_cert')}
-                    />
+                    <Input type="file" accept=".pem" />
                   </div>
 
-                  <div className="space-y-2">
+                  <div>
                     <Label>User Key File (.pem)</Label>
-                    <Input
-                      type="file"
-                      accept=".pem"
-                      onChange={(e) => handleIosCertUpload(e.target.files[0], 'user_key')}
-                    />
+                    <Input type="file" accept=".pem" />
                   </div>
 
-                  <div className="space-y-2">
+                  <div>
                     <Label>User Passphrase</Label>
                     <Input
                       type="password"
                       value={iosSettings.user_passphrase}
-                      onChange={(e) => setIosSettings({ ...iosSettings, user_passphrase: e.target.value })}
+                      onChange={(e) => setIosSettings(prev => ({ ...prev, user_passphrase: e.target.value }))}
                       placeholder="Enter passphrase"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Provider App Certificates */}
-              <div className="border-t pt-6">
-                <h3 className="text-md font-semibold mb-4">Provider App (Driver)</h3>
+              <div className="border-t pt-4">
+                <h3 className="font-semibold mb-4">Provider App Certificates</h3>
+                
                 <div className="space-y-4">
-                  <div className="space-y-2">
+                  <div>
                     <Label>Provider Certificate File (.pem)</Label>
-                    <Input
-                      type="file"
-                      accept=".pem"
-                      onChange={(e) => handleIosCertUpload(e.target.files[0], 'provider_cert')}
-                    />
+                    <Input type="file" accept=".pem" />
                   </div>
 
-                  <div className="space-y-2">
+                  <div>
                     <Label>Provider Key File (.pem)</Label>
-                    <Input
-                      type="file"
-                      accept=".pem"
-                      onChange={(e) => handleIosCertUpload(e.target.files[0], 'provider_key')}
-                    />
+                    <Input type="file" accept=".pem" />
                   </div>
 
-                  <div className="space-y-2">
+                  <div>
                     <Label>Provider Passphrase</Label>
                     <Input
                       type="password"
                       value={iosSettings.provider_passphrase}
-                      onChange={(e) => setIosSettings({ ...iosSettings, provider_passphrase: e.target.value })}
+                      onChange={(e) => setIosSettings(prev => ({ ...prev, provider_passphrase: e.target.value }))}
                       placeholder="Enter passphrase"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-end pt-4 border-t">
-                <Button 
-                  onClick={() => saveIosSettingsMutation.mutate(iosSettings)}
-                  disabled={saveIosSettingsMutation.isPending}
-                  className="bg-[#15B46A] hover:bg-[#0F9456]"
-                >
-                  <Save className="w-4 h-4 mr-2" />
-                  {saveIosSettingsMutation.isPending ? 'Saving...' : 'Save iOS Settings'}
-                </Button>
-              </div>
+              <Button className="w-full">
+                <Upload className="w-4 h-4 mr-2" />
+                Upload Certificates
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>

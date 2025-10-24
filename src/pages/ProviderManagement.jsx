@@ -1,11 +1,10 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -22,24 +21,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
 import {
-  Search, Filter, Download, MoreVertical, User, Car,
-  CreditCard, History, Gift, FileText, Wallet, Plus,
-  Check, X, ChevronLeft, ChevronRight, Calendar,
-  ArrowUpDown
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import {
+  Search, Download, MoreVertical, Edit, Car, Wallet, 
+  FileText, History, CheckCircle, XCircle, ChevronLeft, 
+  ChevronRight, User, Phone, Mail, MapPin, Calendar,
+  CreditCard, DollarSign, Building
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
@@ -55,14 +55,15 @@ export default function ProviderManagement() {
     searchValue: '',
     startDate: '',
     endDate: '',
+    status: '3', // 0=approved, 1=declined, 2=unverified, 3=all
     page: 1,
     pageSize: 20
   });
-  
-  const [showWalletDialog, setShowWalletDialog] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState(null);
+  const [addWalletDialog, setAddWalletDialog] = useState(false);
   const [walletAmount, setWalletAmount] = useState('');
-  
+  const [walletType, setWalletType] = useState('1'); // 1=add, 0=deduct
+
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -82,100 +83,113 @@ export default function ProviderManagement() {
   const { data: providersData, isLoading } = useQuery({
     queryKey: ['providers', filters],
     queryFn: async () => {
-      // Get all driver profiles
       const drivers = await base44.entities.DriverProfile.list();
-      
-      // Get all users to merge data
-      const users = await base44.entities.User.filter({ role: 'driver' });
-      
-      // Get all rides to calculate stats
-      const rides = await base44.entities.Ride.list();
-      
-      // Get all wallets
+      const users = await base44.entities.User.list();
+      const vehicles = await base44.entities.Vehicle.list();
+      const documents = await base44.entities.Document.list();
+      const serviceTypes = await base44.entities.ServiceType.list();
       const wallets = await base44.entities.Wallet.list();
 
       // Merge data
       let providers = drivers.map(driver => {
-        const userInfo = users.find(u => u.email === driver.user_email) || {};
-        const providerRides = rides.filter(r => r.driver_email === driver.user_email);
-        const wallet = wallets.find(w => w.user_email === driver.user_email);
+        const driverUser = users.find(u => u.email === driver.user_email) || {};
+        const driverVehicles = vehicles.filter(v => v.driver_email === driver.user_email);
+        const driverDocs = documents.filter(d => d.user_email === driver.user_email);
+        const serviceType = serviceTypes.find(s => s.id === driver.service_type_id) || {};
+        const wallet = wallets.find(w => w.user_email === driver.user_email) || { balance: 0 };
 
-        const totalRequest = providerRides.length;
-        const acceptedRequest = providerRides.filter(r => r.status !== 'requested').length;
-        const completedRequest = providerRides.filter(r => r.status === 'completed').length;
-        const cancelledRequest = providerRides.filter(r => r.status === 'cancelled' && r.cancelled_by === 'driver').length;
+        // Check approval status
+        const hasApprovedDocs = driverDocs.some(d => d.status === 'approved');
+        const isApproved = driver.background_check_status === 'approved' && hasApprovedDocs;
+        const isDeclined = driver.background_check_status === 'rejected';
 
         return {
           ...driver,
-          ...userInfo,
-          unique_id: userInfo.id?.substring(0, 8).toUpperCase() || 'N/A',
-          first_name: userInfo.full_name?.split(' ')[0] || '',
-          last_name: userInfo.full_name?.split(' ').slice(1).join(' ') || '',
-          phone: userInfo.phone || '',
-          email: userInfo.email || '',
-          created_at: userInfo.created_date || driver.created_date,
-          is_approved: driver.background_check_status === 'approved' ? 1 : 0,
-          is_active: userInfo.status === 'active' ? 1 : 0,
-          is_available: driver.is_online ? 1 : 0,
-          picture: userInfo.profile_image || 'https://via.placeholder.com/100',
-          device_type: userInfo.device_type || 'Unknown',
-          app_version: userInfo.app_version || 'N/A',
-          wallet: wallet?.balance || 0,
-          total_request: totalRequest,
-          accepted_request: acceptedRequest,
-          completed_request: completedRequest,
-          cancelled_request: cancelledRequest,
+          unique_id: driverUser.id?.substring(0, 8).toUpperCase() || 'N/A',
+          first_name: driverUser.full_name?.split(' ')[0] || '',
+          last_name: driverUser.full_name?.split(' ').slice(1).join(' ') || '',
+          email: driver.user_email,
+          phone: driverUser.phone || 'N/A',
           country_phone_code: '+1',
-          city: userInfo.city || 'N/A',
-          service_type_name: driver.service_type_name || 'N/A'
+          city: driverUser.city || 'N/A',
+          vehicle_detail: driverVehicles[0] || {},
+          type_detail: { name: serviceType.name || 'N/A' },
+          wallet_currency_code: 'USD',
+          total_trip: driver.total_trips || 0,
+          referral_code: driverUser.referral_code || 'N/A',
+          created_at: driver.created_date,
+          is_approved: isApproved ? 1 : 0,
+          is_declined: isDeclined ? 1 : 0,
+          is_provide_service: driver.is_online ? 1 : 0,
+          bank_account: driver.bank_account_number || '',
+          documents: driverDocs,
+          wallet_amount: wallet.balance
         };
       });
 
-      // Apply search filter
+      // Apply filters
       if (filters.searchValue) {
         providers = providers.filter(p => {
-          const value = String(p[filters.searchField] || '').toLowerCase();
-          return value.includes(filters.searchValue.toLowerCase());
+          const value = filters.searchValue.toLowerCase();
+          switch(filters.searchField) {
+            case 'first_name':
+              return p.first_name?.toLowerCase().includes(value);
+            case 'last_name':
+              return p.last_name?.toLowerCase().includes(value);
+            case 'email':
+              return p.email?.toLowerCase().includes(value);
+            case 'phone':
+              return p.phone?.includes(value);
+            case 'unique_id':
+              return p.unique_id?.toLowerCase().includes(value);
+            default:
+              return true;
+          }
         });
       }
 
-      // Apply date filter
-      if (filters.startDate) {
+      if (filters.startDate && filters.endDate) {
         providers = providers.filter(p => {
           const createdDate = new Date(p.created_at);
-          const startDate = new Date(filters.startDate);
-          return createdDate >= startDate;
+          return createdDate >= new Date(filters.startDate) && 
+                 createdDate <= new Date(filters.endDate);
         });
       }
 
-      if (filters.endDate) {
+      if (filters.status !== '3') {
         providers = providers.filter(p => {
-          const createdDate = new Date(p.created_at);
-          const endDate = new Date(filters.endDate);
-          return createdDate <= endDate;
+          switch(filters.status) {
+            case '0': return p.is_approved === 1;
+            case '1': return p.is_declined === 1;
+            case '2': return p.is_approved === 0 && p.is_declined === 0;
+            default: return true;
+          }
         });
       }
 
-      // Apply sorting
+      // Sort
       providers.sort((a, b) => {
-        const aValue = a[filters.sortField] || '';
-        const bValue = b[filters.sortField] || '';
+        let aVal = a[filters.sortField];
+        let bVal = b[filters.sortField];
         
+        if (filters.sortField === 'created_at') {
+          aVal = new Date(aVal);
+          bVal = new Date(bVal);
+        }
+
         if (filters.sortOrder === '1') {
-          return aValue > bValue ? 1 : -1;
+          return aVal > bVal ? 1 : -1;
         } else {
-          return aValue < bValue ? 1 : -1;
+          return aVal < bVal ? 1 : -1;
         }
       });
 
-      // Calculate total and pages
+      // Paginate
       const total = providers.length;
       const totalPages = Math.ceil(total / filters.pageSize);
-      
-      // Apply pagination
-      const start = (filters.page - 1) * filters.pageSize;
-      const end = start + filters.pageSize;
-      const paginatedProviders = providers.slice(start, end);
+      const startIndex = (filters.page - 1) * filters.pageSize;
+      const endIndex = startIndex + filters.pageSize;
+      const paginatedProviders = providers.slice(startIndex, endIndex);
 
       return {
         providers: paginatedProviders,
@@ -184,115 +198,164 @@ export default function ProviderManagement() {
         currentPage: filters.page
       };
     },
-    enabled: !!user,
+    initialData: { providers: [], total: 0, totalPages: 0, currentPage: 1 }
   });
 
-  // Approve/Decline provider
+  // Approve provider
   const approveMutation = useMutation({
-    mutationFn: async ({ id, isApproved }) => {
-      const status = isApproved === 1 ? 'pending' : 'approved';
-      await base44.entities.DriverProfile.update(id, {
-        background_check_status: status
-      });
-      
-      // Update user status as well
-      const driver = providersData.providers.find(p => p.id === id);
-      if (driver) {
-        await base44.entities.User.update(driver.email, {
-          status: status === 'approved' ? 'active' : 'pending'
+    mutationFn: async (providerEmail) => {
+      const drivers = await base44.entities.DriverProfile.filter({ user_email: providerEmail });
+      if (drivers[0]) {
+        await base44.entities.DriverProfile.update(drivers[0].id, {
+          background_check_status: 'approved'
         });
       }
+      
+      await base44.functions.invoke('sendNotification', {
+        user_email: providerEmail,
+        type: 'info',
+        title: '✅ Application Approved',
+        message: 'Your driver application has been approved! You can now start accepting rides.',
+        channels: ['push', 'email']
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['providers'] });
-      toast({ title: "Provider status updated successfully" });
-    },
+      toast({
+        title: "Provider Approved",
+        description: "Provider has been approved successfully",
+      });
+    }
   });
 
-  // Add wallet
-  const addWalletMutation = useMutation({
-    mutationFn: async ({ providerId, amount }) => {
-      const provider = providersData.providers.find(p => p.id === providerId);
-      if (!provider) throw new Error('Provider not found');
+  // Decline provider
+  const declineMutation = useMutation({
+    mutationFn: async (providerEmail) => {
+      const drivers = await base44.entities.DriverProfile.filter({ user_email: providerEmail });
+      if (drivers[0]) {
+        await base44.entities.DriverProfile.update(drivers[0].id, {
+          background_check_status: 'rejected'
+        });
+      }
 
-      // Get or create wallet
-      const wallets = await base44.entities.Wallet.filter({ user_email: provider.user_email });
-      
-      if (wallets[0]) {
-        // Update existing wallet
-        const newBalance = wallets[0].balance + parseFloat(amount);
-        await base44.entities.Wallet.update(wallets[0].id, { balance: newBalance });
-      } else {
-        // Create new wallet
-        await base44.entities.Wallet.create({
-          user_email: provider.user_email,
-          balance: parseFloat(amount),
+      await base44.functions.invoke('sendNotification', {
+        user_email: providerEmail,
+        type: 'alert',
+        title: '❌ Application Declined',
+        message: 'Your driver application has been declined. Please contact support for more information.',
+        channels: ['push', 'email']
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['providers'] });
+      toast({
+        title: "Provider Declined",
+        description: "Provider has been declined",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Add/Deduct wallet
+  const walletMutation = useMutation({
+    mutationFn: async () => {
+      const amount = parseFloat(walletAmount);
+      if (isNaN(amount) || amount <= 0) {
+        throw new Error('Invalid amount');
+      }
+
+      const wallets = await base44.entities.Wallet.filter({ 
+        user_email: selectedProvider.email 
+      });
+
+      let wallet = wallets[0];
+      if (!wallet) {
+        wallet = await base44.entities.Wallet.create({
+          user_email: selectedProvider.email,
+          balance: 0,
           currency: 'USD'
         });
       }
 
-      // Create transaction record
+      const newBalance = walletType === '1' 
+        ? wallet.balance + amount 
+        : wallet.balance - amount;
+
+      if (newBalance < 0) {
+        throw new Error('Insufficient balance');
+      }
+
+      await base44.entities.Wallet.update(wallet.id, {
+        balance: newBalance
+      });
+
       await base44.entities.Transaction.create({
-        user_email: provider.user_email,
-        type: 'deposit',
-        amount: parseFloat(amount),
+        user_email: selectedProvider.email,
+        type: walletType === '1' ? 'deposit' : 'withdrawal',
+        amount: walletType === '1' ? amount : -amount,
         currency: 'USD',
         payment_method: 'wallet',
         status: 'completed',
-        description: 'Admin added wallet amount'
+        reference: `admin_wallet_${Date.now()}`,
+        description: `Admin ${walletType === '1' ? 'added' : 'deducted'} funds`
+      });
+
+      await base44.functions.invoke('sendNotification', {
+        user_email: selectedProvider.email,
+        type: 'payment',
+        title: walletType === '1' ? '💰 Funds Added' : '💸 Funds Deducted',
+        message: `$${amount} has been ${walletType === '1' ? 'added to' : 'deducted from'} your wallet`,
+        channels: ['push', 'email']
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['providers'] });
-      setShowWalletDialog(false);
+      setAddWalletDialog(false);
       setWalletAmount('');
-      toast({ title: "Wallet updated successfully" });
+      setSelectedProvider(null);
+      toast({
+        title: "Wallet Updated",
+        description: "Provider wallet has been updated successfully",
+      });
     },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
   });
 
-  const exportToExcel = () => {
-    if (!providersData) return;
-
-    // Create CSV content
-    const headers = ['ID', 'Name', 'Email', 'Phone', 'Total Requests', 'Completed', 'Cancelled', 'City', 'Wallet', 'Registered Date'];
-    const rows = providersData.providers.map(p => [
-      p.unique_id,
-      `${p.first_name} ${p.last_name}`,
-      p.email,
-      `${p.country_phone_code}${p.phone}`,
-      p.total_request,
-      p.completed_request,
-      p.cancelled_request,
-      p.city,
-      p.wallet,
-      format(new Date(p.created_at), 'yyyy-MM-dd')
-    ]);
-
-    const csvContent = [
-      headers.join(','),
-      ...rows.map(r => r.join(','))
-    ].join('\n');
-
-    // Download
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `providers_${format(new Date(), 'yyyy-MM-dd')}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.URL.revokeObjectURL(url);
+  // Export to Excel
+  const handleExportExcel = async () => {
+    try {
+      const response = await base44.functions.invoke('generateProviderExcel', {
+        filters: filters
+      });
+      
+      window.open(response.data, '_blank');
+      
+      toast({
+        title: "Export Started",
+        description: "Excel file is being generated",
+      });
+    } catch (error) {
+      toast({
+        title: "Export Failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
   };
 
-  const handleAddWallet = (provider) => {
-    setSelectedProvider(provider);
-    setShowWalletDialog(true);
+  const handlePageChange = (newPage) => {
+    setFilters(prev => ({ ...prev, page: newPage }));
   };
 
-  if (isLoading || !providersData) {
+  if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-[400px]">
         <div className="w-16 h-16 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -300,132 +363,126 @@ export default function ProviderManagement() {
 
   return (
     <div className="space-y-6">
-      {/* Filters Card */}
+      {/* Filters */}
       <Card>
         <CardHeader>
           <CardTitle>Provider Management</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid md:grid-cols-3 gap-4">
+        <CardContent>
+          <div className="grid md:grid-cols-4 gap-4">
             {/* Sort */}
-            <div className="space-y-2">
+            <div>
               <Label>Sort By</Label>
-              <div className="flex gap-2">
-                <Select
-                  value={filters.sortField}
-                  onValueChange={(value) => setFilters({ ...filters, sortField: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="unique_id">ID</SelectItem>
-                    <SelectItem value="first_name">Name</SelectItem>
-                    <SelectItem value="created_at">Registered Date</SelectItem>
-                    <SelectItem value="total_request">Total Requests</SelectItem>
-                    <SelectItem value="accepted_request">Accepted</SelectItem>
-                    <SelectItem value="completed_request">Completed</SelectItem>
-                    <SelectItem value="cancelled_request">Cancelled</SelectItem>
-                    <SelectItem value="email">Email</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <Select
-                  value={filters.sortOrder}
-                  onValueChange={(value) => setFilters({ ...filters, sortOrder: value })}
-                >
-                  <SelectTrigger className="w-32">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">Ascending</SelectItem>
-                    <SelectItem value="-1">Descending</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <Select 
+                value={filters.sortField}
+                onValueChange={(value) => setFilters(prev => ({ ...prev, sortField: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="unique_id">ID</SelectItem>
+                  <SelectItem value="created_at">Created Date</SelectItem>
+                  <SelectItem value="first_name">First Name</SelectItem>
+                  <SelectItem value="last_name">Last Name</SelectItem>
+                  <SelectItem value="email">Email</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
-            {/* Search */}
-            <div className="space-y-2">
+            {/* Sort Order */}
+            <div>
+              <Label>Order</Label>
+              <Select
+                value={filters.sortOrder}
+                onValueChange={(value) => setFilters(prev => ({ ...prev, sortOrder: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">Ascending</SelectItem>
+                  <SelectItem value="-1">Descending</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Search Field */}
+            <div>
+              <Label>Search In</Label>
+              <Select
+                value={filters.searchField}
+                onValueChange={(value) => setFilters(prev => ({ ...prev, searchField: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="first_name">First Name</SelectItem>
+                  <SelectItem value="last_name">Last Name</SelectItem>
+                  <SelectItem value="email">Email</SelectItem>
+                  <SelectItem value="phone">Phone</SelectItem>
+                  <SelectItem value="unique_id">ID</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Search Value */}
+            <div>
               <Label>Search</Label>
-              <div className="flex gap-2">
-                <Select
-                  value={filters.searchField}
-                  onValueChange={(value) => setFilters({ ...filters, searchField: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="unique_id">ID</SelectItem>
-                    <SelectItem value="first_name">Name</SelectItem>
-                    <SelectItem value="email">Email</SelectItem>
-                    <SelectItem value="city">City</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                  <Input
-                    placeholder="Search..."
-                    value={filters.searchValue}
-                    onChange={(e) => setFilters({ ...filters, searchValue: e.target.value })}
-                    className="pl-10"
-                  />
-                </div>
-              </div>
+              <Input
+                placeholder="Search..."
+                value={filters.searchValue}
+                onChange={(e) => setFilters(prev => ({ ...prev, searchValue: e.target.value }))}
+              />
             </div>
 
-            {/* Date Filter */}
-            <div className="space-y-2">
-              <Label>Date Filter</Label>
-              <div className="flex gap-2">
-                <Input
-                  type="date"
-                  value={filters.startDate}
-                  onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-                  placeholder="Start Date"
-                />
-                <Input
-                  type="date"
-                  value={filters.endDate}
-                  onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-                  placeholder="End Date"
-                />
-              </div>
+            {/* Date Range */}
+            <div>
+              <Label>Start Date</Label>
+              <Input
+                type="date"
+                value={filters.startDate}
+                onChange={(e) => setFilters(prev => ({ ...prev, startDate: e.target.value }))}
+              />
             </div>
-          </div>
 
-          {/* Pagination & Export */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setFilters({ ...filters, page: Math.max(1, filters.page - 1) })}
-                disabled={filters.page === 1}
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </Button>
-              
-              <span className="text-sm text-gray-600">
-                Page {providersData.currentPage} of {providersData.totalPages}
-              </span>
+            <div>
+              <Label>End Date</Label>
+              <Input
+                type="date"
+                value={filters.endDate}
+                onChange={(e) => setFilters(prev => ({ ...prev, endDate: e.target.value }))}
+              />
+            </div>
 
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setFilters({ ...filters, page: Math.min(providersData.totalPages, filters.page + 1) })}
-                disabled={filters.page === providersData.totalPages}
+            {/* Status Filter */}
+            <div>
+              <Label>Status</Label>
+              <Select
+                value={filters.status}
+                onValueChange={(value) => setFilters(prev => ({ ...prev, status: value }))}
               >
-                <ChevronRight className="w-4 h-4" />
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="3">All</SelectItem>
+                  <SelectItem value="0">Approved</SelectItem>
+                  <SelectItem value="1">Declined</SelectItem>
+                  <SelectItem value="2">Unverified</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-end gap-2">
+              <Button className="flex-1">Apply</Button>
+              <Button variant="outline" onClick={handleExportExcel}>
+                <Download className="w-4 h-4 mr-2" />
+                Export
               </Button>
             </div>
-
-            <Button onClick={exportToExcel} variant="outline">
-              <Download className="w-4 h-4 mr-2" />
-              Export to Excel
-            </Button>
           </div>
         </CardContent>
       </Card>
@@ -441,48 +498,51 @@ export default function ProviderManagement() {
                   <TableHead>Name</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Phone</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Completed</TableHead>
-                  <TableHead>Cancelled</TableHead>
-                  <TableHead>Accepted</TableHead>
                   <TableHead>City</TableHead>
-                  <TableHead>Profile</TableHead>
+                  <TableHead>Vehicle</TableHead>
                   <TableHead>Service Type</TableHead>
+                  <TableHead>Total Trips</TableHead>
                   <TableHead>Wallet</TableHead>
-                  <TableHead>App Version</TableHead>
-                  <TableHead>Registered</TableHead>
-                  <TableHead>Action</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {providersData.providers.map((provider) => (
-                  <TableRow key={provider.id}>
-                    <TableCell className="font-mono text-xs">{provider.unique_id}</TableCell>
-                    <TableCell>{provider.first_name} {provider.last_name}</TableCell>
+                  <TableRow key={provider.email}>
+                    <TableCell className="font-mono">{provider.unique_id}</TableCell>
+                    <TableCell>
+                      <div>
+                        <p className="font-medium">{provider.first_name} {provider.last_name}</p>
+                        <p className="text-xs text-gray-500">{format(new Date(provider.created_at), 'MMM dd, yyyy')}</p>
+                      </div>
+                    </TableCell>
                     <TableCell>{provider.email}</TableCell>
-                    <TableCell>{provider.country_phone_code}{provider.phone}</TableCell>
-                    <TableCell>{provider.total_request}</TableCell>
-                    <TableCell>{provider.completed_request}</TableCell>
-                    <TableCell>{provider.cancelled_request}</TableCell>
-                    <TableCell>{provider.accepted_request}</TableCell>
+                    <TableCell>{provider.country_phone_code} {provider.phone}</TableCell>
                     <TableCell>{provider.city}</TableCell>
                     <TableCell>
-                      <Badge className={
-                        provider.is_active === 1 
-                          ? provider.is_available === 1 
-                            ? 'bg-green-500' 
-                            : 'bg-blue-500'
-                          : 'bg-red-500'
-                      }>
-                        <User className="w-3 h-3" />
-                      </Badge>
+                      {provider.vehicle_detail?.make || 'N/A'} {provider.vehicle_detail?.model || ''}
                     </TableCell>
-                    <TableCell>{provider.service_type_name}</TableCell>
-                    <TableCell>${provider.wallet}</TableCell>
-                    <TableCell className="text-xs">{provider.device_type} - {provider.app_version}</TableCell>
-                    <TableCell className="text-xs">
-                      {format(new Date(provider.created_at), 'dd MMM yy')}<br />
-                      {format(new Date(provider.created_at), 'hh:mm a')}
+                    <TableCell>{provider.type_detail.name}</TableCell>
+                    <TableCell>{provider.total_trip}</TableCell>
+                    <TableCell>
+                      <span className="font-mono">${provider.wallet_amount?.toFixed(2) || '0.00'}</span>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-col gap-1">
+                        {provider.is_approved === 1 && (
+                          <Badge className="bg-green-100 text-green-800">Approved</Badge>
+                        )}
+                        {provider.is_declined === 1 && (
+                          <Badge variant="destructive">Declined</Badge>
+                        )}
+                        {provider.is_approved === 0 && provider.is_declined === 0 && (
+                          <Badge variant="secondary">Unverified</Badge>
+                        )}
+                        {provider.is_provide_service === 1 && (
+                          <Badge className="bg-blue-100 text-blue-800">Online</Badge>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <DropdownMenu>
@@ -491,47 +551,55 @@ export default function ProviderManagement() {
                             <MoreVertical className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48">
-                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl(`ProviderDetail?id=${provider.id}`)}>
-                            <User className="w-4 h-4 mr-2" />
-                            Edit Details
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl('ProviderEdit') + `?email=${provider.email}`}>
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl(`VehicleManagement?driver_id=${provider.id}`)}>
+                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl('VehicleManagement') + `?driver=${provider.email}`}>
                             <Car className="w-4 h-4 mr-2" />
                             Vehicles
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl(`BankDetails?id=${provider.id}`)}>
+                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl('DriverBankDetails') + `?driver=${provider.email}`}>
                             <CreditCard className="w-4 h-4 mr-2" />
                             Bank Details
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl(`RideHistory?driver_id=${provider.id}`)}>
+                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl('RideHistory') + `?driver=${provider.email}`}>
                             <History className="w-4 h-4 mr-2" />
-                            History
+                            Trip History
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl(`ReferralHistory?id=${provider.id}`)}>
-                            <Gift className="w-4 h-4 mr-2" />
-                            Referral History
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl(`DocumentVerificationSystem?id=${provider.id}`)}>
+                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl('DocumentVerificationSystem') + `?driver=${provider.email}`}>
                             <FileText className="w-4 h-4 mr-2" />
-                            View Documents
+                            Documents
                           </DropdownMenuItem>
-                          {provider.is_approved === 1 && (
-                            <DropdownMenuItem onClick={() => handleAddWallet(provider)}>
-                              <Wallet className="w-4 h-4 mr-2" />
-                              Add Wallet
-                            </DropdownMenuItem>
-                          )}
                           <DropdownMenuItem 
-                            onClick={() => approveMutation.mutate({ id: provider.id, isApproved: provider.is_approved })}
-                            className={provider.is_approved === 1 ? 'text-red-600' : 'text-green-600'}
+                            onClick={() => {
+                              setSelectedProvider(provider);
+                              setAddWalletDialog(true);
+                            }}
                           >
-                            {provider.is_approved === 1 ? (
-                              <><X className="w-4 h-4 mr-2" /> Decline</>
-                            ) : (
-                              <><Check className="w-4 h-4 mr-2" /> Approve</>
-                            )}
+                            <Wallet className="w-4 h-4 mr-2" />
+                            Manage Wallet
                           </DropdownMenuItem>
+                          
+                          {provider.is_approved === 0 && provider.is_declined === 0 && (
+                            <>
+                              <DropdownMenuItem 
+                                onClick={() => approveMutation.mutate(provider.email)}
+                                className="text-green-600"
+                              >
+                                <CheckCircle className="w-4 h-4 mr-2" />
+                                Approve
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => declineMutation.mutate(provider.email)}
+                                className="text-red-600"
+                              >
+                                <XCircle className="w-4 h-4 mr-2" />
+                                Decline
+                              </DropdownMenuItem>
+                            </>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -540,43 +608,101 @@ export default function ProviderManagement() {
               </TableBody>
             </Table>
           </div>
+
+          {/* Pagination */}
+          <div className="flex items-center justify-between border-t p-4">
+            <div className="text-sm text-gray-600">
+              Showing {((providersData.currentPage - 1) * filters.pageSize) + 1} to{' '}
+              {Math.min(providersData.currentPage * filters.pageSize, providersData.total)} of{' '}
+              {providersData.total} providers
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handlePageChange(providersData.currentPage - 1)}
+                disabled={providersData.currentPage === 1}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <div className="flex items-center gap-1">
+                {[...Array(providersData.totalPages)].map((_, i) => (
+                  <Button
+                    key={i}
+                    variant={providersData.currentPage === i + 1 ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => handlePageChange(i + 1)}
+                  >
+                    {i + 1}
+                  </Button>
+                ))}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handlePageChange(providersData.currentPage + 1)}
+                disabled={providersData.currentPage === providersData.totalPages}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
       {/* Add Wallet Dialog */}
-      <Dialog open={showWalletDialog} onOpenChange={setShowWalletDialog}>
+      <Dialog open={addWalletDialog} onOpenChange={setAddWalletDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add Wallet Amount</DialogTitle>
+            <DialogTitle>Manage Provider Wallet</DialogTitle>
+            <DialogDescription>
+              Add or deduct funds from {selectedProvider?.first_name}'s wallet
+            </DialogDescription>
           </DialogHeader>
+          
           <div className="space-y-4">
             <div>
-              <Label>Amount</Label>
+              <Label>Current Balance</Label>
+              <p className="text-2xl font-bold text-[#15B46A]">
+                ${selectedProvider?.wallet_amount?.toFixed(2) || '0.00'}
+              </p>
+            </div>
+
+            <div>
+              <Label>Action</Label>
+              <Select value={walletType} onValueChange={setWalletType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">Add Funds</SelectItem>
+                  <SelectItem value="0">Deduct Funds</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label>Amount ($)</Label>
               <Input
                 type="number"
                 step="0.01"
+                min="0"
+                placeholder="0.00"
                 value={walletAmount}
                 onChange={(e) => setWalletAmount(e.target.value)}
-                placeholder="Enter amount"
               />
             </div>
           </div>
+
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowWalletDialog(false)}>
+            <Button variant="outline" onClick={() => setAddWalletDialog(false)}>
               Cancel
             </Button>
             <Button 
-              onClick={() => {
-                if (selectedProvider && walletAmount) {
-                  addWalletMutation.mutate({
-                    providerId: selectedProvider.id,
-                    amount: walletAmount
-                  });
-                }
-              }}
-              disabled={!walletAmount || addWalletMutation.isPending}
+              onClick={() => walletMutation.mutate()}
+              disabled={!walletAmount || walletMutation.isPending}
             >
-              Add
+              {walletMutation.isPending ? 'Processing...' : 'Confirm'}
             </Button>
           </DialogFooter>
         </DialogContent>
