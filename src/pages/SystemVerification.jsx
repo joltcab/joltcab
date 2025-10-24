@@ -312,7 +312,7 @@ export default function SystemVerification() {
     return { total, ok, warning, error };
   };
 
-  const renderSection = (title, category, icon: Icon) => {
+  const renderSection = (title, category, IconComponent) => {
     const stats = calculateStats(category);
     const items = results[category];
 
@@ -321,7 +321,7 @@ export default function SystemVerification() {
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Icon className="w-6 h-6 text-[#15B46A]" />
+              <IconComponent className="w-6 h-6 text-[#15B46A]" />
               {title}
             </div>
             <div className="flex items-center gap-2">
