@@ -1,283 +1,189 @@
-import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Code, Key, Globe, Mail, MessageSquare, Bell } from 'lucide-react';
+import React, { useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent } from "@/components/ui/card";
+import { 
+  FileText, Rocket, Key, TestTube, Wrench, Shield, 
+  Book, MessageCircle, ExternalLink 
+} from "lucide-react";
+
+// Import documentation components
+import MainReadme from "../components/docs/README_MAIN";
+import DeploymentGuide from "../components/docs/DeploymentGuide";
 
 export default function Documentation() {
+  const [activeTab, setActiveTab] = useState("readme");
+
+  const docs = [
+    {
+      id: "readme",
+      title: "Overview",
+      icon: Book,
+      component: MainReadme,
+      description: "Complete project overview and quick start guide"
+    },
+    {
+      id: "deployment",
+      title: "Deployment",
+      icon: Rocket,
+      component: DeploymentGuide,
+      description: "Step-by-step deployment and configuration guide"
+    },
+    {
+      id: "env",
+      title: "Environment",
+      icon: Key,
+      component: () => <EnvironmentGuide />,
+      description: "Environment variables and API keys setup"
+    },
+    {
+      id: "testing",
+      title: "Testing",
+      icon: TestTube,
+      component: () => <TestingGuide />,
+      description: "Testing suite and quality assurance"
+    },
+    {
+      id: "maintenance",
+      title: "Maintenance",
+      icon: Wrench,
+      component: () => <MaintenanceGuide />,
+      description: "Daily operations and troubleshooting"
+    },
+    {
+      id: "security",
+      title: "Security",
+      icon: Shield,
+      component: () => <SecurityGuide />,
+      description: "Security best practices and compliance"
+    }
+  ];
+
+  const ActiveComponent = docs.find(d => d.id === activeTab)?.component || MainReadme;
+
   return (
-    <div className="container mx-auto p-6 max-w-6xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">JoltCab Documentation</h1>
-        <p className="text-gray-600">Complete guide for system configuration and development</p>
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">📚 Documentation</h1>
+          <p className="text-gray-600">Complete guides for deploying and managing JoltCab</p>
+        </div>
+
+        {/* Navigation Grid */}
+        <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+          {docs.map((doc) => {
+            const Icon = doc.icon;
+            return (
+              <button
+                key={doc.id}
+                onClick={() => setActiveTab(doc.id)}
+                className={`
+                  p-4 rounded-xl border-2 transition-all text-left
+                  ${activeTab === doc.id 
+                    ? 'border-[#15B46A] bg-green-50 shadow-lg' 
+                    : 'border-gray-200 bg-white hover:border-[#15B46A] hover:shadow-md'
+                  }
+                `}
+              >
+                <Icon className={`w-6 h-6 mb-2 ${activeTab === doc.id ? 'text-[#15B46A]' : 'text-gray-600'}`} />
+                <h3 className="font-semibold text-sm">{doc.title}</h3>
+                <p className="text-xs text-gray-600 mt-1">{doc.description}</p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Content */}
+        <Card>
+          <CardContent className="p-8">
+            <ActiveComponent />
+          </CardContent>
+        </Card>
+
+        {/* Quick Links */}
+        <div className="mt-8 grid md:grid-cols-3 gap-4">
+          <a 
+            href="https://docs.base44.com" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 p-4 bg-white rounded-lg border hover:shadow-md transition-shadow"
+          >
+            <ExternalLink className="w-5 h-5 text-blue-600" />
+            <div>
+              <p className="font-semibold">Base44 Docs</p>
+              <p className="text-sm text-gray-600">Platform documentation</p>
+            </div>
+          </a>
+
+          <a 
+            href="https://dashboard.stripe.com" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 p-4 bg-white rounded-lg border hover:shadow-md transition-shadow"
+          >
+            <ExternalLink className="w-5 h-5 text-purple-600" />
+            <div>
+              <p className="font-semibold">Stripe Dashboard</p>
+              <p className="text-sm text-gray-600">Payment management</p>
+            </div>
+          </a>
+
+          <a 
+            href="/pages/TestingSuite" 
+            className="flex items-center gap-3 p-4 bg-white rounded-lg border hover:shadow-md transition-shadow"
+          >
+            <TestTube className="w-5 h-5 text-green-600" />
+            <div>
+              <p className="font-semibold">Testing Suite</p>
+              <p className="text-sm text-gray-600">Run automated tests</p>
+            </div>
+          </a>
+        </div>
       </div>
-
-      <Tabs defaultValue="secrets" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="secrets">
-            <Key className="w-4 h-4 mr-2" />
-            Environment Secrets
-          </TabsTrigger>
-          <TabsTrigger value="i18n">
-            <Globe className="w-4 h-4 mr-2" />
-            Translations (i18n)
-          </TabsTrigger>
-          <TabsTrigger value="apis">
-            <Code className="w-4 h-4 mr-2" />
-            API Reference
-          </TabsTrigger>
-        </TabsList>
-
-        {/* ENVIRONMENT SECRETS */}
-        <TabsContent value="secrets" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mail className="w-5 h-5" />
-                Email / SMTP Configuration
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-semibold mb-2">Required Secrets:</h4>
-                <pre className="bg-gray-900 text-white p-4 rounded overflow-x-auto text-sm">
-{`SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=notifications@joltcab.com
-SMTP_PASSWORD=your_app_specific_password
-SMTP_FROM_NAME=JoltCab`}
-                </pre>
-              </div>
-              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                <h4 className="font-semibold text-blue-900 mb-2">How to get Gmail App Password:</h4>
-                <ol className="list-decimal list-inside space-y-1 text-blue-800">
-                  <li>Go to myaccount.google.com/apppasswords</li>
-                  <li>Select "Mail" and device type</li>
-                  <li>Generate password</li>
-                  <li>Use that password (not your regular Gmail password)</li>
-                </ol>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5" />
-                Twilio (SMS) Configuration
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-semibold mb-2">Required Secrets:</h4>
-                <pre className="bg-gray-900 text-white p-4 rounded overflow-x-auto text-sm">
-{`TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-TWILIO_AUTH_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-TWILIO_PHONE_NUMBER=+1234567890`}
-                </pre>
-              </div>
-              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                <h4 className="font-semibold text-blue-900 mb-2">How to get Twilio credentials:</h4>
-                <ol className="list-decimal list-inside space-y-1 text-blue-800">
-                  <li>Sign up at twilio.com</li>
-                  <li>Go to Console Dashboard</li>
-                  <li>Copy Account SID and Auth Token</li>
-                  <li>Buy a phone number for SMS</li>
-                </ol>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Stripe (Payments) Configuration</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-semibold mb-2">Required Secrets:</h4>
-                <pre className="bg-gray-900 text-white p-4 rounded overflow-x-auto text-sm">
-{`# Test Mode (Development)
-STRIPE_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxxxxxx
-STRIPE_PUBLISHABLE_KEY=pk_test_xxxxxxxxxxxxxxxxxxxx
-STRIPE_WEBHOOK_SECRET=whsec_xxxxxxxxxxxxxxxxxxxx
-
-# Live Mode (Production)
-# STRIPE_SECRET_KEY=sk_live_xxxxxxxxxxxxxxxxxxxx
-# STRIPE_PUBLISHABLE_KEY=pk_live_xxxxxxxxxxxxxxxxxxxx
-# STRIPE_WEBHOOK_SECRET=whsec_xxxxxxxxxxxxxxxxxxxx`}
-                </pre>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Google Maps API Configuration</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-semibold mb-2">Required Secrets:</h4>
-                <pre className="bg-gray-900 text-white p-4 rounded overflow-x-auto text-sm">
-{`GOOGLE_MAPS_API_KEY=AIzaSyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`}
-                </pre>
-              </div>
-              <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
-                <h4 className="font-semibold text-yellow-900 mb-2">⚠️ Enable these APIs:</h4>
-                <ul className="list-disc list-inside space-y-1 text-yellow-800">
-                  <li>Maps JavaScript API</li>
-                  <li>Geocoding API</li>
-                  <li>Directions API</li>
-                  <li>Places API</li>
-                  <li>Distance Matrix API</li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* i18n DOCUMENTATION */}
-        <TabsContent value="i18n" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Using Translations in Components</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <h4 className="font-semibold mb-2">Basic Usage:</h4>
-                <pre className="bg-gray-900 text-white p-4 rounded overflow-x-auto text-sm">
-{`import { useTranslation } from '@/components/i18n/useTranslation';
-
-function MyComponent() {
-  const { t, language, changeLanguage } = useTranslation();
-  
-  return (
-    <div>
-      <h1>{t('app.name')}</h1>
-      <Button>{t('button.login')}</Button>
-      <p>{t('message.welcome')}</p>
     </div>
   );
-}`}
-                </pre>
-              </div>
+}
 
-              <div>
-                <h4 className="font-semibold mb-2">With Variables:</h4>
-                <pre className="bg-gray-900 text-white p-4 rounded overflow-x-auto text-sm">
-{`const { t } = useTranslation();
+// Placeholder components for other docs
+function EnvironmentGuide() {
+  return (
+    <div className="prose prose-slate max-w-none">
+      <h1>🔑 Environment Variables Guide</h1>
+      <p>Detailed guide for all required and optional environment variables...</p>
+      <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 my-4">
+        <p className="font-semibold text-yellow-900">⚠️ Never commit API keys to version control!</p>
+      </div>
+      {/* Add full env guide content */}
+    </div>
+  );
+}
 
-// Translation: "Welcome {{name}}!"
-<p>{t('message.welcome', { name: user.name })}</p>
-// Output: "Welcome John!"`}
-                </pre>
-              </div>
+function TestingGuide() {
+  return (
+    <div className="prose prose-slate max-w-none">
+      <h1>🧪 Testing Guide</h1>
+      <p>How to use the testing suite and ensure quality...</p>
+      {/* Add testing guide content */}
+    </div>
+  );
+}
 
-              <div>
-                <h4 className="font-semibold mb-2">Change Language:</h4>
-                <pre className="bg-gray-900 text-white p-4 rounded overflow-x-auto text-sm">
-{`const { language, changeLanguage } = useTranslation();
+function MaintenanceGuide() {
+  return (
+    <div className="prose prose-slate max-w-none">
+      <h1>🔧 Maintenance Guide</h1>
+      <p>Daily, weekly, and monthly maintenance tasks...</p>
+      {/* Add maintenance guide content */}
+    </div>
+  );
+}
 
-<select onChange={(e) => changeLanguage(e.target.value)} value={language}>
-  <option value="en">English</option>
-  <option value="es">Español</option>
-</select>`}
-                </pre>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Available Translation Keys</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-gray-50 p-4 rounded">
-                  <h4 className="font-semibold mb-2">Buttons:</h4>
-                  <ul className="text-sm space-y-1 text-gray-700">
-                    <li>button.login</li>
-                    <li>button.register</li>
-                    <li>button.logout</li>
-                    <li>button.save</li>
-                    <li>button.cancel</li>
-                  </ul>
-                </div>
-                <div className="bg-gray-50 p-4 rounded">
-                  <h4 className="font-semibold mb-2">Titles:</h4>
-                  <ul className="text-sm space-y-1 text-gray-700">
-                    <li>title.user</li>
-                    <li>title.driver</li>
-                    <li>title.trip</li>
-                    <li>title.status</li>
-                    <li>title.profile</li>
-                  </ul>
-                </div>
-                <div className="bg-gray-50 p-4 rounded">
-                  <h4 className="font-semibold mb-2">Menu:</h4>
-                  <ul className="text-sm space-y-1 text-gray-700">
-                    <li>menu.dashboard</li>
-                    <li>menu.requests</li>
-                    <li>menu.providers</li>
-                    <li>menu.users</li>
-                    <li>menu.trips</li>
-                  </ul>
-                </div>
-                <div className="bg-gray-50 p-4 rounded">
-                  <h4 className="font-semibold mb-2">Messages:</h4>
-                  <ul className="text-sm space-y-1 text-gray-700">
-                    <li>success.login</li>
-                    <li>error.invalid_credentials</li>
-                    <li>error.trip_not_found</li>
-                    <li>message.welcome</li>
-                  </ul>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* API REFERENCE */}
-        <TabsContent value="apis" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Backend Functions API</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <h4 className="font-semibold mb-2">Error Handling:</h4>
-                <pre className="bg-gray-900 text-white p-4 rounded overflow-x-auto text-sm">
-{`import { ErrorCodes, throwError } from '@/components/i18n/errors';
-
-// Throw error
-throwError(
-  ErrorCodes.AUTH_EMAIL_NOT_REGISTERED,
-  'Email not registered',
-  404
-);`}
-                </pre>
-              </div>
-
-              <div>
-                <h4 className="font-semibold mb-2">Push Notifications:</h4>
-                <pre className="bg-gray-900 text-white p-4 rounded overflow-x-auto text-sm">
-{`import { PushEvents, getPushTemplate } from '@/components/i18n/pushNotifications';
-
-const notification = getPushTemplate(
-  PushEvents.TRIP_ACCEPTED,
-  'es',
-  {
-    driver_name: 'Juan Pérez',
-    eta: '5'
-  }
-);
-
-// Send push notification
-await sendPush(user.fcm_token, notification);`}
-                </pre>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+function SecurityGuide() {
+  return (
+    <div className="prose prose-slate max-w-none">
+      <h1>🔐 Security Guide</h1>
+      <p>Security best practices and compliance...</p>
+      {/* Add security guide content */}
     </div>
   );
 }
