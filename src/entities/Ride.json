@@ -10,6 +10,10 @@
       "type": "string",
       "description": "Driver email"
     },
+    "dispatcher_email": {
+      "type": "string",
+      "description": "Dispatcher email (if ride was created by dispatcher)"
+    },
     "pickup_location": {
       "type": "string",
       "description": "Pickup address"
@@ -108,6 +112,10 @@
     "scheduled_time": {
       "type": "string",
       "description": "Scheduled ride time"
+    },
+    "service_type_id": {
+      "type": "string",
+      "description": "Service type ID"
     }
   },
   "required": [

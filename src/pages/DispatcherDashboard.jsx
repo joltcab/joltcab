@@ -1,24 +1,26 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import {
-  Radio,
-  MapPin,
-  DollarSign,
-  TrendingUp,
-  Users,
-  Navigation,
-  Plus,
-  Clock,
+  Radio, MapPin, DollarSign, Calendar, TrendingUp, Clock,
+  Users, Car, CheckCircle, Loader2, Plus, CreditCard
 } from "lucide-react";
 import { motion } from "framer-motion";
-import AIChat from "../components/AIChat";
+import CreateTripDialog from "../components/dispatcher/CreateTripDialog";
+import BankDetailsDialog from "../components/dispatcher/BankDetailsDialog";
+import DispatcherRidesList from "../components/dispatcher/DispatcherRidesList";
+import DispatcherMap from "../components/dispatcher/DispatcherMap";
+import { createPageUrl } from "@/utils";
 
 export default function DispatcherDashboard() {
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [showCreateTrip, setShowCreateTrip] = useState(false);
+  const [showBankDetails, setShowBankDetails] = useState(false);
 
   useEffect(() => {
     loadUser();
@@ -28,185 +30,221 @@ export default function DispatcherDashboard() {
     try {
       const userData = await base44.auth.me();
       setUser(userData);
+      
+      if (userData.role !== 'dispatcher') {
+        window.location.href = createPageUrl('Home');
+        return;
+      }
+
+      // Load dispatcher profile
+      const profiles = await base44.entities.DispatcherProfile.filter({
+        user_email: userData.email
+      });
+      
+      if (profiles[0]) {
+        setProfile(profiles[0]);
+      }
     } catch (error) {
-      console.error("Error loading user");
+      console.error('Error loading user:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const { data: dispatcherProfile } = useQuery({
-    queryKey: ["dispatcherProfile"],
-    queryFn: () => base44.entities.DispatcherProfile.filter({ user_email: user?.email }),
+  // Get dispatcher's rides
+  const { data: rides = [], refetch: refetchRides } = useQuery({
+    queryKey: ['dispatcherRides', user?.email],
+    queryFn: async () => {
+      const allRides = await base44.entities.Ride.filter({});
+      // Filter rides dispatched by this dispatcher (we'll add dispatcher_email field)
+      return allRides.filter(r => r.dispatcher_email === user?.email);
+    },
     enabled: !!user,
   });
 
-  const stats = [
-    {
-      icon: Navigation,
-      label: "Today's Dispatches",
-      value: "28",
-      change: "+12%",
-      color: "bg-blue-500",
+  // Get scheduled rides
+  const { data: scheduledRides = [] } = useQuery({
+    queryKey: ['scheduledRides', user?.email],
+    queryFn: async () => {
+      const scheduled = await base44.entities.ScheduledRide.filter({});
+      // Filter by dispatcher
+      const dispatcherScheduled = scheduled.filter(s => {
+        // Find the related ride
+        const ride = rides.find(r => r.id === s.ride_id);
+        return ride && ride.dispatcher_email === user?.email;
+      });
+      return dispatcherScheduled;
     },
-    {
-      icon: DollarSign,
-      label: "Commission Earned",
-      value: "$840",
-      change: "+15%",
-      color: "bg-green-500",
-    },
-    {
-      icon: TrendingUp,
-      label: "Total Dispatched",
-      value: dispatcherProfile?.[0]?.total_dispatched || 0,
-      change: "",
-      color: "bg-purple-500",
-    },
-    {
-      icon: Users,
-      label: "Available Drivers",
-      value: "42",
-      change: "",
-      color: "bg-orange-500",
-    },
-  ];
+    enabled: !!user && rides.length > 0,
+  });
+
+  // Calculate stats
+  const activeRides = rides.filter(r => ['accepted', 'in_progress'].includes(r.status));
+  const completedToday = rides.filter(r => {
+    if (r.status !== 'completed') return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const rideDate = new Date(r.created_date);
+    return rideDate >= today;
+  });
+
+  const totalEarnings = rides
+    .filter(r => r.status === 'completed')
+    .reduce((sum, r) => {
+      const commission = (r.agreed_price || 0) * ((profile?.commission_rate || 5) / 100);
+      return sum + commission;
+    }, 0);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+      </div>
+    );
+  }
 
   return (
-    <>
-      <div className="space-y-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-3xl p-8 text-white shadow-xl"
+    <div className="space-y-6">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Dispatcher Dashboard</h1>
+            <p className="text-white/90">
+              {profile?.dispatcher_name || 'Dispatcher'}
+            </p>
+          </div>
+          <Radio className="w-16 h-16 opacity-20" />
+        </div>
+      </motion.div>
+
+      {/* Quick Actions */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <Button
+          onClick={() => setShowCreateTrip(true)}
+          className="h-20 bg-[#15B46A] hover:bg-[#0F9456] text-white text-lg"
         >
-          <h1 className="text-3xl font-bold mb-2">Dispatcher Dashboard 📡</h1>
-          <p className="text-white/90">
-            Coordinate rides efficiently across your coverage area
-          </p>
-        </motion.div>
+          <Plus className="w-6 h-6 mr-2" />
+          Create New Trip
+        </Button>
+        <Button
+          onClick={() => setShowBankDetails(true)}
+          variant="outline"
+          className="h-20 text-lg border-2 border-[#15B46A] text-[#15B46A] hover:bg-[#15B46A] hover:text-white"
+        >
+          <CreditCard className="w-6 h-6 mr-2" />
+          {profile?.bank_account_number ? 'Update' : 'Add'} Bank Details
+        </Button>
+      </div>
 
-        {/* Quick Actions */}
-        <div className="grid md:grid-cols-2 gap-4">
-          <Button
-            size="lg"
-            className="h-20 bg-gray-900 hover:bg-gray-800 text-white rounded-2xl shadow-lg"
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            Dispatch New Ride
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            className="h-20 border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white rounded-2xl"
-          >
-            <Users className="w-5 h-5 mr-2" />
-            Available Drivers
-          </Button>
-        </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map((stat, index) => {
-            const Icon = stat.icon;
-            return (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card className="hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className={`w-12 h-12 ${stat.color} rounded-xl flex items-center justify-center mb-4`}>
-                      <Icon className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="flex items-end justify-between">
-                      <div>
-                        <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-                        <p className="text-sm text-gray-600">{stat.label}</p>
-                      </div>
-                      {stat.change && (
-                        <span className="text-sm font-medium text-green-600">{stat.change}</span>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Dispatcher Info */}
-        {dispatcherProfile?.[0] && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Radio className="w-5 h-5 text-gray-900" />
-                Dispatcher Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Dispatcher Name</p>
-                  <p className="text-lg font-semibold text-gray-900">
-                    {dispatcherProfile[0].dispatcher_name}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Commission Rate</p>
-                  <p className="text-lg font-semibold text-gray-900">
-                    {dispatcherProfile[0].commission_rate}%
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Coverage Cities</p>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {dispatcherProfile[0].coverage_cities?.map((city, idx) => (
-                      <span
-                        key={idx}
-                        className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm"
-                      >
-                        {city}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Status</p>
-                  <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                    dispatcherProfile[0].status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                  }`}>
-                    {dispatcherProfile[0].status}
-                  </span>
-                </div>
+      {/* Stats Cards */}
+      <div className="grid md:grid-cols-4 gap-6">
+        <Card className="bg-white shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Active Rides</p>
+                <h3 className="text-3xl font-bold text-gray-900">{activeRides.length}</h3>
               </div>
-            </CardContent>
-          </Card>
-        )}
+              <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center">
+                <Car className="w-7 h-7 text-blue-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-        {/* Active Dispatches */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-gray-900" />
-              Active Dispatches
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-12">
-              <Radio className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500 mb-4">No active dispatches</p>
-              <Button className="bg-gray-900 hover:bg-gray-800">
-                Start Dispatching
-              </Button>
+        <Card className="bg-white shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Today's Dispatches</p>
+                <h3 className="text-3xl font-bold text-gray-900">{completedToday.length}</h3>
+              </div>
+              <div className="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-between">
+                <CheckCircle className="w-7 h-7 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Total Earnings</p>
+                <h3 className="text-3xl font-bold text-gray-900">${totalEarnings.toFixed(2)}</h3>
+              </div>
+              <div className="w-14 h-14 bg-yellow-100 rounded-2xl flex items-center justify-center">
+                <DollarSign className="w-7 h-7 text-yellow-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Scheduled Rides</p>
+                <h3 className="text-3xl font-bold text-gray-900">{scheduledRides.length}</h3>
+              </div>
+              <div className="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center">
+                <Calendar className="w-7 h-7 text-purple-600" />
+              </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* AI Chat Component */}
-      <AIChat role="dispatcher" />
-    </>
+      {/* Main Content Tabs */}
+      <Tabs defaultValue="current" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-3 lg:w-1/2">
+          <TabsTrigger value="current">Current Rides</TabsTrigger>
+          <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
+          <TabsTrigger value="map">Live Map</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="current">
+          <DispatcherRidesList 
+            rides={rides.filter(r => r.status !== 'completed' && r.status !== 'cancelled')}
+            onRefresh={refetchRides}
+          />
+        </TabsContent>
+
+        <TabsContent value="scheduled">
+          <DispatcherRidesList 
+            rides={scheduledRides}
+            isScheduled={true}
+            onRefresh={refetchRides}
+          />
+        </TabsContent>
+
+        <TabsContent value="map">
+          <DispatcherMap rides={activeRides} />
+        </TabsContent>
+      </Tabs>
+
+      {/* Dialogs */}
+      <CreateTripDialog
+        open={showCreateTrip}
+        onClose={() => setShowCreateTrip(false)}
+        dispatcherEmail={user?.email}
+        onSuccess={() => {
+          setShowCreateTrip(false);
+          refetchRides();
+        }}
+      />
+
+      <BankDetailsDialog
+        open={showBankDetails}
+        onClose={() => setShowBankDetails(false)}
+        profile={profile}
+        onSuccess={loadUser}
+      />
+    </div>
   );
 }
