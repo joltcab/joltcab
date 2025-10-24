@@ -74,6 +74,7 @@ import AdminReferrals from './pages/AdminReferrals';
 import MobileApps from './pages/MobileApps';
 import MobileCodeSamples from './pages/MobileCodeSamples';
 import MobileAppsDocumentation from './pages/MobileAppsDocumentation';
+import PWASetup from './pages/PWASetup';
 import Layout from './Layout.jsx';
 
 
@@ -154,6 +155,7 @@ export const PAGES = {
     "MobileApps": MobileApps,
     "MobileCodeSamples": MobileCodeSamples,
     "MobileAppsDocumentation": MobileAppsDocumentation,
+    "PWASetup": PWASetup,
 }
 
 export const pagesConfig = {
