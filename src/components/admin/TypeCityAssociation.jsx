@@ -1,493 +1,210 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Settings, Loader2 } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Building2, Car, CheckCircle, XCircle, Save } from "lucide-react";
+import { toast } from "react-hot-toast";
 
 export default function TypeCityAssociation() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingConfig, setEditingConfig] = useState(null);
-  const [filterCountry, setFilterCountry] = useState("all");
-  const [filterCity, setFilterCity] = useState("all");
+  const [selectedCity, setSelectedCity] = useState("");
+  const [associations, setAssociations] = useState({});
+  
   const queryClient = useQueryClient();
 
-  const { data: priceConfigs = [], isLoading } = useQuery({
-    queryKey: ['priceConfigurations'],
-    queryFn: () => base44.entities.PriceConfiguration.list('-created_date'),
+  // Fetch data
+  const { data: cities = [] } = useQuery({
+    queryKey: ['cities'],
+    queryFn: () => base44.entities.City.list()
   });
 
   const { data: serviceTypes = [] } = useQuery({
-    queryKey: ['serviceTypes'],
-    queryFn: () => base44.entities.ServiceType.list(),
+    queryKey: ['service-types'],
+    queryFn: () => base44.entities.ServiceType.list()
   });
 
-  const { data: countries = [] } = useQuery({
-    queryKey: ['countries'],
-    queryFn: () => base44.entities.Country.list(),
+  const { data: priceConfigs = [] } = useQuery({
+    queryKey: ['price-configurations'],
+    queryFn: () => base44.entities.PriceConfiguration.list()
   });
 
-  const { data: cities = [] } = useQuery({
-    queryKey: ['cities'],
-    queryFn: () => base44.entities.City.list(),
-  });
-
-  const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.PriceConfiguration.create(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['priceConfigurations'] });
-      setIsDialogOpen(false);
-      setEditingConfig(null);
-    },
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.PriceConfiguration.update(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['priceConfigurations'] });
-      setIsDialogOpen(false);
-      setEditingConfig(null);
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.PriceConfiguration.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['priceConfigurations'] });
-    },
-  });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    
-    const data = {
-      service_type_id: formData.get('service_type_id'),
-      country_id: formData.get('country_id'),
-      city_id: formData.get('city_id'),
-      max_space: parseInt(formData.get('max_space')) || 4,
-      provider_profit: parseFloat(formData.get('provider_profit')) || 85,
-      min_fare: parseFloat(formData.get('min_fare')) || 0,
-      distance_for_base_price: parseFloat(formData.get('distance_for_base_price')) || 0,
-      base_price: parseFloat(formData.get('base_price')) || 0,
-      price_per_unit_distance: parseFloat(formData.get('price_per_unit_distance')) || 0,
-      price_per_unit_time: parseFloat(formData.get('price_per_unit_time')) || 0,
-      waiting_time_start_after_minute: parseInt(formData.get('waiting_time_start_after_minute')) || 5,
-      price_for_waiting_time: parseFloat(formData.get('price_for_waiting_time')) || 0,
-      cancellation_fee: parseFloat(formData.get('cancellation_fee')) || 0,
-      tax: parseFloat(formData.get('tax')) || 0,
-      business_status: formData.get('business_status') === 'on',
-      is_zone: formData.get('is_zone') === 'on',
-      is_surge_hours: formData.get('is_surge_hours') === 'on',
-      car_rental_business: formData.get('car_rental_business') === 'on',
-    };
-
-    if (editingConfig) {
-      updateMutation.mutate({ id: editingConfig.id, data });
-    } else {
-      createMutation.mutate(data);
+  // Load associations when city changes
+  React.useEffect(() => {
+    if (selectedCity) {
+      const cityConfigs = priceConfigs.filter(c => c.city_id === selectedCity);
+      const assoc = {};
+      serviceTypes.forEach(type => {
+        assoc[type.id] = cityConfigs.some(c => c.service_type_id === type.id);
+      });
+      setAssociations(assoc);
     }
+  }, [selectedCity, priceConfigs, serviceTypes]);
+
+  // Save mutation
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      const city = cities.find(c => c.id === selectedCity);
+      const promises = [];
+
+      for (const [typeId, enabled] of Object.entries(associations)) {
+        const existingConfig = priceConfigs.find(
+          c => c.city_id === selectedCity && c.service_type_id === typeId
+        );
+
+        if (enabled && !existingConfig) {
+          // Create new price config
+          promises.push(
+            base44.entities.PriceConfiguration.create({
+              service_type_id: typeId,
+              country_id: city.country_id,
+              city_id: selectedCity,
+              max_space: 4,
+              provider_profit: 85,
+              min_fare: 1.75,
+              distance_for_base_price: 0,
+              base_price: 6,
+              price_per_unit_distance: 1.75,
+              price_per_unit_time: 0.25,
+              waiting_time_start_after_minute: 5,
+              price_for_waiting_time: 0.005,
+              car_rental_business: false,
+              cancellation_fee: 4.5,
+              business_status: true
+            })
+          );
+        } else if (!enabled && existingConfig) {
+          // Delete price config
+          promises.push(
+            base44.entities.PriceConfiguration.delete(existingConfig.id)
+          );
+        }
+      }
+
+      await Promise.all(promises);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['price-configurations']);
+      toast.success('Associations updated!');
+    },
+    onError: (error) => {
+      toast.error(`Error: ${error.message}`);
+    }
+  });
+
+  const handleToggle = (typeId) => {
+    setAssociations({
+      ...associations,
+      [typeId]: !associations[typeId]
+    });
   };
 
-  const filteredConfigs = priceConfigs.filter(config => {
-    const matchesCountry = filterCountry === "all" || config.country_id === filterCountry;
-    const matchesCity = filterCity === "all" || config.city_id === filterCity;
-    return matchesCountry && matchesCity;
-  });
+  const handleSave = () => {
+    if (!selectedCity) {
+      toast.error('Please select a city');
+      return;
+    }
+    saveMutation.mutate();
+  };
 
-  const getServiceTypeName = (id) => serviceTypes.find(s => s.id === id)?.name || "Unknown";
-  const getCountryName = (id) => countries.find(c => c.id === id)?.name || "Unknown";
-  const getCityName = (id) => cities.find(c => c.id === id)?.name || "Unknown";
-
-  const filteredCities = cities.filter(city => 
-    filterCountry === "all" || city.country_id === filterCountry
-  );
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
-      </div>
-    );
-  }
+  const selectedCityName = cities.find(c => c.id === selectedCity)?.name || '';
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Building2 className="w-5 h-5 text-[#15B46A]" />
+          Service Type - City Association
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* City Selector */}
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Type & City Configuration</h2>
-          <p className="text-gray-600 mt-1">Configure pricing for service types in different cities</p>
+          <label className="text-sm font-medium mb-2 block">Select City</label>
+          <Select value={selectedCity} onValueChange={setSelectedCity}>
+            <SelectTrigger>
+              <SelectValue placeholder="Choose a city..." />
+            </SelectTrigger>
+            <SelectContent>
+              {cities.map(city => (
+                <SelectItem key={city.id} value={city.id}>
+                  {city.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => setEditingConfig(null)}>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Configuration
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{editingConfig ? 'Edit Configuration' : 'Add New Configuration'}</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-6 pt-4">
-              <Tabs defaultValue="basic" className="w-full">
-                <TabsList className="w-full">
-                  <TabsTrigger value="basic" className="flex-1">Basic Settings</TabsTrigger>
-                  <TabsTrigger value="pricing" className="flex-1">Pricing</TabsTrigger>
-                  <TabsTrigger value="advanced" className="flex-1">Advanced</TabsTrigger>
-                </TabsList>
 
-                <TabsContent value="basic" className="space-y-4">
-                  <div className="grid md:grid-cols-3 gap-4">
+        {/* Service Types List */}
+        {selectedCity && (
+          <>
+            <div className="space-y-3">
+              <p className="text-sm text-gray-600">
+                Select which service types are available in <strong>{selectedCityName}</strong>
+              </p>
+              
+              {serviceTypes.map(type => (
+                <div
+                  key={type.id}
+                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Car className="w-5 h-5 text-gray-400" />
                     <div>
-                      <Label>Service Type *</Label>
-                      <Select name="service_type_id" defaultValue={editingConfig?.service_type_id} required>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select service type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {serviceTypes.map(s => (
-                            <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <Label>Country *</Label>
-                      <Select name="country_id" defaultValue={editingConfig?.country_id} required>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select country" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {countries.map(c => (
-                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <Label>City *</Label>
-                      <Select name="city_id" defaultValue={editingConfig?.city_id} required>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select city" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {cities.map(c => (
-                            <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <Label>Max Passengers</Label>
-                      <Input
-                        type="number"
-                        name="max_space"
-                        defaultValue={editingConfig?.max_space || 4}
-                        min="1"
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Provider Profit (%)</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        name="provider_profit"
-                        defaultValue={editingConfig?.provider_profit || 85}
-                        min="0"
-                        max="100"
-                      />
+                      <p className="font-medium">{type.name}</p>
+                      <p className="text-sm text-gray-500">{type.description || 'No description'}</p>
                     </div>
                   </div>
-                </TabsContent>
-
-                <TabsContent value="pricing" className="space-y-4">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Minimum Fare</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        name="min_fare"
-                        defaultValue={editingConfig?.min_fare || 0}
-                        min="0"
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Base Price</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        name="base_price"
-                        defaultValue={editingConfig?.base_price || 0}
-                        min="0"
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Distance for Base Price (km)</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        name="distance_for_base_price"
-                        defaultValue={editingConfig?.distance_for_base_price || 0}
-                        min="0"
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Price per km</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        name="price_per_unit_distance"
-                        defaultValue={editingConfig?.price_per_unit_distance || 0}
-                        min="0"
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Price per minute</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        name="price_per_unit_time"
-                        defaultValue={editingConfig?.price_per_unit_time || 0}
-                        min="0"
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Waiting time starts after (min)</Label>
-                      <Input
-                        type="number"
-                        name="waiting_time_start_after_minute"
-                        defaultValue={editingConfig?.waiting_time_start_after_minute || 5}
-                        min="0"
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Price for waiting time (per min)</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        name="price_for_waiting_time"
-                        defaultValue={editingConfig?.price_for_waiting_time || 0}
-                        min="0"
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Cancellation Fee</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        name="cancellation_fee"
-                        defaultValue={editingConfig?.cancellation_fee || 0}
-                        min="0"
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Tax (%)</Label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        name="tax"
-                        defaultValue={editingConfig?.tax || 0}
-                        min="0"
-                        max="100"
-                      />
-                    </div>
-                  </div>
-                </TabsContent>
-
-                <TabsContent value="advanced" className="space-y-4">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                      <div>
-                        <p className="font-semibold text-gray-900">Business Active</p>
-                        <p className="text-sm text-gray-600">Enable this configuration</p>
-                      </div>
-                      <Switch
-                        name="business_status"
-                        defaultChecked={editingConfig?.business_status !== false}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                      <div>
-                        <p className="font-semibold text-gray-900">Zone Pricing</p>
-                        <p className="text-sm text-gray-600">Use zone-based pricing</p>
-                      </div>
-                      <Switch
-                        name="is_zone"
-                        defaultChecked={editingConfig?.is_zone === true}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                      <div>
-                        <p className="font-semibold text-gray-900">Surge Hours</p>
-                        <p className="text-sm text-gray-600">Enable surge pricing during peak hours</p>
-                      </div>
-                      <Switch
-                        name="is_surge_hours"
-                        defaultChecked={editingConfig?.is_surge_hours === true}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                      <div>
-                        <p className="font-semibold text-gray-900">Car Rental Business</p>
-                        <p className="text-sm text-gray-600">Enable hourly/daily rentals</p>
-                      </div>
-                      <Switch
-                        name="car_rental_business"
-                        defaultChecked={editingConfig?.car_rental_business === true}
-                      />
-                    </div>
-                  </div>
-                </TabsContent>
-              </Tabs>
-
-              <div className="flex justify-end gap-3 pt-4 border-t">
-                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" className="bg-[#15B46A] hover:bg-[#0F9456]">
-                  {editingConfig ? 'Update Configuration' : 'Create Configuration'}
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex gap-4">
-            <Select value={filterCountry} onValueChange={setFilterCountry}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Filter by country" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Countries</SelectItem>
-                {countries.map(c => (
-                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={filterCity} onValueChange={setFilterCity}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Filter by city" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Cities</SelectItem>
-                {filteredCities.map(c => (
-                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid lg:grid-cols-2 gap-4">
-        {filteredConfigs.length === 0 ? (
-          <Card className="col-span-full">
-            <CardContent className="p-12 text-center">
-              <Settings className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-semibold text-gray-900 mb-2">No configurations found</p>
-              <p className="text-gray-600">Add pricing configurations for service types in cities</p>
-            </CardContent>
-          </Card>
-        ) : (
-          filteredConfigs.map(config => (
-            <Card key={config.id} className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="text-lg">{getServiceTypeName(config.service_type_id)}</CardTitle>
-                    <p className="text-sm text-gray-600">{getCityName(config.city_id)}, {getCountryName(config.country_id)}</p>
-                  </div>
-                  <Badge className={config.business_status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
-                    {config.business_status ? 'Active' : 'Inactive'}
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <p className="text-gray-600">Base Price</p>
-                    <p className="font-semibold text-gray-900">${config.base_price}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">Min Fare</p>
-                    <p className="font-semibold text-gray-900">${config.min_fare}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">Price/km</p>
-                    <p className="font-semibold text-gray-900">${config.price_per_unit_distance}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">Price/min</p>
-                    <p className="font-semibold text-gray-900">${config.price_per_unit_time}</p>
+                  
+                  <div className="flex items-center gap-3">
+                    {associations[type.id] ? (
+                      <Badge className="bg-green-100 text-green-800">
+                        <CheckCircle className="w-3 h-3 mr-1" />
+                        Enabled
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-gray-500">
+                        <XCircle className="w-3 h-3 mr-1" />
+                        Disabled
+                      </Badge>
+                    )}
+                    <Checkbox
+                      checked={associations[type.id] || false}
+                      onCheckedChange={() => handleToggle(type.id)}
+                    />
                   </div>
                 </div>
+              ))}
+            </div>
 
-                <div className="flex gap-2 pt-4 border-t">
-                  <Badge variant="outline">{config.max_space} passengers</Badge>
-                  {config.is_zone && <Badge variant="outline">Zone Pricing</Badge>}
-                  {config.is_surge_hours && <Badge variant="outline">Surge Hours</Badge>}
-                  {config.car_rental_business && <Badge variant="outline">Car Rental</Badge>}
-                </div>
-
-                <div className="flex gap-2 pt-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => {
-                      setEditingConfig(config);
-                      setIsDialogOpen(true);
-                    }}
-                  >
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="text-red-600 border-red-200 hover:bg-red-50"
-                    onClick={() => {
-                      if (confirm('Delete this configuration?')) {
-                        deleteMutation.mutate(config.id);
-                      }
-                    }}
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))
+            <div className="flex justify-end pt-4 border-t">
+              <Button
+                onClick={handleSave}
+                disabled={saveMutation.isPending}
+                className="bg-[#15B46A]"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {saveMutation.isPending ? 'Saving...' : 'Save Associations'}
+              </Button>
+            </div>
+          </>
         )}
-      </div>
-    </div>
+
+        {!selectedCity && (
+          <div className="text-center py-12 text-gray-500">
+            <Building2 className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <p>Select a city to manage service type associations</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
