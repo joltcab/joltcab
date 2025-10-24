@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -19,9 +18,6 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import NotificationCenter from "./components/notifications/NotificationCenter";
 import { I18nProvider } from './components/i18n/useTranslation';
-
-// 🚨🚨🚨 TEST - SI VES ESTE BANNER ROJO, EL SISTEMA SÍ ACTUALIZA ARCHIVOS
-console.log("🚨 LAYOUT v2.0 - TEST DE ACTUALIZACIÓN");
 
 export default function Layout({ children, currentPageName }) {
   const [user, setUser] = useState(null);
@@ -49,18 +45,24 @@ export default function Layout({ children, currentPageName }) {
   const noLayoutPages = ["Home", "Blog", "BlogPost", "Events", "Event", "Page", "PassengerAuth", "DriverRegister", "CorporateRegister", "HotelRegister", "DispatcherRegister", "AdminPanel", "CompleteVerification"];
   
   if (noLayoutPages.includes(currentPageName)) {
-    return <>{children}</>;
+    return (
+      <I18nProvider>
+        {children}
+      </I18nProvider>
+    );
   }
 
   // Si no hay usuario logueado, redirigir
   if (!user) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-[#15B46A] to-[#0F9456]">
-        <div className="text-center text-white">
-          <div className="w-20 h-20 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
-          <p className="text-xl font-semibold">Loading...</p>
+      <I18nProvider>
+        <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-[#15B46A] to-[#0F9456]">
+          <div className="text-center text-white">
+            <div className="w-20 h-20 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
+            <p className="text-xl font-semibold">Loading...</p>
+          </div>
         </div>
-      </div>
+      </I18nProvider>
     );
   }
 
@@ -112,11 +114,6 @@ export default function Layout({ children, currentPageName }) {
   return (
     <I18nProvider>
       <div className="flex h-screen bg-gray-50 overflow-hidden">
-        {/* 🚨 BANNER DE TEST - SI VES ESTO, EL SISTEMA SÍ ACTUALIZA */}
-        <div className="fixed top-0 left-0 right-0 bg-red-600 text-white py-2 px-4 text-center font-bold z-[9999]">
-          🚨 TEST - Si ves este banner ROJO, el sistema SÍ está actualizando archivos 🚨
-        </div>
-
         {/* Sidebar - Desktop */}
         <AnimatePresence>
           {sidebarOpen && (
@@ -125,7 +122,7 @@ export default function Layout({ children, currentPageName }) {
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ type: "tween", duration: 0.2 }}
-              className="hidden lg:flex w-72 bg-white shadow-xl flex-col mt-12"
+              className="hidden lg:flex w-72 bg-white shadow-xl flex-col"
             >
               {/* Logo */}
               <div className="p-6 border-b">
@@ -204,7 +201,7 @@ export default function Layout({ children, currentPageName }) {
         {/* Main Content */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Top Navbar */}
-          <header className="bg-white shadow-md border-b px-6 py-4 flex items-center justify-between mt-12">
+          <header className="bg-white shadow-md border-b px-6 py-4 flex items-center justify-between">
             {/* Left Side */}
             <div className="flex items-center gap-4">
               <Button
@@ -265,7 +262,7 @@ export default function Layout({ children, currentPageName }) {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -300 }}
                 transition={{ duration: 0.2 }}
-                className="lg:hidden fixed inset-0 z-50 bg-white mt-12"
+                className="lg:hidden fixed inset-0 z-50 bg-white"
               >
                 <div className="p-6 border-b flex items-center justify-between">
                   <Link to={createPageUrl("Home")} className="flex items-center gap-3">
