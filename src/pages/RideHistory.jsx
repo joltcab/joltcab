@@ -34,6 +34,8 @@ import {
   AlertCircle,
   ArrowUpDown,
   Search,
+  TrendingUp,
+  Receipt,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
@@ -75,12 +77,16 @@ export default function RideHistory() {
     }
   };
 
+  // Determinar si es conductor o pasajero
+  const isDriver = user?.role === "driver";
+
   // Fetch rides con auto-refresh cada 5 segundos
   const { data: rides = [], isLoading } = useQuery({
-    queryKey: ["rides", user?.email, appliedFilters],
+    queryKey: ["rides", user?.email, user?.role, appliedFilters],
     queryFn: async () => {
+      const filterField = isDriver ? "driver_email" : "passenger_email";
       let allRides = await base44.entities.Ride.filter(
-        { passenger_email: user.email },
+        { [filterField]: user.email },
         `-${appliedFilters.sortField}`,
         1000
       );
@@ -92,6 +98,8 @@ export default function RideHistory() {
             return ride.id.toLowerCase().includes(appliedFilters.searchValue.toLowerCase());
           } else if (appliedFilters.searchField === "driver") {
             return ride.driver_email?.toLowerCase().includes(appliedFilters.searchValue.toLowerCase());
+          } else if (appliedFilters.searchField === "passenger") {
+            return ride.passenger_email?.toLowerCase().includes(appliedFilters.searchValue.toLowerCase());
           }
           return true;
         });
@@ -125,6 +133,25 @@ export default function RideHistory() {
     refetchInterval: 5000, // Auto-refresh cada 5 segundos
   });
 
+  // Calcular stats para conductores
+  const driverStats = React.useMemo(() => {
+    if (!isDriver || !rides.length) return null;
+
+    const completed = rides.filter(r => r.status === 'completed');
+    const totalEarnings = completed.reduce((sum, r) => sum + (r.agreed_price || 0), 0);
+    const driverEarnings = totalEarnings * 0.85; // 85% para el conductor
+    const platformFee = totalEarnings * 0.15; // 15% para la plataforma
+
+    return {
+      totalRides: rides.length,
+      completedRides: completed.length,
+      totalEarnings: totalEarnings.toFixed(2),
+      driverEarnings: driverEarnings.toFixed(2),
+      platformFee: platformFee.toFixed(2),
+      avgPerRide: completed.length > 0 ? (driverEarnings / completed.length).toFixed(2) : 0,
+    };
+  }, [rides, isDriver]);
+
   const applyFilters = () => {
     setAppliedFilters({
       sortField,
@@ -154,17 +181,29 @@ export default function RideHistory() {
   };
 
   const exportToExcel = () => {
-    const headers = ["ID", "Driver", "Date", "Status", "Pickup", "Dropoff", "Price", "Payment"];
-    const csvData = rides.map((ride) => [
-      ride.id.slice(0, 8),
-      ride.driver_email || "No Driver",
-      format(new Date(ride.created_date), "dd/MM/yyyy HH:mm"),
-      ride.status,
-      ride.pickup_location,
-      ride.dropoff_location,
-      `$${ride.agreed_price || 0}`,
-      ride.payment_method || "N/A",
-    ]);
+    const headers = isDriver 
+      ? ["ID", "Passenger", "Date", "Status", "Pickup", "Dropoff", "Total Price", "Your Earning", "Platform Fee", "Payment"]
+      : ["ID", "Driver", "Date", "Status", "Pickup", "Dropoff", "Price", "Payment"];
+    
+    const csvData = rides.map((ride) => {
+      const baseData = [
+        ride.id.slice(0, 8),
+        isDriver ? ride.passenger_email : (ride.driver_email || "No Driver"),
+        format(new Date(ride.created_date), "dd/MM/yyyy HH:mm"),
+        ride.status,
+        ride.pickup_location,
+        ride.dropoff_location,
+      ];
+
+      if (isDriver && ride.status === 'completed') {
+        const total = ride.agreed_price || 0;
+        const earning = total * 0.85;
+        const fee = total * 0.15;
+        return [...baseData, `$${total}`, `$${earning.toFixed(2)}`, `$${fee.toFixed(2)}`, ride.payment_method || "N/A"];
+      } else {
+        return [...baseData, `$${ride.agreed_price || 0}`, ride.payment_method || "N/A"];
+      }
+    });
 
     const csvContent = [
       headers.join(","),
@@ -175,86 +214,146 @@ export default function RideHistory() {
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
-    link.setAttribute("download", `rides_${format(new Date(), "yyyy-MM-dd")}.csv`);
+    link.setAttribute("download", `ride_history_${format(new Date(), "yyyy-MM-dd")}.csv`);
     link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
-  const handleCancelRide = async (rideId) => {
-    if (!window.confirm(t("message.cancel_ride_confirm"))) return;
+  const getStatusBadge = (status) => {
+    const badges = {
+      requested: { bg: "bg-blue-100", text: "text-blue-800", icon: Clock },
+      negotiating: { bg: "bg-yellow-100", text: "text-yellow-800", icon: AlertCircle },
+      accepted: { bg: "bg-purple-100", text: "text-purple-800", icon: CheckCircle },
+      in_progress: { bg: "bg-indigo-100", text: "text-indigo-800", icon: MapPin },
+      completed: { bg: "bg-green-100", text: "text-green-800", icon: CheckCircle },
+      cancelled: { bg: "bg-red-100", text: "text-red-800", icon: XCircle },
+    };
 
+    const badge = badges[status] || badges.requested;
+    const Icon = badge.icon;
+
+    return (
+      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${badge.bg} ${badge.text}`}>
+        <Icon className="w-3 h-3" />
+        {t(`status.${status}`) || status}
+      </span>
+    );
+  };
+
+  const handleCancelRide = async (rideId) => {
+    if (!confirm("Are you sure you want to cancel this ride?")) return;
+
+    setCancellingRide(rideId);
     try {
-      setCancellingRide(rideId);
-      await base44.entities.Ride.update(rideId, { status: "cancelled" });
-      alert(t("message.ride_cancelled"));
+      const { data } = await base44.functions.invoke("cancelRide", {
+        ride_id: rideId,
+        reason: "changed_mind",
+        reason_text: "User cancelled via dashboard",
+      });
+
+      if (data.success) {
+        alert("Ride cancelled successfully");
+      }
     } catch (error) {
-      alert(t("error.cancel_ride_failed"));
+      alert("Error cancelling ride: " + error.message);
     } finally {
       setCancellingRide(null);
     }
   };
 
-  const getStatusBadge = (status) => {
-    const statusConfig = {
-      requested: { color: "bg-yellow-100 text-yellow-800", icon: Clock, label: t("status.requested") },
-      accepted: { color: "bg-blue-100 text-blue-800", icon: CheckCircle, label: t("status.accepted") },
-      in_progress: { color: "bg-purple-100 text-purple-800", icon: MapPin, label: t("status.in_progress") },
-      completed: { color: "bg-green-100 text-green-800", icon: CheckCircle, label: t("status.completed") },
-      cancelled: { color: "bg-red-100 text-red-800", icon: XCircle, label: t("status.cancelled") },
-    };
-
-    const config = statusConfig[status] || statusConfig.requested;
-    const Icon = config.icon;
-
-    return (
-      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${config.color}`}>
-        <Icon className="w-3 h-3" />
-        {config.label}
-      </span>
-    );
-  };
-
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-900">{t("title.ride_history")}</h1>
-        <Button
-          onClick={exportToExcel}
-          variant="outline"
-          className="gap-2"
-          disabled={rides.length === 0}
-        >
-          <Download className="w-4 h-4" />
-          Export Excel
-        </Button>
-      </div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+      >
+        <h1 className="text-3xl font-bold mb-2">
+          {isDriver ? "My Trips" : "My Rides"}
+        </h1>
+        <p className="text-white/90">
+          {isDriver 
+            ? "View all your trips and earnings history" 
+            : "View all your ride bookings and history"}
+        </p>
+      </motion.div>
 
-      {/* Filters Card */}
+      {/* Driver Stats - Solo para conductores */}
+      {isDriver && driverStats && (
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                  <MapPin className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-gray-900">{driverStats.completedRides}</p>
+                  <p className="text-sm text-gray-600">Completed Trips</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                  <DollarSign className="w-6 h-6 text-green-600" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-gray-900">${driverStats.driverEarnings}</p>
+                  <p className="text-sm text-gray-600">Your Earnings</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                  <TrendingUp className="w-6 h-6 text-purple-600" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-gray-900">${driverStats.avgPerRide}</p>
+                  <p className="text-sm text-gray-600">Avg per Trip</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Filtros */}
       <Card>
-        <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Sort Field */}
+        <CardContent className="p-6">
+          <div className="flex items-center gap-2 mb-4">
+            <Filter className="w-5 h-5 text-[#15B46A]" />
+            <h3 className="font-semibold text-lg">Filters</h3>
+          </div>
+
+          <div className="grid md:grid-cols-4 gap-4">
+            {/* Sort */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <ArrowUpDown className="w-4 h-4 inline mr-1" />
-                Sort By
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Sort By</label>
               <Select value={sortField} onValueChange={setSortField}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="created_date">Date</SelectItem>
-                  <SelectItem value="agreed_price">Price</SelectItem>
+                  <SelectItem value="id">ID</SelectItem>
                   <SelectItem value="status">Status</SelectItem>
+                  {isDriver && <SelectItem value="agreed_price">Price</SelectItem>}
                 </SelectContent>
               </Select>
             </div>
 
-            {/* Sort Order */}
+            {/* Order */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Order</label>
               <Select value={sortOrder} onValueChange={setSortOrder}>
@@ -262,25 +361,26 @@ export default function RideHistory() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="-1">Descending</SelectItem>
-                  <SelectItem value="1">Ascending</SelectItem>
+                  <SelectItem value="-1">Newest First</SelectItem>
+                  <SelectItem value="1">Oldest First</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
-            {/* Search Field */}
+            {/* Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <Search className="w-4 h-4 inline mr-1" />
-                Search By
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Search By</label>
               <Select value={searchField} onValueChange={setSearchField}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="id">ID</SelectItem>
-                  <SelectItem value="driver">Driver</SelectItem>
+                  <SelectItem value="id">Ride ID</SelectItem>
+                  {isDriver ? (
+                    <SelectItem value="passenger">Passenger</SelectItem>
+                  ) : (
+                    <SelectItem value="driver">Driver</SelectItem>
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -288,19 +388,20 @@ export default function RideHistory() {
             {/* Search Value */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Search</label>
-              <Input
-                placeholder="Enter search term..."
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-              />
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Input
+                  placeholder="Search..."
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
             </div>
 
-            {/* Start Date */}
+            {/* Date Range */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <Calendar className="w-4 h-4 inline mr-1" />
-                Start Date
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
               <Input
                 type="date"
                 value={startDate}
@@ -308,14 +409,12 @@ export default function RideHistory() {
               />
             </div>
 
-            {/* End Date */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">End Date</label>
               <Input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                min={startDate}
               />
             </div>
 
@@ -326,136 +425,162 @@ export default function RideHistory() {
                 Apply Filters
               </Button>
               <Button onClick={resetFilters} variant="outline" className="flex-1">
+                <X className="w-4 h-4 mr-2" />
                 Reset
+              </Button>
+              <Button onClick={exportToExcel} variant="outline">
+                <Download className="w-4 h-4 mr-2" />
+                Export
               </Button>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Rides Table */}
-      {isLoading ? (
-        <div className="text-center py-12">
-          <div className="w-16 h-16 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading rides...</p>
-        </div>
-      ) : rides.length === 0 ? (
-        <Card>
-          <CardContent className="text-center py-12">
-            <MapPin className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500 mb-4">No rides found</p>
-            <Button
-              onClick={() => window.location.href = createPageUrl("UserDashboard")}
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
-            >
-              Book a Ride
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
-                <tr>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">ID</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Driver</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Date/Time</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Route</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Price</th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Payment</th>
-                  <th className="px-6 py-4 text-center text-xs font-semibold text-gray-600 uppercase">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                <AnimatePresence>
-                  {rides.map((ride, index) => (
-                    <motion.tr
-                      key={ride.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      transition={{ delay: index * 0.05 }}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      <td className="px-6 py-4">
-                        <span className="text-sm font-mono text-gray-900">
-                          {ride.id.slice(0, 8)}...
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm text-gray-900">
-                          {ride.driver_email?.split('@')[0] || "No Driver"}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm">
-                          <div className="font-medium text-gray-900">
-                            {format(new Date(ride.created_date), "MMM d, yyyy")}
-                          </div>
-                          <div className="text-gray-500">
-                            {format(new Date(ride.created_date), "h:mm a")}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
+      {/* Rides List */}
+      <div className="space-y-4">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+          </div>
+        ) : rides.length === 0 ? (
+          <Card>
+            <CardContent className="p-12 text-center">
+              <MapPin className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              <p className="text-gray-600 mb-2">No rides found</p>
+              <p className="text-sm text-gray-500">
+                {isDriver ? "Start accepting rides to see them here" : "Book your first ride to get started"}
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <AnimatePresence>
+            {rides.map((ride, index) => (
+              <motion.div
+                key={ride.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <Card className="hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="grid lg:grid-cols-12 gap-4 items-center">
+                      {/* ID + Status */}
+                      <div className="lg:col-span-3">
+                        <p className="text-xs text-gray-500 mb-1">Ride ID</p>
+                        <p className="font-mono text-sm font-semibold text-gray-900 mb-2">
+                          {ride.id.slice(0, 8)}
+                        </p>
                         {getStatusBadge(ride.status)}
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm max-w-xs">
-                          <div className="flex items-center gap-1 text-gray-900 truncate">
-                            <MapPin className="w-3 h-3 text-green-600 flex-shrink-0" />
-                            {ride.pickup_location}
+                      </div>
+
+                      {/* User Info */}
+                      <div className="lg:col-span-2">
+                        <p className="text-xs text-gray-500 mb-1">
+                          {isDriver ? "Passenger" : "Driver"}
+                        </p>
+                        <p className="text-sm font-medium text-gray-900">
+                          {isDriver ? ride.passenger_email : (ride.driver_email || "No Driver")}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {format(new Date(ride.created_date), "MMM d, yyyy • HH:mm")}
+                        </p>
+                      </div>
+
+                      {/* Route */}
+                      <div className="lg:col-span-4">
+                        <div className="flex items-start gap-3">
+                          <div className="flex flex-col items-center">
+                            <div className="w-3 h-3 rounded-full bg-[#15B46A]"></div>
+                            <div className="w-0.5 h-8 bg-gray-300"></div>
+                            <div className="w-3 h-3 rounded-full bg-red-500"></div>
                           </div>
-                          <div className="flex items-center gap-1 text-gray-500 truncate mt-1">
-                            <MapPin className="w-3 h-3 text-red-600 flex-shrink-0" />
-                            {ride.dropoff_location}
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-gray-900 mb-2">
+                              {ride.pickup_location}
+                            </p>
+                            <p className="text-sm text-gray-600">
+                              {ride.dropoff_location}
+                            </p>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-lg font-bold text-[#15B46A]">
-                          ${ride.agreed_price || 0}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex px-2 py-1 text-xs font-medium rounded ${
-                          ride.payment_method === 'cash' 
-                            ? 'bg-green-100 text-green-800'
-                            : ride.payment_method === 'card'
-                            ? 'bg-blue-100 text-blue-800'
-                            : 'bg-gray-100 text-gray-800'
-                        }`}>
-                          {ride.payment_method || 'N/A'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
+                      </div>
+
+                      {/* Price + Earnings (para conductores) */}
+                      <div className="lg:col-span-2">
+                        {isDriver && ride.status === 'completed' ? (
+                          <>
+                            <p className="text-xs text-gray-500 mb-1">Your Earning</p>
+                            <p className="text-2xl font-bold text-[#15B46A]">
+                              ${((ride.agreed_price || 0) * 0.85).toFixed(2)}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              Total: ${ride.agreed_price || 0}
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <p className="text-xs text-gray-500 mb-1">Price</p>
+                            <p className="text-2xl font-bold text-[#15B46A]">
+                              ${ride.agreed_price || 0}
+                            </p>
+                            <p className="text-xs text-gray-500 capitalize">
+                              {ride.payment_method || "N/A"}
+                            </p>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Actions */}
+                      <div className="lg:col-span-1 flex justify-end">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              Actions
-                              <ChevronDown className="w-4 h-4 ml-1" />
+                            <Button variant="ghost" size="icon">
+                              <ChevronDown className="w-5 h-5" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            {(ride.status === 'in_progress' || ride.status === 'completed') && (
-                              <DropdownMenuItem
-                                onClick={() => window.location.href = createPageUrl(`TrackRide?ride_id=${ride.id}`)}
-                              >
-                                <Eye className="w-4 h-4 mr-2" />
-                                View Map
-                              </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => window.location.href = createPageUrl(`RideDetail?ride_id=${ride.id}`)}
+                            >
+                              <Eye className="w-4 h-4 mr-2" />
+                              View Details
+                            </DropdownMenuItem>
+
+                            {ride.status === "completed" && (
+                              <>
+                                <DropdownMenuItem
+                                  onClick={() => window.location.href = createPageUrl(`TrackRide?ride_id=${ride.id}`)}
+                                >
+                                  <MapPin className="w-4 h-4 mr-2" />
+                                  View Map
+                                </DropdownMenuItem>
+                                
+                                {isDriver && (
+                                  <DropdownMenuItem
+                                    onClick={async () => {
+                                      try {
+                                        const { data } = await base44.functions.invoke("exportRideInvoice", { ride_id: ride.id });
+                                        const blob = new Blob([data], { type: "application/pdf" });
+                                        const url = window.URL.createObjectURL(blob);
+                                        const a = document.createElement("a");
+                                        a.href = url;
+                                        a.download = `invoice_${ride.id.slice(0, 8)}.pdf`;
+                                        a.click();
+                                      } catch (error) {
+                                        alert("Error generating invoice: " + error.message);
+                                      }
+                                    }}
+                                  >
+                                    <Receipt className="w-4 h-4 mr-2" />
+                                    Download Invoice
+                                  </DropdownMenuItem>
+                                )}
+                              </>
                             )}
-                            {ride.status === 'completed' && (
-                              <DropdownMenuItem
-                                onClick={() => window.location.href = createPageUrl(`RideDetail?ride_id=${ride.id}`)}
-                              >
-                                <FileText className="w-4 h-4 mr-2" />
-                                View Invoice
-                              </DropdownMenuItem>
-                            )}
-                            {(ride.status === 'requested' || ride.status === 'accepted') && (
+
+                            {(ride.status === "requested" || ride.status === "negotiating" || ride.status === "accepted") && (
                               <DropdownMenuItem
                                 onClick={() => handleCancelRide(ride.id)}
                                 disabled={cancellingRide === ride.id}
@@ -467,25 +592,15 @@ export default function RideHistory() {
                             )}
                           </DropdownMenuContent>
                         </DropdownMenu>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </AnimatePresence>
-              </tbody>
-            </table>
-          </div>
-
-          {/* Summary */}
-          <div className="bg-gray-50 px-6 py-4 border-t">
-            <div className="flex items-center justify-between text-sm text-gray-600">
-              <span>Total: {rides.length} rides</span>
-              <span>
-                Total Spent: ${rides.reduce((sum, ride) => sum + (ride.agreed_price || 0), 0).toFixed(2)}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        )}
+      </div>
     </div>
   );
 }
