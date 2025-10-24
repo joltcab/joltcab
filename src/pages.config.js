@@ -71,6 +71,8 @@ import AdminCarRentalPackages from './pages/AdminCarRentalPackages';
 import SystemVerification from './pages/SystemVerification';
 import AdminPromoCodes from './pages/AdminPromoCodes';
 import AdminReferrals from './pages/AdminReferrals';
+import MobileApps from './pages/MobileApps';
+import MobileCodeSamples from './pages/MobileCodeSamples';
 import Layout from './Layout.jsx';
 
 
@@ -148,6 +150,8 @@ export const PAGES = {
     "SystemVerification": SystemVerification,
     "AdminPromoCodes": AdminPromoCodes,
     "AdminReferrals": AdminReferrals,
+    "MobileApps": MobileApps,
+    "MobileCodeSamples": MobileCodeSamples,
 }
 
 export const pagesConfig = {
