@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { I18nProvider, useTranslation } from "../components/i18n/useTranslation";
+import { useTranslation } from "../components/i18n/useTranslation";
 import Header from "../components/landing/Header";
 import Hero from "../components/landing/Hero";
 import HowItWorks from "../components/landing/HowItWorks";
@@ -14,7 +14,7 @@ import Testimonials from "../components/landing/Testimonials";
 import CoverageMap from "../components/landing/CoverageMap";
 import Footer from "../components/landing/Footer";
 
-function HomeContent() {
+export default function Home() {
   const [user, setUser] = useState(null);
   const { t, language, changeLanguage } = useTranslation();
 
@@ -49,13 +49,5 @@ function HomeContent() {
       <CoverageMap t={landing.coverage || {}} />
       <Footer language={language} />
     </div>
-  );
-}
-
-export default function Home() {
-  return (
-    <I18nProvider>
-      <HomeContent />
-    </I18nProvider>
   );
 }
