@@ -1,14 +1,18 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Edit, Trash2, Car, Search, Star, Loader2, Upload, Image as ImageIcon } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { 
+  Plus, Edit, Trash2, Car, Search, Star, Loader2, Upload, 
+  Image as ImageIcon, CheckCircle, AlertCircle, ArrowUp, ArrowDown
+} from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
@@ -17,6 +21,19 @@ export default function ServiceTypes() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingType, setEditingType] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [uploadingIcon, setUploadingIcon] = useState(false);
+  const [uploadingPin, setUploadingPin] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    service_type: "Normal",
+    description: "",
+    max_space: 4,
+    priority: 1,
+    business_status: true,
+    default_selected: false,
+    icon_url: "",
+    map_pin_url: ""
+  });
   const queryClient = useQueryClient();
 
   const { data: serviceTypes = [], isLoading } = useQuery({
@@ -28,8 +45,7 @@ export default function ServiceTypes() {
     mutationFn: (data) => base44.asServiceRole.entities.ServiceType.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['serviceTypes'] });
-      setIsDialogOpen(false);
-      setEditingType(null);
+      handleCloseDialog();
     },
   });
 
@@ -37,8 +53,7 @@ export default function ServiceTypes() {
     mutationFn: ({ id, data }) => base44.asServiceRole.entities.ServiceType.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['serviceTypes'] });
-      setIsDialogOpen(false);
-      setEditingType(null);
+      handleCloseDialog();
     },
   });
 
@@ -65,18 +80,104 @@ export default function ServiceTypes() {
     },
   });
 
-  const handleSubmit = (e) => {
+  const changePriorityMutation = useMutation({
+    mutationFn: async ({ id, newPriority }) => {
+      await base44.asServiceRole.entities.ServiceType.update(id, { priority: newPriority });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['serviceTypes'] });
+    },
+  });
+
+  const handleFileUpload = async (file, type) => {
+    if (!file) return;
+
+    const uploadType = type === 'icon' ? setUploadingIcon : setUploadingPin;
+    uploadType(true);
+
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      
+      setFormData(prev => ({
+        ...prev,
+        [type === 'icon' ? 'icon_url' : 'map_pin_url']: file_url
+      }));
+    } catch (error) {
+      alert(`Failed to upload ${type}. Please try again.`);
+    } finally {
+      uploadType(false);
+    }
+  };
+
+  const handleOpenDialog = (type = null) => {
+    if (type) {
+      setEditingType(type);
+      setFormData({
+        name: type.name,
+        service_type: type.service_type,
+        description: type.description || "",
+        max_space: type.max_space || 4,
+        priority: type.priority || 1,
+        business_status: type.business_status ?? true,
+        default_selected: type.default_selected ?? false,
+        icon_url: type.icon_url || "",
+        map_pin_url: type.map_pin_url || ""
+      });
+    } else {
+      setEditingType(null);
+      setFormData({
+        name: "",
+        service_type: "Normal",
+        description: "",
+        max_space: 4,
+        priority: Math.max(...serviceTypes.map(t => t.priority || 0), 0) + 1,
+        business_status: true,
+        default_selected: false,
+        icon_url: "",
+        map_pin_url: ""
+      });
+    }
+    setIsDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setIsDialogOpen(false);
+    setEditingType(null);
+    setFormData({
+      name: "",
+      service_type: "Normal",
+      description: "",
+      max_space: 4,
+      priority: 1,
+      business_status: true,
+      default_selected: false,
+      icon_url: "",
+      map_pin_url: ""
+    });
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const formData = new FormData(e.target);
-    
+
+    if (!formData.name.trim()) {
+      alert("Please enter service name");
+      return;
+    }
+
+    // Check if name already exists (except for current editing)
+    const nameExists = serviceTypes.some(t => 
+      t.name.toLowerCase() === formData.name.trim().toLowerCase() && 
+      t.id !== editingType?.id
+    );
+
+    if (nameExists) {
+      alert("Service type with this name already exists");
+      return;
+    }
+
     const data = {
-      name: formData.get('name'),
-      service_type: formData.get('service_type'),
-      description: formData.get('description') || '',
-      max_space: parseInt(formData.get('max_space')) || 4,
-      priority: parseInt(formData.get('priority')) || 1,
-      business_status: formData.get('business_status') === 'on',
-      default_selected: formData.get('default_selected') === 'on',
+      ...formData,
+      name: formData.name.trim()
     };
 
     if (editingType) {
@@ -84,6 +185,21 @@ export default function ServiceTypes() {
     } else {
       createMutation.mutate(data);
     }
+  };
+
+  const handleDelete = (id) => {
+    if (confirm("Are you sure you want to delete this service type?")) {
+      deleteMutation.mutate(id);
+    }
+  };
+
+  const handleMovePriority = (type, direction) => {
+    const currentPriority = type.priority || 0;
+    const newPriority = direction === 'up' ? currentPriority - 1 : currentPriority + 1;
+    
+    if (newPriority < 1) return;
+
+    changePriorityMutation.mutate({ id: type.id, newPriority });
   };
 
   const filteredTypes = serviceTypes.filter(type =>
@@ -101,116 +217,26 @@ export default function ServiceTypes() {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold text-gray-900">Service Types</h2>
-          <p className="text-gray-600 mt-1">Manage your vehicle service types</p>
+          <p className="text-gray-600 mt-1">Manage vehicle types and service categories</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => setEditingType(null)}>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Service Type
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>{editingType ? 'Edit Service Type' : 'Add New Service Type'}</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <Label>Service Name *</Label>
-                  <Input
-                    name="name"
-                    defaultValue={editingType?.name}
-                    placeholder="e.g., JoltCab X"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <Label>Service Type *</Label>
-                  <Select name="service_type" defaultValue={editingType?.service_type || 'Normal'}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Normal">Normal</SelectItem>
-                      <SelectItem value="Business">Business / Premium</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label>Max Passengers</Label>
-                  <Input
-                    type="number"
-                    name="max_space"
-                    defaultValue={editingType?.max_space || 4}
-                    min="1"
-                    max="20"
-                  />
-                </div>
-
-                <div>
-                  <Label>Priority Order</Label>
-                  <Input
-                    type="number"
-                    name="priority"
-                    defaultValue={editingType?.priority || 1}
-                    min="1"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">Lower numbers appear first</p>
-                </div>
-              </div>
-
-              <div>
-                <Label>Description</Label>
-                <Textarea
-                  name="description"
-                  defaultValue={editingType?.description}
-                  placeholder="Describe this service type..."
-                  rows={3}
-                />
-              </div>
-
-              <div className="flex items-center gap-6 pt-4 border-t">
-                <div className="flex items-center gap-2">
-                  <Switch
-                    name="business_status"
-                    defaultChecked={editingType?.business_status !== false}
-                  />
-                  <Label>Active</Label>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Switch
-                    name="default_selected"
-                    defaultChecked={editingType?.default_selected === true}
-                  />
-                  <Label>Default Selection</Label>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-4">
-                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" className="bg-[#15B46A] hover:bg-[#0F9456]">
-                  {editingType ? 'Update Service Type' : 'Create Service Type'}
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button
+          onClick={() => handleOpenDialog()}
+          className="bg-[#15B46A] hover:bg-[#0F9456]"
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          Add Service Type
+        </Button>
       </div>
 
       {/* Search */}
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="pt-6">
           <div className="relative">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <Input
               placeholder="Search service types..."
               value={searchTerm}
@@ -221,14 +247,20 @@ export default function ServiceTypes() {
         </CardContent>
       </Card>
 
-      {/* Service Types Grid */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Service Types List */}
+      <div className="grid gap-4">
         {filteredTypes.length === 0 ? (
-          <Card className="col-span-full">
-            <CardContent className="p-12 text-center">
-              <Car className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-semibold text-gray-900 mb-2">No service types found</p>
-              <p className="text-gray-600">Add your first service type to get started</p>
+          <Card>
+            <CardContent className="py-12 text-center">
+              <Car className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              <p className="text-gray-500 text-lg">No service types found</p>
+              <Button
+                onClick={() => handleOpenDialog()}
+                variant="outline"
+                className="mt-4"
+              >
+                Create First Service Type
+              </Button>
             </CardContent>
           </Card>
         ) : (
@@ -237,84 +269,110 @@ export default function ServiceTypes() {
               key={type.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
+              transition={{ delay: index * 0.05 }}
             >
-              <Card className="hover:shadow-lg transition-shadow relative">
-                {type.default_selected && (
-                  <div className="absolute top-3 right-3">
-                    <Badge className="bg-yellow-100 text-yellow-800 border-0">
-                      <Star className="w-3 h-3 mr-1 fill-yellow-600" />
-                      Default
-                    </Badge>
-                  </div>
-                )}
-
+              <Card className="hover:shadow-lg transition-shadow">
                 <CardContent className="p-6">
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className="w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl flex items-center justify-center flex-shrink-0">
-                      <Car className="w-8 h-8 text-white" />
+                  <div className="flex items-start gap-6">
+                    {/* Icon & Pin Preview */}
+                    <div className="flex gap-3">
+                      <div className="w-20 h-20 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden">
+                        {type.icon_url ? (
+                          <img src={type.icon_url} alt={type.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <Car className="w-10 h-10 text-gray-400" />
+                        )}
+                      </div>
+                      <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden">
+                        {type.map_pin_url ? (
+                          <img src={type.map_pin_url} alt={`${type.name} pin`} className="w-full h-full object-cover" />
+                        ) : (
+                          <ImageIcon className="w-8 h-8 text-gray-400" />
+                        )}
+                      </div>
                     </div>
+
+                    {/* Details */}
                     <div className="flex-1">
-                      <h3 className="font-bold text-gray-900 text-lg mb-1">{type.name}</h3>
-                      <Badge className={type.service_type === 'Business' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}>
-                        {type.service_type}
-                      </Badge>
-                    </div>
-                  </div>
+                      <div className="flex items-start justify-between mb-3">
+                        <div>
+                          <div className="flex items-center gap-3 mb-2">
+                            <h3 className="text-xl font-bold text-gray-900">{type.name}</h3>
+                            {type.default_selected && (
+                              <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
+                                <Star className="w-3 h-3 mr-1 fill-yellow-500" />
+                                Default
+                              </Badge>
+                            )}
+                            <Badge variant={type.business_status ? "default" : "secondary"}>
+                              {type.business_status ? "Active" : "Inactive"}
+                            </Badge>
+                            <Badge variant="outline">
+                              {type.service_type}
+                            </Badge>
+                          </div>
+                          {type.description && (
+                            <p className="text-gray-600">{type.description}</p>
+                          )}
+                        </div>
 
-                  {type.description && (
-                    <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                      {type.description}
-                    </p>
-                  )}
+                        {/* Actions */}
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleMovePriority(type, 'up')}
+                            disabled={type.priority === 1}
+                          >
+                            <ArrowUp className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleMovePriority(type, 'down')}
+                          >
+                            <ArrowDown className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleOpenDialog(type)}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDelete(type.id)}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
 
-                  <div className="flex items-center gap-4 text-sm text-gray-600 mb-4">
-                    <div>
-                      <span className="font-semibold">{type.max_space || 4}</span> passengers
-                    </div>
-                    <div>
-                      Priority: <span className="font-semibold">{type.priority || 1}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-4 border-t">
-                    <Badge className={type.business_status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
-                      {type.business_status ? 'Active' : 'Inactive'}
-                    </Badge>
-
-                    <div className="flex gap-2">
-                      {!type.default_selected && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setDefaultMutation.mutate(type.id)}
-                          title="Set as default"
-                        >
-                          <Star className="w-3 h-3" />
-                        </Button>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setEditingType(type);
-                          setIsDialogOpen(true);
-                        }}
-                      >
-                        <Edit className="w-3 h-3" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-red-600 border-red-200 hover:bg-red-50"
-                        onClick={() => {
-                          if (confirm(`Delete service type "${type.name}"?`)) {
-                            deleteMutation.mutate(type.id);
-                          }
-                        }}
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </Button>
+                      {/* Stats */}
+                      <div className="flex items-center gap-6 text-sm">
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-500">Max Passengers:</span>
+                          <span className="font-semibold text-gray-900">{type.max_space || 4}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-500">Priority:</span>
+                          <span className="font-semibold text-gray-900">#{type.priority || 1}</span>
+                        </div>
+                        {!type.default_selected && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setDefaultMutation.mutate(type.id)}
+                            disabled={setDefaultMutation.isPending}
+                          >
+                            <Star className="w-4 h-4 mr-2" />
+                            Set as Default
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </CardContent>
@@ -323,6 +381,264 @@ export default function ServiceTypes() {
           ))
         )}
       </div>
+
+      {/* Add/Edit Dialog */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {editingType ? "Edit Service Type" : "Add New Service Type"}
+            </DialogTitle>
+          </DialogHeader>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Basic Info */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="name">Service Name *</Label>
+                <Input
+                  id="name"
+                  value={formData.name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="e.g., JoltCab X, JoltCab XL"
+                  required
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="service_type">Category *</Label>
+                <Select
+                  value={formData.service_type}
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, service_type: value }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Normal">Normal</SelectItem>
+                    <SelectItem value="Business">Business</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                value={formData.description}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Describe this service type..."
+                rows={3}
+              />
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="max_space">Maximum Passengers *</Label>
+                <Input
+                  id="max_space"
+                  type="number"
+                  min="1"
+                  max="20"
+                  value={formData.max_space}
+                  onChange={(e) => setFormData(prev => ({ ...prev, max_space: parseInt(e.target.value) }))}
+                  required
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="priority">Priority *</Label>
+                <Input
+                  id="priority"
+                  type="number"
+                  min="1"
+                  value={formData.priority}
+                  onChange={(e) => setFormData(prev => ({ ...prev, priority: parseInt(e.target.value) }))}
+                  required
+                />
+                <p className="text-xs text-gray-500 mt-1">Lower number = higher priority</p>
+              </div>
+            </div>
+
+            {/* Icons Upload */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Service Icon (80x80)</Label>
+                <div className="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-4">
+                  {formData.icon_url ? (
+                    <div className="relative">
+                      <img
+                        src={formData.icon_url}
+                        alt="Service icon"
+                        className="w-20 h-20 object-cover rounded-lg mx-auto mb-2"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setFormData(prev => ({ ...prev, icon_url: "" }))}
+                        className="w-full"
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="text-center">
+                      <Upload className="w-10 h-10 text-gray-400 mx-auto mb-2" />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleFileUpload(e.target.files[0], 'icon')}
+                        className="hidden"
+                        id="icon-upload"
+                        disabled={uploadingIcon}
+                      />
+                      <label htmlFor="icon-upload">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={uploadingIcon}
+                          asChild
+                        >
+                          <span>
+                            {uploadingIcon ? (
+                              <>
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                Uploading...
+                              </>
+                            ) : (
+                              'Upload Icon'
+                            )}
+                          </span>
+                        </Button>
+                      </label>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <Label>Map Pin Icon (60x60)</Label>
+                <div className="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-4">
+                  {formData.map_pin_url ? (
+                    <div className="relative">
+                      <img
+                        src={formData.map_pin_url}
+                        alt="Map pin"
+                        className="w-16 h-16 object-cover rounded-lg mx-auto mb-2"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setFormData(prev => ({ ...prev, map_pin_url: "" }))}
+                        className="w-full"
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="text-center">
+                      <ImageIcon className="w-10 h-10 text-gray-400 mx-auto mb-2" />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleFileUpload(e.target.files[0], 'pin')}
+                        className="hidden"
+                        id="pin-upload"
+                        disabled={uploadingPin}
+                      />
+                      <label htmlFor="pin-upload">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={uploadingPin}
+                          asChild
+                        >
+                          <span>
+                            {uploadingPin ? (
+                              <>
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                Uploading...
+                              </>
+                            ) : (
+                              'Upload Pin'
+                            )}
+                          </span>
+                        </Button>
+                      </label>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Switches */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div>
+                  <Label>Business Status</Label>
+                  <p className="text-sm text-gray-600">Enable this service type for bookings</p>
+                </div>
+                <Switch
+                  checked={formData.business_status}
+                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, business_status: checked }))}
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div>
+                  <Label>Default Selection</Label>
+                  <p className="text-sm text-gray-600">Set as default service type</p>
+                </div>
+                <Switch
+                  checked={formData.default_selected}
+                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, default_selected: checked }))}
+                />
+              </div>
+            </div>
+
+            {/* Alert */}
+            <Alert className="bg-blue-50 border-blue-200">
+              <AlertCircle className="w-4 h-4 text-blue-600" />
+              <AlertDescription className="text-blue-900 text-sm">
+                Make sure to upload clear, high-quality icons. The service icon is displayed during booking, 
+                while the map pin shows the vehicle's location on the map.
+              </AlertDescription>
+            </Alert>
+
+            {/* Actions */}
+            <div className="flex justify-end gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCloseDialog}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="bg-[#15B46A] hover:bg-[#0F9456]"
+                disabled={createMutation.isPending || updateMutation.isPending}
+              >
+                {(createMutation.isPending || updateMutation.isPending) ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Saving...
+                  </>
+                ) : editingType ? (
+                  'Update Service Type'
+                ) : (
+                  'Create Service Type'
+                )}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
