@@ -1,11 +1,10 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState } from "react";
 import { Car, Loader2, Camera, UploadCloud } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import Webcam from "react-webcam";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
 
@@ -29,11 +28,8 @@ export default function DriverRegister() {
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [selfie, setSelfie] = useState(null);
+  const [selfiePreview, setSelfiePreview] = useState(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
-  const [imageCaptureReady, setImageCaptureReady] = useState(false);
-
-  const webcamRef = useRef(null);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -52,6 +48,16 @@ export default function DriverRegister() {
       try {
         const { file_url } = await base44.integrations.Core.UploadFile({ file });
         setDocuments((prevDocs) => ({ ...prevDocs, [docType]: file_url }));
+        
+        // If it's a selfie, also show preview
+        if (docType === "selfie") {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            setSelfiePreview(reader.result);
+          };
+          reader.readAsDataURL(file);
+        }
+        
         setError("");
       } catch (err) {
         console.error(`Error uploading ${docType}:`, err);
@@ -61,19 +67,6 @@ export default function DriverRegister() {
       }
     }
   };
-
-  const handleSelfieCapture = useCallback(() => {
-    if (webcamRef.current) {
-      const imageSrc = webcamRef.current.getScreenshot();
-      if (imageSrc) {
-        setSelfie(imageSrc);
-        setError("");
-        setDocuments((prevDocs) => ({ ...prevDocs, selfie: imageSrc }));
-      } else {
-        setError("Failed to capture selfie. Please try again.");
-      }
-    }
-  }, [webcamRef]);
 
   const handleNextStep = () => {
     setError("");
@@ -142,8 +135,8 @@ export default function DriverRegister() {
           return;
         }
 
-        if (!selfie) {
-          setError("Please capture a selfie for verification.");
+        if (!documents.selfie) {
+          setError("Please upload a selfie for verification.");
           setLoading(false);
           return;
         }
@@ -155,36 +148,24 @@ export default function DriverRegister() {
         }
       }
 
-      const isDevelopment = window.location.hostname.includes('localhost') || 
-                           window.location.hostname.includes('base44') ||
-                           window.location.hostname.includes('127.0.0.1');
+      const payload = {
+        email: formData.email,
+        full_name: formData.full_name,
+        phone: formData.phone,
+        city: formData.city,
+        country: formData.country,
+        vehicle_make: formData.vehicle_make,
+        vehicle_model: formData.vehicle_model,
+        vehicle_year: parseInt(formData.vehicle_year),
+        vehicle_color: formData.vehicle_color,
+        vehicle_plate: formData.vehicle_plate,
+        vehicle_seats: parseInt(formData.vehicle_seats),
+        service_type_id: formData.service_type_id,
+        documents: documents
+      };
 
-      if (isDevelopment) {
-        const payload = {
-          email: formData.email,
-          full_name: formData.full_name,
-          phone: formData.phone,
-          city: formData.city,
-          country: formData.country,
-          vehicle_make: formData.vehicle_make,
-          vehicle_model: formData.vehicle_model,
-          vehicle_year: parseInt(formData.vehicle_year),
-          vehicle_color: formData.vehicle_color,
-          vehicle_plate: formData.vehicle_plate,
-          vehicle_seats: parseInt(formData.vehicle_seats),
-          service_type_id: formData.service_type_id,
-          documents: {
-            ...documents,
-            selfie: selfie
-          }
-        };
-
-        await base44.functions.invoke('registerDriver', payload);
-        window.location.href = createPageUrl("VerificationPending");
-      } else {
-        setError("Please sign up for an account first, then complete this form.");
-        setLoading(false);
-      }
+      await base44.functions.invoke('registerDriver', payload);
+      window.location.href = createPageUrl("VerificationPending");
 
     } catch (err) {
       console.error("Registration error:", err);
@@ -367,7 +348,7 @@ export default function DriverRegister() {
         return (
           <>
             <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">Documents & Selfie</h2>
-            <p className="text-sm text-gray-600 text-center mb-4">Upload clear images of your documents and capture a selfie</p>
+            <p className="text-sm text-gray-600 text-center mb-4">Upload clear images of your documents and a selfie</p>
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -428,61 +409,30 @@ export default function DriverRegister() {
 
               <div className="space-y-2 mt-6 p-4 border rounded-md bg-gray-50">
                 <Label className="text-lg font-semibold block mb-2">Selfie Verification</Label>
-                {!imageCaptureReady && (
-                  <Button 
-                    type="button"
-                    onClick={() => setImageCaptureReady(true)} 
-                    className="w-full" 
-                    disabled={loading}
-                  >
-                    <Camera className="mr-2 h-4 w-4" /> Activate Camera
-                  </Button>
-                )}
-                {imageCaptureReady && !selfie && (
-                  <div className="flex flex-col items-center space-y-4">
-                    <Webcam
-                      audio={false}
-                      ref={webcamRef}
-                      screenshotFormat="image/jpeg"
-                      width={480}
-                      height={360}
-                      videoConstraints={{
-                        width: 480,
-                        height: 360,
-                        facingMode: "user"
-                      }}
-                      className="rounded-md border w-full max-w-md"
-                    />
-                    <Button 
-                      type="button"
-                      onClick={handleSelfieCapture} 
-                      className="w-full" 
-                      disabled={loading}
-                    >
-                      <Camera className="mr-2 h-4 w-4" /> Capture Selfie
-                    </Button>
-                  </div>
-                )}
-                {selfie && (
-                  <div className="flex flex-col items-center space-y-2 mt-4">
-                    <p className="text-sm text-gray-700">Selfie captured:</p>
+                <p className="text-sm text-gray-600 mb-3">
+                  Take a selfie holding your ID next to your face
+                </p>
+                <Input 
+                  id="selfie" 
+                  type="file" 
+                  accept="image/*" 
+                  capture="user"
+                  onChange={(e) => handleFileChange(e, "selfie")} 
+                  disabled={loading}
+                  className="mb-3"
+                />
+                {selfiePreview && (
+                  <div className="mt-4">
+                    <p className="text-sm text-gray-700 mb-2">Preview:</p>
                     <img 
-                      src={selfie} 
-                      alt="Selfie" 
-                      className="rounded-md border max-w-full h-auto" 
+                      src={selfiePreview} 
+                      alt="Selfie preview" 
+                      className="max-w-full h-auto rounded-md border max-h-64 mx-auto"
                     />
-                    <Button 
-                      type="button"
-                      variant="outline" 
-                      onClick={() => { 
-                        setSelfie(null); 
-                        setImageCaptureReady(true); 
-                      }} 
-                      disabled={loading}
-                    >
-                      Retake Selfie
-                    </Button>
                   </div>
+                )}
+                {documents.selfie && (
+                  <p className="text-sm text-green-600 mt-2">✓ Selfie uploaded</p>
                 )}
               </div>
 
