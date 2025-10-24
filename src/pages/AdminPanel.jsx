@@ -231,43 +231,41 @@ function AdminPanelContent() {
 
   return (
     <div className="flex h-screen bg-gray-50" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-      {/* Sidebar */}
+      {/* NUEVO SIDEBAR MODERNO - DOBLE COLUMNA */}
       <AnimatePresence>
         {isSidebarOpen && (
           <motion.aside
             initial={{ x: language === 'ar' ? 300 : -300 }}
             animate={{ x: 0 }}
             exit={{ x: language === 'ar' ? 300 : -300 }}
-            className="w-72 bg-gradient-to-b from-[#15B46A] to-[#0F9456] shadow-xl flex flex-col overflow-hidden"
+            className="w-80 bg-white border-r border-gray-200 shadow-xl flex flex-col overflow-hidden"
           >
-            {/* Logo */}
-            <div className="p-6 border-b border-white/20">
+            {/* Logo - NEGRO */}
+            <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-900 to-gray-800">
               <div className="flex items-center gap-3">
-                <img
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-                  alt="JoltCab"
-                  className="h-12 w-12 rounded-xl shadow-lg"
-                />
+                <div className="w-12 h-12 bg-[#15B46A] rounded-xl flex items-center justify-center shadow-lg">
+                  <span className="text-2xl font-bold text-white">J</span>
+                </div>
                 <div>
                   <h1 className="text-xl font-bold text-white">JoltCab</h1>
-                  <p className="text-xs text-white/80">Admin Panel</p>
+                  <p className="text-xs text-gray-300">Admin Control</p>
                 </div>
               </div>
             </div>
 
             {/* Language Selector */}
-            <div className="p-4 border-b border-white/20">
+            <div className="p-4 border-b border-gray-200 bg-gray-50">
               <LanguageSelector />
             </div>
 
-            {/* Menu */}
-            <nav className="flex-1 overflow-y-auto p-4 space-y-6">
+            {/* Menu - DOBLE COLUMNA */}
+            <nav className="flex-1 overflow-y-auto p-4">
               {menuSections.map((section) => (
-                <div key={section.title}>
-                  <h3 className="text-xs font-semibold text-white/70 uppercase tracking-wider mb-2 px-3">
+                <div key={section.title} className="mb-6">
+                  <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 px-2">
                     {section.title}
                   </h3>
-                  <div className="space-y-1">
+                  <div className="grid grid-cols-2 gap-2">
                     {section.items.map((item) => {
                       const Icon = item.icon;
                       const isActive = currentSection === item.id;
@@ -276,17 +274,17 @@ function AdminPanelContent() {
                           key={item.id}
                           onClick={() => setCurrentSection(item.id)}
                           className={`
-                            w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm
+                            flex flex-col items-center justify-center gap-2 p-3 rounded-xl transition-all text-xs font-medium
                             ${isActive
-                              ? 'bg-white text-[#15B46A] shadow-md font-semibold'
+                              ? 'bg-[#15B46A] text-white shadow-md'
                               : item.highlight
-                                ? 'bg-white/10 text-white hover:bg-white/20 font-medium'
-                                : 'text-white/90 hover:bg-white/10 hover:text-white'
+                                ? 'bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-700 hover:from-blue-100 hover:to-indigo-100'
+                                : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                             }
                           `}
                         >
-                          <Icon className="w-4 h-4 flex-shrink-0" />
-                          <span className="truncate">{item.label}</span>
+                          <Icon className="w-5 h-5 flex-shrink-0" />
+                          <span className="text-center leading-tight">{item.label}</span>
                         </button>
                       );
                     })}
@@ -296,18 +294,18 @@ function AdminPanelContent() {
             </nav>
 
             {/* User Info */}
-            <div className="p-4 border-t border-white/20">
+            <div className="p-4 border-t border-gray-200 bg-gray-50">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 transition-colors">
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-[#15B46A] font-bold">
+                  <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 transition-colors">
+                    <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold shadow-md">
                       {user.full_name?.charAt(0).toUpperCase() || "A"}
                     </div>
                     <div className="flex-1 text-left">
-                      <p className="text-sm font-medium text-white truncate">{user.full_name}</p>
-                      <p className="text-xs text-white/70 truncate">{user.email}</p>
+                      <p className="text-sm font-semibold text-gray-900 truncate">{user.full_name}</p>
+                      <p className="text-xs text-gray-500 truncate">{user.email}</p>
                     </div>
-                    <ChevronDown className="w-4 h-4 text-white/70" />
+                    <ChevronDown className="w-4 h-4 text-gray-400" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -329,7 +327,7 @@ function AdminPanelContent() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Bar - NOW BLACK */}
+        {/* Top Bar - NEGRO */}
         <header className="bg-gray-900 shadow-lg border-b border-gray-800 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Button
