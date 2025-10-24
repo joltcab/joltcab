@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -13,13 +12,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import {
   Wallet,
@@ -30,19 +22,10 @@ import {
   CheckCircle,
   ArrowLeft,
   DollarSign,
-  Upload,
   AlertCircle,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { createPageUrl } from "@/utils";
-import { loadStripe } from "@stripe/stripe-js";
-import { Elements, CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-
-// FIX: Usar import.meta.env o placeholder
-const stripePromise = loadStripe(
-  import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || 
-  "pk_test_51QN7RCRp9p5BAwVXUJ4YBGHwJMO7nWLxHNWxLJOxlMRY8LQYXW0kNQq8qHtP7YhGMx0AcV6l5TdGUVqXxRLpRzgM00xGhkPvVJ"
-);
 
 export default function DriverPayments() {
   const [user, setUser] = useState(null);
@@ -69,7 +52,6 @@ export default function DriverPayments() {
       const wallets = await base44.entities.Wallet.filter({ user_email: user.email });
       if (wallets[0]) return wallets[0];
       
-      // Create wallet if doesn't exist
       return await base44.entities.Wallet.create({
         user_email: user.email,
         balance: 0,
@@ -86,7 +68,7 @@ export default function DriverPayments() {
     enabled: !!user,
   });
 
-  // Fetch driver profile for bank details
+  // Fetch driver profile
   const { data: driverProfile } = useQuery({
     queryKey: ["driverProfile", user?.email],
     queryFn: async () => {
@@ -139,12 +121,10 @@ export default function DriverPayments() {
           </TabsTrigger>
         </TabsList>
 
-        {/* Wallet Tab */}
         <TabsContent value="wallet">
           <WalletSection wallet={wallet} user={user} />
         </TabsContent>
 
-        {/* Cards Tab */}
         <TabsContent value="cards">
           <CardsSection 
             paymentMethods={paymentMethods} 
@@ -153,7 +133,6 @@ export default function DriverPayments() {
           />
         </TabsContent>
 
-        {/* Bank Details Tab */}
         <TabsContent value="bank">
           <BankDetailsSection 
             driverProfile={driverProfile} 
@@ -176,19 +155,16 @@ function WalletSection({ wallet, user }) {
 
   const addFundsMutation = useMutation({
     mutationFn: async (amount) => {
-      // Create Stripe payment intent
       const { data } = await base44.functions.invoke("stripePaymentIntent", {
         amount: parseFloat(amount),
         currency: "usd",
         description: "Add funds to wallet",
       });
 
-      // If successful, update wallet
       if (data.success) {
         const newBalance = (wallet?.balance || 0) + parseFloat(amount);
         await base44.entities.Wallet.update(wallet.id, { balance: newBalance });
 
-        // Create transaction record
         await base44.entities.Transaction.create({
           user_email: user.email,
           type: "deposit",
@@ -220,7 +196,6 @@ function WalletSection({ wallet, user }) {
 
   return (
     <div className="space-y-6">
-      {/* Balance Card */}
       <Card className="bg-gradient-to-br from-[#15B46A] to-[#0F9456] text-white">
         <CardContent className="p-8">
           <div className="flex items-center justify-between">
@@ -246,7 +221,6 @@ function WalletSection({ wallet, user }) {
         </CardContent>
       </Card>
 
-      {/* Recent Transactions */}
       <Card>
         <CardHeader>
           <CardTitle>Recent Transactions</CardTitle>
@@ -312,11 +286,9 @@ function WalletSection({ wallet, user }) {
 }
 
 // ============================================
-// CARDS SECTION
+// CARDS SECTION (simplified without Stripe Elements)
 // ============================================
 function CardsSection({ paymentMethods, user, queryClient }) {
-  const [showAddDialog, setShowAddDialog] = useState(false);
-
   const deleteMutation = useMutation({
     mutationFn: (cardId) => base44.entities.PaymentMethod.delete(cardId),
     onSuccess: () => {
@@ -326,13 +298,11 @@ function CardsSection({ paymentMethods, user, queryClient }) {
 
   const setDefaultMutation = useMutation({
     mutationFn: async (cardId) => {
-      // Set all cards to non-default
       await Promise.all(
         paymentMethods.map((pm) =>
           base44.entities.PaymentMethod.update(pm.id, { is_default: false })
         )
       );
-      // Set selected as default
       return base44.entities.PaymentMethod.update(cardId, { is_default: true });
     },
     onSuccess: () => {
@@ -347,16 +317,6 @@ function CardsSection({ paymentMethods, user, queryClient }) {
 
   return (
     <div className="space-y-6">
-      {/* Add Card Button */}
-      <Button
-        onClick={() => setShowAddDialog(true)}
-        className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
-      >
-        <Plus className="w-5 h-5 mr-2" />
-        Add New Card
-      </Button>
-
-      {/* Cards List */}
       {paymentMethods.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">
@@ -365,15 +325,8 @@ function CardsSection({ paymentMethods, user, queryClient }) {
               No cards added yet
             </h3>
             <p className="text-gray-600 mb-6">
-              Add a card to receive your driver earnings
+              Cards can be added through the Stripe dashboard or during checkout
             </p>
-            <Button
-              onClick={() => setShowAddDialog(true)}
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
-            >
-              <Plus className="w-5 h-5 mr-2" />
-              Add Card
-            </Button>
           </CardContent>
         </Card>
       ) : (
@@ -427,119 +380,7 @@ function CardsSection({ paymentMethods, user, queryClient }) {
           ))}
         </div>
       )}
-
-      {/* Add Card Dialog */}
-      <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add New Card</DialogTitle>
-          </DialogHeader>
-          <Elements stripe={stripePromise}>
-            <AddCardForm
-              user={user}
-              onSuccess={() => {
-                queryClient.invalidateQueries({ queryKey: ["paymentMethods"] });
-                setShowAddDialog(false);
-              }}
-            />
-          </Elements>
-        </DialogContent>
-      </Dialog>
     </div>
-  );
-}
-
-// ============================================
-// ADD CARD FORM (with Stripe)
-// ============================================
-function AddCardForm({ user, onSuccess }) {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!stripe || !elements) return;
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const cardElement = elements.getElement(CardElement);
-
-      // Create payment method
-      const { paymentMethod, error } = await stripe.createPaymentMethod({
-        type: "card",
-        card: cardElement,
-      });
-
-      if (error) {
-        setError(error.message);
-        setLoading(false);
-        return;
-      }
-
-      // Save to database
-      await base44.entities.PaymentMethod.create({
-        user_email: user.email,
-        gateway: "stripe",
-        token: paymentMethod.id,
-        last4: paymentMethod.card.last4,
-        brand: paymentMethod.card.brand,
-        is_default: false,
-      });
-
-      onSuccess();
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <Label>Card Details</Label>
-        <div className="mt-2 p-3 border rounded-lg">
-          <CardElement
-            options={{
-              style: {
-                base: {
-                  fontSize: "16px",
-                  color: "#424770",
-                  "::placeholder": {
-                    color: "#aab7c4",
-                  },
-                },
-                invalid: {
-                  color: "#9e2146",
-                },
-              },
-            }}
-          />
-        </div>
-      </div>
-
-      {error && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
-          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-red-800">{error}</p>
-        </div>
-      )}
-
-      <div className="flex justify-end gap-3 pt-4">
-        <Button
-          type="submit"
-          className="bg-[#15B46A] hover:bg-[#0F9456]"
-          disabled={!stripe || loading}
-        >
-          {loading ? "Adding..." : "Add Card"}
-        </Button>
-      </div>
-    </form>
   );
 }
 
@@ -559,7 +400,6 @@ function BankDetailsSection({ driverProfile, user, queryClient }) {
       if (driverProfile) {
         return await base44.entities.DriverProfile.update(driverProfile.id, data);
       } else {
-        // Create profile if doesn't exist
         return await base44.entities.DriverProfile.create({
           user_email: user.email,
           ...data,
@@ -644,7 +484,6 @@ function BankDetailsSection({ driverProfile, user, queryClient }) {
             </div>
           </div>
 
-          {/* Info Box */}
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex gap-3">
               <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
@@ -675,7 +514,7 @@ function BankDetailsSection({ driverProfile, user, queryClient }) {
 }
 
 // ============================================
-// RECENT TRANSACTIONS COMPONENT
+// RECENT TRANSACTIONS
 // ============================================
 function RecentTransactions({ userEmail }) {
   const { data: transactions = [], isLoading } = useQuery({

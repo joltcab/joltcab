@@ -39,7 +39,7 @@ import {
   ChevronRight, // Added
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useTranslation } from "react-i18next"; // Assuming i18n setup
+import { useTranslation } from "@/components/i18n/useTranslation"; // Updated
 import AIChat from "@/components/AIChat"; // Assuming AIChat component path
 
 export default function Support() {
