@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -97,7 +98,7 @@ export default function DriverDocumentUploader({ userEmail, onComplete }) {
   });
 
   // AI Verify Selfie mutation
-  const verifySelfie Mutation = useMutation({
+  const verifySelfieMutation = useMutation({ // Fixed variable name: removed space
     mutationFn: async (documentId) => {
       const { data } = await base44.functions.invoke("verifySelfieID", {
         selfie_document_id: documentId,
@@ -203,9 +204,9 @@ export default function DriverDocumentUploader({ userEmail, onComplete }) {
   // Auto-verify selfie when uploaded
   useEffect(() => {
     const selfieDoc = documents.find((d) => d.document_type === "selfie_with_id" && d.status === "pending");
-    if (selfieDoc && !verifySelfie Mutation.isPending) {
+    if (selfieDoc && !verifySelfieMutation.isPending) { // Fixed variable name: removed space
       // Auto-trigger selfie verification
-      verifySelfie Mutation.mutate(selfieDoc.id);
+      verifySelfieMutation.mutate(selfieDoc.id); // Fixed variable name: removed space
     }
   }, [documents]);
 
