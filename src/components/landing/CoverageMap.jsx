@@ -14,10 +14,10 @@ export default function CoverageMap({ t }) {
           className="text-center mb-16"
         >
           <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            {t.title}
+            {t.title || "Available in Major Cities"}
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            {t.subtitle}
+            {t.subtitle || "Expanding to more cities every month"}
           </p>
         </motion.div>
 
@@ -66,7 +66,7 @@ export default function CoverageMap({ t }) {
         </motion.div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {t.cities.map((city, index) => (
+          {(t.cities || []).map((city, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 20 }}
@@ -76,7 +76,10 @@ export default function CoverageMap({ t }) {
               className="bg-white p-4 rounded-2xl shadow-md hover:shadow-lg transition-all text-center"
             >
               <MapPin className="w-6 h-6 text-[#15B46A] mx-auto mb-2" />
-              <p className="font-semibold text-gray-900 text-sm">{city}</p>
+              <p className="font-semibold text-gray-900 text-sm">{city.name}</p>
+              {city.rides && (
+                <p className="text-xs text-gray-500 mt-1">{city.rides}</p>
+              )}
             </motion.div>
           ))}
         </div>
