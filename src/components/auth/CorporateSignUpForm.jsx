@@ -168,7 +168,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Personal Information Section */}
+        {/* Personal Information */}
         <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-2xl p-6 border-2 border-purple-100">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center">
@@ -179,8 +179,8 @@ export default function CorporateSignUpForm({ onSuccess }) {
 
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="full_name" className="flex items-center gap-2">
-                <User className="w-4 h-4" />
+              <Label htmlFor="full_name">
+                <User className="w-4 h-4 inline mr-2" />
                 Full Name *
               </Label>
               <Input
@@ -191,14 +191,12 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.full_name ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.full_name && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.full_name}</p>
-              )}
+              {validationErrors.full_name && <p className="text-xs text-red-600 mt-1">{validationErrors.full_name}</p>}
             </div>
 
             <div>
-              <Label htmlFor="email" className="flex items-center gap-2">
-                <Mail className="w-4 h-4" />
+              <Label htmlFor="email">
+                <Mail className="w-4 h-4 inline mr-2" />
                 Email *
               </Label>
               <Input
@@ -210,14 +208,12 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.email ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.email && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.email}</p>
-              )}
+              {validationErrors.email && <p className="text-xs text-red-600 mt-1">{validationErrors.email}</p>}
             </div>
 
             <div>
-              <Label htmlFor="phone" className="flex items-center gap-2">
-                <Phone className="w-4 h-4" />
+              <Label htmlFor="phone">
+                <Phone className="w-4 h-4 inline mr-2" />
                 Phone *
               </Label>
               <Input
@@ -229,14 +225,12 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.phone ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.phone && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.phone}</p>
-              )}
+              {validationErrors.phone && <p className="text-xs text-red-600 mt-1">{validationErrors.phone}</p>}
             </div>
 
             <div>
-              <Label htmlFor="password" className="flex items-center gap-2">
-                <Lock className="w-4 h-4" />
+              <Label htmlFor="password">
+                <Lock className="w-4 h-4 inline mr-2" />
                 Password *
               </Label>
               <Input
@@ -249,14 +243,12 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 required
                 minLength={6}
               />
-              {validationErrors.password && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.password}</p>
-              )}
+              {validationErrors.password && <p className="text-xs text-red-600 mt-1">{validationErrors.password}</p>}
             </div>
 
             <div className="md:col-span-2">
-              <Label htmlFor="confirmPassword" className="flex items-center gap-2">
-                <Lock className="w-4 h-4" />
+              <Label htmlFor="confirmPassword">
+                <Lock className="w-4 h-4 inline mr-2" />
                 Confirm Password *
               </Label>
               <Input
@@ -268,14 +260,12 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.confirmPassword ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.confirmPassword && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.confirmPassword}</p>
-              )}
+              {validationErrors.confirmPassword && <p className="text-xs text-red-600 mt-1">{validationErrors.confirmPassword}</p>}
             </div>
           </div>
         </div>
 
-        {/* Company Information Section */}
+        {/* Company Information */}
         <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 border-2 border-blue-100">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
@@ -286,8 +276,8 @@ export default function CorporateSignUpForm({ onSuccess }) {
           
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="company_name" className="flex items-center gap-2">
-                <Building2 className="w-4 h-4" />
+              <Label htmlFor="company_name">
+                <Building2 className="w-4 h-4 inline mr-2" />
                 Company Name *
               </Label>
               <Input
@@ -298,14 +288,12 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.company_name ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.company_name && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.company_name}</p>
-              )}
+              {validationErrors.company_name && <p className="text-xs text-red-600 mt-1">{validationErrors.company_name}</p>}
             </div>
 
             <div>
-              <Label htmlFor="contact_name" className="flex items-center gap-2">
-                <User className="w-4 h-4" />
+              <Label htmlFor="contact_name">
+                <User className="w-4 h-4 inline mr-2" />
                 Contact Person *
               </Label>
               <Input
@@ -316,14 +304,12 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.contact_name ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.contact_name && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.contact_name}</p>
-              )}
+              {validationErrors.contact_name && <p className="text-xs text-red-600 mt-1">{validationErrors.contact_name}</p>}
             </div>
 
             <div>
-              <Label htmlFor="company_phone" className="flex items-center gap-2">
-                <Phone className="w-4 h-4" />
+              <Label htmlFor="company_phone">
+                <Phone className="w-4 h-4 inline mr-2" />
                 Company Phone *
               </Label>
               <Input
@@ -335,14 +321,12 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.company_phone ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.company_phone && (
-                <p className="text-xs text-red-600 mt-1">{validationErrors.company_phone}</p>
-              )}
+              {validationErrors.company_phone && <p className="text-xs text-red-600 mt-1">{validationErrors.company_phone}</p>}
             </div>
 
             <div>
-              <Label htmlFor="tax_id" className="flex items-center gap-2">
-                <FileText className="w-4 h-4" />
+              <Label htmlFor="tax_id">
+                <FileText className="w-4 h-4 inline mr-2" />
                 Tax ID / Business Registration
               </Label>
               <Input
@@ -355,8 +339,8 @@ export default function CorporateSignUpForm({ onSuccess }) {
             </div>
 
             <div>
-              <Label htmlFor="employee_count" className="flex items-center gap-2">
-                <UsersIcon className="w-4 h-4" />
+              <Label htmlFor="employee_count">
+                <UsersIcon className="w-4 h-4 inline mr-2" />
                 Number of Employees
               </Label>
               <Select 
@@ -377,8 +361,8 @@ export default function CorporateSignUpForm({ onSuccess }) {
             </div>
 
             <div className="md:col-span-2">
-              <Label htmlFor="billing_address" className="flex items-center gap-2">
-                <Building2 className="w-4 h-4" />
+              <Label htmlFor="billing_address">
+                <Building2 className="w-4 h-4 inline mr-2" />
                 Billing Address
               </Label>
               <Textarea
@@ -393,7 +377,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
           </div>
         </div>
 
-        {/* Terms and Conditions */}
+        {/* Terms */}
         <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl">
           <Checkbox
             id="acceptTerms"
@@ -417,7 +401,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
           <p className="text-sm text-red-600 -mt-4">{validationErrors.acceptTerms}</p>
         )}
 
-        {/* Submit Button */}
+        {/* Submit */}
         <Button
           type="submit"
           size="lg"

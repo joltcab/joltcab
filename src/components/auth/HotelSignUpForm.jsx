@@ -202,7 +202,7 @@ export default function HotelSignUpForm({ onSuccess }) {
                 type="email"
                 value={formData.email}
                 onChange={(e) => updateField("email", e.target.value)}
-                placeholder="manager@hotel.com"
+                placeholder="contact@hotel.com"
                 className={`h-12 ${validationErrors.email ? 'border-red-500' : ''}`}
                 required
               />
@@ -282,7 +282,7 @@ export default function HotelSignUpForm({ onSuccess }) {
                 id="hotel_name"
                 value={formData.hotel_name}
                 onChange={(e) => updateField("hotel_name", e.target.value)}
-                placeholder="Grand Hotel"
+                placeholder="Grand Plaza Hotel"
                 className={`h-12 ${validationErrors.hotel_name ? 'border-red-500' : ''}`}
                 required
               />
@@ -327,7 +327,10 @@ export default function HotelSignUpForm({ onSuccess }) {
                 <Star className="w-4 h-4 inline mr-2" />
                 Star Rating
               </Label>
-              <Select value={formData.star_rating} onValueChange={(value) => updateField("star_rating", value)}>
+              <Select 
+                value={formData.star_rating} 
+                onValueChange={(value) => updateField("star_rating", value)}
+              >
                 <SelectTrigger className="h-12">
                   <SelectValue placeholder="Select rating" />
                 </SelectTrigger>
@@ -350,7 +353,7 @@ export default function HotelSignUpForm({ onSuccess }) {
                 id="address"
                 value={formData.address}
                 onChange={(e) => updateField("address", e.target.value)}
-                placeholder="123 Hotel Avenue, City, State, ZIP"
+                placeholder="123 Hotel Street, City, State, ZIP"
                 rows={3}
                 className="resize-none"
               />
@@ -368,13 +371,19 @@ export default function HotelSignUpForm({ onSuccess }) {
           />
           <Label htmlFor="acceptTerms" className="text-sm leading-relaxed cursor-pointer flex-1">
             I accept the{" "}
-            <a href="#" className="text-[#15B46A] hover:underline font-semibold">Terms and Conditions</a>{" "}
+            <a href="#" className="text-[#15B46A] hover:underline font-semibold">
+              Terms and Conditions
+            </a>{" "}
             and{" "}
-            <a href="#" className="text-[#15B46A] hover:underline font-semibold">Privacy Policy</a>.
-            I understand that my account will be reviewed before activation.
+            <a href="#" className="text-[#15B46A] hover:underline font-semibold">
+              Privacy Policy
+            </a>
+            . I understand that my account will be reviewed before activation.
           </Label>
         </div>
-        {validationErrors.acceptTerms && <p className="text-sm text-red-600 -mt-4">{validationErrors.acceptTerms}</p>}
+        {validationErrors.acceptTerms && (
+          <p className="text-sm text-red-600 -mt-4">{validationErrors.acceptTerms}</p>
+        )}
 
         {/* Submit */}
         <Button
