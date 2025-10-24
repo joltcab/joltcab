@@ -1,11 +1,10 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, Phone, MapPin, Globe, Camera, Save, ArrowLeft, Gift } from "lucide-react"; // Added Gift icon
+import { User, Mail, Phone, MapPin, Globe, Camera, Save, ArrowLeft, Gift } from "lucide-react";
 import { motion } from "framer-motion";
 import { createPageUrl } from "@/utils";
 
@@ -29,8 +28,8 @@ export default function Profile() {
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
-  const [showPasswordSuccess, setShowPasswordSuccess] = useState(false); // NEW
-  const [passwordError, setPasswordError] = useState(""); // NEW
+  const [showPasswordSuccess, setShowPasswordSuccess] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -70,9 +69,8 @@ export default function Profile() {
         setFormData({ ...formData, profile_image: file_url });
       } catch (error) {
         console.error("Error uploading image:", error);
-        // Optionally revert image preview or show error
         setImageFile(null);
-        setImagePreview(user?.profile_image || ""); // Revert to old image or empty
+        setImagePreview(user?.profile_image || "");
       }
     }
   };
@@ -84,19 +82,17 @@ export default function Profile() {
     onSuccess: () => {
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 3000);
-      queryClient.invalidateQueries(); // Invalidate queries to refetch user data if needed elsewhere
-      loadUser(); // Reload user data to update the UI with fresh info
+      queryClient.invalidateQueries();
+      loadUser();
     },
     onError: (error) => {
       console.error("Error updating profile:", error);
-      // Optionally show an error message to the user
     },
   });
 
   // NEW: Change password mutation
   const changePasswordMutation = useMutation({
     mutationFn: async (data) => {
-      // Assuming 'changePassword' is an authenticated function
       return await base44.functions.invoke('changePassword', data);
     },
     onSuccess: (response) => {
@@ -126,7 +122,7 @@ export default function Profile() {
   // NEW: handlePasswordSubmit
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
-    setPasswordError(""); // Clear previous errors
+    setPasswordError("");
 
     if (!user?.email) {
       setPasswordError("User email not found.");
@@ -177,11 +173,11 @@ export default function Profile() {
             onClick={() => window.location.href = getDashboardUrl()}
           >
             <ArrowLeft className="w-5 h-5 mr-2" />
-            Volver al Dashboard
+            Back to Dashboard
           </Button>
         </div>
-        <h1 className="text-3xl font-bold mb-2">Configuración del Perfil</h1>
-        <p className="text-white/90">Administra la información de tu cuenta</p>
+        <h1 className="text-3xl font-bold mb-2">Profile Settings</h1>
+        <p className="text-white/90">Manage your account information</p>
       </motion.div>
 
       {/* Success Toast */}
@@ -192,14 +188,13 @@ export default function Profile() {
           exit={{ opacity: 0, y: -20 }}
           className="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg z-50"
         >
-          ✓ Perfil guardado exitosamente!
+          ✓ Profile saved successfully!
         </motion.div>
       )}
 
-      {/* Changed main grid to lg:grid-cols-2 */}
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Profile Image Card */}
-        <Card className="lg:col-span-1"> {/* Explicitly setting col-span to 1 for new layout */}
+        <Card className="lg:col-span-1">
           <CardContent className="p-6 text-center">
             <div className="relative inline-block mb-4">
               <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-200 mx-auto">
@@ -229,12 +224,12 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Form Card (now lg:col-span-1) */}
-        <Card className="lg:col-span-1"> {/* Changed from lg:col-span-2 to lg:col-span-1 */}
+        {/* Form Card */}
+        <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <User className="w-5 h-5 text-[#15B46A]" />
-              Información Personal
+              Personal Information
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -242,12 +237,12 @@ export default function Profile() {
               {/* Full Name */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nombre Completo *
+                  Full Name *
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                   <Input
-                    placeholder="Juan Pérez"
+                    placeholder="John Doe"
                     value={formData.full_name}
                     onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                     className="pl-10"
@@ -259,7 +254,7 @@ export default function Profile() {
               {/* Email (Read-only) */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Correo Electrónico
+                  Email
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -269,13 +264,13 @@ export default function Profile() {
                     disabled
                   />
                 </div>
-                <p className="text-xs text-gray-500 mt-1">El correo no se puede cambiar</p>
+                <p className="text-xs text-gray-500 mt-1">Email cannot be changed</p>
               </div>
 
               {/* Phone */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Teléfono *
+                  Phone *
                 </label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -294,12 +289,12 @@ export default function Profile() {
                 {/* City */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Ciudad
+                    City
                   </label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <Input
-                      placeholder="Nueva York"
+                      placeholder="New York"
                       value={formData.city}
                       onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                       className="pl-10"
@@ -310,12 +305,12 @@ export default function Profile() {
                 {/* Country */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    País
+                    Country
                   </label>
                   <div className="relative">
                     <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <Input
-                      placeholder="Estados Unidos"
+                      placeholder="United States"
                       value={formData.country}
                       onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                       className="pl-10"
@@ -333,7 +328,7 @@ export default function Profile() {
                   onClick={() => window.location.href = getDashboardUrl()}
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" />
-                  Cancelar
+                  Cancel
                 </Button>
                 <Button
                   type="submit"
@@ -343,12 +338,12 @@ export default function Profile() {
                   {updateMutation.isPending ? (
                     <span className="flex items-center gap-2">
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Guardando...
+                      Saving...
                     </span>
                   ) : (
                     <span className="flex items-center gap-2">
                       <Save className="w-5 h-5" />
-                      Guardar Cambios
+                      Save Changes
                     </span>
                   )}
                 </Button>
@@ -362,13 +357,13 @@ export default function Profile() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <User className="w-5 h-5 text-[#15B46A]" />
-              Cambiar Contraseña
+              Change Password
             </CardTitle>
           </CardHeader>
           <CardContent>
             {showPasswordSuccess && (
               <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                <p className="text-sm text-green-800">✓ Contraseña cambiada exitosamente!</p>
+                <p className="text-sm text-green-800">✓ Password changed successfully!</p>
               </div>
             )}
             {passwordError && (
@@ -379,26 +374,26 @@ export default function Profile() {
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Contraseña Actual *
+                  Current Password *
                 </label>
                 <Input
                   type="password"
                   value={passwordData.old_password}
                   onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
-                  placeholder="Introduce tu contraseña actual"
+                  placeholder="Enter your current password"
                   required
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nueva Contraseña *
+                  New Password *
                 </label>
                 <Input
                   type="password"
                   value={passwordData.new_password}
                   onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
-                  placeholder="Introduce nueva contraseña (mín. 6 caracteres)"
+                  placeholder="Enter new password (min. 6 characters)"
                   required
                   minLength={6}
                 />
@@ -406,13 +401,13 @@ export default function Profile() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Confirmar Nueva Contraseña *
+                  Confirm New Password *
                 </label>
                 <Input
                   type="password"
                   value={passwordData.confirm_password}
                   onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
-                  placeholder="Vuelve a introducir la nueva contraseña"
+                  placeholder="Re-enter new password"
                   required
                   minLength={6}
                 />
@@ -426,12 +421,12 @@ export default function Profile() {
                 {changePasswordMutation.isPending ? (
                   <span className="flex items-center gap-2">
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Cambiando Contraseña...
+                    Changing Password...
                   </span>
                 ) : (
                   <span className="flex items-center gap-2">
                     <Save className="w-5 h-5" />
-                    Cambiar Contraseña
+                    Change Password
                   </span>
                 )}
               </Button>
@@ -440,17 +435,17 @@ export default function Profile() {
         </Card>
 
         {/* NEW: Referral Card */}
-        <Card className="lg:col-span-2"> {/* This card spans both columns */}
+        <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Gift className="w-5 h-5 text-[#15B46A]" />
-              Programa de Referidos
+              Referral Program
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-2 gap-6">
               <div className="p-6 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl text-white">
-                <p className="text-sm opacity-90 mb-2">Tu Código de Referido</p>
+                <p className="text-sm opacity-90 mb-2">Your Referral Code</p>
                 <div className="flex items-center gap-3">
                   <p className="text-3xl font-bold tracking-wider">
                     {user?.referral_code || "N/A"}
@@ -461,37 +456,37 @@ export default function Profile() {
                     className="text-white hover:bg-white/20"
                     onClick={() => {
                       navigator.clipboard.writeText(user?.referral_code || "");
-                      alert("Código de referido copiado!");
+                      alert("Referral code copied!");
                     }}
                   >
-                    Copiar
+                    Copy
                   </Button>
                 </div>
                 <p className="text-xs opacity-75 mt-2">
-                  ¡Comparte con amigos para ganar recompensas!
+                  Share with friends to earn rewards!
                 </p>
               </div>
 
               <div className="p-6 bg-yellow-50 rounded-xl border border-yellow-200">
-                <p className="text-sm text-gray-600 mb-2">Crédito de Referido</p>
+                <p className="text-sm text-gray-600 mb-2">Referral Credit</p>
                 <p className="text-4xl font-bold text-yellow-600">
                   ${user?.refferal_credit || 0}
                 </p>
                 <p className="text-xs text-gray-500 mt-2">
-                  Ganado por {user?.referral_count || 0} referidos exitosos
+                  Earned from {user?.referral_count || 0} successful referrals
                 </p>
               </div>
             </div>
 
             <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
               <p className="text-sm text-blue-900 font-medium mb-2">
-                Cómo funciona:
+                How it works:
               </p>
               <ul className="text-xs text-blue-800 space-y-1 list-disc list-inside">
-                <li>Comparte tu código de referido con tus amigos</li>
-                <li>Ellos se registran usando tu código</li>
-                <li>Ambos obtienen $5 de crédito cuando completan su primer viaje</li>
-                <li>¡Sin límite de referidos!</li>
+                <li>Share your referral code with friends</li>
+                <li>They sign up using your code</li>
+                <li>You both get $5 credit when they complete their first ride</li>
+                <li>No limit on referrals!</li>
               </ul>
             </div>
           </CardContent>

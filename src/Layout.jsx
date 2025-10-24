@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -13,7 +14,7 @@ import {
 import {
   Car, Users, Briefcase, Hotel, Radio, Menu, X, Home,
   User, LogOut, Wallet, History, Settings, MessageCircle,
-  BarChart3, Bell, MapPin, CreditCard, Star
+  BarChart3, Bell, MapPin, CreditCard, Star, DollarSign // Added DollarSign
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotificationCenter from "./components/notifications/NotificationCenter";
@@ -79,7 +80,10 @@ export default function Layout({ children, currentPageName }) {
     driver: [
       { id: "DriverDashboard", label: "Dashboard", icon: Home },
       { id: "RideHistory", label: "My Trips", icon: History },
-      { id: "Wallet", label: "Earnings", icon: Wallet },
+      { id: "DriverEarnings", label: "Earnings", icon: DollarSign },
+      { id: "DriverPayments", label: "Payments", icon: CreditCard },
+      { id: "VehicleManagement", label: "My Vehicles", icon: Car },
+      { id: "Wallet", label: "Wallet", icon: Wallet },
       { id: "Profile", label: "Profile", icon: User },
       { id: "Support", label: "Support", icon: MessageCircle },
     ],
