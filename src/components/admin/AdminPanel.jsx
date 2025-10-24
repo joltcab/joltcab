@@ -1,70 +1,16 @@
 
 import React, { useState } from "react";
-import { 
-  LayoutDashboard, Users, Car, Shield, Radio, 
-  Briefcase, Hotel, Settings, DollarSign, 
-  FileText, Map, TrendingUp, Bell, MessageSquare, Mail // Added Mail icon
+import {
+  LayoutDashboard, Users, Car, Shield, Radio,
+  Briefcase, Hotel, Settings, DollarSign,
+  FileText, Map, TrendingUp, Bell, MessageSquare, Mail,
+  MapPin, UserCog, Sliders, Globe, Building2, Link, Tag, Receipt, Building, Zap, Activity // Added new icons
 } from "lucide-react";
+import { motion, AnimatePresence } from 'framer-motion'; // Import framer-motion
 
 // Placeholder components for the new UI elements, mimicking common patterns (e.g., Shadcn UI).
 // In a real project, these would typically be imported from a UI library.
-const Tabs = ({ value, onValueChange, children, defaultValue, className }) => {
-  const [internalValue, setInternalValue] = useState(defaultValue || value);
-  const activeTab = value !== undefined ? value : internalValue;
-
-  const handleTabChange = (newValue) => {
-    if (onValueChange) onValueChange(newValue);
-    if (value === undefined) setInternalValue(newValue);
-  };
-
-  return (
-    <div className={`w-full ${className || ''}`}>
-      {React.Children.map(children, child => {
-        if (child && child.type === TabsList) {
-          return React.cloneElement(child, { activeTab, onTabClick: handleTabChange });
-        }
-        return null;
-      })}
-      {React.Children.map(children, child => {
-        if (child && child.type === TabsContent) {
-          return React.cloneElement(child, { activeTab });
-        }
-        return null;
-      })}
-    </div>
-  );
-};
-
-const TabsList = ({ activeTab, onTabClick, children, className }) => (
-  <div className={`flex p-1 bg-gray-100 rounded-lg ${className || ''}`}>
-    {React.Children.map(children, child =>
-      child && React.cloneElement(child, { activeTab, onTabClick })
-    )}
-  </div>
-);
-
-const TabsTrigger = ({ value, children, activeTab, onTabClick }) => (
-  <button
-    onClick={() => onTabClick(value)}
-    className={`flex-1 px-4 py-2 text-sm font-medium rounded-md transition-colors flex items-center justify-center ${
-      activeTab === value
-        ? 'bg-white text-indigo-600 shadow'
-        : 'text-gray-700 hover:bg-gray-50'
-    }`}
-  >
-    {children}
-  </button>
-);
-
-const TabsContent = ({ value, activeTab, children, className }) => (
-  <div
-    className={`${className || ''} ${activeTab === value ? '' : 'hidden'}`}
-    role="tabpanel"
-    aria-labelledby={`tab-${value}`}
-  >
-    {children}
-  </div>
-);
+// The main Tabs, TabsList, TabsTrigger, TabsContent components are removed as the navigation structure changes.
 
 // Minimal Card components
 const Card = ({ children, className }) => <div className={`bg-white p-6 rounded-lg shadow-sm border border-gray-200 ${className || ''}`}>{children}</div>;
@@ -78,9 +24,9 @@ const Alert = ({ children, className }) => <div className={`bg-yellow-50 border-
 const AlertDescription = ({ children, className }) => <p className={`text-sm ${className || ''}`}>{children}</p>;
 
 
-// Import all admin components (some will be reused as tab content, others implicitly removed from top-level nav)
+// Import all admin components
 import AdminDashboard from "./AdminDashboard";
-import MapView from "./MapView";
+import MapView from "./MapView"; // Not explicitly used in the new structure's main content area, but keep imported
 import ServiceProviders from "./ServiceProviders";
 import UserManagement from "./UserManagement";
 import DocumentReviewPanel from "./DocumentReviewPanel";
@@ -95,39 +41,46 @@ import PromoCodes from "./PromoCodes";
 import PaymentReports from "./PaymentReports";
 import ContentManagement from "./ContentManagement";
 import AppearanceManager from "./AppearanceManager";
+import UserImpersonation from './UserImpersonation'; // New import
 
-// Placeholder components for new main tab contents
-const DashboardContent = () => <AdminDashboard />;
-const UsersContent = () => <UserManagement />;
-const DriversContent = () => <ServiceProviders />; // Assuming "Drivers" maps to "Service Providers"
-const RidesContent = () => <ComingSoon />; // No specific component provided for "Rides" in the original file
-const ConfigurationContent = () => (
-  <div className="space-y-6">
-    <Card>
-      <CardHeader><CardTitle>Basic Settings</CardTitle></CardHeader>
-      <CardContent><BasicSettings /></CardContent>
-    </Card>
-    <Card>
-      <CardHeader><CardTitle>Service Types</CardTitle></CardHeader>
-      <CardContent><ServiceTypes /></CardContent>
-    </Card>
-    <Card>
-      <CardHeader><CardTitle>Countries</CardTitle></CardHeader>
-      <CardContent><CountryManagement /></CardContent>
-    </Card>
-    <Card>
-      <CardHeader><CardTitle>Cities</CardTitle></CardHeader>
-      <CardContent><CityManagement /></CardContent>
-    </Card>
-    <Card>
-      <CardHeader><CardTitle>Promo Codes</CardTitle></CardHeader>
-      <CardContent><PromoCodes /></CardContent>
-    </Card>
-    {/* Other configuration items like Payment Reports, Content Management, Appearance Manager are not explicitly placed in the outline,
-        so they are implicitly removed from the main tab navigation. */}
+// Placeholder components for new tab contents as per the outline
+const LoadingFallback = () => (
+  <div className="flex items-center justify-center h-96">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
   </div>
 );
 
+const ComingSoon = ({ featureName = "This feature" }) => (
+  <div className="flex items-center justify-center h-96">
+    <div className="text-center">
+      <h3 className="text-2xl font-bold text-gray-900 mb-2">{featureName} Coming Soon</h3>
+      <p className="text-gray-600">Our team is working hard to bring this feature to you.</p>
+    </div>
+  </div>
+);
+
+const ErrorDisplay = ({ error }) => (
+  <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+    <h3 className="text-lg font-semibold text-red-800 mb-2">Error Loading Content</h3>
+    <p className="text-red-600">{error?.message || 'Unknown error occurred'}</p>
+  </div>
+);
+
+// Specific content components (some existing, some new placeholders)
+const DriverVerification = () => <ComingSoon featureName="Driver Verification" />;
+const TripManagement = () => <ComingSoon featureName="Trip Management" />;
+const FinancialOverview = () => <ComingSoon featureName="Financial Overview" />;
+const SystemHealth = () => <ComingSoon featureName="System Health Dashboard" />;
+const TypeCityAssociation = () => <ComingSoon featureName="Type-City Association" />;
+const EmailTemplates = () => <ComingSoon featureName="Email Templates" />;
+const SMSTemplates = () => <ComingSoon featureName="SMS Templates" />;
+const MassNotifications = () => <ComingSoon featureName="Mass Notifications" />;
+const AdminManagement = () => <ComingSoon featureName="Admin Management" />;
+const Integrations = () => <ComingSoon featureName="Integrations Settings" />;
+const Performance = () => <ComingSoon featureName="Performance Monitoring" />;
+
+
+// Re-using previous EmailSettings and SMSSettings structure.
 const EmailSettings = () => (
   <Card>
     <CardHeader>
@@ -135,7 +88,7 @@ const EmailSettings = () => (
       <CardDescription>Manage email templates and SMTP configurations.</CardDescription>
     </CardHeader>
     <CardContent>
-      <ComingSoon /> {/* Placeholder for actual email settings */}
+      <ComingSoon featureName="Email Settings Configuration" />
     </CardContent>
   </Card>
 );
@@ -149,125 +102,260 @@ const SMSSettings = () => (
       </CardDescription>
     </CardHeader>
     <CardContent>
-      <ComingSoon /> {/* Placeholder for actual SMS settings */}
+      <ComingSoon featureName="SMS Settings Configuration" />
     </CardContent>
   </Card>
-);
-
-
-const LoadingFallback = () => (
-  <div className="flex items-center justify-center h-96">
-    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-  </div>
-);
-
-const ComingSoon = () => (
-  <div className="flex items-center justify-center h-96">
-    <div className="text-center">
-      <h3 className="text-2xl font-bold text-gray-900 mb-2">Coming Soon</h3>
-      <p className="text-gray-600">This feature is under development</p>
-    </div>
-  </div>
-);
-
-const ErrorDisplay = ({ error }) => (
-  <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-    <h3 className="text-lg font-semibold text-red-800 mb-2">Error Loading Content</h3>
-    <p className="text-red-600">{error?.message || 'Unknown error occurred'}</p>
-  </div>
 );
 
 export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState("dashboard");
 
-  // The previous menuSections array, sidebar state and renderContent function are removed
-  // as the structure is replaced by the new Tabs-based layout.
+  const tabs = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'users', label: 'Users', icon: Users },
+    { id: 'drivers', label: 'Drivers', icon: Car },
+    { id: 'trips', label: 'Trips', icon: MapPin },
+    { id: 'finance', label: 'Finance', icon: DollarSign },
+    { id: 'verification', label: 'Verification', icon: Shield },
+    { id: 'user-access', label: 'User Access', icon: UserCog },
+    { id: 'settings', label: 'System Health', icon: Settings }, // Renamed from 'Settings' to 'System Health' for clarity based on content
+    { id: 'service-providers', label: 'Service Providers', icon: Briefcase },
+    { id: 'basic-settings', label: 'Basic Settings', icon: Sliders },
+    { id: 'countries', label: 'Countries', icon: Globe },
+    { id: 'cities', label: 'Cities', icon: Building2 },
+    { id: 'service-types', label: 'Service Types', icon: Car }, // Re-using Car icon, might need a more specific one
+    { id: 'type-city', label: 'Type-City Assoc', icon: Link },
+    { id: 'promo', label: 'Promo Codes', icon: Tag },
+    { id: 'content', label: 'Content', icon: FileText },
+    { id: 'appearance', label: 'Appearance', icon: Activity }, // Re-using Activity for Appearance, might need Palette
+    { id: 'payments', label: 'Payment Reports', icon: Receipt },
+    { id: 'dispatchers', label: 'Dispatchers', icon: Radio },
+    { id: 'corporate', label: 'Corporate', icon: Building },
+    { id: 'hotels', label: 'Hotels', icon: Hotel },
+    { id: 'email-settings', label: 'Email Settings', icon: Mail },
+    { id: 'sms-settings', label: 'SMS Settings', icon: MessageSquare },
+    { id: 'email-templates', label: 'Email Templates', icon: FileText },
+    { id: 'sms-templates', label: 'SMS Templates', icon: MessageSquare },
+    { id: 'notifications', label: 'Mass Notifications', icon: Bell },
+    { id: 'admins', label: 'Admin Management', icon: Shield },
+    { id: 'integrations', label: 'Integrations', icon: Zap },
+    { id: 'performance', label: 'Performance', icon: TrendingUp }, // Re-using TrendingUp for Performance, outline had Activity
+  ];
+
+  const fadeIn = {
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -20 },
+    transition: { duration: 0.2 }
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      {/* A header section was implied by the outline's placeholder, but wasn't explicit in the original file's structure.
-          Adding a simple one for better UI context. */}
-      <header className="bg-white shadow-sm p-4 border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-semibold text-gray-900">Admin Panel</h1>
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <div className="w-64 bg-gray-800 text-white flex flex-col p-4 shadow-lg overflow-y-auto">
+        <div className="flex items-center mb-6 mt-2">
+          <span className="text-2xl font-bold text-indigo-400">AdminPanel</span>
         </div>
-      </header>
+        <nav className="flex-1 space-y-2">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center w-full p-3 rounded-lg text-left transition-colors duration-200
+                ${activeTab === tab.id ? 'bg-indigo-600 text-white shadow-md' : 'text-gray-300 hover:bg-gray-700 hover:text-white'}
+              `}
+            >
+              {tab.icon && React.createElement(tab.icon, { className: "w-5 h-5 mr-3" })}
+              <span className="text-sm font-medium">{tab.label}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-            <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-            <TabsTrigger value="users">Users</TabsTrigger>
-            <TabsTrigger value="drivers">Drivers</TabsTrigger>
-            <TabsTrigger value="rides">Rides</TabsTrigger>
-            <TabsTrigger value="config">Configuration</TabsTrigger>
-            <TabsTrigger value="communications">Communications</TabsTrigger>
-          </TabsList>
+      {/* Main Content */}
+      <div className="flex-1 overflow-y-auto bg-gray-100">
+        <header className="bg-white shadow-sm p-4 border-b border-gray-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 className="text-2xl font-semibold text-gray-900 capitalize">{activeTab.replace(/-/g, ' ')}</h1>
+          </div>
+        </header>
+        <div className="p-8 max-w-7xl mx-auto">
+          <AnimatePresence mode="wait">
+            {activeTab === 'dashboard' && (
+              <motion.div key="dashboard" {...fadeIn}>
+                <AdminDashboard />
+              </motion.div>
+            )}
 
-          {/* Main Tab Contents */}
-          <TabsContent value="dashboard">
-            <DashboardContent />
-          </TabsContent>
-          <TabsContent value="users">
-            <UsersContent />
-          </TabsContent>
-          <TabsContent value="drivers">
-            <DriversContent />
-          </TabsContent>
-          <TabsContent value="rides">
-            <RidesContent />
-          </TabsContent>
-          <TabsContent value="config">
-            <ConfigurationContent />
-          </TabsContent>
+            {activeTab === 'users' && (
+              <motion.div key="users" {...fadeIn}>
+                <UserManagement />
+              </motion.div>
+            )}
 
-          <TabsContent value="communications" className="space-y-6">
-            <Tabs defaultValue="email"> {/* Nested Tabs for communications */}
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="email">
-                  <Mail className="w-4 h-4 mr-2" />
-                  Email
-                </TabsTrigger>
-                <TabsTrigger value="sms">
-                  <MessageSquare className="w-4 h-4 mr-2" />
-                  SMS
-                </TabsTrigger>
-                <TabsTrigger value="notifications">
-                  <Bell className="w-4 h-4 mr-2" />
-                  Push Notifications
-                </TabsTrigger>
-              </TabsList>
+            {activeTab === 'drivers' && (
+              <motion.div key="drivers" {...fadeIn}>
+                <DriverVerification />
+              </motion.div>
+            )}
 
-              <TabsContent value="email" className="mt-6">
+            {activeTab === 'trips' && (
+              <motion.div key="trips" {...fadeIn}>
+                <TripManagement />
+              </motion.div>
+            )}
+
+            {activeTab === 'finance' && (
+              <motion.div key="finance" {...fadeIn}>
+                <FinancialOverview />
+              </motion.div>
+            )}
+
+            {activeTab === 'verification' && (
+              <motion.div key="verification" {...fadeIn}>
+                <DocumentReviewPanel />
+              </motion.div>
+            )}
+
+            {activeTab === 'user-access' && (
+              <motion.div key="user-access" {...fadeIn}>
+                <UserImpersonation />
+              </motion.div>
+            )}
+
+            {activeTab === 'settings' && (
+              <motion.div key="settings" {...fadeIn}>
+                <SystemHealth />
+              </motion.div>
+            )}
+
+            {activeTab === 'service-providers' && (
+              <motion.div key="service-providers" {...fadeIn}>
+                <ServiceProviders />
+              </motion.div>
+            )}
+
+            {activeTab === 'basic-settings' && (
+              <motion.div key="basic-settings" {...fadeIn}>
+                <BasicSettings />
+              </motion.div>
+            )}
+
+            {activeTab === 'countries' && (
+              <motion.div key="countries" {...fadeIn}>
+                <CountryManagement />
+              </motion.div>
+            )}
+
+            {activeTab === 'cities' && (
+              <motion.div key="cities" {...fadeIn}>
+                <CityManagement />
+              </motion.div>
+            )}
+
+            {activeTab === 'service-types' && (
+              <motion.div key="service-types" {...fadeIn}>
+                <ServiceTypes />
+              </motion.div>
+            )}
+
+            {activeTab === 'type-city' && (
+              <motion.div key="type-city" {...fadeIn}>
+                <TypeCityAssociation />
+              </motion.div>
+            )}
+
+            {activeTab === 'promo' && (
+              <motion.div key="promo" {...fadeIn}>
+                <PromoCodes />
+              </motion.div>
+            )}
+
+            {activeTab === 'content' && (
+              <motion.div key="content" {...fadeIn}>
+                <ContentManagement />
+              </motion.div>
+            )}
+
+            {activeTab === 'appearance' && (
+              <motion.div key="appearance" {...fadeIn}>
+                <AppearanceManager />
+              </motion.div>
+            )}
+
+            {activeTab === 'payments' && (
+              <motion.div key="payments" {...fadeIn}>
+                <PaymentReports />
+              </motion.div>
+            )}
+
+            {activeTab === 'dispatchers' && (
+              <motion.div key="dispatchers" {...fadeIn}>
+                <DispatchersManagement />
+              </motion.div>
+            )}
+
+            {activeTab === 'corporate' && (
+              <motion.div key="corporate" {...fadeIn}>
+                <CorporateManagement />
+              </motion.div>
+            )}
+
+            {activeTab === 'hotels' && (
+              <motion.div key="hotels" {...fadeIn}>
+                <HotelsManagement />
+              </motion.div>
+            )}
+
+            {activeTab === 'email-settings' && (
+              <motion.div key="email-settings" {...fadeIn}>
                 <EmailSettings />
-              </TabsContent>
+              </motion.div>
+            )}
 
-              <TabsContent value="sms" className="mt-6">
+            {activeTab === 'sms-settings' && (
+              <motion.div key="sms-settings" {...fadeIn}>
                 <SMSSettings />
-              </TabsContent>
+              </motion.div>
+            )}
 
-              <TabsContent value="notifications" className="mt-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Push Notifications</CardTitle>
-                    <CardDescription>
-                      Configure Firebase Cloud Messaging for push notifications
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Alert>
-                      <Bell className="h-4 w-4" />
-                      <AlertDescription>
-                        Push notification configuration will be available in the next update.
-                        For now, configure Firebase in <strong>Integration Settings</strong>.
-                      </AlertDescription>
-                    </Alert>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
-          </TabsContent>
-        </Tabs>
+            {activeTab === 'email-templates' && (
+              <motion.div key="email-templates" {...fadeIn}>
+                <EmailTemplates />
+              </motion.div>
+            )}
+
+            {activeTab === 'sms-templates' && (
+              <motion.div key="sms-templates" {...fadeIn}>
+                <SMSTemplates />
+              </motion.div>
+            )}
+
+            {activeTab === 'notifications' && (
+              <motion.div key="notifications" {...fadeIn}>
+                <MassNotifications />
+              </motion.div>
+            )}
+
+            {activeTab === 'admins' && (
+              <motion.div key="admins" {...fadeIn}>
+                <AdminManagement />
+              </motion.div>
+            )}
+
+            {activeTab === 'integrations' && (
+              <motion.div key="integrations" {...fadeIn}>
+                <Integrations />
+              </motion.div>
+            )}
+
+            {activeTab === 'performance' && (
+              <motion.div key="performance" {...fadeIn}>
+                <Performance />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );

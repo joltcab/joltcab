@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -39,10 +40,12 @@ import SMSSettings from "../components/admin/SMSSettings";
 import LanguageSelector from "../components/i18n/LanguageSelector";
 import { useTranslation } from "../components/i18n/useTranslation";
 
-export default function AdminPanel() {
+export default function AdminPanelPage() {
   return (
     <div className="min-h-screen bg-gray-50">
-      <AdminPanelContent />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <AdminPanelContent />
+      </div>
     </div>
   );
 }
