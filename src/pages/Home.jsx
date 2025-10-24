@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { createPageUrl } from "@/utils";
 import { I18nProvider, useTranslation } from "../components/i18n/useTranslation";
 import Header from "../components/landing/Header";
 import Hero from "../components/landing/Hero";
@@ -33,21 +32,21 @@ function HomeContent() {
   };
 
   // Get translations for landing page
-  const landingTranslations = t('landing', {});
+  const landing = t('landing') || {};
 
   return (
     <div className="min-h-screen bg-white">
       <Header user={user} language={language} setLanguage={changeLanguage} />
-      <Hero t={landingTranslations.hero || {}} />
-      <HowItWorks t={landingTranslations.howItWorks || {}} />
-      <PassengerSection t={landingTranslations.passengers || {}} />
-      <DriverSection t={landingTranslations.drivers || {}} />
-      <BusinessSection t={landingTranslations.business || {}} />
-      <HotelSection t={landingTranslations.hotels || {}} />
-      <DispatcherSection t={landingTranslations.dispatchers || {}} />
-      <WhatsAppSection t={landingTranslations.whatsapp || {}} />
-      <Testimonials t={landingTranslations.testimonials || {}} />
-      <CoverageMap t={landingTranslations.coverage || {}} />
+      <Hero t={landing.hero || {}} />
+      <HowItWorks t={landing.howItWorks || {}} />
+      <PassengerSection t={landing.passengers || {}} />
+      <DriverSection t={landing.drivers || {}} />
+      <BusinessSection t={landing.business || {}} />
+      <HotelSection t={landing.hotels || {}} />
+      <DispatcherSection t={landing.dispatchers || {}} />
+      <WhatsAppSection t={landing.whatsapp || {}} />
+      <Testimonials t={landing.testimonials || {}} />
+      <CoverageMap t={landing.coverage || {}} />
       <Footer language={language} />
     </div>
   );
