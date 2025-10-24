@@ -1,47 +1,52 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
-
-// 🚨🚨🚨 SI VES ESTA PANTALLA ROJA = SISTEMA FUNCIONANDO
-console.log("🚨 HOME PAGE VERSION TEST");
+import Header from "../components/landing/Header";
+import Hero from "../components/landing/Hero";
+import HowItWorks from "../components/landing/HowItWorks";
+import PassengerSection from "../components/landing/PassengerSection";
+import DriverSection from "../components/landing/DriverSection";
+import BusinessSection from "../components/landing/BusinessSection";
+import HotelSection from "../components/landing/HotelSection";
+import DispatcherSection from "../components/landing/DispatcherSection";
+import WhatsAppSection from "../components/landing/WhatsAppSection";
+import Testimonials from "../components/landing/Testimonials";
+import CoverageMap from "../components/landing/CoverageMap";
+import Footer from "../components/landing/Footer";
+import { I18nProvider } from "../components/i18n/useTranslation";
 
 export default function Home() {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    checkUser();
+  }, []);
+
+  const checkUser = async () => {
+    try {
+      const userData = await base44.auth.me();
+      setUser(userData);
+    } catch (error) {
+      // User not logged in
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-red-600 flex items-center justify-center">
-      <div className="max-w-4xl mx-auto text-center p-8">
-        <div className="bg-white rounded-3xl shadow-2xl p-12">
-          <h1 className="text-8xl font-bold text-red-600 mb-8">
-            🚨 TEST DE ACTUALIZACIÓN 🚨
-          </h1>
-          <p className="text-4xl font-bold text-gray-900 mb-6">
-            SI VES ESTA PANTALLA ROJA
-          </p>
-          <p className="text-3xl text-gray-700 mb-8">
-            = El sistema SÍ está guardando cambios
-          </p>
-          <div className="bg-yellow-100 border-4 border-yellow-500 rounded-xl p-8 mb-8">
-            <p className="text-2xl font-bold text-yellow-900">
-              ⚠️ ESTO ES UNA PRUEBA ⚠️
-            </p>
-            <p className="text-xl text-yellow-800 mt-4">
-              Por favor toma screenshot y envíamela
-            </p>
-          </div>
-          <div className="text-left bg-gray-100 p-6 rounded-lg">
-            <p className="font-mono text-sm mb-2"><strong>¿Qué hacer ahora?</strong></p>
-            <ol className="list-decimal list-inside space-y-2">
-              <li>Toma screenshot de ESTA pantalla</li>
-              <li>Ve a la consola (F12) y copia TODOS los mensajes</li>
-              <li>Dime si estás en:
-                <ul className="ml-6 mt-2 space-y-1">
-                  <li>✅ Editor de Base44 (modo desarrollo)</li>
-                  <li>✅ URL publicada/deployada</li>
-                </ul>
-              </li>
-            </ol>
-          </div>
-        </div>
+    <I18nProvider>
+      <div className="min-h-screen bg-white">
+        <Header user={user} />
+        <Hero />
+        <HowItWorks />
+        <PassengerSection />
+        <DriverSection />
+        <BusinessSection />
+        <HotelSection />
+        <DispatcherSection />
+        <WhatsAppSection />
+        <Testimonials />
+        <CoverageMap />
+        <Footer />
       </div>
-    </div>
+    </I18nProvider>
   );
 }
