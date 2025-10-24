@@ -5,11 +5,13 @@ import PassengerSignUpForm from "../components/auth/PassengerSignUpForm";
 
 export default function PassengerAuth() {
   return (
-    <AuthTabs
-      role="user"
-      roleLabel="Passenger"
-      roleIcon={Users}
-      signUpForm={PassengerSignUpForm}
-    />
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100">
+      <AuthTabs
+        role="user"
+        roleLabel="Passenger"
+        roleIcon={Users}
+        signUpForm={PassengerSignUpForm}
+      />
+    </div>
   );
 }

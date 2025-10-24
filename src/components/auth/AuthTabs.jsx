@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
-import { Mail, Lock, Loader2 } from "lucide-react";
+import { Mail, Lock, Loader2, ArrowLeft } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import SocialLogin from "./SocialLogin";
+import { createPageUrl } from "@/utils";
 
 export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpForm: SignUpForm }) {
   const [activeTab, setActiveTab] = useState("login");
@@ -30,7 +31,7 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
       };
       
       if (user.role === role || role === "user") {
-        window.location.href = `/pages/${dashboards[user.role]}`;
+        window.location.href = createPageUrl(dashboards[user.role]);
       } else {
         toast({
           title: "Wrong account type",
@@ -64,8 +65,18 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
+    <div className="min-h-screen py-12 px-4">
       <div className="max-w-4xl mx-auto">
+        {/* Back Button */}
+        <Button
+          variant="ghost"
+          className="mb-6"
+          onClick={() => window.location.href = createPageUrl("Register")}
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Registration Options
+        </Button>
+
         {/* Tabs Header */}
         <div className="flex gap-4 mb-8">
           <button

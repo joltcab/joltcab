@@ -46,6 +46,7 @@ import DriverEarnings from './pages/DriverEarnings';
 import DriverPayments from './pages/DriverPayments';
 import VehicleManagement from './pages/VehicleManagement';
 import VehicleDocuments from './pages/VehicleDocuments';
+import Register from './pages/Register';
 import Layout from './Layout.jsx';
 
 
@@ -98,6 +99,7 @@ export const PAGES = {
     "DriverPayments": DriverPayments,
     "VehicleManagement": VehicleManagement,
     "VehicleDocuments": VehicleDocuments,
+    "Register": Register,
 }
 
 export const pagesConfig = {

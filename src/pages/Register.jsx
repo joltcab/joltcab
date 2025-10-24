@@ -1,183 +1,141 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, Lock, Phone, UserPlus } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Users, Car, Briefcase, Hotel, Radio, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
 import { createPageUrl } from "@/utils";
 
 export default function Register() {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    password: "",
-    confirmPassword: "",
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleRegister = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords don't match");
-      setLoading(false);
-      return;
+  const userTypes = [
+    {
+      id: "user",
+      title: "Passenger",
+      description: "Book rides and travel with ease",
+      icon: Users,
+      color: "from-blue-500 to-blue-600",
+      route: "PassengerAuth"
+    },
+    {
+      id: "driver",
+      title: "Driver",
+      description: "Earn money driving with JoltCab",
+      icon: Car,
+      color: "from-green-500 to-green-600",
+      route: "DriverRegister"
+    },
+    {
+      id: "corporate",
+      title: "Corporate",
+      description: "Manage company transportation",
+      icon: Briefcase,
+      color: "from-purple-500 to-purple-600",
+      route: "CorporateRegister"
+    },
+    {
+      id: "hotel",
+      title: "Hotel",
+      description: "Provide rides for your guests",
+      icon: Hotel,
+      color: "from-orange-500 to-orange-600",
+      route: "HotelRegister"
+    },
+    {
+      id: "dispatcher",
+      title: "Dispatcher",
+      description: "Dispatch and coordinate rides",
+      icon: Radio,
+      color: "from-red-500 to-red-600",
+      route: "DispatcherRegister"
     }
-
-    try {
-      // TODO: Connect to your backend /api/auth/register
-      // For now using Base44
-      await base44.entities.User.create({
-        full_name: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        role: "user",
-        status: "active",
-      });
-
-      alert("Registration successful! Please login.");
-      window.location.href = createPageUrl("Login");
-    } catch (err) {
-      setError("Registration failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-xl">
-        <CardHeader className="text-center pb-4">
-          <div className="w-20 h-20 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-            <span className="text-white font-bold text-3xl">J</span>
-          </div>
-          <CardTitle className="text-3xl font-bold text-gray-900">Create Account</CardTitle>
-          <p className="text-gray-600 mt-2">Join JoltCab today</p>
-        </CardHeader>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 py-12 px-4">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-12"
+        >
+          <img
+            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+            alt="JoltCab"
+            className="h-20 w-20 mx-auto rounded-2xl shadow-lg mb-6"
+          />
+          <h1 className="text-4xl font-bold text-gray-900 mb-3">
+            Join JoltCab Today
+          </h1>
+          <p className="text-xl text-gray-600">
+            Choose how you want to get started
+          </p>
+        </motion.div>
 
-        <CardContent>
-          <form onSubmit={handleRegister} className="space-y-4">
-            {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                {error}
-              </div>
-            )}
+        {/* User Type Cards */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+          {userTypes.map((type, index) => {
+            const Icon = type.icon;
+            return (
+              <motion.div
+                key={type.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="hover:shadow-2xl transition-all cursor-pointer group h-full">
+                  <CardContent className="p-6">
+                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${type.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                      <Icon className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                      {type.title}
+                    </h3>
+                    <p className="text-gray-600 mb-6">
+                      {type.description}
+                    </p>
+                    <Button
+                      className={`w-full bg-gradient-to-r ${type.color} hover:opacity-90 text-white font-semibold`}
+                      onClick={() => window.location.href = createPageUrl(type.route)}
+                    >
+                      Sign Up as {type.title}
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Full Name</label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  name="fullName"
-                  placeholder="John Doe"
-                  value={formData.fullName}
-                  onChange={handleChange}
-                  className="pl-10"
-                  required
-                />
-              </div>
-            </div>
+        {/* Already have account */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="text-center"
+        >
+          <p className="text-gray-600 mb-4">
+            Already have an account?
+          </p>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => window.location.href = createPageUrl("Login")}
+          >
+            Sign In
+          </Button>
+        </motion.div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Email</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  type="email"
-                  name="email"
-                  placeholder="you@example.com"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="pl-10"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Phone</label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  type="tel"
-                  name="phone"
-                  placeholder="+1 (555) 000-0000"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  className="pl-10"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  type="password"
-                  name="password"
-                  placeholder="••••••••"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="pl-10"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Confirm Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  type="password"
-                  name="confirmPassword"
-                  placeholder="••••••••"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  className="pl-10"
-                  required
-                />
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full bg-[#15B46A] hover:bg-[#0F9456] text-white py-6 text-lg rounded-xl shadow-lg"
-              disabled={loading}
-            >
-              {loading ? (
-                <span className="flex items-center gap-2">
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Creating account...
-                </span>
-              ) : (
-                <span className="flex items-center gap-2">
-                  <UserPlus className="w-5 h-5" />
-                  Create Account
-                </span>
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center text-sm text-gray-600">
-            Already have an account?{" "}
-            <Link to={createPageUrl("Login")} className="text-[#15B46A] hover:text-[#0F9456] font-semibold">
-              Sign in here
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
+        {/* Back to Home */}
+        <div className="text-center mt-8">
+          <button
+            onClick={() => window.location.href = createPageUrl("Home")}
+            className="text-gray-600 hover:text-gray-900 text-sm"
+          >
+            ← Back to Home
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
