@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Car, Loader2, Camera, UploadCloud } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -148,6 +149,8 @@ export default function DriverRegister() {
         }
       }
 
+      console.log('📤 Submitting registration...');
+
       const payload = {
         email: formData.email,
         full_name: formData.full_name,
@@ -164,12 +167,26 @@ export default function DriverRegister() {
         documents: documents
       };
 
-      await base44.functions.invoke('registerDriver', payload);
-      window.location.href = createPageUrl("VerificationPending");
+      const response = await base44.functions.invoke('registerDriver', payload);
+      
+      console.log('📥 Response:', response);
+
+      if (response.data && response.data.success) {
+        console.log('✅ Registration successful, redirecting...');
+        
+        // Show success message with credentials
+        alert(`✅ Registration Successful!\n\nYour temporary credentials:\nEmail: ${response.data.user_email}\nPassword: ${response.data.temp_password}\n\nPlease login and complete verification.`);
+        
+        // Redirect to login with email pre-filled
+        window.location.href = createPageUrl("Home") + `?email=${encodeURIComponent(formData.email)}`;
+      } else {
+        throw new Error(response.data?.error || 'Registration failed');
+      }
 
     } catch (err) {
-      console.error("Registration error:", err);
-      setError(err.message || "Registration failed. Please try again.");
+      console.error("❌ Registration error:", err);
+      const errorMessage = err.response?.data?.error || err.message || "Registration failed. Please try again.";
+      setError(errorMessage);
       setLoading(false);
     }
   };
