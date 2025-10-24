@@ -68,6 +68,7 @@ import AdminPricingConfiguration from './pages/AdminPricingConfiguration';
 import AdminZoneManagement from './pages/AdminZoneManagement';
 import AdminZonePricing from './pages/AdminZonePricing';
 import AdminCarRentalPackages from './pages/AdminCarRentalPackages';
+import SystemVerification from './pages/SystemVerification';
 import Layout from './Layout.jsx';
 
 
@@ -142,6 +143,7 @@ export const PAGES = {
     "AdminZoneManagement": AdminZoneManagement,
     "AdminZonePricing": AdminZonePricing,
     "AdminCarRentalPackages": AdminCarRentalPackages,
+    "SystemVerification": SystemVerification,
 }
 
 export const pagesConfig = {
