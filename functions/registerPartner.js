@@ -1,7 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
+import crypto from 'node:crypto';
 
 /**
- * REGISTER PARTNER - Complete partner/fleet owner registration
+ * REGISTER PARTNER - Register new fleet owner/partner
  */
 
 Deno.serve(async (req) => {
@@ -26,37 +27,44 @@ Deno.serve(async (req) => {
       currency_sign
     } = await req.json();
 
-    // Validate required fields
+    // Validation
     if (!first_name || !last_name || !email || !password) {
-      return Response.json({ 
-        error: 'Missing required fields' 
+      return Response.json({
+        success: false,
+        error: 'Missing required fields'
       }, { status: 400 });
     }
 
     if (password.length < 6) {
-      return Response.json({ 
-        error: 'Password must be at least 6 characters' 
+      return Response.json({
+        success: false,
+        error: 'Password must be at least 6 characters'
       }, { status: 400 });
     }
 
-    // Check if email already exists
+    // Check if user already exists
     const existingUsers = await base44.asServiceRole.entities.User.filter({ email });
     if (existingUsers && existingUsers.length > 0) {
-      return Response.json({ 
-        error: 'Email already registered' 
+      return Response.json({
+        success: false,
+        error: 'User with this email already exists'
       }, { status: 400 });
     }
 
-    // Create user account
-    const user = await base44.asServiceRole.entities.User.create({
+    // Generate referral code
+    const referralCode = crypto.randomBytes(4).toString('hex').toUpperCase();
+
+    // Create user account (this would use Base44's auth system)
+    // For now, we'll create the user record directly
+    const newUser = await base44.asServiceRole.entities.User.create({
       email,
       full_name: `${first_name} ${last_name}`,
+      phone,
       role: 'partner',
-      phone: phone || '',
-      city: city_name || '',
-      country: country_name || '',
       status: 'pending',
-      is_verified: false
+      is_verified: false,
+      city: city_name,
+      country: country_name
     });
 
     // Create partner profile
@@ -64,15 +72,17 @@ Deno.serve(async (req) => {
       user_email: email,
       first_name,
       last_name,
-      partner_company_name: partner_company_name || `${first_name} ${last_name} Fleet`,
-      phone: phone || '',
-      country: country_name || '',
-      city: city_name || '',
-      country_phone_code: country_phone_code || '',
-      id_proof_url: id_proof_url || '',
+      partner_company_name: partner_company_name || `${first_name}'s Fleet`,
+      phone,
+      country: country_name,
+      city: city_name,
+      country_phone_code: country_phone_code || '+1',
+      id_proof_url,
       status: 'pending',
       total_providers: 0,
-      commission_rate: 15 // Default 15% commission
+      total_vehicles: 0,
+      commission_rate: 15,
+      referral_code: referralCode
     });
 
     // Create wallet for partner
@@ -88,23 +98,15 @@ Deno.serve(async (req) => {
         to: email,
         template_key: 'welcome_partner',
         variables: {
-          user_name: `${first_name} ${last_name}`,
-          company_name: partner_company_name,
+          user_name: first_name,
+          company_name: partner_company_name || `${first_name}'s Fleet`,
+          referral_code: referralCode,
           app_name: 'JoltCab'
         }
       });
     } catch (emailError) {
-      console.error('Failed to send welcome email:', emailError);
-    }
-
-    // Send verification email
-    try {
-      await base44.asServiceRole.functions.invoke('sendVerificationEmail', {
-        email: email,
-        user_name: `${first_name} ${last_name}`
-      });
-    } catch (verifyError) {
-      console.error('Failed to send verification email:', verifyError);
+      console.error('Error sending welcome email:', emailError);
+      // Don't fail registration if email fails
     }
 
     // Notify admin
@@ -112,29 +114,34 @@ Deno.serve(async (req) => {
       await base44.asServiceRole.functions.invoke('notifyAdmin', {
         type: 'new_partner_registration',
         data: {
-          name: `${first_name} ${last_name}`,
-          company: partner_company_name,
-          email,
+          partner_email: email,
+          partner_name: `${first_name} ${last_name}`,
+          company_name: partner_company_name,
           phone,
           city: city_name,
           country: country_name
         }
       });
     } catch (notifyError) {
-      console.error('Failed to notify admin:', notifyError);
+      console.error('Error notifying admin:', notifyError);
     }
 
     return Response.json({
       success: true,
-      message: 'Partner registered successfully! Please check your email to verify your account.',
-      user_id: user.id,
-      partner_profile_id: partnerProfile.id
+      message: 'Partner registration successful! Your account is pending approval.',
+      data: {
+        user_id: newUser.id,
+        profile_id: partnerProfile.id,
+        referral_code: referralCode,
+        status: 'pending'
+      }
     });
 
   } catch (error) {
-    console.error('Register partner error:', error);
-    return Response.json({ 
-      error: error.message || 'Registration failed' 
+    console.error('Partner registration error:', error);
+    return Response.json({
+      success: false,
+      error: error.message || 'Registration failed'
     }, { status: 500 });
   }
 });

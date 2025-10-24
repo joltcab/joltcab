@@ -55,6 +55,9 @@ import PartnerProviders from './pages/PartnerProviders';
 import PartnerVehicles from './pages/PartnerVehicles';
 import PartnerEarnings from './pages/PartnerEarnings';
 import PartnerProfile from './pages/PartnerProfile';
+import PartnerBankDetails from './pages/PartnerBankDetails';
+import PartnerWallet from './pages/PartnerWallet';
+import PartnerReferrals from './pages/PartnerReferrals';
 import Layout from './Layout.jsx';
 
 
@@ -116,6 +119,9 @@ export const PAGES = {
     "PartnerVehicles": PartnerVehicles,
     "PartnerEarnings": PartnerEarnings,
     "PartnerProfile": PartnerProfile,
+    "PartnerBankDetails": PartnerBankDetails,
+    "PartnerWallet": PartnerWallet,
+    "PartnerReferrals": PartnerReferrals,
 }
 
 export const pagesConfig = {

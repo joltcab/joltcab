@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -13,7 +14,7 @@ import {
 import {
   Car, Users, Briefcase, Hotel, Radio, Menu, X, Home,
   User, LogOut, Wallet, History, Settings, MessageCircle,
-  BarChart3, Bell, MapPin, CreditCard, Star, DollarSign
+  BarChart3, Bell, MapPin, CreditCard, Star, DollarSign, TrendingUp
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotificationCenter from './components/notifications/NotificationCenter';
@@ -105,6 +106,17 @@ export default function Layout({ children, currentPageName }) {
       { id: "RideHistory", label: "Dispatched Rides", icon: History },
       { id: "Wallet", label: "Earnings", icon: Wallet },
       { id: "Profile", label: "Profile", icon: User },
+      { id: "Support", label: "Support", icon: MessageCircle },
+    ],
+    partner: [
+      { id: "PartnerDashboard", label: "Dashboard", icon: Home },
+      { id: "PartnerProviders", label: "Drivers", icon: Users },
+      { id: "PartnerVehicles", label: "Vehicles", icon: Car },
+      { id: "PartnerEarnings", label: "Earnings", icon: TrendingUp },
+      { id: "PartnerWallet", label: "Wallet", icon: Wallet },
+      { id: "PartnerBankDetails", label: "Bank Details", icon: CreditCard },
+      { id: "PartnerReferrals", label: "Referrals", icon: Users },
+      { id: "PartnerProfile", label: "Profile", icon: User },
       { id: "Support", label: "Support", icon: MessageCircle },
     ],
     admin: [
