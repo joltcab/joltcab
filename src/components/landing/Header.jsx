@@ -7,6 +7,9 @@ import { createPageUrl } from "@/utils";
 export default function Header({ user, language, setLanguage }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Debug
+  console.log("Header - User:", user);
+
   const translations = {
     en: {
       passengers: "Passengers",
@@ -123,40 +126,39 @@ export default function Header({ user, language, setLanguage }) {
               </div>
             </div>
 
-            {/* Auth Buttons - Desktop */}
-            {!user && (
-              <div className="hidden lg:flex items-center gap-3">
+            {/* Auth Buttons - SIEMPRE MOSTRAR SI NO HAY USER */}
+            <div className="hidden lg:flex items-center gap-3">
+              {user ? (
                 <Button
                   variant="ghost"
-                  className="text-gray-700 hover:text-[#15B46A] font-medium"
-                  onClick={() => window.location.href = createPageUrl("PassengerAuth")}
+                  className="flex items-center gap-2"
+                  onClick={() => window.location.href = createPageUrl("UserDashboard")}
                 >
-                  <LogIn className="w-4 h-4 mr-2" />
-                  {t.login}
+                  <div className="w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                    {user.full_name?.charAt(0).toUpperCase() || "U"}
+                  </div>
+                  <span className="font-medium text-gray-900">{user.full_name}</span>
                 </Button>
-                <Button
-                  className="bg-[#15B46A] hover:bg-[#0F9456] text-white font-medium px-6 rounded-full shadow-md"
-                  onClick={() => window.location.href = createPageUrl("PassengerAuth")}
-                >
-                  <UserPlus className="w-4 h-4 mr-2" />
-                  {t.signup}
-                </Button>
-              </div>
-            )}
-
-            {/* User Menu - Desktop */}
-            {user && (
-              <Button
-                variant="ghost"
-                className="hidden lg:flex items-center gap-2"
-                onClick={() => window.location.href = createPageUrl("UserDashboard")}
-              >
-                <div className="w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
-                  {user.full_name?.charAt(0).toUpperCase() || "U"}
-                </div>
-                <span className="font-medium text-gray-900">{user.full_name}</span>
-              </Button>
-            )}
+              ) : (
+                <>
+                  <Button
+                    variant="ghost"
+                    className="text-gray-700 hover:text-[#15B46A] font-medium"
+                    onClick={() => window.location.href = createPageUrl("PassengerAuth")}
+                  >
+                    <LogIn className="w-4 h-4 mr-2" />
+                    {t.login}
+                  </Button>
+                  <Button
+                    className="bg-[#15B46A] hover:bg-[#0F9456] text-white font-medium px-6 rounded-full shadow-md"
+                    onClick={() => window.location.href = createPageUrl("PassengerAuth")}
+                  >
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    {t.signup}
+                  </Button>
+                </>
+              )}
+            </div>
 
             {/* Mobile Menu Button */}
             <button
@@ -195,7 +197,23 @@ export default function Header({ user, language, setLanguage }) {
               ))}
 
               {/* Auth Buttons - Mobile */}
-              {!user && (
+              {user ? (
+                <button
+                  className="w-full flex items-center gap-3 p-4 bg-gray-50 rounded-lg"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    window.location.href = createPageUrl("UserDashboard");
+                  }}
+                >
+                  <div className="w-10 h-10 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                    {user.full_name?.charAt(0).toUpperCase() || "U"}
+                  </div>
+                  <div className="flex-1 text-left">
+                    <p className="font-semibold text-gray-900">{user.full_name}</p>
+                    <p className="text-sm text-gray-600">View Dashboard</p>
+                  </div>
+                </button>
+              ) : (
                 <div className="flex flex-col gap-3 pt-4 border-t border-gray-200">
                   <Button
                     variant="outline"
@@ -219,25 +237,6 @@ export default function Header({ user, language, setLanguage }) {
                     {t.signup}
                   </Button>
                 </div>
-              )}
-
-              {/* User Info - Mobile */}
-              {user && (
-                <button
-                  className="w-full flex items-center gap-3 p-4 bg-gray-50 rounded-lg"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    window.location.href = createPageUrl("UserDashboard");
-                  }}
-                >
-                  <div className="w-10 h-10 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
-                    {user.full_name?.charAt(0).toUpperCase() || "U"}
-                  </div>
-                  <div className="flex-1 text-left">
-                    <p className="font-semibold text-gray-900">{user.full_name}</p>
-                    <p className="text-sm text-gray-600">View Dashboard</p>
-                  </div>
-                </button>
               )}
             </div>
           </motion.div>
