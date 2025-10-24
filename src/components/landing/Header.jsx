@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,13 +41,14 @@ export default function Header() {
       };
       window.location.href = createPageUrl(dashboards[user.role] || "UserDashboard");
     } else {
-      // Go to register page
+      // Go to register page to choose user type
       window.location.href = createPageUrl("Register");
     }
   };
 
   const handleLogin = () => {
-    base44.auth.redirectToLogin(window.location.pathname);
+    // Use Base44's integrated login - redirect back to home after login
+    base44.auth.redirectToLogin(createPageUrl("Home"));
   };
 
   return (
