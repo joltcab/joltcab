@@ -21,6 +21,11 @@ export const VEHICLE_COLORS = {
   electric: '#00D4AA'
 };
 
+// 🔧 FIX: Función que faltaba - Rotar icono del marcador según heading
+export const rotateMarkerIcon = (heading) => {
+  return heading || 0;
+};
+
 // Get SVG icon for vehicle
 export const getVehicleIcon = (vehicleType = 'standard', status = 'available') => {
   const color = VEHICLE_COLORS[vehicleType] || VEHICLE_COLORS.standard;
