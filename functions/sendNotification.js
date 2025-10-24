@@ -87,9 +87,16 @@ Deno.serve(async (req) => {
         });
 
         if (verificationData[0]?.phone_number) {
-          // TODO: Implement Twilio SMS
-          // await sendSMS(verificationData[0].phone_number, message);
-          results.push({ channel: 'sms', status: 'sent' });
+          const { data: smsResult } = await base44.asServiceRole.functions.invoke('sendSMS', {
+            to: verificationData[0].phone_number,
+            message: `${title}\n\n${message}`
+          });
+          
+          if (smsResult.success) {
+            results.push({ channel: 'sms', status: 'sent' });
+          } else {
+            results.push({ channel: 'sms', status: 'failed', error: smsResult.error });
+          }
         } else {
           results.push({ channel: 'sms', status: 'skipped', reason: 'No phone number' });
         }

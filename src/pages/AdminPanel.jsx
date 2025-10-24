@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import {
@@ -25,6 +26,8 @@ import {
   Search,
   FileText,
   Palette,
+  Mail, // NEW ICON
+  MessageCircle, // NEW ICON
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -60,6 +63,9 @@ const CorporateManagement = React.lazy(() => import("../components/admin/Corpora
 const HotelsManagement = React.lazy(() => import("../components/admin/HotelsManagement"));
 const ContentManagement = React.lazy(() => import("../components/admin/ContentManagement"));
 const AppearanceManager = React.lazy(() => import("../components/admin/AppearanceManager"));
+const MassNotifications = React.lazy(() => import("../components/admin/MassNotifications")); // NEW LAZY COMPONENT
+const EmailSettings = React.lazy(() => import("../components/admin/EmailSettings"));       // NEW LAZY COMPONENT
+const SMSSettings = React.lazy(() => import("../components/admin/SMSSettings"));           // NEW LAZY COMPONENT
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -125,6 +131,14 @@ export default function AdminPanel() {
       ],
     },
     {
+      title: "COMMUNICATIONS", // NEW SECTION
+      items: [
+        { id: "mass-notifications", label: "Mass Notifications", icon: Bell },
+        { id: "email-settings", label: "Email Settings", icon: Mail },
+        { id: "sms-settings", label: "SMS Settings", icon: MessageCircle },
+      ],
+    },
+    {
       title: "SERVICE CONFIG",
       items: [
         { id: "service-types", label: "Service Types", icon: List },
@@ -166,6 +180,12 @@ export default function AdminPanel() {
           return <React.Suspense fallback={<LoadingFallback />}><ContentManagement /></React.Suspense>;
         case "appearance":
           return <React.Suspense fallback={<LoadingFallback />}><AppearanceManager /></React.Suspense>;
+        case "mass-notifications": // NEW CASE
+          return <React.Suspense fallback={<LoadingFallback />}><MassNotifications /></React.Suspense>;
+        case "email-settings": // NEW CASE
+          return <React.Suspense fallback={<LoadingFallback />}><EmailSettings /></React.Suspense>;
+        case "sms-settings": // NEW CASE
+          return <React.Suspense fallback={<LoadingFallback />}><SMSSettings /></React.Suspense>;
         case "basic-settings":
           return <BasicSettings />;
         case "service-types":
@@ -228,7 +248,7 @@ export default function AdminPanel() {
             <div className="p-6 border-b border-white/20">
               <div className="flex items-center gap-3">
                 <img
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
                   alt="JoltCab"
                   className="h-12 w-12 rounded-xl bg-white p-1"
                 />
