@@ -1,8 +1,16 @@
 import React, { useState } from "react";
-import { Menu, X, Globe, LogIn, UserPlus } from "lucide-react";
+import { Menu, X, Globe, LogIn, UserPlus, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
 import { createPageUrl } from "@/utils";
+import { base44 } from "@/api/base44Client";
 
 export default function Header({ user, language, setLanguage }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -15,7 +23,10 @@ export default function Header({ user, language, setLanguage }) {
       hotels: "Hotels",
       dispatchers: "Dispatchers",
       login: "Login",
-      signup: "Sign Up"
+      signup: "Sign Up",
+      dashboard: "Dashboard",
+      profile: "Profile",
+      logout: "Logout"
     },
     es: {
       passengers: "Pasajeros",
@@ -24,7 +35,10 @@ export default function Header({ user, language, setLanguage }) {
       hotels: "Hoteles",
       dispatchers: "Despachadores",
       login: "Iniciar Sesión",
-      signup: "Registrarse"
+      signup: "Registrarse",
+      dashboard: "Panel",
+      profile: "Perfil",
+      logout: "Cerrar Sesión"
     },
     fr: {
       passengers: "Passagers",
@@ -33,7 +47,10 @@ export default function Header({ user, language, setLanguage }) {
       hotels: "Hôtels",
       dispatchers: "Répartiteurs",
       login: "Connexion",
-      signup: "S'inscrire"
+      signup: "S'inscrire",
+      dashboard: "Tableau de bord",
+      profile: "Profil",
+      logout: "Déconnexion"
     },
     pt: {
       passengers: "Passageiros",
@@ -42,7 +59,10 @@ export default function Header({ user, language, setLanguage }) {
       hotels: "Hotéis",
       dispatchers: "Despachantes",
       login: "Entrar",
-      signup: "Cadastrar"
+      signup: "Cadastrar",
+      dashboard: "Painel",
+      profile: "Perfil",
+      logout: "Sair"
     }
   };
 
@@ -64,6 +84,22 @@ export default function Header({ user, language, setLanguage }) {
   ];
 
   const currentLang = languages.find(l => l.code === language) || languages[0];
+
+  const handleLogout = () => {
+    base44.auth.logout();
+  };
+
+  const getDashboardUrl = () => {
+    const dashboards = {
+      user: "UserDashboard",
+      driver: "DriverDashboard",
+      corporate: "CorporateDashboard",
+      hotel: "HotelDashboard",
+      dispatcher: "DispatcherDashboard",
+      admin: "AdminPanel"
+    };
+    return createPageUrl(dashboards[user?.role] || "UserDashboard");
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md shadow-sm">
@@ -123,19 +159,32 @@ export default function Header({ user, language, setLanguage }) {
               </div>
             </div>
 
-            {/* Auth Buttons - Desktop */}
+            {/* Auth Buttons / User Menu - Desktop */}
             <div className="hidden lg:flex items-center gap-3">
               {user ? (
-                <Button
-                  variant="ghost"
-                  className="flex items-center gap-2"
-                  onClick={() => window.location.href = createPageUrl("UserDashboard")}
-                >
-                  <div className="w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
-                    {user.full_name?.charAt(0).toUpperCase() || "U"}
-                  </div>
-                  <span className="font-medium text-gray-900">{user.full_name}</span>
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="flex items-center gap-2 px-4 py-2 rounded-full hover:bg-gray-100 transition-colors">
+                      <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold shadow-md">
+                        {user.full_name?.charAt(0).toUpperCase() || "U"}
+                      </div>
+                      <span className="font-medium text-gray-900">{user.full_name}</span>
+                      <ChevronDown className="w-4 h-4 text-gray-500" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuItem onClick={() => window.location.href = getDashboardUrl()}>
+                      {t.dashboard}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => window.location.href = createPageUrl("Profile")}>
+                      {t.profile}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+                      {t.logout}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : (
                 <>
                   <Button
@@ -195,21 +244,33 @@ export default function Header({ user, language, setLanguage }) {
 
               {/* Auth Buttons - Mobile */}
               {user ? (
-                <button
-                  className="w-full flex items-center gap-3 p-4 bg-gray-50 rounded-lg"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    window.location.href = createPageUrl("UserDashboard");
-                  }}
-                >
-                  <div className="w-10 h-10 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
-                    {user.full_name?.charAt(0).toUpperCase() || "U"}
-                  </div>
-                  <div className="flex-1 text-left">
-                    <p className="font-semibold text-gray-900">{user.full_name}</p>
-                    <p className="text-sm text-gray-600">View Dashboard</p>
-                  </div>
-                </button>
+                <div className="pt-4 border-t border-gray-200 space-y-3">
+                  <button
+                    className="w-full flex items-center gap-3 p-4 bg-gray-50 rounded-lg"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      window.location.href = getDashboardUrl();
+                    }}
+                  >
+                    <div className="w-10 h-10 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                      {user.full_name?.charAt(0).toUpperCase() || "U"}
+                    </div>
+                    <div className="flex-1 text-left">
+                      <p className="font-semibold text-gray-900">{user.full_name}</p>
+                      <p className="text-sm text-gray-600">{t.dashboard}</p>
+                    </div>
+                  </button>
+                  <Button
+                    variant="outline"
+                    className="w-full text-red-600 border-red-600 hover:bg-red-50"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleLogout();
+                    }}
+                  >
+                    {t.logout}
+                  </Button>
+                </div>
               ) : (
                 <div className="flex flex-col gap-3 pt-4 border-t border-gray-200">
                   <Button
