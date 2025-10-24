@@ -1,0 +1,79 @@
+{
+  "name": "AdminImpersonation",
+  "type": "object",
+  "properties": {
+    "admin_email": {
+      "type": "string",
+      "description": "Admin que solicita acceso"
+    },
+    "target_user_email": {
+      "type": "string",
+      "description": "Usuario al que se quiere acceder"
+    },
+    "verification_code": {
+      "type": "string",
+      "description": "C\u00f3digo de verificaci\u00f3n generado"
+    },
+    "verification_method": {
+      "type": "string",
+      "enum": [
+        "sms",
+        "email"
+      ],
+      "description": "M\u00e9todo de verificaci\u00f3n usado"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "verified",
+        "expired",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Estado de la verificaci\u00f3n"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo expira el c\u00f3digo (10 minutos)"
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se verific\u00f3 el c\u00f3digo"
+    },
+    "session_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo expira la sesi\u00f3n de impersonation (1 hora)"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Raz\u00f3n del acceso (para auditor\u00eda)"
+    },
+    "actions_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Log de acciones realizadas"
+    }
+  },
+  "required": [
+    "admin_email",
+    "target_user_email",
+    "verification_method"
+  ]
+}
