@@ -1,6 +1,6 @@
 import React from "react";
-import MobileCodeSamples from "../components/docs/MobileCodeSamples";
+import MobileCodeSamplesComponent from "../components/docs/MobileCodeSamples";
 
 export default function MobileCodeSamples() {
-  return <MobileCodeSamples />;
+  return <MobileCodeSamplesComponent />;
 }
