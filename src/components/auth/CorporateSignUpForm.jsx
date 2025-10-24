@@ -33,49 +33,29 @@ export default function CorporateSignUpForm({ onSuccess }) {
   const validateForm = () => {
     const errors = {};
 
-    // Personal Information
-    if (!formData.full_name.trim()) {
-      errors.full_name = "Full name is required";
-    }
-
+    if (!formData.full_name.trim()) errors.full_name = "Full name is required";
     if (!formData.email.trim()) {
       errors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = "Invalid email format";
     }
-
     if (!formData.phone.trim()) {
       errors.phone = "Phone is required";
     } else if (!/^\+?[\d\s\-\(\)]+$/.test(formData.phone)) {
       errors.phone = "Invalid phone format";
     }
-
     if (!formData.password) {
       errors.password = "Password is required";
     } else if (formData.password.length < 6) {
       errors.password = "Password must be at least 6 characters";
     }
-
     if (formData.password !== formData.confirmPassword) {
       errors.confirmPassword = "Passwords do not match";
     }
-
-    // Company Information
-    if (!formData.company_name.trim()) {
-      errors.company_name = "Company name is required";
-    }
-
-    if (!formData.contact_name.trim()) {
-      errors.contact_name = "Contact person name is required";
-    }
-
-    if (!formData.company_phone.trim()) {
-      errors.company_phone = "Company phone is required";
-    }
-
-    if (!formData.acceptTerms) {
-      errors.acceptTerms = "You must accept the Terms and Conditions";
-    }
+    if (!formData.company_name.trim()) errors.company_name = "Company name is required";
+    if (!formData.contact_name.trim()) errors.contact_name = "Contact person name is required";
+    if (!formData.company_phone.trim()) errors.company_phone = "Company phone is required";
+    if (!formData.acceptTerms) errors.acceptTerms = "You must accept the Terms and Conditions";
 
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
@@ -93,21 +73,18 @@ export default function CorporateSignUpForm({ onSuccess }) {
     setLoading(true);
 
     try {
-      // 1. Register user
       await base44.auth.register({
         email: formData.email.trim(),
         password: formData.password,
         full_name: formData.full_name.trim(),
       });
 
-      // 2. Update user profile
       await base44.auth.updateMe({
         phone: formData.phone.trim(),
         role: "corporate",
         status: "pending",
       });
 
-      // 3. Create corporate profile
       await base44.entities.CorporateProfile.create({
         user_email: formData.email.trim(),
         company_name: formData.company_name.trim(),
@@ -119,7 +96,6 @@ export default function CorporateSignUpForm({ onSuccess }) {
         status: "pending",
       });
 
-      // 4. Create verification record
       await base44.entities.VerificationData.create({
         user_email: formData.email.trim(),
         email_verified: false,
@@ -128,7 +104,6 @@ export default function CorporateSignUpForm({ onSuccess }) {
         verification_status: "pending"
       });
 
-      // 5. Send welcome notification
       try {
         await base44.functions.invoke('sendNotification', {
           user_email: formData.email.trim(),

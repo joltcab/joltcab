@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, AlertCircle, CheckCircle } from "lucide-react";
+import { Loader2, AlertCircle, CheckCircle, User, Mail, Phone, Lock } from "lucide-react";
 import { createPageUrl } from "@/utils";
 
 export default function PassengerSignUpForm({ onSuccess }) {
@@ -32,41 +32,30 @@ export default function PassengerSignUpForm({ onSuccess }) {
     }
 
     try {
-      console.log("Registering user:", formData.email);
-
-      // 1. Register user with Base44 auth
       await base44.auth.register({
         email: formData.email,
         password: formData.password,
         full_name: formData.full_name,
       });
 
-      console.log("User registered successfully");
-
-      // 2. Update user profile with additional data
       await base44.auth.updateMe({
         phone: formData.phone,
         role: "user",
-        status: "active", // Passengers are active immediately
+        status: "active",
       });
 
-      console.log("User profile updated");
-
-      // 3. Create wallet for user
       try {
         await base44.entities.Wallet.create({
           user_email: formData.email,
           balance: 0,
           currency: "USD"
         });
-        console.log("Wallet created");
       } catch (walletError) {
         console.error("Wallet creation failed (non-critical):", walletError);
       }
 
       setSuccess(true);
       
-      // Redirect to user dashboard after 2 seconds
       setTimeout(() => {
         window.location.href = createPageUrl("UserDashboard");
       }, 2000);
@@ -109,51 +98,67 @@ export default function PassengerSignUpForm({ onSuccess }) {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <Label htmlFor="full_name">Full Name *</Label>
+          <Label htmlFor="full_name">
+            <User className="w-4 h-4 inline mr-2" />
+            Full Name *
+          </Label>
           <Input
             id="full_name"
             value={formData.full_name}
             onChange={(e) => updateField("full_name", e.target.value)}
             placeholder="John Doe"
+            className="h-12"
             required
             disabled={loading}
           />
         </div>
 
         <div>
-          <Label htmlFor="email">Email *</Label>
+          <Label htmlFor="email">
+            <Mail className="w-4 h-4 inline mr-2" />
+            Email *
+          </Label>
           <Input
             id="email"
             type="email"
             value={formData.email}
             onChange={(e) => updateField("email", e.target.value)}
             placeholder="john@example.com"
+            className="h-12"
             required
             disabled={loading}
           />
         </div>
 
         <div>
-          <Label htmlFor="phone">Phone Number *</Label>
+          <Label htmlFor="phone">
+            <Phone className="w-4 h-4 inline mr-2" />
+            Phone Number *
+          </Label>
           <Input
             id="phone"
             type="tel"
             value={formData.phone}
             onChange={(e) => updateField("phone", e.target.value)}
             placeholder="+1 (555) 000-0000"
+            className="h-12"
             required
             disabled={loading}
           />
         </div>
 
         <div>
-          <Label htmlFor="password">Password *</Label>
+          <Label htmlFor="password">
+            <Lock className="w-4 h-4 inline mr-2" />
+            Password *
+          </Label>
           <Input
             id="password"
             type="password"
             value={formData.password}
             onChange={(e) => updateField("password", e.target.value)}
             placeholder="••••••••"
+            className="h-12"
             required
             minLength={6}
             disabled={loading}

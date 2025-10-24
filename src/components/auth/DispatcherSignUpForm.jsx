@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { base44 } from "@/api/base44Client";
-import { Loader2, AlertCircle, CheckCircle, Radio as RadioIcon, User, Phone, Mail, Lock } from "lucide-react";
+import { Loader2, AlertCircle, CheckCircle, Radio, User, Phone, Mail, Lock } from "lucide-react";
 import { createPageUrl } from "@/utils";
 
 export default function DispatcherSignUpForm({ onSuccess }) {
@@ -94,7 +94,7 @@ export default function DispatcherSignUpForm({ onSuccess }) {
         await base44.functions.invoke('sendNotification', {
           user_email: formData.email.trim(),
           type: 'info',
-          title: '📡 Welcome to JoltCab Dispatch!',
+          title: '📡 Welcome to JoltCab Dispatchers!',
           message: 'Your dispatcher account has been created. Please complete verification.',
           action_url: '/pages/CompleteVerification',
           channels: ['email']
@@ -190,7 +190,7 @@ export default function DispatcherSignUpForm({ onSuccess }) {
                 type="email"
                 value={formData.email}
                 onChange={(e) => updateField("email", e.target.value)}
-                placeholder="dispatcher@company.com"
+                placeholder="dispatcher@example.com"
                 className={`h-12 ${validationErrors.email ? 'border-red-500' : ''}`}
                 required
               />
@@ -252,24 +252,24 @@ export default function DispatcherSignUpForm({ onSuccess }) {
         </div>
 
         {/* Dispatcher Information */}
-        <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 border-2 border-blue-100">
+        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border-2 border-green-100">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-              <RadioIcon className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center">
+              <Radio className="w-6 h-6 text-white" />
             </div>
             <h3 className="text-xl font-bold text-gray-900">Dispatcher Information</h3>
           </div>
           
           <div>
             <Label htmlFor="dispatcher_name">
-              <RadioIcon className="w-4 h-4 inline mr-2" />
+              <Radio className="w-4 h-4 inline mr-2" />
               Dispatcher Name / Company *
             </Label>
             <Input
               id="dispatcher_name"
               value={formData.dispatcher_name}
               onChange={(e) => updateField("dispatcher_name", e.target.value)}
-              placeholder="Dispatch Services Inc."
+              placeholder="Elite Dispatch Services"
               className={`h-12 ${validationErrors.dispatcher_name ? 'border-red-500' : ''}`}
               required
             />
@@ -309,7 +309,7 @@ export default function DispatcherSignUpForm({ onSuccess }) {
             </>
           ) : (
             <>
-              <RadioIcon className="w-6 h-6 mr-2" />
+              <Radio className="w-6 h-6 mr-2" />
               Complete Dispatcher Registration
             </>
           )}
