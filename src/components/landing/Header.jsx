@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { Menu, X, Globe, Shield } from "lucide-react";
+import { Menu, X, Globe, LogIn, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
+import { createPageUrl } from "@/utils";
 
-export default function Header({ language, setLanguage }) {
+export default function Header({ user, language, setLanguage }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const translations = {
@@ -13,7 +14,8 @@ export default function Header({ language, setLanguage }) {
       business: "Business",
       hotels: "Hotels",
       dispatchers: "Dispatchers",
-      contact: "Contact"
+      login: "Login",
+      signup: "Sign Up"
     },
     es: {
       passengers: "Pasajeros",
@@ -21,7 +23,8 @@ export default function Header({ language, setLanguage }) {
       business: "Empresas",
       hotels: "Hoteles",
       dispatchers: "Despachadores",
-      contact: "Contacto"
+      login: "Iniciar Sesión",
+      signup: "Registrarse"
     },
     fr: {
       passengers: "Passagers",
@@ -29,7 +32,8 @@ export default function Header({ language, setLanguage }) {
       business: "Entreprises",
       hotels: "Hôtels",
       dispatchers: "Répartiteurs",
-      contact: "Contact"
+      login: "Connexion",
+      signup: "S'inscrire"
     },
     pt: {
       passengers: "Passageiros",
@@ -37,7 +41,8 @@ export default function Header({ language, setLanguage }) {
       business: "Empresas",
       hotels: "Hotéis",
       dispatchers: "Despachantes",
-      contact: "Contato"
+      login: "Entrar",
+      signup: "Cadastrar"
     }
   };
 
@@ -91,7 +96,7 @@ export default function Header({ language, setLanguage }) {
             ))}
           </nav>
 
-          {/* Language Selector & Mobile Menu */}
+          {/* Right Side: Language + Auth Buttons */}
           <div className="flex items-center gap-4">
             {/* Language Dropdown */}
             <div className="relative group">
@@ -117,6 +122,41 @@ export default function Header({ language, setLanguage }) {
                 ))}
               </div>
             </div>
+
+            {/* Auth Buttons - Desktop */}
+            {!user && (
+              <div className="hidden lg:flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  className="text-gray-700 hover:text-[#15B46A] font-medium"
+                  onClick={() => window.location.href = createPageUrl("PassengerAuth")}
+                >
+                  <LogIn className="w-4 h-4 mr-2" />
+                  {t.login}
+                </Button>
+                <Button
+                  className="bg-[#15B46A] hover:bg-[#0F9456] text-white font-medium px-6 rounded-full shadow-md"
+                  onClick={() => window.location.href = createPageUrl("PassengerAuth")}
+                >
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  {t.signup}
+                </Button>
+              </div>
+            )}
+
+            {/* User Menu - Desktop */}
+            {user && (
+              <Button
+                variant="ghost"
+                className="hidden lg:flex items-center gap-2"
+                onClick={() => window.location.href = createPageUrl("UserDashboard")}
+              >
+                <div className="w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                  {user.full_name?.charAt(0).toUpperCase() || "U"}
+                </div>
+                <span className="font-medium text-gray-900">{user.full_name}</span>
+              </Button>
+            )}
 
             {/* Mobile Menu Button */}
             <button
@@ -153,6 +193,52 @@ export default function Header({ language, setLanguage }) {
                   {item.label}
                 </a>
               ))}
+
+              {/* Auth Buttons - Mobile */}
+              {!user && (
+                <div className="flex flex-col gap-3 pt-4 border-t border-gray-200">
+                  <Button
+                    variant="outline"
+                    className="w-full justify-center"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      window.location.href = createPageUrl("PassengerAuth");
+                    }}
+                  >
+                    <LogIn className="w-4 h-4 mr-2" />
+                    {t.login}
+                  </Button>
+                  <Button
+                    className="w-full bg-[#15B46A] hover:bg-[#0F9456] text-white"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      window.location.href = createPageUrl("PassengerAuth");
+                    }}
+                  >
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    {t.signup}
+                  </Button>
+                </div>
+              )}
+
+              {/* User Info - Mobile */}
+              {user && (
+                <button
+                  className="w-full flex items-center gap-3 p-4 bg-gray-50 rounded-lg"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    window.location.href = createPageUrl("UserDashboard");
+                  }}
+                >
+                  <div className="w-10 h-10 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                    {user.full_name?.charAt(0).toUpperCase() || "U"}
+                  </div>
+                  <div className="flex-1 text-left">
+                    <p className="font-semibold text-gray-900">{user.full_name}</p>
+                    <p className="text-sm text-gray-600">View Dashboard</p>
+                  </div>
+                </button>
+              )}
             </div>
           </motion.div>
         )}
