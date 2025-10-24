@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
+import { useTranslation } from "@/components/i18n/useTranslation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,14 +21,16 @@ import {
   ChevronDown, LogIn, UserPlus
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import RideBookingDialog from "../components/booking/RideBookingDialog"; // Added import for RideBookingDialog
+import RideBookingDialog from "../components/booking/RideBookingDialog";
+import LanguageSelector from "../components/i18n/LanguageSelector";
 
 export default function Home() {
+  const { t } = useTranslation();
   const [showAdminLink, setShowAdminLink] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [email, setEmail] = useState("");
-  const [showBookingDialog, setShowBookingDialog] = useState(false); // Added state for booking dialog
-  const [currentUser, setCurrentUser] = useState(null); // Added state for current user
+  const [showBookingDialog, setShowBookingDialog] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
     checkAdmin();
@@ -36,7 +39,7 @@ export default function Home() {
   const checkAdmin = async () => {
     try {
       const user = await base44.auth.me();
-      setCurrentUser(user); // Set current user state
+      setCurrentUser(user);
       if (user && user.role === 'admin') {
         setShowAdminLink(true);
       }
@@ -48,10 +51,9 @@ export default function Home() {
   const handleBookNow = async () => {
     try {
       const user = await base44.auth.me();
-      setCurrentUser(user); // Ensure current user is set if not already
+      setCurrentUser(user);
       setShowBookingDialog(true);
     } catch (error) {
-      // User not logged in, redirect to login
       window.location.href = createPageUrl("PassengerAuth");
     }
   };
@@ -75,7 +77,7 @@ export default function Home() {
           className="fixed bottom-8 right-8 z-50 bg-red-600 text-white px-6 py-3 rounded-full shadow-2xl hover:shadow-red-500/50 transition-all flex items-center gap-2 hover:scale-110"
         >
           <Shield className="w-5 h-5" />
-          Admin Panel
+          {t('menu.admin_panel')}
         </motion.a>
       )}
 
@@ -95,8 +97,8 @@ export default function Home() {
                 className="h-14 w-14 rounded-xl shadow-lg bg-white p-1"
               />
               <div>
-                <h1 className="text-2xl font-bold text-white">JoltCab</h1>
-                <p className="text-xs text-white/90 font-semibold">Your Ride, Your Price</p>
+                <h1 className="text-2xl font-bold text-white">{t('app.name')}</h1>
+                <p className="text-xs text-white/90 font-semibold">{t('app.tagline')}</p>
               </div>
             </motion.div>
 
@@ -115,8 +117,11 @@ export default function Home() {
                 Business
               </button>
               <a href={createPageUrl("Blog")} className="text-white/90 hover:text-white font-medium transition-colors">
-                Blog
+                {t('menu.blog')}
               </a>
+
+              {/* Language Selector */}
+              <LanguageSelector />
 
               {/* Sign In Button */}
               <Button
@@ -126,7 +131,7 @@ export default function Home() {
                 onClick={() => window.location.href = createPageUrl("PassengerAuth")}
               >
                 <LogIn className="w-4 h-4 mr-2" />
-                Sign In
+                {t('button.login')}
               </Button>
 
               {/* Sign Up Dropdown */}
@@ -137,7 +142,7 @@ export default function Home() {
                     className="bg-white text-[#15B46A] hover:bg-white/90 shadow-lg font-semibold"
                   >
                     <UserPlus className="w-4 h-4 mr-2" />
-                    Sign Up
+                    {t('button.register')}
                     <ChevronDown className="w-4 h-4 ml-2" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -145,36 +150,22 @@ export default function Home() {
                   <DropdownMenuItem onClick={() => window.location.href = createPageUrl("PassengerAuth")}>
                     <Users className="w-4 h-4 mr-2 text-blue-600" />
                     <div>
-                      <p className="font-semibold">Sign Up as Passenger</p>
+                      <p className="font-semibold">Passenger</p>
                       <p className="text-xs text-gray-500">Book rides instantly</p>
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => window.location.href = createPageUrl("DriverRegister")}>
                     <Car className="w-4 h-4 mr-2 text-green-600" />
                     <div>
-                      <p className="font-semibold">Sign Up as Driver</p>
+                      <p className="font-semibold">{t('title.driver')}</p>
                       <p className="text-xs text-gray-500">Start earning today</p>
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => window.location.href = createPageUrl("CorporateRegister")}>
                     <Briefcase className="w-4 h-4 mr-2 text-purple-600" />
                     <div>
-                      <p className="font-semibold">Corporate Account</p>
+                      <p className="font-semibold">Corporate</p>
                       <p className="text-xs text-gray-500">Manage team transport</p>
-                    </div>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("HotelRegister")}>
-                    <Hotel className="w-4 h-4 mr-2 text-orange-600" />
-                    <div>
-                      <p className="font-semibold">Hotel Partner</p>
-                      <p className="text-xs text-gray-500">Guest transportation</p>
-                    </div>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => window.location.href = createPageUrl("DispatcherRegister")}>
-                    <Radio className="w-4 h-4 mr-2 text-indigo-600" />
-                    <div>
-                      <p className="font-semibold">Dispatcher</p>
-                      <p className="text-xs text-gray-500">Coordinate rides</p>
                     </div>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -221,7 +212,7 @@ export default function Home() {
                   Business
                 </button>
                 <a href={createPageUrl("Blog")} className="block w-full text-left px-4 py-2 text-white/90 hover:bg-white/10 rounded-lg">
-                  Blog
+                  {t('menu.blog')}
                 </a>
 
                 <div className="pt-4 border-t border-white/20 space-y-2">
@@ -230,7 +221,7 @@ export default function Home() {
                     onClick={() => window.location.href = createPageUrl("PassengerAuth")}
                   >
                     <LogIn className="w-4 h-4 mr-2" />
-                    Sign In
+                    {t('button.login')}
                   </Button>
 
                   <div className="space-y-2">
@@ -249,7 +240,7 @@ export default function Home() {
                       onClick={() => window.location.href = createPageUrl("DriverRegister")}
                     >
                       <Car className="w-4 h-4 mr-2" />
-                      Driver
+                      {t('title.driver')}
                     </Button>
                     <Button
                       variant="outline"
@@ -258,22 +249,6 @@ export default function Home() {
                     >
                       <Briefcase className="w-4 h-4 mr-2" />
                       Corporate
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
-                      onClick={() => window.location.href = createPageUrl("HotelRegister")}
-                    >
-                      <Hotel className="w-4 h-4 mr-2" />
-                      Hotel
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full bg-white text-[#15B46A] hover:bg-white/90 justify-start"
-                      onClick={() => window.location.href = createPageUrl("DispatcherRegister")}
-                    >
-                      <Radio className="w-4 h-4 mr-2" />
-                      Dispatcher
                     </Button>
                   </div>
 
@@ -320,13 +295,10 @@ export default function Home() {
             >
               <div className="text-9xl mb-8">🚕</div>
               <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
-                Your Ride,{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#15B46A] to-[#0F9456]">
-                  Your Price
-                </span>
+                {t('app.tagline')}
               </h1>
               <p className="text-xl md:text-2xl text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed">
-                Request a taxi, negotiate your fare, and travel safely with JoltCab.
+                Request a taxi, negotiate your fare, and travel safely with {t('app.name')}.
                 The smartest way to get around town.
               </p>
             </motion.div>
@@ -341,10 +313,10 @@ export default function Home() {
               <Button
                 size="lg"
                 className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white px-10 py-7 text-lg rounded-full shadow-2xl hover:shadow-green-500/50 transition-all hover:scale-105"
-                onClick={handleBookNow} // Changed onClick to handleBookNow
+                onClick={handleBookNow}
               >
-                <Car className="w-6 h-6 mr-3" /> {/* Changed icon to Car */}
-                Book Ride Now {/* Changed text */}
+                <Car className="w-6 h-6 mr-3" />
+                {t('button.ride_now')}
               </Button>
               <Button
                 size="lg"

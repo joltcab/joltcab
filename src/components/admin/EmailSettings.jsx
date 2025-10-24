@@ -1,124 +1,105 @@
-import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { 
-  Mail, Send, Server, Shield, CheckCircle, AlertCircle, 
-  Loader2, Eye, EyeOff, TestTube, Settings
-} from "lucide-react";
-import { motion } from "framer-motion";
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useTranslation } from '@/components/i18n/useTranslation';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Mail, Send, Settings, TestTube, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export default function EmailSettings() {
-  const [config, setConfig] = useState({
-    smtp_host: "",
-    smtp_port: 587,
-    smtp_user: "",
-    smtp_password_encrypted: "",
-    sender_email: "",
-    sender_name: "JoltCab",
-    reply_to_email: "",
-    admin_notification_email: "",
-    use_ssl: false,
-    is_active: true,
-    test_mode: false,
-    daily_limit: 1000,
-  });
-  const [showPassword, setShowPassword] = useState(false);
-  const [testEmail, setTestEmail] = useState("");
-  const [testStatus, setTestStatus] = useState(null);
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const [testEmail, setTestEmail] = useState('');
+  const [testStatus, setTestStatus] = useState(null);
 
-  const { data: settings, isLoading } = useQuery({
+  const [formData, setFormData] = useState({
+    smtp_host: '',
+    smtp_port: 587,
+    smtp_user: '',
+    smtp_password: '',
+    sender_email: '',
+    sender_name: 'JoltCab',
+    use_ssl: false,
+    is_active: true
+  });
+
+  const { data: settings } = useQuery({
     queryKey: ['emailSettings'],
-    queryFn: () => base44.asServiceRole.entities.EmailSettings.filter({ config_key: 'smtp' }),
+    queryFn: async () => {
+      const result = await base44.entities.EmailSettings.filter({});
+      return result[0];
+    }
   });
 
   useEffect(() => {
-    if (settings && settings[0]) {
-      setConfig(settings[0]);
+    if (settings) {
+      setFormData({
+        smtp_host: settings.smtp_host || '',
+        smtp_port: settings.smtp_port || 587,
+        smtp_user: settings.smtp_user || '',
+        smtp_password: '', // Don't load password
+        sender_email: settings.sender_email || '',
+        sender_name: settings.sender_name || 'JoltCab',
+        use_ssl: settings.use_ssl || false,
+        is_active: settings.is_active !== false
+      });
     }
   }, [settings]);
 
-  const saveMutation = useMutation({
+  const updateMutation = useMutation({
     mutationFn: async (data) => {
-      if (settings && settings[0]) {
-        return base44.asServiceRole.entities.EmailSettings.update(settings[0].id, data);
+      if (settings?.id) {
+        return await base44.entities.EmailSettings.update(settings.id, data);
       } else {
-        return base44.asServiceRole.entities.EmailSettings.create({ ...data, config_key: 'smtp' });
+        return await base44.entities.EmailSettings.create(data);
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['emailSettings'] });
-      alert("Email settings saved successfully!");
-    },
+      queryClient.invalidateQueries(['emailSettings']);
+      alert(t('success.update'));
+    }
   });
 
-  const testMutation = useMutation({
-    mutationFn: async () => {
-      const { data } = await base44.functions.invoke('sendTestEmail', {
-        to: testEmail,
-        smtp_config: config,
-      });
-      return data;
+  const testEmailMutation = useMutation({
+    mutationFn: async (email) => {
+      const response = await base44.functions.invoke('sendTestEmail', { to: email });
+      return response.data;
     },
-    onSuccess: (data) => {
-      setTestStatus({ success: true, message: "Test email sent successfully!" });
+    onSuccess: () => {
+      setTestStatus('success');
+      setTimeout(() => setTestStatus(null), 5000);
     },
-    onError: (error) => {
-      setTestStatus({ success: false, message: error.message });
-    },
+    onError: () => {
+      setTestStatus('error');
+      setTimeout(() => setTestStatus(null), 5000);
+    }
   });
 
-  const handleSave = () => {
-    saveMutation.mutate(config);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    updateMutation.mutate(formData);
   };
 
-  const handleTest = () => {
+  const handleTestEmail = () => {
     if (!testEmail) {
-      alert("Please enter a test email address");
+      alert('Please enter an email address');
       return;
     }
-    setTestStatus(null);
-    testMutation.mutate();
+    testEmailMutation.mutate(testEmail);
   };
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 text-[#15B46A] animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold text-gray-900">Email Settings</h2>
-          <p className="text-gray-600 mt-1">Configure SMTP and email notifications</p>
-        </div>
-        <Badge variant={config.is_active ? "default" : "secondary"} className="text-sm px-4 py-2">
-          {config.is_active ? "✓ Active" : "Inactive"}
-        </Badge>
-      </div>
-
-      <Tabs defaultValue="smtp" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="smtp">
-            <Server className="w-4 h-4 mr-2" />
-            SMTP Configuration
-          </TabsTrigger>
-          <TabsTrigger value="sender">
-            <Mail className="w-4 h-4 mr-2" />
-            Sender Settings
+      <Tabs defaultValue="settings" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="settings">
+            <Settings className="w-4 h-4 mr-2" />
+            SMTP Settings
           </TabsTrigger>
           <TabsTrigger value="test">
             <TestTube className="w-4 h-4 mr-2" />
@@ -126,278 +107,206 @@ export default function EmailSettings() {
           </TabsTrigger>
         </TabsList>
 
-        {/* SMTP Configuration */}
-        <TabsContent value="smtp" className="space-y-6">
+        {/* SMTP Settings */}
+        <TabsContent value="settings">
           <Card>
             <CardHeader>
-              <CardTitle>SMTP Server Configuration</CardTitle>
-              <CardDescription>
-                Configure your SMTP server (Gmail, Office365, or custom SMTP)
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="w-6 h-6 text-[#15B46A]" />
+                {t('menu.email_settings')}
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {/* SMTP Host */}
-              <div>
-                <Label>SMTP Host *</Label>
-                <Input
-                  placeholder="smtp.gmail.com"
-                  value={config.smtp_host}
-                  onChange={(e) => setConfig({ ...config, smtp_host: e.target.value })}
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  Gmail: smtp.gmail.com | Office365: smtp.office365.com
-                </p>
-              </div>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>SMTP Host *</Label>
+                    <Input
+                      placeholder="smtp.gmail.com"
+                      value={formData.smtp_host}
+                      onChange={(e) => setFormData({ ...formData, smtp_host: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label>SMTP Port *</Label>
+                    <Input
+                      type="number"
+                      placeholder="587"
+                      value={formData.smtp_port}
+                      onChange={(e) => setFormData({ ...formData, smtp_port: parseInt(e.target.value) })}
+                      required
+                    />
+                  </div>
+                </div>
 
-              {/* SMTP Port */}
-              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>SMTP Port *</Label>
+                  <Label>SMTP Username (Email) *</Label>
                   <Input
-                    type="number"
-                    placeholder="587"
-                    value={config.smtp_port}
-                    onChange={(e) => setConfig({ ...config, smtp_port: parseInt(e.target.value) })}
+                    type="email"
+                    placeholder="notifications@joltcab.com"
+                    value={formData.smtp_user}
+                    onChange={(e) => setFormData({ ...formData, smtp_user: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label>SMTP Password *</Label>
+                  <Input
+                    type="password"
+                    placeholder="Enter new password (leave empty to keep current)"
+                    value={formData.smtp_password}
+                    onChange={(e) => setFormData({ ...formData, smtp_password: e.target.value })}
                   />
                   <p className="text-xs text-gray-500 mt-1">
-                    TLS: 587 | SSL: 465
+                    For Gmail, use an App-Specific Password
                   </p>
                 </div>
 
-                <div className="flex items-center space-x-2 mt-8">
-                  <Switch
-                    checked={config.use_ssl}
-                    onCheckedChange={(checked) => setConfig({ ...config, use_ssl: checked })}
-                  />
-                  <Label>Use SSL (Port 465)</Label>
-                </div>
-              </div>
-
-              {/* SMTP User */}
-              <div>
-                <Label>SMTP Username / Email *</Label>
-                <Input
-                  type="email"
-                  placeholder="notifications@joltcab.com"
-                  value={config.smtp_user}
-                  onChange={(e) => setConfig({ ...config, smtp_user: e.target.value })}
-                />
-              </div>
-
-              {/* SMTP Password */}
-              <div>
-                <Label>SMTP Password *</Label>
-                <div className="relative">
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    value={config.smtp_password_encrypted}
-                    onChange={(e) => setConfig({ ...config, smtp_password_encrypted: e.target.value })}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-                <Alert className="mt-2 bg-blue-50 border-blue-200">
-                  <AlertCircle className="w-4 h-4 text-blue-600" />
-                  <AlertDescription className="text-xs text-blue-900">
-                    For Gmail: Use an App Password (https://myaccount.google.com/apppasswords)
-                  </AlertDescription>
-                </Alert>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Sender Settings */}
-        <TabsContent value="sender" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Sender Information</CardTitle>
-              <CardDescription>
-                Configure who sends emails and where replies go
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Sender Email */}
-              <div>
-                <Label>Sender Email *</Label>
-                <Input
-                  type="email"
-                  placeholder="notifications@joltcab.com"
-                  value={config.sender_email}
-                  onChange={(e) => setConfig({ ...config, sender_email: e.target.value })}
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  This email appears in the "From" field
-                </p>
-              </div>
-
-              {/* Sender Name */}
-              <div>
-                <Label>Sender Name *</Label>
-                <Input
-                  placeholder="JoltCab"
-                  value={config.sender_name}
-                  onChange={(e) => setConfig({ ...config, sender_name: e.target.value })}
-                />
-              </div>
-
-              {/* Reply-To Email */}
-              <div>
-                <Label>Reply-To Email</Label>
-                <Input
-                  type="email"
-                  placeholder="support@joltcab.com"
-                  value={config.reply_to_email}
-                  onChange={(e) => setConfig({ ...config, reply_to_email: e.target.value })}
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  Where replies should go (optional)
-                </p>
-              </div>
-
-              {/* Admin Notification Email */}
-              <div>
-                <Label>Admin Notification Email *</Label>
-                <Input
-                  type="email"
-                  placeholder="admin@joltcab.com"
-                  value={config.admin_notification_email}
-                  onChange={(e) => setConfig({ ...config, admin_notification_email: e.target.value })}
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  Receive system notifications (new registrations, driver verifications, etc.)
-                </p>
-              </div>
-
-              {/* Daily Limit */}
-              <div>
-                <Label>Daily Email Limit</Label>
-                <Input
-                  type="number"
-                  value={config.daily_limit}
-                  onChange={(e) => setConfig({ ...config, daily_limit: parseInt(e.target.value) })}
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  Maximum emails per day (prevents abuse)
-                </p>
-              </div>
-
-              {/* Toggles */}
-              <div className="space-y-4 pt-4 border-t">
-                <div className="flex items-center justify-between">
+                <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <Label>Email System Active</Label>
-                    <p className="text-xs text-gray-500">Enable/disable all email sending</p>
+                    <Label>Sender Email *</Label>
+                    <Input
+                      type="email"
+                      placeholder="noreply@joltcab.com"
+                      value={formData.sender_email}
+                      onChange={(e) => setFormData({ ...formData, sender_email: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label>Sender Name *</Label>
+                    <Input
+                      placeholder="JoltCab"
+                      value={formData.sender_name}
+                      onChange={(e) => setFormData({ ...formData, sender_name: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                  <div>
+                    <p className="font-semibold">Use SSL</p>
+                    <p className="text-sm text-gray-600">Enable SSL instead of TLS</p>
                   </div>
                   <Switch
-                    checked={config.is_active}
-                    onCheckedChange={(checked) => setConfig({ ...config, is_active: checked })}
+                    checked={formData.use_ssl}
+                    onCheckedChange={(checked) => setFormData({ ...formData, use_ssl: checked })}
                   />
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                   <div>
-                    <Label>Test Mode</Label>
-                    <p className="text-xs text-gray-500">Log emails to console instead of sending</p>
+                    <p className="font-semibold">Email System Active</p>
+                    <p className="text-sm text-gray-600">Enable/disable email sending</p>
                   </div>
                   <Switch
-                    checked={config.test_mode}
-                    onCheckedChange={(checked) => setConfig({ ...config, test_mode: checked })}
+                    checked={formData.is_active}
+                    onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
                   />
                 </div>
-              </div>
+
+                <Button
+                  type="submit"
+                  className="w-full bg-[#15B46A] hover:bg-[#0F9456] h-12"
+                  disabled={updateMutation.isPending}
+                >
+                  {updateMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      {t('button.saving')}...
+                    </>
+                  ) : (
+                    <>
+                      <Settings className="w-5 h-5 mr-2" />
+                      {t('button.save')}
+                    </>
+                  )}
+                </Button>
+              </form>
             </CardContent>
           </Card>
         </TabsContent>
 
         {/* Test Email */}
-        <TabsContent value="test" className="space-y-6">
+        <TabsContent value="test">
           <Card>
             <CardHeader>
-              <CardTitle>Test Email Configuration</CardTitle>
-              <CardDescription>
-                Send a test email to verify your SMTP settings
-              </CardDescription>
+              <CardTitle>{t('button.test_email')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label>Test Email Address</Label>
+                <Label>Recipient Email</Label>
                 <Input
                   type="email"
-                  placeholder="your-email@example.com"
+                  placeholder="test@example.com"
                   value={testEmail}
                   onChange={(e) => setTestEmail(e.target.value)}
                 />
               </div>
 
               <Button
-                onClick={handleTest}
-                disabled={testMutation.isPending}
-                className="w-full bg-blue-600 hover:bg-blue-700"
+                onClick={handleTestEmail}
+                className="w-full bg-blue-600 hover:bg-blue-700 h-12"
+                disabled={testEmailMutation.isPending}
               >
-                {testMutation.isPending ? (
+                {testEmailMutation.isPending ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Sending Test Email...
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Sending...
                   </>
                 ) : (
                   <>
-                    <Send className="w-4 h-4 mr-2" />
+                    <Send className="w-5 h-5 mr-2" />
                     Send Test Email
                   </>
                 )}
               </Button>
 
               {testStatus && (
-                <Alert className={testStatus.success ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}>
-                  {testStatus.success ? (
-                    <CheckCircle className="w-4 h-4 text-green-600" />
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`p-4 rounded-lg flex items-center gap-3 ${
+                    testStatus === 'success' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
+                  }`}
+                >
+                  {testStatus === 'success' ? (
+                    <>
+                      <CheckCircle className="w-6 h-6 text-green-600" />
+                      <div>
+                        <p className="font-semibold text-green-900">Test email sent successfully!</p>
+                        <p className="text-sm text-green-700">Check your inbox</p>
+                      </div>
+                    </>
                   ) : (
-                    <AlertCircle className="w-4 h-4 text-red-600" />
+                    <>
+                      <XCircle className="w-6 h-6 text-red-600" />
+                      <div>
+                        <p className="font-semibold text-red-900">Failed to send test email</p>
+                        <p className="text-sm text-red-700">Please check your SMTP settings</p>
+                      </div>
+                    </>
                   )}
-                  <AlertDescription className={testStatus.success ? "text-green-900" : "text-red-900"}>
-                    {testStatus.message}
-                  </AlertDescription>
-                </Alert>
+                </motion.div>
               )}
 
-              <Alert className="bg-yellow-50 border-yellow-200">
-                <AlertCircle className="w-4 h-4 text-yellow-600" />
-                <AlertDescription className="text-xs text-yellow-900">
-                  <strong>Note:</strong> Make sure to save your settings before testing
-                </AlertDescription>
-              </Alert>
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <h4 className="font-semibold text-blue-900 mb-2">📧 Gmail Setup Guide</h4>
+                <ol className="list-decimal list-inside space-y-1 text-sm text-blue-800">
+                  <li>Go to myaccount.google.com/apppasswords</li>
+                  <li>Select "Mail" as the app</li>
+                  <li>Generate a 16-character password</li>
+                  <li>Use that password (NOT your Gmail password)</li>
+                  <li>SMTP Host: smtp.gmail.com, Port: 587</li>
+                </ol>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
-
-      {/* Save Button */}
-      <div className="flex justify-end gap-4">
-        <Button
-          onClick={handleSave}
-          disabled={saveMutation.isPending}
-          className="bg-[#15B46A] hover:bg-[#0F9456] px-8"
-        >
-          {saveMutation.isPending ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            <>
-              <Settings className="w-4 h-4 mr-2" />
-              Save Settings
-            </>
-          )}
-        </Button>
-      </div>
     </div>
   );
 }

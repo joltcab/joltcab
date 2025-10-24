@@ -1,9 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
- * Seed initial SMS templates
- * Run this once after creating SMSTemplate entity
+ * Seed SMS Templates
+ * Populates default SMS templates (max 160 chars)
  */
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -14,7 +15,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const smsTemplates = [
+    const templates = [
       {
         template_key: 'phone_verification',
         message: 'Your JoltCab verification code is: {{code}}. Valid for 10 minutes.',
@@ -23,88 +24,102 @@ Deno.serve(async (req) => {
         category: 'authentication',
         char_count: 60
       },
+      
       {
         template_key: 'ride_accepted',
-        message: '{{driver_name}} accepted your ride! ETA: {{eta}} min. Track: {{tracking_url}}',
-        variables: ['driver_name', 'eta', 'tracking_url'],
+        message: 'Driver {{driver_name}} accepted your ride! ETA: {{eta}} min. Track: {{track_url}}',
+        variables: ['driver_name', 'eta', 'track_url'],
         is_active: true,
         category: 'rides',
-        char_count: 70
+        char_count: 80
       },
-      {
-        template_key: 'ride_completed',
-        message: 'Ride completed. Total: ${{amount}}. Rate your driver: {{rate_url}}',
-        variables: ['amount', 'rate_url'],
-        is_active: true,
-        category: 'rides',
-        char_count: 65
-      },
+      
       {
         template_key: 'driver_arrived',
-        message: 'Your driver {{driver_name}} has arrived at pickup location.',
+        message: 'Your driver {{driver_name}} has arrived at pickup location!',
         variables: ['driver_name'],
         is_active: true,
         category: 'rides',
         char_count: 55
       },
+      
       {
-        template_key: 'ride_cancelled',
-        message: 'Your JoltCab ride was cancelled. Need help? Call {{support_phone}}',
-        variables: ['support_phone'],
+        template_key: 'ride_completed',
+        message: 'Trip completed! Total: ${{amount}}. Thank you for riding with JoltCab. Rate your experience: {{rating_url}}',
+        variables: ['amount', 'rating_url'],
         is_active: true,
         category: 'rides',
-        char_count: 60
+        char_count: 100
       },
+      
       {
-        template_key: 'password_reset',
-        message: 'Reset your JoltCab password: {{reset_url}} (expires in 1 hour)',
-        variables: ['reset_url'],
+        template_key: 'payment_receipt',
+        message: 'Payment of ${{amount}} received for trip #{{trip_id}}. Receipt: {{receipt_url}}',
+        variables: ['amount', 'trip_id', 'receipt_url'],
         is_active: true,
-        category: 'authentication',
-        char_count: 65
+        category: 'payments',
+        char_count: 75
       },
+      
+      {
+        template_key: 'ride_cancelled',
+        message: 'Your ride has been cancelled. Refund of ${{amount}} will be processed within 3-5 business days.',
+        variables: ['amount'],
+        is_active: true,
+        category: 'rides',
+        char_count: 90
+      },
+      
       {
         template_key: 'promo_code',
-        message: 'Special offer! Use code {{promo_code}} for {{discount}} off your next ride. Valid until {{expiry_date}}.',
-        variables: ['promo_code', 'discount', 'expiry_date'],
+        message: 'Use promo code {{code}} and get {{discount}}% off your next ride! Valid until {{expiry}}.',
+        variables: ['code', 'discount', 'expiry'],
         is_active: true,
         category: 'notifications',
         char_count: 85
       },
+      
       {
-        template_key: 'account_suspended',
-        message: 'Your JoltCab account has been suspended. Contact support: {{support_phone}}',
-        variables: ['support_phone'],
+        template_key: 'password_reset',
+        message: 'Reset your JoltCab password: {{reset_url}} (Link expires in 1 hour)',
+        variables: ['reset_url'],
         is_active: true,
-        category: 'notifications',
-        char_count: 70
+        category: 'authentication',
+        char_count: 75
       }
     ];
 
-    // Check if already seeded
-    const existing = await base44.asServiceRole.entities.SMSTemplate.list();
-    if (existing.length > 0) {
-      return Response.json({ 
-        success: false, 
-        message: 'SMS templates already seeded',
-        count: existing.length
+    let created = 0;
+    let updated = 0;
+
+    for (const template of templates) {
+      const existing = await base44.asServiceRole.entities.SMSTemplate.filter({
+        template_key: template.template_key
       });
+
+      if (existing.length > 0) {
+        await base44.asServiceRole.entities.SMSTemplate.update(existing[0].id, template);
+        updated++;
+      } else {
+        await base44.asServiceRole.entities.SMSTemplate.create(template);
+        created++;
+      }
     }
 
-    // Bulk create
-    await base44.asServiceRole.entities.SMSTemplate.bulkCreate(smsTemplates);
-
-    return Response.json({ 
-      success: true, 
+    return Response.json({
+      success: true,
       message: 'SMS templates seeded successfully',
-      count: smsTemplates.length
+      stats: {
+        created,
+        updated,
+        total: templates.length
+      }
     });
 
   } catch (error) {
     console.error('Seed SMS templates error:', error);
-    return Response.json({ 
-      success: false, 
-      error: error.message 
+    return Response.json({
+      error: error.message
     }, { status: 500 });
   }
 });

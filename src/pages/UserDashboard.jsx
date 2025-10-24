@@ -1,7 +1,7 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "@/components/i18n/useTranslation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -17,11 +17,12 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import AIChat from "../components/AIChat";
-import RideBookingDialog from "../components/booking/RideBookingDialog"; // Added import
+import RideBookingDialog from "../components/booking/RideBookingDialog";
 
 export default function UserDashboard() {
+  const { t } = useTranslation();
   const [user, setUser] = useState(null);
-  const [showBookingDialog, setShowBookingDialog] = useState(false); // Added state
+  const [showBookingDialog, setShowBookingDialog] = useState(false);
 
   useEffect(() => {
     loadUser();
@@ -51,13 +52,13 @@ export default function UserDashboard() {
   const stats = [
     {
       icon: Car,
-      label: "Total Rides",
+      label: t('title.total_trips'),
       value: rides.length,
       color: "bg-blue-500",
     },
     {
       icon: DollarSign,
-      label: "Wallet Balance",
+      label: t('title.wallet'),
       value: `$${wallet?.[0]?.balance || 0}`,
       color: "bg-green-500",
     },
@@ -84,7 +85,9 @@ export default function UserDashboard() {
           animate={{ opacity: 1, y: 0 }}
           className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
         >
-          <h1 className="text-3xl font-bold mb-2">Welcome back, {user?.full_name?.split(' ')[0]}! 👋</h1>
+          <h1 className="text-3xl font-bold mb-2">
+            {t('message.welcome')}, {user?.full_name?.split(' ')[0]}! 👋
+          </h1>
           <p className="text-white/90">Ready for your next ride?</p>
         </motion.div>
 
@@ -93,19 +96,19 @@ export default function UserDashboard() {
           <Button
             size="lg"
             className="h-24 bg-[#15B46A] hover:bg-[#0F9456] text-white text-lg rounded-2xl shadow-lg"
-            onClick={() => setShowBookingDialog(true)} // Modified onClick
+            onClick={() => setShowBookingDialog(true)}
           >
-            <Car className="w-6 h-6 mr-3" /> {/* Modified icon */}
-            Book Ride Now {/* Modified text */}
+            <Car className="w-6 h-6 mr-3" />
+            {t('button.ride_now')}
           </Button>
           <Button
             size="lg"
             variant="outline"
             className="h-24 border-2 border-[#15B46A] text-[#15B46A] hover:bg-[#15B46A] hover:text-white text-lg rounded-2xl"
-            onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")} // Modified onClick (moved from first button)
+            onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
           >
-            <MessageCircle className="w-6 h-6 mr-3" /> {/* Modified icon */}
-            WhatsApp Booking {/* Modified text */}
+            <MessageCircle className="w-6 h-6 mr-3" />
+            WhatsApp Booking
           </Button>
         </div>
 
@@ -139,7 +142,7 @@ export default function UserDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Clock className="w-5 h-5 text-[#15B46A]" />
-              Recent Rides
+              {t('menu.recent_rides')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -148,7 +151,7 @@ export default function UserDashboard() {
                 <Car className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                 <p className="text-gray-500 mb-4">No rides yet</p>
                 <Button className="bg-[#15B46A] hover:bg-[#0F9456]">
-                  Book Your First Ride
+                  {t('button.ride_now')}
                 </Button>
               </div>
             ) : (
@@ -175,38 +178,12 @@ export default function UserDashboard() {
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-[#15B46A]">${ride.agreed_price}</p>
-                      <p className="text-xs text-gray-500 capitalize">{ride.status.replace('_', ' ')}</p>
+                      <p className="text-xs text-gray-500 capitalize">{t(`status.${ride.status}`)}</p>
                     </div>
                   </div>
                 ))}
               </div>
             )}
-          </CardContent>
-        </Card>
-
-        {/* Saved Locations */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-[#15B46A]" />
-              Saved Locations
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid md:grid-cols-2 gap-4">
-              <Button variant="outline" className="h-20 justify-start text-left">
-                <div>
-                  <p className="font-semibold">🏠 Home</p>
-                  <p className="text-sm text-gray-500">Add your home address</p>
-                </div>
-              </Button>
-              <Button variant="outline" className="h-20 justify-start text-left">
-                <div>
-                  <p className="font-semibold">💼 Work</p>
-                  <p className="text-sm text-gray-500">Add your work address</p>
-                </div>
-              </Button>
-            </div>
           </CardContent>
         </Card>
       </div>

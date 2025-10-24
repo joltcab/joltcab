@@ -1,9 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
- * Seed initial email templates
- * Run this once after creating EmailTemplate entity
+ * Seed Email Templates
+ * Populates default email templates
  */
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -14,304 +15,179 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const emailTemplates = [
-      // ========================================
-      // AUTHENTICATION
-      // ========================================
+    const templates = [
+      // Welcome Emails
       {
         template_key: 'welcome_user',
         subject: 'Welcome to JoltCab! 🚕',
         body_html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: linear-gradient(135deg, #15B46A 0%, #0F9456 100%); padding: 30px; text-align: center;">
-              <h1 style="color: white; margin: 0;">Welcome to JoltCab!</h1>
-            </div>
-            <div style="padding: 30px; background: #f9f9f9;">
-              <h2>Hi {{user_name}}! 👋</h2>
-              <p style="font-size: 16px; line-height: 1.6;">
-                Thanks for joining JoltCab - where you control your ride and your price!
-              </p>
-              <p style="font-size: 16px; line-height: 1.6;">
-                You can now:
-              </p>
-              <ul style="font-size: 16px; line-height: 1.8;">
-                <li>Request rides instantly</li>
-                <li>Negotiate your fare with drivers</li>
-                <li>Track your rides in real-time</li>
-                <li>Pay cash, card, or use your wallet</li>
-              </ul>
-              <div style="text-align: center; margin: 30px 0;">
-                <a href="{{app_url}}" style="background: #15B46A; color: white; padding: 15px 40px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold;">
-                  Book Your First Ride
-                </a>
-              </div>
-              <p style="font-size: 14px; color: #666;">
-                Need help? Contact us at {{support_email}} or {{support_phone}}
-              </p>
-            </div>
-            <div style="background: #333; color: white; padding: 20px; text-align: center; font-size: 12px;">
-              © 2024 JoltCab. All rights reserved.
-            </div>
+            <h1 style="color: #15B46A;">Welcome to JoltCab, {{user_name}}!</h1>
+            <p>Thank you for joining JoltCab - Your Ride, Your Price.</p>
+            <p>You can now book rides and negotiate your fare directly with drivers.</p>
+            <a href="{{app_url}}" style="display: inline-block; padding: 12px 24px; background: #15B46A; color: white; text-decoration: none; border-radius: 8px; margin: 20px 0;">
+              Book Your First Ride
+            </a>
+            <p>Need help? Contact us at <a href="mailto:support@joltcab.com">support@joltcab.com</a></p>
           </div>
         `,
-        body_text: 'Welcome to JoltCab {{user_name}}! Thanks for joining us.',
-        variables: ['user_name', 'app_url', 'support_email', 'support_phone'],
+        body_text: 'Welcome to JoltCab, {{user_name}}! Book your first ride now.',
+        variables: ['user_name', 'app_url'],
         is_active: true,
         category: 'authentication'
       },
       
       {
         template_key: 'welcome_driver',
-        subject: 'Welcome to JoltCab Driver! 🚗',
+        subject: 'Welcome Driver! Start Earning with JoltCab 🚗',
         body_html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: linear-gradient(135deg, #15B46A 0%, #0F9456 100%); padding: 30px; text-align: center;">
-              <h1 style="color: white; margin: 0;">Welcome to JoltCab Driver!</h1>
-            </div>
-            <div style="padding: 30px; background: #f9f9f9;">
-              <h2>Hi {{driver_name}}! 👋</h2>
-              <p style="font-size: 16px; line-height: 1.6;">
-                Congratulations on joining JoltCab as a driver partner!
-              </p>
-              <p style="font-size: 16px; line-height: 1.6;">
-                <strong>Why JoltCab is different:</strong>
-              </p>
-              <ul style="font-size: 16px; line-height: 1.8;">
-                <li><strong>85% Commission</strong> - Keep more of what you earn</li>
-                <li><strong>Flexible Schedule</strong> - Drive when you want</li>
-                <li><strong>Negotiate Fares</strong> - Counter-offer to match your needs</li>
-                <li><strong>Weekly Payouts</strong> - Get paid every week</li>
-              </ul>
-              <div style="text-align: center; margin: 30px 0;">
-                <a href="{{driver_app_url}}" style="background: #15B46A; color: white; padding: 15px 40px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold;">
-                  Start Earning Now
-                </a>
-              </div>
-              <p style="font-size: 14px; color: #666;">
-                Questions? Contact driver support at {{support_email}}
-              </p>
-            </div>
-            <div style="background: #333; color: white; padding: 20px; text-align: center; font-size: 12px;">
-              © 2024 JoltCab. All rights reserved.
-            </div>
+            <h1 style="color: #15B46A;">Welcome Driver {{driver_name}}!</h1>
+            <p>Thank you for joining JoltCab as a driver partner.</p>
+            <p>You can now start accepting rides and earn up to 85% of each fare.</p>
+            <h3>Next Steps:</h3>
+            <ol>
+              <li>Complete your profile</li>
+              <li>Upload required documents</li>
+              <li>Wait for verification</li>
+              <li>Start earning!</li>
+            </ol>
+            <a href="{{driver_url}}" style="display: inline-block; padding: 12px 24px; background: #15B46A; color: white; text-decoration: none; border-radius: 8px; margin: 20px 0;">
+              Go to Driver Dashboard
+            </a>
           </div>
         `,
-        body_text: 'Welcome to JoltCab Driver {{driver_name}}! Start earning today.',
-        variables: ['driver_name', 'driver_app_url', 'support_email'],
+        body_text: 'Welcome driver {{driver_name}}! Start earning with JoltCab.',
+        variables: ['driver_name', 'driver_url'],
         is_active: true,
         category: 'authentication'
       },
-      
+
+      // Verification Emails
       {
         template_key: 'email_verification',
-        subject: 'Verify your JoltCab email',
+        subject: 'Verify Your Email - JoltCab',
         body_html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: #15B46A; padding: 30px; text-align: center;">
-              <h1 style="color: white; margin: 0;">Verify Your Email</h1>
+            <h1 style="color: #15B46A;">Verify Your Email</h1>
+            <p>Hi {{user_name}},</p>
+            <p>Please verify your email address by entering this code:</p>
+            <div style="background: #f5f5f5; padding: 20px; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 8px; margin: 20px 0;">
+              {{verification_code}}
             </div>
-            <div style="padding: 30px; background: #f9f9f9;">
-              <p style="font-size: 16px;">Hi {{user_name}},</p>
-              <p style="font-size: 16px; line-height: 1.6;">
-                Please verify your email address to complete your JoltCab registration.
-              </p>
-              <div style="background: white; padding: 20px; border-radius: 10px; text-align: center; margin: 20px 0;">
-                <p style="font-size: 14px; color: #666; margin-bottom: 10px;">Your verification code:</p>
-                <div style="font-size: 32px; font-weight: bold; color: #15B46A; letter-spacing: 5px;">
-                  {{verification_code}}
-                </div>
-              </div>
-              <p style="font-size: 14px; color: #666;">
-                This code expires in 10 minutes. If you didn't request this, please ignore this email.
-              </p>
-            </div>
+            <p>This code expires in 10 minutes.</p>
           </div>
         `,
-        body_text: 'Your verification code: {{verification_code}}',
+        body_text: 'Verify your email with code: {{verification_code}}',
         variables: ['user_name', 'verification_code'],
-        is_active: true,
-        category: 'authentication'
-      },
-      
-      {
-        template_key: 'password_reset',
-        subject: 'Reset your JoltCab password',
-        body_html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: #15B46A; padding: 30px; text-align: center;">
-              <h1 style="color: white; margin: 0;">Reset Your Password</h1>
-            </div>
-            <div style="padding: 30px; background: #f9f9f9;">
-              <p style="font-size: 16px;">Hi {{user_name}},</p>
-              <p style="font-size: 16px; line-height: 1.6;">
-                We received a request to reset your password. Click the button below to create a new password:
-              </p>
-              <div style="text-align: center; margin: 30px 0;">
-                <a href="{{reset_url}}" style="background: #15B46A; color: white; padding: 15px 40px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold;">
-                  Reset Password
-                </a>
-              </div>
-              <p style="font-size: 14px; color: #666;">
-                This link expires in 1 hour. If you didn't request this, please ignore this email.
-              </p>
-            </div>
-          </div>
-        `,
-        body_text: 'Reset your password: {{reset_url}}',
-        variables: ['user_name', 'reset_url'],
-        is_active: true,
-        category: 'authentication'
-      },
-      
-      // ========================================
-      // RIDES
-      // ========================================
-      {
-        template_key: 'ride_completed',
-        subject: 'Your JoltCab ride receipt',
-        body_html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: #15B46A; padding: 30px; text-align: center;">
-              <h1 style="color: white; margin: 0;">Ride Completed ✅</h1>
-            </div>
-            <div style="padding: 30px; background: #f9f9f9;">
-              <p style="font-size: 16px;">Hi {{user_name}},</p>
-              <p style="font-size: 16px;">Thanks for riding with JoltCab!</p>
-              
-              <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
-                <h3 style="color: #15B46A; margin-top: 0;">Trip Details</h3>
-                <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
-                  <strong>From:</strong> {{pickup_location}}
-                </div>
-                <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
-                  <strong>To:</strong> {{dropoff_location}}
-                </div>
-                <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
-                  <strong>Driver:</strong> {{driver_name}}
-                </div>
-                <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
-                  <strong>Distance:</strong> {{distance}} km
-                </div>
-                <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
-                  <strong>Duration:</strong> {{duration}} min
-                </div>
-                <div style="padding: 10px 0; font-size: 20px; color: #15B46A;">
-                  <strong>Total:</strong> ${{amount}}
-                </div>
-              </div>
-              
-              <div style="text-align: center; margin: 30px 0;">
-                <a href="{{rate_url}}" style="background: #15B46A; color: white; padding: 15px 40px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold;">
-                  Rate Your Driver
-                </a>
-              </div>
-            </div>
-          </div>
-        `,
-        body_text: 'Ride completed. Total: ${{amount}}',
-        variables: ['user_name', 'pickup_location', 'dropoff_location', 'driver_name', 'distance', 'duration', 'amount', 'rate_url'],
-        is_active: true,
-        category: 'rides'
-      },
-      
-      // ========================================
-      // VERIFICATION
-      // ========================================
-      {
-        template_key: 'driver_approved',
-        subject: 'Congratulations! Your JoltCab application is approved 🎉',
-        body_html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: linear-gradient(135deg, #15B46A 0%, #0F9456 100%); padding: 40px; text-align: center;">
-              <div style="font-size: 60px; margin-bottom: 10px;">🎉</div>
-              <h1 style="color: white; margin: 0;">You're Approved!</h1>
-            </div>
-            <div style="padding: 30px; background: #f9f9f9;">
-              <p style="font-size: 18px; font-weight: bold;">Congratulations {{driver_name}}!</p>
-              <p style="font-size: 16px; line-height: 1.6;">
-                Your application to become a JoltCab driver has been approved. You can now start accepting rides and earning money!
-              </p>
-              <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
-                <h3 style="color: #15B46A;">Next Steps:</h3>
-                <ol style="font-size: 16px; line-height: 1.8;">
-                  <li>Download the JoltCab Driver app</li>
-                  <li>Go online and start receiving ride requests</li>
-                  <li>Earn 85% commission on every ride</li>
-                  <li>Get paid weekly to your bank account</li>
-                </ol>
-              </div>
-              <div style="text-align: center; margin: 30px 0;">
-                <a href="{{driver_app_url}}" style="background: #15B46A; color: white; padding: 15px 40px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold;">
-                  Go Online Now
-                </a>
-              </div>
-            </div>
-          </div>
-        `,
-        body_text: 'Congratulations {{driver_name}}! You are approved to drive with JoltCab.',
-        variables: ['driver_name', 'driver_app_url'],
         is_active: true,
         category: 'verification'
       },
-      
+
+      // Ride Emails
       {
-        template_key: 'driver_declined',
-        subject: 'Update on your JoltCab application',
+        template_key: 'ride_completed',
+        subject: 'Trip Receipt - JoltCab',
         body_html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: #15B46A; padding: 30px; text-align: center;">
-              <h1 style="color: white; margin: 0;">Application Update</h1>
+            <h1 style="color: #15B46A;">Trip Completed</h1>
+            <p>Hi {{user_name}},</p>
+            <p>Thank you for riding with JoltCab!</p>
+            <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <h3>Trip Details</h3>
+              <p><strong>From:</strong> {{pickup_location}}</p>
+              <p><strong>To:</strong> {{dropoff_location}}</p>
+              <p><strong>Distance:</strong> {{distance}} km</p>
+              <p><strong>Duration:</strong> {{duration}} min</p>
+              <p><strong>Driver:</strong> {{driver_name}}</p>
+              <hr>
+              <p style="font-size: 24px;"><strong>Total: ${{total_amount}}</strong></p>
             </div>
-            <div style="padding: 30px; background: #f9f9f9;">
-              <p style="font-size: 16px;">Hi {{driver_name}},</p>
-              <p style="font-size: 16px; line-height: 1.6;">
-                Thank you for your interest in becoming a JoltCab driver. Unfortunately, we are unable to approve your application at this time.
-              </p>
-              <p style="font-size: 16px; line-height: 1.6;">
-                <strong>Reason:</strong> {{reason}}
-              </p>
-              <p style="font-size: 16px; line-height: 1.6;">
-                If you believe this is an error or would like more information, please contact our driver support team.
-              </p>
-              <div style="text-align: center; margin: 30px 0;">
-                <a href="mailto:{{support_email}}" style="background: #15B46A; color: white; padding: 15px 40px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold;">
-                  Contact Support
-                </a>
-              </div>
+            <p>Please rate your experience!</p>
+          </div>
+        `,
+        body_text: 'Trip completed. Total: ${{total_amount}}',
+        variables: ['user_name', 'pickup_location', 'dropoff_location', 'distance', 'duration', 'driver_name', 'total_amount'],
+        is_active: true,
+        category: 'rides'
+      },
+
+      // Payment Emails
+      {
+        template_key: 'payment_receipt',
+        subject: 'Payment Receipt - JoltCab',
+        body_html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h1 style="color: #15B46A;">Payment Receipt</h1>
+            <p>Hi {{user_name}},</p>
+            <p>Your payment was processed successfully.</p>
+            <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <p><strong>Amount:</strong> ${{amount}}</p>
+              <p><strong>Payment Method:</strong> {{payment_method}}</p>
+              <p><strong>Transaction ID:</strong> {{transaction_id}}</p>
+              <p><strong>Date:</strong> {{date}}</p>
             </div>
           </div>
         `,
-        body_text: 'Your JoltCab driver application was not approved. Reason: {{reason}}',
-        variables: ['driver_name', 'reason', 'support_email'],
+        body_text: 'Payment receipt for ${{amount}}',
+        variables: ['user_name', 'amount', 'payment_method', 'transaction_id', 'date'],
+        is_active: true,
+        category: 'payments'
+      },
+
+      // Driver Approval
+      {
+        template_key: 'driver_approved',
+        subject: 'Congratulations! You\'re Approved 🎉',
+        body_html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h1 style="color: #15B46A;">You're Approved!</h1>
+            <p>Hi {{driver_name}},</p>
+            <p>Congratulations! Your driver account has been approved.</p>
+            <p>You can now start accepting rides and earning money.</p>
+            <a href="{{driver_url}}" style="display: inline-block; padding: 12px 24px; background: #15B46A; color: white; text-decoration: none; border-radius: 8px; margin: 20px 0;">
+              Start Accepting Rides
+            </a>
+          </div>
+        `,
+        body_text: 'Congratulations {{driver_name}}! You\'re approved.',
+        variables: ['driver_name', 'driver_url'],
         is_active: true,
         category: 'verification'
       }
     ];
 
-    // Check if already seeded
-    const existing = await base44.asServiceRole.entities.EmailTemplate.list();
-    if (existing.length > 0) {
-      return Response.json({ 
-        success: false, 
-        message: 'Email templates already seeded',
-        count: existing.length
+    let created = 0;
+    let updated = 0;
+
+    for (const template of templates) {
+      const existing = await base44.asServiceRole.entities.EmailTemplate.filter({
+        template_key: template.template_key
       });
+
+      if (existing.length > 0) {
+        await base44.asServiceRole.entities.EmailTemplate.update(existing[0].id, template);
+        updated++;
+      } else {
+        await base44.asServiceRole.entities.EmailTemplate.create(template);
+        created++;
+      }
     }
 
-    // Bulk create
-    await base44.asServiceRole.entities.EmailTemplate.bulkCreate(emailTemplates);
-
-    return Response.json({ 
-      success: true, 
+    return Response.json({
+      success: true,
       message: 'Email templates seeded successfully',
-      count: emailTemplates.length
+      stats: {
+        created,
+        updated,
+        total: templates.length
+      }
     });
 
   } catch (error) {
     console.error('Seed email templates error:', error);
-    return Response.json({ 
-      success: false, 
-      error: error.message 
+    return Response.json({
+      error: error.message
     }, { status: 500 });
   }
 });

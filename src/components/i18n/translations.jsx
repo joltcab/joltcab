@@ -128,7 +128,12 @@ export const translations = {
       content: "Content",
       blog: "Blog",
       events: "Events",
-      pages: "Pages"
+      pages: "Pages",
+      recent_rides: "Recent Rides",
+      admin_panel: "Admin Panel",
+      mass_notifications: "Mass Notifications",
+      email_settings: "Email Settings",
+      sms_settings: "SMS Settings"
     },
 
     // ========================================
@@ -146,7 +151,8 @@ export const translations = {
       update: "Updated successfully",
       delete: "Deleted successfully",
       driver_approved: "Driver approved successfully",
-      driver_declined: "Driver declined successfully"
+      driver_declined: "Driver declined successfully",
+      notification_sent: "Notification sent successfully"
     },
 
     // ========================================
@@ -167,7 +173,8 @@ export const translations = {
       payment_failed: "Payment failed",
       invalid_promo_code: "Invalid promo code",
       promo_already_used: "Promo code already used",
-      promo_expired: "Promo code expired"
+      promo_expired: "Promo code expired",
+      notification_failed: "Failed to send notification"
     },
 
     // ========================================
@@ -277,7 +284,12 @@ export const translations = {
       service_types: "Tipos de Servicio",
       promo_codes: "Códigos Promocionales",
       reviews: "Reseñas",
-      map_view: "Vista de Mapa"
+      map_view: "Vista de Mapa",
+      recent_rides: "Viajes Recientes",
+      admin_panel: "Panel de Admin",
+      mass_notifications: "Notificaciones Masivas",
+      email_settings: "Configuración de Email",
+      sms_settings: "Configuración de SMS"
     },
     success: {
       login: "Inicio de sesión exitoso",
