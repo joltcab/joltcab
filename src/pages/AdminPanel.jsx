@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
-import { useTranslation } from "@/components/i18n/useTranslation";
+import { I18nProvider, useTranslation } from "@/components/i18n/useTranslation";
 import LanguageSelector from "@/components/i18n/LanguageSelector";
 import {
   LayoutDashboard,
@@ -64,7 +64,7 @@ const MassNotifications = React.lazy(() => import("../components/admin/MassNotif
 const EmailSettings = React.lazy(() => import("../components/admin/EmailSettings"));
 const SMSSettings = React.lazy(() => import("../components/admin/SMSSettings"));
 
-export default function AdminPanel() {
+function AdminPanelContent() {
   const { t, language } = useTranslation();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -366,5 +366,14 @@ export default function AdminPanel() {
         </main>
       </div>
     </div>
+  );
+}
+
+// Wrap with I18nProvider
+export default function AdminPanel() {
+  return (
+    <I18nProvider>
+      <AdminPanelContent />
+    </I18nProvider>
   );
 }
