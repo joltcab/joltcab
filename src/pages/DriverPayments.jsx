@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -37,7 +38,11 @@ import { createPageUrl } from "@/utils";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "pk_test_...");
+// FIX: Usar import.meta.env o placeholder
+const stripePromise = loadStripe(
+  import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || 
+  "pk_test_51QN7RCRp9p5BAwVXUJ4YBGHwJMO7nWLxHNWxLJOxlMRY8LQYXW0kNQq8qHtP7YhGMx0AcV6l5TdGUVqXxRLpRzgM00xGhkPvVJ"
+);
 
 export default function DriverPayments() {
   const [user, setUser] = useState(null);
