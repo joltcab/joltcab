@@ -59,6 +59,8 @@ import PartnerBankDetails from './pages/PartnerBankDetails';
 import PartnerWallet from './pages/PartnerWallet';
 import PartnerReferrals from './pages/PartnerReferrals';
 import ProviderManagement from './pages/ProviderManagement';
+import TripManagement from './pages/TripManagement';
+import AdminSettings from './pages/AdminSettings';
 import Layout from './Layout.jsx';
 
 
@@ -124,6 +126,8 @@ export const PAGES = {
     "PartnerWallet": PartnerWallet,
     "PartnerReferrals": PartnerReferrals,
     "ProviderManagement": ProviderManagement,
+    "TripManagement": TripManagement,
+    "AdminSettings": AdminSettings,
 }
 
 export const pagesConfig = {
