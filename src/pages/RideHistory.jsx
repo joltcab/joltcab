@@ -32,6 +32,8 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
+  ArrowUpDown,
+  Search,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
@@ -106,7 +108,9 @@ export default function RideHistory() {
       if (appliedFilters.endDate) {
         allRides = allRides.filter((ride) => {
           const rideDate = new Date(ride.created_date);
-          return rideDate <= new Date(appliedFilters.endDate);
+          const endDateTime = new Date(appliedFilters.endDate);
+          endDateTime.setHours(23, 59, 59, 999);
+          return rideDate <= endDateTime;
         });
       }
 
@@ -150,10 +154,9 @@ export default function RideHistory() {
   };
 
   const exportToExcel = () => {
-    // Convertir datos a CSV
     const headers = ["ID", "Driver", "Date", "Status", "Pickup", "Dropoff", "Price", "Payment"];
     const csvData = rides.map((ride) => [
-      ride.id,
+      ride.id.slice(0, 8),
       ride.driver_email || "No Driver",
       format(new Date(ride.created_date), "dd/MM/yyyy HH:mm"),
       ride.status,
@@ -165,7 +168,7 @@ export default function RideHistory() {
 
     const csvContent = [
       headers.join(","),
-      ...csvData.map((row) => row.join(",")),
+      ...csvData.map((row) => row.map(cell => `"${cell}"`).join(",")),
     ].join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -173,31 +176,21 @@ export default function RideHistory() {
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
     link.setAttribute("download", `rides_${format(new Date(), "yyyy-MM-dd")}.csv`);
+    link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   const handleCancelRide = async (rideId) => {
-    if (!confirm("¿Estás seguro de cancelar este viaje?")) return;
+    if (!window.confirm(t("message.cancel_ride_confirm"))) return;
 
-    setCancellingRide(rideId);
     try {
-      await base44.entities.Ride.update(rideId, {
-        status: "cancelled",
-      });
-
-      await base44.entities.RideCancellation.create({
-        ride_id: rideId,
-        cancelled_by: "passenger",
-        cancelled_by_email: user.email,
-        reason: "changed_mind",
-        ride_status_at_cancellation: "requested",
-      });
-
-      alert("Viaje cancelado exitosamente");
+      setCancellingRide(rideId);
+      await base44.entities.Ride.update(rideId, { status: "cancelled" });
+      alert(t("message.ride_cancelled"));
     } catch (error) {
-      alert("Error al cancelar el viaje");
+      alert(t("error.cancel_ride_failed"));
     } finally {
       setCancellingRide(null);
     }
@@ -205,12 +198,11 @@ export default function RideHistory() {
 
   const getStatusBadge = (status) => {
     const statusConfig = {
-      requested: { label: "Solicitado", color: "bg-blue-100 text-blue-800", icon: Clock },
-      negotiating: { label: "Negociando", color: "bg-yellow-100 text-yellow-800", icon: AlertCircle },
-      accepted: { label: "Aceptado", color: "bg-green-100 text-green-800", icon: CheckCircle },
-      in_progress: { label: "En Progreso", color: "bg-purple-100 text-purple-800", icon: MapPin },
-      completed: { label: "Completado", color: "bg-green-100 text-green-800", icon: CheckCircle },
-      cancelled: { label: "Cancelado", color: "bg-red-100 text-red-800", icon: XCircle },
+      requested: { color: "bg-yellow-100 text-yellow-800", icon: Clock, label: t("status.requested") },
+      accepted: { color: "bg-blue-100 text-blue-800", icon: CheckCircle, label: t("status.accepted") },
+      in_progress: { color: "bg-purple-100 text-purple-800", icon: MapPin, label: t("status.in_progress") },
+      completed: { color: "bg-green-100 text-green-800", icon: CheckCircle, label: t("status.completed") },
+      cancelled: { color: "bg-red-100 text-red-800", icon: XCircle, label: t("status.cancelled") },
     };
 
     const config = statusConfig[status] || statusConfig.requested;
@@ -224,81 +216,80 @@ export default function RideHistory() {
     );
   };
 
-  const getPaymentBadge = (method) => {
-    const badges = {
-      cash: <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">💵 Efectivo</span>,
-      card: <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">💳 Tarjeta</span>,
-      wallet: <span className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-semibold">👛 Wallet</span>,
-    };
-    return badges[method] || <span className="text-gray-500 text-xs">N/A</span>;
-  };
-
-  if (!user) return null;
-
   return (
     <div className="space-y-6">
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
-      >
-        <h1 className="text-3xl font-bold mb-2">📜 Historial de Viajes</h1>
-        <p className="text-white/90">Gestiona y revisa todos tus viajes</p>
-      </motion.div>
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold text-gray-900">{t("title.ride_history")}</h1>
+        <Button
+          onClick={exportToExcel}
+          variant="outline"
+          className="gap-2"
+          disabled={rides.length === 0}
+        >
+          <Download className="w-4 h-4" />
+          Export Excel
+        </Button>
+      </div>
 
-      {/* Filtros */}
+      {/* Filters Card */}
       <Card>
-        <CardContent className="p-6">
+        <CardContent className="pt-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Sort Field */}
             <div>
-              <label className="text-sm font-semibold text-gray-700 mb-2 block">Ordenar por</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                <ArrowUpDown className="w-4 h-4 inline mr-1" />
+                Sort By
+              </label>
               <Select value={sortField} onValueChange={setSortField}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="created_date">Fecha</SelectItem>
-                  <SelectItem value="agreed_price">Precio</SelectItem>
-                  <SelectItem value="status">Estado</SelectItem>
+                  <SelectItem value="created_date">Date</SelectItem>
+                  <SelectItem value="agreed_price">Price</SelectItem>
+                  <SelectItem value="status">Status</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {/* Sort Order */}
             <div>
-              <label className="text-sm font-semibold text-gray-700 mb-2 block">Orden</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Order</label>
               <Select value={sortOrder} onValueChange={setSortOrder}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="-1">Más reciente primero</SelectItem>
-                  <SelectItem value="1">Más antiguo primero</SelectItem>
+                  <SelectItem value="-1">Descending</SelectItem>
+                  <SelectItem value="1">Ascending</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {/* Search Field */}
             <div>
-              <label className="text-sm font-semibold text-gray-700 mb-2 block">Buscar por</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Search className="w-4 h-4 inline mr-1" />
+                Search By
+              </label>
               <Select value={searchField} onValueChange={setSearchField}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="id">ID del Viaje</SelectItem>
-                  <SelectItem value="driver">Conductor</SelectItem>
+                  <SelectItem value="id">ID</SelectItem>
+                  <SelectItem value="driver">Driver</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {/* Search Value */}
             <div>
-              <label className="text-sm font-semibold text-gray-700 mb-2 block">Valor</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Search</label>
               <Input
-                placeholder="Escribe para buscar..."
+                placeholder="Enter search term..."
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
               />
@@ -306,7 +297,10 @@ export default function RideHistory() {
 
             {/* Start Date */}
             <div>
-              <label className="text-sm font-semibold text-gray-700 mb-2 block">Fecha Inicio</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                <Calendar className="w-4 h-4 inline mr-1" />
+                Start Date
+              </label>
               <Input
                 type="date"
                 value={startDate}
@@ -316,201 +310,182 @@ export default function RideHistory() {
 
             {/* End Date */}
             <div>
-              <label className="text-sm font-semibold text-gray-700 mb-2 block">Fecha Fin</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">End Date</label>
               <Input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
+                min={startDate}
               />
             </div>
 
-            {/* Buttons */}
-            <div className="flex items-end gap-2 lg:col-span-2">
-              <Button
-                onClick={applyFilters}
-                className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]"
-              >
+            {/* Actions */}
+            <div className="flex items-end gap-2 md:col-span-2">
+              <Button onClick={applyFilters} className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]">
                 <Filter className="w-4 h-4 mr-2" />
-                Aplicar Filtros
+                Apply Filters
               </Button>
-              <Button
-                onClick={resetFilters}
-                variant="outline"
-                className="flex-1"
-              >
-                <X className="w-4 h-4 mr-2" />
-                Limpiar
-              </Button>
-              <Button
-                onClick={exportToExcel}
-                variant="outline"
-                className="bg-green-50 hover:bg-green-100 border-green-200"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Excel
+              <Button onClick={resetFilters} variant="outline" className="flex-1">
+                Reset
               </Button>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Tabla de viajes */}
-      <Card>
-        <CardContent className="p-0">
-          {isLoading ? (
-            <div className="p-12 text-center">
-              <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin mx-auto"></div>
-              <p className="mt-4 text-gray-600">Cargando viajes...</p>
-            </div>
-          ) : rides.length === 0 ? (
-            <div className="p-12 text-center">
-              <MapPin className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-600 text-lg">No se encontraron viajes</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b-2 border-gray-200">
-                  <tr>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase">ID</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase">Conductor</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase">Fecha/Hora</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase">Estado</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase">Precio</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase">Pago</th>
-                    <th className="px-6 py-4 text-center text-xs font-semibold text-gray-700 uppercase">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  <AnimatePresence>
-                    {rides.map((ride, index) => (
-                      <motion.tr
-                        key={ride.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        transition={{ delay: index * 0.05 }}
-                        className="hover:bg-gray-50 transition-colors"
-                      >
-                        <td className="px-6 py-4">
-                          <span className="font-mono text-sm text-gray-900">
-                            {ride.id.substring(0, 8)}...
-                          </span>
-                        </td>
-
-                        <td className="px-6 py-4">
-                          {ride.driver_email ? (
-                            <span className="text-sm text-gray-900">{ride.driver_email}</span>
-                          ) : (
-                            <span className="text-xs text-gray-400 italic">Sin conductor</span>
-                          )}
-                        </td>
-
-                        <td className="px-6 py-4">
-                          <div className="text-sm">
-                            <div className="font-semibold text-gray-900">
-                              {format(new Date(ride.created_date), "dd MMM yyyy")}
-                            </div>
-                            <div className="text-gray-500 text-xs">
-                              {format(new Date(ride.created_date), "hh:mm a")}
-                            </div>
+      {/* Rides Table */}
+      {isLoading ? (
+        <div className="text-center py-12">
+          <div className="w-16 h-16 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading rides...</p>
+        </div>
+      ) : rides.length === 0 ? (
+        <Card>
+          <CardContent className="text-center py-12">
+            <MapPin className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-500 mb-4">No rides found</p>
+            <Button
+              onClick={() => window.location.href = createPageUrl("UserDashboard")}
+              className="bg-[#15B46A] hover:bg-[#0F9456]"
+            >
+              Book a Ride
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b">
+                <tr>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">ID</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Driver</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Date/Time</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Route</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Price</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Payment</th>
+                  <th className="px-6 py-4 text-center text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                <AnimatePresence>
+                  {rides.map((ride, index) => (
+                    <motion.tr
+                      key={ride.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      transition={{ delay: index * 0.05 }}
+                      className="hover:bg-gray-50 transition-colors"
+                    >
+                      <td className="px-6 py-4">
+                        <span className="text-sm font-mono text-gray-900">
+                          {ride.id.slice(0, 8)}...
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="text-sm text-gray-900">
+                          {ride.driver_email?.split('@')[0] || "No Driver"}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm">
+                          <div className="font-medium text-gray-900">
+                            {format(new Date(ride.created_date), "MMM d, yyyy")}
                           </div>
-                        </td>
+                          <div className="text-gray-500">
+                            {format(new Date(ride.created_date), "h:mm a")}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        {getStatusBadge(ride.status)}
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm max-w-xs">
+                          <div className="flex items-center gap-1 text-gray-900 truncate">
+                            <MapPin className="w-3 h-3 text-green-600 flex-shrink-0" />
+                            {ride.pickup_location}
+                          </div>
+                          <div className="flex items-center gap-1 text-gray-500 truncate mt-1">
+                            <MapPin className="w-3 h-3 text-red-600 flex-shrink-0" />
+                            {ride.dropoff_location}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="text-lg font-bold text-[#15B46A]">
+                          ${ride.agreed_price || 0}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`inline-flex px-2 py-1 text-xs font-medium rounded ${
+                          ride.payment_method === 'cash' 
+                            ? 'bg-green-100 text-green-800'
+                            : ride.payment_method === 'card'
+                            ? 'bg-blue-100 text-blue-800'
+                            : 'bg-gray-100 text-gray-800'
+                        }`}>
+                          {ride.payment_method || 'N/A'}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              Actions
+                              <ChevronDown className="w-4 h-4 ml-1" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {(ride.status === 'in_progress' || ride.status === 'completed') && (
+                              <DropdownMenuItem
+                                onClick={() => window.location.href = createPageUrl(`TrackRide?ride_id=${ride.id}`)}
+                              >
+                                <Eye className="w-4 h-4 mr-2" />
+                                View Map
+                              </DropdownMenuItem>
+                            )}
+                            {ride.status === 'completed' && (
+                              <DropdownMenuItem
+                                onClick={() => window.location.href = createPageUrl(`RideDetail?ride_id=${ride.id}`)}
+                              >
+                                <FileText className="w-4 h-4 mr-2" />
+                                View Invoice
+                              </DropdownMenuItem>
+                            )}
+                            {(ride.status === 'requested' || ride.status === 'accepted') && (
+                              <DropdownMenuItem
+                                onClick={() => handleCancelRide(ride.id)}
+                                disabled={cancellingRide === ride.id}
+                                className="text-red-600"
+                              >
+                                <XCircle className="w-4 h-4 mr-2" />
+                                {cancellingRide === ride.id ? "Cancelling..." : "Cancel Ride"}
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </AnimatePresence>
+              </tbody>
+            </table>
+          </div>
 
-                        <td className="px-6 py-4">
-                          {getStatusBadge(ride.status)}
-                        </td>
-
-                        <td className="px-6 py-4">
-                          <span className="text-lg font-bold text-[#15B46A]">
-                            ${ride.agreed_price || "0.00"}
-                          </span>
-                        </td>
-
-                        <td className="px-6 py-4">
-                          {getPaymentBadge(ride.payment_method)}
-                        </td>
-
-                        <td className="px-6 py-4 text-center">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
-                                Acciones
-                                <ChevronDown className="w-4 h-4 ml-1" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              {/* View Map */}
-                              {(ride.status === "in_progress" || ride.status === "completed") && (
-                                <DropdownMenuItem
-                                  onClick={() => window.location.href = createPageUrl(`TrackRide?id=${ride.id}`)}
-                                >
-                                  <Eye className="w-4 h-4 mr-2" />
-                                  Ver Mapa
-                                </DropdownMenuItem>
-                              )}
-
-                              {/* View Invoice */}
-                              {ride.status === "completed" && (
-                                <DropdownMenuItem
-                                  onClick={() => window.location.href = createPageUrl(`RideDetail?id=${ride.id}`)}
-                                >
-                                  <FileText className="w-4 h-4 mr-2" />
-                                  Ver Factura
-                                </DropdownMenuItem>
-                              )}
-
-                              {/* Cancel Ride */}
-                              {(ride.status === "requested" || ride.status === "negotiating" || ride.status === "accepted") && (
-                                <DropdownMenuItem
-                                  onClick={() => handleCancelRide(ride.id)}
-                                  disabled={cancellingRide === ride.id}
-                                  className="text-red-600"
-                                >
-                                  <XCircle className="w-4 h-4 mr-2" />
-                                  {cancellingRide === ride.id ? "Cancelando..." : "Cancelar Viaje"}
-                                </DropdownMenuItem>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </td>
-                      </motion.tr>
-                    ))}
-                  </AnimatePresence>
-                </tbody>
-              </table>
+          {/* Summary */}
+          <div className="bg-gray-50 px-6 py-4 border-t">
+            <div className="flex items-center justify-between text-sm text-gray-600">
+              <span>Total: {rides.length} rides</span>
+              <span>
+                Total Spent: ${rides.reduce((sum, ride) => sum + (ride.agreed_price || 0), 0).toFixed(2)}
+              </span>
             </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Stats Footer */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-6 text-center">
-            <div className="text-3xl font-bold text-[#15B46A]">{rides.length}</div>
-            <div className="text-sm text-gray-600 mt-1">Total Viajes</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6 text-center">
-            <div className="text-3xl font-bold text-green-600">
-              {rides.filter((r) => r.status === "completed").length}
-            </div>
-            <div className="text-sm text-gray-600 mt-1">Completados</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6 text-center">
-            <div className="text-3xl font-bold text-blue-600">
-              ${rides.reduce((sum, r) => sum + (r.agreed_price || 0), 0).toFixed(2)}
-            </div>
-            <div className="text-sm text-gray-600 mt-1">Total Gastado</div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
