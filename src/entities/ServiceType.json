@@ -33,10 +33,19 @@
       "type": "string",
       "description": "Service icon URL"
     },
+    "map_pin_url": {
+      "type": "string",
+      "description": "Map pin icon URL"
+    },
     "max_space": {
       "type": "number",
       "default": 4,
       "description": "Maximum passengers"
+    },
+    "priority": {
+      "type": "number",
+      "default": 1,
+      "description": "Display order priority"
     }
   },
   "required": [
