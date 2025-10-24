@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -36,7 +37,7 @@ import {
   MapPin, Globe, CreditCard, Search, DollarSign, Ruler
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { toast } from "react-hot-toast";
+// import { toast } from "react-hot-toast"; // Removed as requested
 import MapWrapper from "../components/maps/MapWrapper";
 
 export default function AdminCities() {
@@ -88,11 +89,11 @@ export default function AdminCities() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['cities']);
-      toast.success(editingCity ? 'City updated!' : 'City created!');
+      alert(editingCity ? 'City updated successfully!' : 'City created successfully!');
       handleCloseDialog();
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -101,10 +102,10 @@ export default function AdminCities() {
     mutationFn: (id) => base44.entities.City.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['cities']);
-      toast.success('City deleted!');
+      alert('City deleted successfully!');
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 

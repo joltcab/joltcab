@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -34,7 +35,6 @@ import {
   Navigation, DollarSign, Building2, CheckCircle, XCircle
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { toast } from "react-hot-toast";
 
 export default function AdminCarRentalPackages() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -86,11 +86,11 @@ export default function AdminCarRentalPackages() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['car-rental-packages']);
-      toast.success(editingPackage ? 'Package updated!' : 'Package created!');
+      alert(editingPackage ? 'Package updated successfully!' : 'Package created successfully!');
       handleCloseDialog();
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -99,10 +99,10 @@ export default function AdminCarRentalPackages() {
     mutationFn: (id) => base44.entities.CarRentalPackage.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['car-rental-packages']);
-      toast.success('Package deleted!');
+      alert('Package deleted successfully!');
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 

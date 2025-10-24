@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -33,7 +34,6 @@ import {
   ArrowRight, MapPin, Car, Building2, Plane
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { toast } from "react-hot-toast";
 
 export default function AdminZonePricing() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -86,11 +86,11 @@ export default function AdminZonePricing() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['zone-prices']);
-      toast.success(editingPrice ? 'Zone price updated!' : 'Zone price created!');
+      alert(editingPrice ? 'Zone price updated successfully!' : 'Zone price created successfully!');
       handleCloseDialog();
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -99,10 +99,10 @@ export default function AdminZonePricing() {
     mutationFn: (id) => base44.entities.ZonePrice.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['zone-prices']);
-      toast.success('Zone price deleted!');
+      alert('Zone price deleted successfully!');
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -130,7 +130,7 @@ export default function AdminZonePricing() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (formData.from_zone_id === formData.to_zone_id) {
-      toast.error('From and To zones must be different');
+      alert('From and To zones must be different');
       return;
     }
     saveMutation.mutate(formData);

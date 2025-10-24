@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -34,7 +35,6 @@ import {
   DollarSign, Clock, Gift, Users, Search
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { toast } from "react-hot-toast";
 
 export default function AdminCountries() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -69,11 +69,11 @@ export default function AdminCountries() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['countries']);
-      toast.success(editingCountry ? 'Country updated!' : 'Country created!');
+      alert(editingCountry ? 'Country updated successfully!' : 'Country created successfully!');
       handleCloseDialog();
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -82,10 +82,10 @@ export default function AdminCountries() {
     mutationFn: (id) => base44.entities.Country.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['countries']);
-      toast.success('Country deleted!');
+      alert('Country deleted successfully!');
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 

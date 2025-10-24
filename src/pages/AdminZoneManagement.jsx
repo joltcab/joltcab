@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -34,7 +35,7 @@ import {
   Plane, Navigation, CheckCircle, XCircle
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { toast } from "react-hot-toast";
+// import { toast } from "react-hot-toast"; // Removed as requested
 import MapWrapper from "../components/maps/MapWrapper";
 
 export default function AdminZoneManagement() {
@@ -73,11 +74,11 @@ export default function AdminZoneManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['zones']);
-      toast.success(editingZone ? 'Zone updated!' : 'Zone created!');
+      alert(editingZone ? 'Zone updated successfully!' : 'Zone created successfully!');
       handleCloseDialog();
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -86,10 +87,10 @@ export default function AdminZoneManagement() {
     mutationFn: (id) => base44.entities.Zone.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['zones']);
-      toast.success('Zone deleted!');
+      alert('Zone deleted successfully!');
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -119,7 +120,7 @@ export default function AdminZoneManagement() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (formData.coordinates.length < 3) {
-      toast.error('Zone must have at least 3 points');
+      alert('Zone must have at least 3 points');
       return;
     }
     saveMutation.mutate(formData);

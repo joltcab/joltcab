@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -35,7 +36,7 @@ import {
   Zap, Building2, Car, TrendingUp, Percent, AlertCircle
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { toast } from "react-hot-toast";
+
 
 export default function AdminPricingConfiguration() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -102,11 +103,11 @@ export default function AdminPricingConfiguration() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['price-configurations']);
-      toast.success(editingConfig ? 'Pricing updated!' : 'Pricing created!');
+      alert(editingConfig ? 'Pricing updated successfully!' : 'Pricing created successfully!');
       handleCloseDialog();
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -115,10 +116,10 @@ export default function AdminPricingConfiguration() {
     mutationFn: (id) => base44.entities.PriceConfiguration.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['price-configurations']);
-      toast.success('Pricing configuration deleted!');
+      alert('Pricing configuration deleted successfully!');
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 

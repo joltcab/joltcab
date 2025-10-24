@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -35,7 +36,6 @@ import {
   Users, Star, Search, ArrowUpDown, Image
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { toast } from "react-hot-toast";
 
 export default function AdminServiceTypes() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -71,11 +71,11 @@ export default function AdminServiceTypes() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['service-types']);
-      toast.success(editingService ? 'Service type updated!' : 'Service type created!');
+      alert(editingService ? 'Service type updated successfully!' : 'Service type created successfully!');
       handleCloseDialog();
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -84,10 +84,10 @@ export default function AdminServiceTypes() {
     mutationFn: (id) => base44.entities.ServiceType.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['service-types']);
-      toast.success('Service type deleted!');
+      alert('Service type deleted successfully!');
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
