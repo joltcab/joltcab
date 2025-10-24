@@ -1,43 +1,117 @@
+import React from "react";
+
 /**
- * VEHICLE ICONS - Custom vehicle markers for maps
- * Provides colored vehicle icons for different service types
+ * Vehicle Icons for Map Markers
+ * Diferentes iconos según el tipo de vehículo y estado
  */
 
-export const VehicleIcon = (type = 'standard', color = '#15B46A', heading = 0) => {
-  // SVG path for car icon
-  const carPath = 'M17.402,0H5.643C2.526,0,0,3.467,0,6.584v34.804c0,3.116,2.526,5.644,5.643,5.644h11.759c3.116,0,5.644-2.527,5.644-5.644 V6.584C23.044,3.467,20.518,0,17.402,0z M22.057,14.188v11.665l-2.729,0.351v-4.806L22.057,14.188z M20.625,10.773 c-1.016,3.9-2.219,8.51-2.219,8.51H4.638l-2.222-8.51C2.417,10.773,11.3,7.755,20.625,10.773z M3.748,21.713v4.492l-2.73-0.349 V14.502L3.748,21.713z M1.018,37.938V27.579l2.73,0.343v8.196L1.018,37.938z M2.575,40.882l2.218-3.336h13.771l2.219,3.336H2.575z M19.328,35.805v-7.872l2.729-0.355v10.048L19.328,35.805z';
-
-  return {
-    path: carPath,
-    fillColor: color,
-    fillOpacity: 1,
-    strokeColor: '#ffffff',
-    strokeWeight: 2,
-    rotation: heading,
-    scale: 0.8,
-    anchor: { x: 12, y: 24 }
-  };
+// 🔧 FIX: Export que faltaba
+export const VEHICLE_ICON_URL = {
+  standard: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIyMCIgZmlsbD0iIzE1QjQ2QSIvPgogIDxwYXRoIGQ9Ik0yNCAxNkMxOS41ODE3IDE2IDE2IDE5LjU4MTcgMTYgMjRDMTYgMjguNDE4MyAxOS41ODE3IDMyIDI0IDMyQzI4LjQxODMgMzIgMzIgMjguNDE4MyAzMiAyNEMzMiAxOS41ODE3IDI4LjQxODMgMTYgMjQgMTZaIiBmaWxsPSJ3aGl0ZSIvPgogIDxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iIzE1QjQ2QSIvPgo8L3N2Zz4=',
+  xl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIyMCIgZmlsbD0iIzBGOTQ1NiIvPgogIDxwYXRoIGQ9Ik0yNCAxNkMxOS41ODE3IDE2IDE2IDE5LjU4MTcgMTYgMjRDMTYgMjguNDE4MyAxOS41ODE3IDMyIDI0IDMyQzI4LjQxODMgMzIgMzIgMjguNDE4MyAzMiAyNEMzMiAxOS41ODE3IDI4LjQxODMgMTYgMjQgMTZaIiBmaWxsPSJ3aGl0ZSIvPgogIDxyZWN0IHg9IjE4IiB5PSIxOCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiBmaWxsPSIjMEY5NDU2Ii8+Cjwvc3ZnPg==',
+  premium: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIyMCIgZmlsbD0iI0ZGRDcwMCIvPgogIDxwYXRoIGQ9Ik0yNCAxNkMxOS41ODE3IDE2IDE2IDE5LjU4MTcgMTYgMjRDMTYgMjguNDE4MyAxOS41ODE3IDMyIDI0IDMyQzI4LjQxODMgMzIgMzIgMjguNDE4MyAzMiAyNEMzMiAxOS41ODE3IDI4LjQxODMgMTYgMjQgMTZaIiBmaWxsPSJ3aGl0ZSIvPgogIDxwb2x5Z29uIHBvaW50cz0iMjQsMTggMjYsMjIgMzAsMjIgMjcsMjUgMjgsMjkgMjQsMjcgMjAsMjkgMjEsMjUgMTgsMjIgMjIsMjIiIGZpbGw9IiNGRkQ3MDAiLz4KPC9zdmc+'
 };
 
-export const getServiceTypeColor = (serviceTypeName) => {
-  const colors = {
-    'JoltCab X': '#15B46A', // Green
-    'JoltCab XL': '#3B82F6', // Blue
-    'JoltCab Black': '#1F2937', // Dark Gray
-    'JoltCab Premium': '#8B5CF6', // Purple
-    'default': '#15B46A'
-  };
-
-  return colors[serviceTypeName] || colors.default;
+// Vehicle type colors
+export const VEHICLE_COLORS = {
+  standard: '#15B46A',
+  xl: '#0F9456',
+  premium: '#FFD700',
+  suv: '#4A90E2',
+  electric: '#00D4AA'
 };
 
-export const DriverMarker = (position, serviceType, heading = 0, isOnline = true) => {
-  const color = isOnline ? getServiceTypeColor(serviceType) : '#9CA3AF';
-  
-  return {
-    position,
-    icon: VehicleIcon(serviceType, color, heading),
-    title: `${serviceType} Driver`,
-    opacity: isOnline ? 1 : 0.5
-  };
+// Get SVG icon for vehicle
+export const getVehicleIcon = (vehicleType = 'standard', status = 'available') => {
+  const color = VEHICLE_COLORS[vehicleType] || VEHICLE_COLORS.standard;
+  const opacity = status === 'busy' ? '0.5' : '1';
+
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="24" r="20" fill="${color}" opacity="${opacity}"/>
+      <path d="M24 16C19.5817 16 16 19.5817 16 24C16 28.4183 19.5817 32 24 32C28.4183 32 32 28.4183 32 24C32 19.5817 28.4183 16 24 16Z" fill="white"/>
+      <rect x="20" y="20" width="8" height="8" rx="1" fill="${color}"/>
+      ${status === 'busy' ? '<circle cx="24" cy="24" r="3" fill="red"/>' : ''}
+    </svg>
+  `)}`;
 };
+
+// Get vehicle marker HTML
+export const getVehicleMarkerHTML = (driver, vehicleType = 'standard', status = 'available') => {
+  const color = VEHICLE_COLORS[vehicleType] || VEHICLE_COLORS.standard;
+  const statusColor = status === 'busy' ? '#EF4444' : '#10B981';
+
+  return `
+    <div style="position: relative;">
+      <div style="
+        width: 48px;
+        height: 48px;
+        background: ${color};
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        border: 3px solid white;
+      ">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+          <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H15V3H9V5H6.5C5.84 5 5.28 5.42 5.08 6.01L3 12V20C3 20.55 3.45 21 4 21H5C5.55 21 6 20.55 6 20V19H18V20C18 20.55 18.45 21 19 21H20C20.55 21 21 20.55 21 20V12L18.92 6.01ZM6.85 7H17.14L18.22 10H5.78L6.85 7ZM19 17H5V12H19V17Z"/>
+          <circle cx="7.5" cy="14.5" r="1.5"/>
+          <circle cx="16.5" cy="14.5" r="1.5"/>
+        </svg>
+      </div>
+      <div style="
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 16px;
+        height: 16px;
+        background: ${statusColor};
+        border: 2px solid white;
+        border-radius: 50%;
+      "></div>
+    </div>
+  `;
+};
+
+// React Component version
+export default function VehicleIcon({ vehicleType = 'standard', status = 'available', size = 48 }) {
+  const color = VEHICLE_COLORS[vehicleType] || VEHICLE_COLORS.standard;
+  const statusColor = status === 'busy' ? '#EF4444' : '#10B981';
+
+  return (
+    <div style={{ position: 'relative', width: size, height: size }}>
+      <div 
+        style={{
+          width: size,
+          height: size,
+          background: color,
+          borderRadius: '50%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          boxShadow: '0 4px 6px rgba(0,0,0,0.3)',
+          border: '3px solid white'
+        }}
+      >
+        <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="white">
+          <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H15V3H9V5H6.5C5.84 5 5.28 5.42 5.08 6.01L3 12V20C3 20.55 3.45 21 4 21H5C5.55 21 6 20.55 6 20V19H18V20C18 20.55 18.45 21 19 21H20C20.55 21 21 20.55 21 20V12L18.92 6.01ZM6.85 7H17.14L18.22 10H5.78L6.85 7ZM19 17H5V12H19V17Z"/>
+          <circle cx="7.5" cy="14.5" r="1.5"/>
+          <circle cx="16.5" cy="14.5" r="1.5"/>
+        </svg>
+      </div>
+      <div 
+        style={{
+          position: 'absolute',
+          top: -4,
+          right: -4,
+          width: 16,
+          height: 16,
+          background: statusColor,
+          border: '2px solid white',
+          borderRadius: '50%'
+        }}
+      />
+    </div>
+  );
+}
