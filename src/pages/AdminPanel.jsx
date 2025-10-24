@@ -31,7 +31,8 @@ import {
   Mail,
   MessageCircle,
   BookOpen,
-  TestTube
+  TestTube,
+  Sparkles
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -46,6 +47,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // Import components
 import AdminDashboard from "../components/admin/AdminDashboard";
@@ -72,16 +74,19 @@ const EmailSettings = React.lazy(() => import("../components/admin/EmailSettings
 const SMSSettings = React.lazy(() => import("../components/admin/SMSSettings"));
 
 export default function AdminPanel() {
-  const { t } = useTranslation();
+  const { t, language, changeLanguage } = useTranslation();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentSection, setCurrentSection] = useState("dashboard");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
   const [notifications, setNotifications] = useState(3);
+  const [showUpdateBanner, setShowUpdateBanner] = useState(true);
 
   useEffect(() => {
     loadUser();
+    console.log("🚀 AdminPanel v2.0 Loaded with i18n");
+    console.log("Current language:", language);
   }, []);
 
   const loadUser = async () => {
@@ -106,14 +111,14 @@ export default function AdminPanel() {
 
   const menuSections = [
     {
-      title: "DASHBOARD",
+      title: "🎯 DASHBOARD",
       items: [
         { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { id: "map", label: "Live Map", icon: Map },
+        { id: "map", label: "Live Map 🗺️", icon: Map },
       ],
     },
     {
-      title: "USERS & PROVIDERS",
+      title: "👥 USERS & PROVIDERS",
       items: [
         { id: "users", label: "Users", icon: Users },
         { id: "providers", label: "Drivers", icon: Car },
@@ -123,20 +128,20 @@ export default function AdminPanel() {
       ],
     },
     {
-      title: "OPERATIONS",
+      title: "🚗 OPERATIONS",
       items: [
         { id: "trips", label: "Trips", icon: Car },
       ],
     },
     {
-      title: "CONTENT",
+      title: "📝 CONTENT",
       items: [
         { id: "content", label: "Blog & Events", icon: FileText },
         { id: "appearance", label: "Appearance", icon: Palette },
       ],
     },
     {
-      title: "COMMUNICATIONS",
+      title: "📢 COMMUNICATIONS",
       items: [
         { id: "mass-notifications", label: "Mass Notifications", icon: Bell },
         { id: "email-settings", label: "Email Settings", icon: Mail },
@@ -144,7 +149,7 @@ export default function AdminPanel() {
       ],
     },
     {
-      title: "SERVICE CONFIG",
+      title: "⚙️ SERVICE CONFIG",
       items: [
         { id: "service-types", label: "Service Types", icon: List },
         { id: "countries", label: "Countries", icon: Globe },
@@ -154,14 +159,14 @@ export default function AdminPanel() {
       ],
     },
     {
-      title: "SETTINGS",
+      title: "🔧 SETTINGS",
       items: [
         { id: "basic-settings", label: "Basic Settings", icon: Settings },
-        { id: "integration-settings", label: "Integration Settings", icon: Shield },
+        { id: "integration-settings", label: "Integrations", icon: Shield },
       ],
     },
     {
-      title: "📚 DOCUMENTATION",
+      title: "📚 DOCUMENTATION & TESTING",
       items: [
         { id: "documentation", label: "📚 Documentation", icon: BookOpen },
         { id: "testing", label: "🧪 Testing Suite", icon: TestTube },
@@ -232,7 +237,7 @@ export default function AdminPanel() {
       <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-[#15B46A] to-[#0F9456]">
         <div className="text-center">
           <div className="w-20 h-20 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
-          <p className="text-white text-xl font-semibold">Loading Admin Panel...</p>
+          <p className="text-white text-xl font-semibold">Loading Admin Panel v2.0...</p>
         </div>
       </div>
     );
@@ -260,19 +265,24 @@ export default function AdminPanel() {
             animate={{ x: 0 }}
             exit={{ x: -300 }}
             transition={{ type: "tween", duration: 0.2 }}
-            className="w-72 bg-gradient-to-b from-[#15B46A] to-[#0F9456] shadow-2xl overflow-y-auto flex-shrink-0"
+            className="w-72 bg-gradient-to-b from-[#15B46A] via-[#12A461] to-[#0F9456] shadow-2xl overflow-y-auto flex-shrink-0"
           >
-            {/* Logo */}
-            <div className="p-6 border-b border-white/20">
+            {/* Logo - ACTUALIZADO */}
+            <div className="p-6 border-b border-white/20 bg-white/10 backdrop-blur-sm">
               <div className="flex items-center gap-3">
                 <img
                   src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
                   alt="JoltCab"
-                  className="h-12 w-12 rounded-xl bg-white p-1"
+                  className="h-14 w-14 rounded-xl bg-white p-1.5 shadow-xl"
                 />
                 <div>
-                  <h1 className="text-2xl font-bold text-white">JoltCab</h1>
-                  <p className="text-xs text-white/80">Admin Panel v2.0</p>
+                  <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+                    JoltCab
+                    <Sparkles className="w-5 h-5 text-yellow-300 animate-pulse" />
+                  </h1>
+                  <p className="text-xs text-yellow-200 font-bold tracking-wide">
+                    ADMIN PANEL v2.0 🚀
+                  </p>
                 </div>
               </div>
             </div>
@@ -281,7 +291,7 @@ export default function AdminPanel() {
             <nav className="p-4 space-y-6">
               {menuSections.map((section, idx) => (
                 <div key={idx}>
-                  <h3 className="text-xs font-bold text-white/60 uppercase tracking-wider mb-3 px-3">
+                  <h3 className="text-xs font-bold text-yellow-200 uppercase tracking-wider mb-3 px-3">
                     {section.title}
                   </h3>
                   <div className="space-y-1">
@@ -295,13 +305,16 @@ export default function AdminPanel() {
                           className={`
                             w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
                             ${isActive
-                              ? 'bg-white text-[#15B46A] shadow-lg font-semibold'
-                              : 'text-white/90 hover:bg-white/10 hover:text-white'
+                              ? 'bg-white text-[#15B46A] shadow-lg font-semibold transform scale-105'
+                              : 'text-white/90 hover:bg-white/10 hover:text-white hover:scale-102'
                             }
                           `}
                         >
                           <Icon className="w-5 h-5" />
                           <span className="text-sm">{item.label}</span>
+                          {item.id === 'documentation' && (
+                            <Badge className="ml-auto bg-yellow-400 text-gray-900 text-xs">NEW</Badge>
+                          )}
                         </button>
                       );
                     })}
@@ -336,12 +349,19 @@ export default function AdminPanel() {
                   className={`pl-10 w-64 ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : ''}`}
                 />
               </div>
+
+              {/* VERSION BADGE - NUEVO */}
+              <Badge className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white font-semibold">
+                v2.0 🎉
+              </Badge>
             </div>
 
             {/* Right Side */}
             <div className="flex items-center gap-4">
-              {/* Language Selector */}
-              <LanguageSelector />
+              {/* Language Selector - NUEVO */}
+              <div className="hidden md:block">
+                <LanguageSelector />
+              </div>
 
               {/* Theme Toggle */}
               <div className="flex items-center gap-2">
@@ -362,7 +382,7 @@ export default function AdminPanel() {
               >
                 <Bell className="w-5 h-5" />
                 {notifications > 0 && (
-                  <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-red-500 text-white text-xs">
+                  <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-red-500 text-white text-xs animate-pulse">
                     {notifications}
                   </Badge>
                 )}
@@ -410,6 +430,35 @@ export default function AdminPanel() {
             </div>
           </div>
         </header>
+
+        {/* UPDATE BANNER - NUEVO */}
+        {showUpdateBanner && (
+          <motion.div
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+          >
+            <Alert className="m-6 mb-0 bg-gradient-to-r from-blue-50 to-green-50 border-blue-200">
+              <Sparkles className="w-5 h-5 text-blue-600" />
+              <AlertDescription className="flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-blue-900">🎉 Welcome to Admin Panel v2.0!</p>
+                  <p className="text-sm text-blue-800">
+                    New features: Multi-language support, Documentation hub, Testing suite, and more!
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowUpdateBanner(false)}
+                  className="text-blue-600 hover:text-blue-800"
+                >
+                  ✕
+                </Button>
+              </AlertDescription>
+            </Alert>
+          </motion.div>
+        )}
 
         {/* Content Area */}
         <main className={`flex-1 overflow-y-auto p-6 ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
