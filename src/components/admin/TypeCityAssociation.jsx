@@ -13,7 +13,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Building2, Car, CheckCircle, XCircle, Save } from "lucide-react";
-import { toast } from "react-hot-toast";
 
 export default function TypeCityAssociation() {
   const [selectedCity, setSelectedCity] = useState("");
@@ -93,10 +92,10 @@ export default function TypeCityAssociation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['price-configurations']);
-      toast.success('Associations updated!');
+      alert('Associations updated successfully!');
     },
     onError: (error) => {
-      toast.error(`Error: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -109,7 +108,7 @@ export default function TypeCityAssociation() {
 
   const handleSave = () => {
     if (!selectedCity) {
-      toast.error('Please select a city');
+      alert('Please select a city first');
       return;
     }
     saveMutation.mutate();
