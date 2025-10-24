@@ -1,0 +1,70 @@
+{
+  "name": "EmailTemplate",
+  "type": "object",
+  "properties": {
+    "template_key": {
+      "type": "string",
+      "enum": [
+        "welcome_user",
+        "welcome_driver",
+        "welcome_corporate",
+        "welcome_hotel",
+        "welcome_dispatcher",
+        "email_verification",
+        "phone_verification",
+        "ride_request",
+        "ride_accepted",
+        "ride_completed",
+        "payment_receipt",
+        "driver_approved",
+        "driver_rejected",
+        "document_approved",
+        "document_rejected",
+        "password_reset",
+        "account_suspended",
+        "promo_code"
+      ],
+      "description": "Template identifier"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Email subject (can use {{variables}})"
+    },
+    "body_html": {
+      "type": "string",
+      "description": "HTML email body"
+    },
+    "body_text": {
+      "type": "string",
+      "description": "Plain text fallback"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Available variables (e.g., {{user_name}}, {{code}})"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Template enabled"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "authentication",
+        "rides",
+        "payments",
+        "verification",
+        "notifications"
+      ],
+      "description": "Template category"
+    }
+  },
+  "required": [
+    "template_key",
+    "subject",
+    "body_html"
+  ]
+}
