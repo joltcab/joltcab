@@ -1,17 +1,33 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Card, CardContent } from "@/components/ui/card";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Eye, Search, Calendar, Loader2 } from "lucide-react";
-import { format } from "date-fns";
-import { createPageUrl } from "@/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Plus, Edit, Trash2, Eye, FileText, Calendar, User } from "lucide-react";
+import { motion } from "framer-motion";
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 export default function BlogManager() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingPost, setEditingPost] = useState(null);
   const queryClient = useQueryClient();
 
   const { data: posts = [], isLoading } = useQuery({
@@ -26,165 +42,420 @@ export default function BlogManager() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.BlogPost.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['blogPosts'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['blogPosts'] });
+    },
   });
 
-  const filteredPosts = posts.filter(post => {
-    const matchesSearch = post.title?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || post.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const getCategoryName = (categoryId) => {
-    const category = categories.find(c => c.id === categoryId);
-    return category?.name || "Uncategorized";
+  const handleEdit = (post) => {
+    setEditingPost(post);
+    setDialogOpen(true);
   };
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'published': return 'bg-green-100 text-green-800';
-      case 'draft': return 'bg-gray-100 text-gray-800';
-      case 'scheduled': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
+  const handleDelete = async (id) => {
+    if (confirm('Are you sure you want to delete this post?')) {
+      deleteMutation.mutate(id);
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
-      </div>
-    );
-  }
+  const statusColors = {
+    draft: 'bg-gray-100 text-gray-800',
+    published: 'bg-green-100 text-green-800',
+    scheduled: 'bg-blue-100 text-blue-800',
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-        <div className="flex-1 flex gap-4 w-full sm:w-auto">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-            <Input
-              placeholder="Search posts..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-2 border rounded-lg text-sm"
-          >
-            <option value="all">All Status</option>
-            <option value="published">Published</option>
-            <option value="draft">Draft</option>
-            <option value="scheduled">Scheduled</option>
-          </select>
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Blog Posts</h2>
+          <p className="text-gray-600">Manage your blog content</p>
         </div>
-        <Button
-          onClick={() => window.location.href = createPageUrl("BlogEditor")}
-          className="bg-[#15B46A] hover:bg-[#0F9456]"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          New Post
-        </Button>
-      </div>
-
-      {filteredPosts.length === 0 ? (
-        <Card>
-          <CardContent className="p-12 text-center">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Edit className="w-8 h-8 text-gray-400" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No posts yet</h3>
-            <p className="text-gray-600 mb-6">Start creating amazing content for your audience</p>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
             <Button
-              onClick={() => window.location.href = createPageUrl("BlogEditor")}
               className="bg-[#15B46A] hover:bg-[#0F9456]"
+              onClick={() => setEditingPost(null)}
             >
               <Plus className="w-4 h-4 mr-2" />
-              Create Your First Post
+              New Post
             </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {editingPost ? 'Edit Post' : 'Create New Post'}
+              </DialogTitle>
+            </DialogHeader>
+            <BlogPostForm
+              post={editingPost}
+              categories={categories}
+              onSuccess={() => {
+                setDialogOpen(false);
+                setEditingPost(null);
+              }}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {isLoading ? (
+        <div className="text-center py-12">
+          <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading posts...</p>
+        </div>
+      ) : posts.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center">
+            <FileText className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-600">No blog posts yet. Create your first one!</p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4">
-          {filteredPosts.map((post) => (
-            <Card key={post.id} className="hover:shadow-lg transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex gap-6">
-                  {post.featured_image && (
-                    <img
-                      src={post.featured_image}
-                      alt={post.title}
-                      className="w-32 h-32 object-cover rounded-lg flex-shrink-0"
-                    />
-                  )}
-                  
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-4 mb-3">
-                      <div className="flex-1">
-                        <h3 className="text-xl font-bold text-gray-900 mb-2">{post.title}</h3>
-                        <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-4 h-4" />
-                            {format(new Date(post.created_date), 'MMM d, yyyy')}
-                          </span>
-                          <span>•</span>
-                          <span>{getCategoryName(post.category_id)}</span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1">
-                            <Eye className="w-4 h-4" />
-                            {post.views || 0} views
-                          </span>
-                        </div>
+        <div className="grid gap-6">
+          {posts.map((post, index) => (
+            <motion.div
+              key={post.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+            >
+              <Card className="hover:shadow-lg transition-shadow">
+                <CardContent className="p-6">
+                  <div className="flex gap-6">
+                    {/* Featured Image */}
+                    {post.featured_image && (
+                      <div className="w-48 h-32 rounded-lg overflow-hidden flex-shrink-0">
+                        <img
+                          src={post.featured_image}
+                          alt={post.title}
+                          className="w-full h-full object-cover"
+                        />
                       </div>
-                      <Badge className={getStatusColor(post.status)}>
-                        {post.status}
-                      </Badge>
-                    </div>
-
-                    {post.excerpt && (
-                      <p className="text-gray-600 text-sm mb-4 line-clamp-2">{post.excerpt}</p>
                     )}
 
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => window.location.href = createPageUrl(`BlogEditor?id=${post.id}`)}
-                      >
-                        <Edit className="w-3 h-3 mr-1" />
-                        Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => window.location.href = createPageUrl(`BlogPost?slug=${post.slug}`)}
-                      >
-                        <Eye className="w-3 h-3 mr-1" />
-                        View
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-red-600 hover:bg-red-50"
-                        onClick={() => {
-                          if (confirm(`Delete "${post.title}"?`)) {
-                            deleteMutation.mutate(post.id);
-                          }
-                        }}
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </Button>
+                    {/* Content */}
+                    <div className="flex-1">
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex-1">
+                          <h3 className="text-xl font-bold text-gray-900 mb-2">
+                            {post.title}
+                          </h3>
+                          <p className="text-gray-600 text-sm mb-3 line-clamp-2">
+                            {post.excerpt}
+                          </p>
+                          <div className="flex flex-wrap gap-2 items-center text-sm text-gray-500">
+                            <Badge className={statusColors[post.status]}>
+                              {post.status}
+                            </Badge>
+                            <span className="flex items-center gap-1">
+                              <User className="w-4 h-4" />
+                              {post.author_email}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Calendar className="w-4 h-4" />
+                              {new Date(post.created_date).toLocaleDateString()}
+                            </span>
+                            {post.views > 0 && (
+                              <span className="flex items-center gap-1">
+                                <Eye className="w-4 h-4" />
+                                {post.views} views
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => handleEdit(post)}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => handleDelete(post.id)}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </motion.div>
           ))}
         </div>
       )}
     </div>
+  );
+}
+
+function BlogPostForm({ post, categories, onSuccess }) {
+  const [user, setUser] = useState(null);
+  const [formData, setFormData] = useState({
+    title: post?.title || '',
+    slug: post?.slug || '',
+    content: post?.content || '',
+    excerpt: post?.excerpt || '',
+    featured_image: post?.featured_image || '',
+    category_id: post?.category_id || '',
+    status: post?.status || 'draft',
+    seo_title: post?.seo_title || '',
+    seo_description: post?.seo_description || '',
+    allow_comments: post?.allow_comments ?? true,
+  });
+  const [imageFile, setImageFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const queryClient = useQueryClient();
+
+  React.useEffect(() => {
+    loadUser();
+  }, []);
+
+  const loadUser = async () => {
+    try {
+      const userData = await base44.auth.me();
+      setUser(userData);
+    } catch (error) {
+      console.error('Error loading user');
+    }
+  };
+
+  // Generar slug automáticamente desde el título
+  const handleTitleChange = (value) => {
+    setFormData(prev => ({
+      ...prev,
+      title: value,
+      slug: generateSlug(value)
+    }));
+  };
+
+  const generateSlug = (text) => {
+    return text
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      setFormData(prev => ({ ...prev, featured_image: file_url }));
+    } catch (error) {
+      console.error('Error uploading image:', error);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const saveMutation = useMutation({
+    mutationFn: async (data) => {
+      const postData = {
+        ...data,
+        author_email: user?.email,
+      };
+
+      if (post) {
+        return base44.entities.BlogPost.update(post.id, postData);
+      } else {
+        return base44.entities.BlogPost.create(postData);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['blogPosts'] });
+      onSuccess();
+    },
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    saveMutation.mutate(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Title */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Title *
+        </label>
+        <Input
+          value={formData.title}
+          onChange={(e) => handleTitleChange(e.target.value)}
+          placeholder="Enter post title"
+          required
+        />
+      </div>
+
+      {/* Slug */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          URL Slug *
+        </label>
+        <Input
+          value={formData.slug}
+          onChange={(e) => setFormData(prev => ({ ...prev, slug: generateSlug(e.target.value) }))}
+          placeholder="url-friendly-slug"
+          required
+        />
+        <p className="text-xs text-gray-500 mt-1">
+          URL: /blog/{formData.slug}
+        </p>
+      </div>
+
+      {/* Excerpt */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Excerpt
+        </label>
+        <Textarea
+          value={formData.excerpt}
+          onChange={(e) => setFormData(prev => ({ ...prev, excerpt: e.target.value }))}
+          placeholder="Short summary for preview"
+          rows={3}
+        />
+      </div>
+
+      {/* Content */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Content *
+        </label>
+        <ReactQuill
+          value={formData.content}
+          onChange={(value) => setFormData(prev => ({ ...prev, content: value }))}
+          modules={{
+            toolbar: [
+              [{ header: [1, 2, 3, false] }],
+              ['bold', 'italic', 'underline', 'strike'],
+              [{ list: 'ordered' }, { list: 'bullet' }],
+              ['link', 'image'],
+              ['clean'],
+            ],
+          }}
+          className="bg-white"
+        />
+      </div>
+
+      {/* Featured Image */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Featured Image
+        </label>
+        <div className="space-y-2">
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleImageUpload}
+            disabled={uploading}
+            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#15B46A] file:text-white hover:file:bg-[#0F9456]"
+          />
+          {formData.featured_image && (
+            <img
+              src={formData.featured_image}
+              alt="Preview"
+              className="w-full h-48 object-cover rounded-lg"
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Category & Status */}
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Category
+          </label>
+          <Select
+            value={formData.category_id}
+            onValueChange={(value) => setFormData(prev => ({ ...prev, category_id: value }))}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select category" />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map((cat) => (
+                <SelectItem key={cat.id} value={cat.id}>
+                  {cat.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Status
+          </label>
+          <Select
+            value={formData.status}
+            onValueChange={(value) => setFormData(prev => ({ ...prev, status: value }))}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+              <SelectItem value="scheduled">Scheduled</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* SEO Fields */}
+      <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
+        <h3 className="font-semibold text-gray-900">SEO Settings</h3>
+        
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            SEO Title
+          </label>
+          <Input
+            value={formData.seo_title}
+            onChange={(e) => setFormData(prev => ({ ...prev, seo_title: e.target.value }))}
+            placeholder="SEO optimized title"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            SEO Description
+          </label>
+          <Textarea
+            value={formData.seo_description}
+            onChange={(e) => setFormData(prev => ({ ...prev, seo_description: e.target.value }))}
+            placeholder="Meta description for search engines"
+            rows={2}
+          />
+        </div>
+      </div>
+
+      {/* Submit */}
+      <div className="flex justify-end gap-3 pt-4 border-t">
+        <Button type="button" variant="outline" onClick={onSuccess}>
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          className="bg-[#15B46A] hover:bg-[#0F9456]"
+          disabled={saveMutation.isPending || !formData.title || !formData.slug}
+        >
+          {saveMutation.isPending ? 'Saving...' : post ? 'Update Post' : 'Create Post'}
+        </Button>
+      </div>
+    </form>
   );
 }
