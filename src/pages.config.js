@@ -42,6 +42,10 @@ import TestRegistration from './pages/TestRegistration';
 import AdminLogin from './pages/AdminLogin';
 import Documentation from './pages/Documentation';
 import TestingSuite from './pages/TestingSuite';
+import DriverEarnings from './pages/DriverEarnings';
+import DriverPayments from './pages/DriverPayments';
+import VehicleManagement from './pages/VehicleManagement';
+import VehicleDocuments from './pages/VehicleDocuments';
 import Layout from './Layout.jsx';
 
 
@@ -90,6 +94,10 @@ export const PAGES = {
     "AdminLogin": AdminLogin,
     "Documentation": Documentation,
     "TestingSuite": TestingSuite,
+    "DriverEarnings": DriverEarnings,
+    "DriverPayments": DriverPayments,
+    "VehicleManagement": VehicleManagement,
+    "VehicleDocuments": VehicleDocuments,
 }
 
 export const pagesConfig = {

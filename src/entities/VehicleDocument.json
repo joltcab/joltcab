@@ -1,0 +1,94 @@
+{
+  "name": "VehicleDocument",
+  "type": "object",
+  "properties": {
+    "vehicle_id": {
+      "type": "string",
+      "description": "Vehicle ID this document belongs to"
+    },
+    "driver_email": {
+      "type": "string",
+      "description": "Driver email"
+    },
+    "document_name": {
+      "type": "string",
+      "description": "Document name (Registration, Insurance, etc.)"
+    },
+    "document_picture": {
+      "type": "string",
+      "description": "Document image URL"
+    },
+    "unique_code": {
+      "type": "string",
+      "description": "Document unique code/number"
+    },
+    "expired_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Document expiration date"
+    },
+    "is_expired": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is document expired"
+    },
+    "has_expiry_date": {
+      "type": "boolean",
+      "default": true,
+      "description": "Does this document type expire"
+    },
+    "has_unique_code": {
+      "type": "boolean",
+      "default": true,
+      "description": "Does this document have a unique code"
+    }
+  },
+  "required": [
+    "vehicle_id",
+    "driver_email",
+    "document_name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "driver"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

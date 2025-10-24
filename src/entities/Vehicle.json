@@ -1,0 +1,112 @@
+{
+  "name": "Vehicle",
+  "type": "object",
+  "properties": {
+    "driver_email": {
+      "type": "string",
+      "description": "Driver email (links to User entity)"
+    },
+    "name": {
+      "type": "string",
+      "description": "Vehicle name"
+    },
+    "plate_no": {
+      "type": "string",
+      "description": "License plate number"
+    },
+    "model": {
+      "type": "string",
+      "description": "Vehicle model"
+    },
+    "make": {
+      "type": "string",
+      "description": "Vehicle make/brand"
+    },
+    "color": {
+      "type": "string",
+      "description": "Vehicle color"
+    },
+    "passing_year": {
+      "type": "string",
+      "description": "Year of manufacture"
+    },
+    "service_type_id": {
+      "type": "string",
+      "description": "Service Type ID"
+    },
+    "service_type_name": {
+      "type": "string",
+      "description": "Cached service type name"
+    },
+    "accessibility": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Accessibility features (wheelchair, pet-friendly, etc.)"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Is vehicle active and available"
+    },
+    "is_default": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is this the default vehicle for the driver"
+    },
+    "has_expired_documents": {
+      "type": "boolean",
+      "default": false,
+      "description": "Indicates if any vehicle documents are expired"
+    }
+  },
+  "required": [
+    "driver_email",
+    "name",
+    "plate_no"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "driver"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
