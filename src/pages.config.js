@@ -49,6 +49,7 @@ import VehicleDocuments from './pages/VehicleDocuments';
 import Register from './pages/Register';
 import VerificationPending from './pages/VerificationPending';
 import DocumentVerificationSystem from './pages/DocumentVerificationSystem';
+import PartnerRegister from './pages/PartnerRegister';
 import Layout from './Layout.jsx';
 
 
@@ -104,6 +105,7 @@ export const PAGES = {
     "Register": Register,
     "VerificationPending": VerificationPending,
     "DocumentVerificationSystem": DocumentVerificationSystem,
+    "PartnerRegister": PartnerRegister,
 }
 
 export const pagesConfig = {
