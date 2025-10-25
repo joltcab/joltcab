@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -21,21 +22,43 @@ export default function TypeCityAssociation() {
   
   const queryClient = useQueryClient();
 
-  // Fetch data
-  const { data: cities = [], isLoading: citiesLoading } = useQuery({
+  // Fetch data con refetch automático cada 5 segundos
+  const { data: cities = [], isLoading: citiesLoading, refetch: refetchCities } = useQuery({
     queryKey: ['cities'],
-    queryFn: () => base44.entities.City.list()
+    queryFn: async () => {
+      console.log('🏙️ Fetching cities...');
+      const result = await base44.entities.City.list();
+      console.log('✅ Cities fetched:', result.length, result);
+      return result;
+    },
+    refetchInterval: 5000, // Refetch cada 5 segundos
   });
 
   const { data: serviceTypes = [], isLoading: typesLoading } = useQuery({
     queryKey: ['service-types'],
-    queryFn: () => base44.entities.ServiceType.list()
+    queryFn: async () => {
+      console.log('🚗 Fetching service types...');
+      const result = await base44.entities.ServiceType.list();
+      console.log('✅ Service types fetched:', result.length);
+      return result;
+    }
   });
 
   const { data: priceConfigs = [], isLoading: configsLoading } = useQuery({
     queryKey: ['price-configurations'],
-    queryFn: () => base44.entities.PriceConfiguration.list()
+    queryFn: async () => {
+      console.log('💰 Fetching price configs...');
+      const result = await base44.entities.PriceConfiguration.list();
+      console.log('✅ Price configs fetched:', result.length);
+      return result;
+    }
   });
+
+  // Refetch cities cuando el componente se monta
+  useEffect(() => {
+    console.log('🔄 Component mounted, refetching cities...');
+    refetchCities();
+  }, [refetchCities]); // Add refetchCities to dependency array
 
   // Load associations when city changes
   useEffect(() => {
@@ -160,6 +183,8 @@ export default function TypeCityAssociation() {
     );
   }
 
+  console.log('🎨 Rendering component. Cities count:', cities.length);
+
   return (
     <Card>
       <CardHeader>
@@ -171,28 +196,50 @@ export default function TypeCityAssociation() {
       <CardContent className="space-y-6">
         {/* City Selector */}
         <div>
-          <label className="text-sm font-medium mb-2 block">Select City</label>
+          <label className="text-sm font-medium mb-2 block">
+            Select City {cities.length > 0 && `(${cities.length} available)`}
+          </label>
           <Select value={selectedCity} onValueChange={(value) => {
             console.log('🏙️ City selected:', value);
             setSelectedCity(value);
           }}>
             <SelectTrigger>
-              <SelectValue placeholder="Choose a city..." />
+              <SelectValue placeholder={cities.length === 0 ? "No cities available" : "Choose a city..."} />
             </SelectTrigger>
             <SelectContent>
               {cities.length === 0 ? (
                 <div className="p-4 text-center text-gray-500">
-                  No cities available. Please add cities first.
+                  <Building2 className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+                  <p className="font-medium">No cities available</p>
+                  <p className="text-xs mt-1">Please add cities first in the Cities section</p>
                 </div>
               ) : (
-                cities.map(city => (
-                  <SelectItem key={city.id} value={city.id}>
-                    {city.name}
-                  </SelectItem>
-                ))
+                cities.map(city => {
+                  console.log('🏙️ Rendering city option:', city.name, city.id);
+                  return (
+                    <SelectItem key={city.id} value={city.id}>
+                      {city.name}
+                    </SelectItem>
+                  );
+                })
               )}
             </SelectContent>
           </Select>
+          
+          {/* Debug info */}
+          <div className="mt-2 text-xs text-gray-500">
+            <p>Cities loaded: {cities.length}</p>
+            {cities.length > 0 && (
+              <details className="mt-1">
+                <summary className="cursor-pointer hover:text-gray-700">Show cities</summary>
+                <ul className="mt-1 space-y-1">
+                  {cities.map(c => (
+                    <li key={c.id}>• {c.name} (ID: {c.id})</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
         </div>
 
         {/* Service Types List */}
