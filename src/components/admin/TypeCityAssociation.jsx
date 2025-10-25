@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Building2, Car, Save, Loader2, Plus, Trash2, Settings, Map } from "lucide-react";
 import ZoneDrawer from "../maps/ZoneDrawer";
+import AIPricingToggle from "./AIPricingToggle";
 
 export default function TypeCityAssociation() {
   const [selectedCity, setSelectedCity] = useState("");
@@ -48,6 +49,7 @@ export default function TypeCityAssociation() {
     is_zone: false,
     is_surge_hours: false,
     distance_unit: 'km', // NEW: km or miles
+    ai_pricing_enabled: false, // NEW: AI Pricing toggle
   });
 
   const [surgeHours, setSurgeHours] = useState([
@@ -191,6 +193,7 @@ export default function TypeCityAssociation() {
           is_zone: existingConfig.is_zone || false,
           is_surge_hours: existingConfig.is_surge_hours || false,
           distance_unit: existingConfig.distance_unit || 'km', // NEW
+          ai_pricing_enabled: existingConfig.ai_pricing_enabled || false, // NEW
         });
         
         if (existingConfig.surge_times && Array.isArray(existingConfig.surge_times)) {
@@ -251,6 +254,7 @@ export default function TypeCityAssociation() {
       is_zone: false,
       is_surge_hours: false,
       distance_unit: 'km', // NEW
+      ai_pricing_enabled: false, // NEW
     });
     setSurgeHours([
       { day: 0, dayName: 'Sun', is_surge: false, times: [] },
@@ -564,6 +568,12 @@ export default function TypeCityAssociation() {
                   </Select>
                 </div>
               </Card>
+
+              {/* AI Pricing Toggle - NEW */}
+              <AIPricingToggle
+                enabled={priceFormData.ai_pricing_enabled}
+                onToggle={(checked) => setPriceFormData({...priceFormData, ai_pricing_enabled: checked})}
+              />
 
               {/* Pricing Fields - 2 Columns */}
               <div className="grid md:grid-cols-2 gap-6">
@@ -1583,6 +1593,11 @@ export default function TypeCityAssociation() {
                       <p className="text-sm text-gray-600 dark:text-gray-400">
                         Base: ${config.base_price} | Min: ${config.min_fare} | Provider Profit: {config.provider_profit}%
                       </p>
+                      {config.ai_pricing_enabled && (
+                        <Badge className="mt-1 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                          AI Pricing Enabled
+                        </Badge>
+                      )}
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge className={config.business_status ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'}>

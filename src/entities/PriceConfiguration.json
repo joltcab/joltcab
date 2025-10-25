@@ -154,6 +154,20 @@
       },
       "description": "Surge by zone (rich areas)"
     },
+    "distance_unit": {
+      "type": "string",
+      "enum": [
+        "km",
+        "miles"
+      ],
+      "default": "km",
+      "description": "Distance unit for calculations"
+    },
+    "ai_pricing_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable AI dynamic pricing"
+    },
     "business_status": {
       "type": "boolean",
       "default": true,
