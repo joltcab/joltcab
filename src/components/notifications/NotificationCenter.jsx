@@ -37,23 +37,46 @@ export default function NotificationCenter() {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
 
-  // Fetch notifications
-  const { data: user } = useQuery({
+  // Fetch current user
+  const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
-    queryFn: () => base44.auth.me(),
+    queryFn: async () => {
+      try {
+        const userData = await base44.auth.me();
+        console.log('🔔 [NotificationCenter] User loaded:', userData);
+        return userData;
+      } catch (error) {
+        console.error('🔔 [NotificationCenter] Error loading user:', error);
+        return null;
+      }
+    },
   });
 
-  const { data: notifications = [], isLoading } = useQuery({
+  // Fetch notifications
+  const { data: notifications = [], isLoading: notificationsLoading } = useQuery({
     queryKey: ['notifications', user?.email],
     queryFn: async () => {
-      if (!user?.email) return [];
-      const result = await base44.entities.Notification.filter({
-        user_email: user.email
-      });
-      // Sort by date, newest first
-      return result.sort((a, b) => 
-        new Date(b.created_date) - new Date(a.created_date)
-      );
+      if (!user?.email) {
+        console.log('🔔 [NotificationCenter] No user email, skipping notifications fetch');
+        return [];
+      }
+      
+      try {
+        console.log('🔔 [NotificationCenter] Fetching notifications for:', user.email);
+        const result = await base44.entities.Notification.filter({
+          user_email: user.email
+        });
+        
+        console.log('🔔 [NotificationCenter] Notifications fetched:', result.length);
+        
+        // Sort by date, newest first
+        return result.sort((a, b) => 
+          new Date(b.created_date) - new Date(a.created_date)
+        );
+      } catch (error) {
+        console.error('🔔 [NotificationCenter] Error fetching notifications:', error);
+        return [];
+      }
     },
     enabled: !!user?.email,
     refetchInterval: 30000, // Refresh every 30 seconds
@@ -61,6 +84,15 @@ export default function NotificationCenter() {
 
   // Count unread
   const unreadCount = notifications.filter(n => !n.is_read).length;
+
+  console.log('🔔 [NotificationCenter] State:', { 
+    userLoading, 
+    notificationsLoading, 
+    user: user?.email, 
+    notificationsCount: notifications.length,
+    unreadCount,
+    open
+  });
 
   // Mark as read mutation
   const markAsReadMutation = useMutation({
@@ -137,6 +169,8 @@ export default function NotificationCenter() {
         return <Radio className={`${iconClass} text-orange-500`} />;
       case 'admin':
         return <Users className={`${iconClass} text-red-500`} />;
+      case 'partner':
+        return <Briefcase className={`${iconClass} text-indigo-500`} />;
       case 'user':
       default:
         return <User className={`${iconClass} text-gray-500`} />;
@@ -155,6 +189,8 @@ export default function NotificationCenter() {
   };
 
   const handleNotificationClick = (notification) => {
+    console.log('🔔 [NotificationCenter] Notification clicked:', notification);
+    
     // Mark as read
     if (!notification.is_read) {
       markAsReadMutation.mutate(notification.id);
@@ -167,15 +203,31 @@ export default function NotificationCenter() {
     }
   };
 
-  if (!user) return null;
+  // Don't render if user is loading
+  if (userLoading) {
+    return (
+      <Button variant="ghost" size="icon" disabled>
+        <Bell className="w-5 h-5 text-gray-400 animate-pulse" />
+      </Button>
+    );
+  }
+
+  // Don't render if no user
+  if (!user) {
+    return null;
+  }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu open={open} onOpenChange={(isOpen) => {
+      console.log('🔔 [NotificationCenter] Dropdown toggled:', isOpen);
+      setOpen(isOpen);
+    }}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
           className="relative hover:bg-gray-100 dark:hover:bg-gray-700"
+          onClick={() => console.log('🔔 [NotificationCenter] Bell button clicked')}
         >
           {unreadCount > 0 ? (
             <BellRing className="w-5 h-5 text-[#15B46A] animate-pulse" />
@@ -184,7 +236,7 @@ export default function NotificationCenter() {
           )}
           {unreadCount > 0 && (
             <Badge 
-              className="absolute -top-1 -right-1 px-1.5 py-0 text-xs bg-red-500 hover:bg-red-600 min-w-[20px] h-5"
+              className="absolute -top-1 -right-1 px-1.5 py-0 text-xs bg-red-500 hover:bg-red-600 min-w-[20px] h-5 flex items-center justify-center"
             >
               {unreadCount > 99 ? '99+' : unreadCount}
             </Badge>
@@ -194,11 +246,11 @@ export default function NotificationCenter() {
 
       <DropdownMenuContent 
         align="end" 
-        className="w-96 p-0 dark:bg-gray-800"
+        className="w-96 p-0 dark:bg-gray-800 z-[9999]"
         sideOffset={8}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b dark:border-gray-700">
+        <div className="flex items-center justify-between p-4 border-b dark:border-gray-700 bg-white dark:bg-gray-800">
           <div className="flex items-center gap-2">
             <Bell className="w-5 h-5 text-[#15B46A]" />
             <h3 className="font-semibold text-gray-900 dark:text-white">
@@ -211,15 +263,15 @@ export default function NotificationCenter() {
             )}
           </div>
           
-          {notifications.length > 0 && (
+          {notifications.length > 0 && unreadCount > 0 && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => markAllAsReadMutation.mutate()}
-              disabled={unreadCount === 0 || markAllAsReadMutation.isPending}
-              className="text-xs"
+              disabled={markAllAsReadMutation.isPending}
+              className="text-xs hover:bg-gray-100 dark:hover:bg-gray-700"
             >
-              Mark all read
+              {markAllAsReadMutation.isPending ? 'Marking...' : 'Mark all read'}
             </Button>
           )}
         </div>
@@ -229,22 +281,23 @@ export default function NotificationCenter() {
           <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
             {getUserRoleIcon(user.role)}
             <span className="capitalize">{user.role} notifications</span>
+            <span className="text-xs text-gray-400">({notifications.length} total)</span>
           </div>
         </div>
 
         {/* Notifications List */}
-        <ScrollArea className="h-[400px]">
-          {isLoading ? (
+        <ScrollArea className="h-[400px] bg-white dark:bg-gray-800">
+          {notificationsLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
             </div>
           ) : notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-              <Bell className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <Bell className="w-16 h-16 text-gray-300 dark:text-gray-600 mb-4" />
+              <p className="text-base font-semibold text-gray-700 dark:text-gray-300 mb-1">
                 No notifications yet
               </p>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 We'll notify you when something happens
               </p>
             </div>
@@ -287,7 +340,7 @@ export default function NotificationCenter() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="w-6 h-6 -mt-1"
+                            className="w-6 h-6 -mt-1 flex-shrink-0"
                             onClick={(e) => {
                               e.stopPropagation();
                               deleteMutation.mutate(notification.id);
