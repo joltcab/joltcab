@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,6 +38,7 @@ import DispatchersManagement from "../components/admin/DispatchersManagement";
 import CorporateManagement from "../components/admin/CorporateManagement";
 import HotelsManagement from "../components/admin/HotelsManagement";
 import MapView from "../components/admin/MapView";
+import AdminProfile from "../components/admin/AdminProfile";
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -145,6 +147,7 @@ export default function AdminPanel() {
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+    { id: 'profile', label: 'My Profile', icon: User },
     { id: 'users', label: 'Users', icon: Users },
     { id: 'drivers', label: 'Drivers', icon: Car },
     { id: 'trips', label: 'Trips', icon: MapPin },
@@ -272,6 +275,8 @@ export default function AdminPanel() {
             </Card>
           </div>
         );
+      case 'profile':
+        return <AdminProfile user={user} onUpdate={loadUser} />;
       case 'users':
         return <UserManagement />;
       case 'drivers':
@@ -334,7 +339,7 @@ export default function AdminPanel() {
             <div className="p-6 border-b border-white/20 dark:border-gray-700">
               <div className="flex items-center gap-3">
                 <img
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
                   alt="JoltCab"
                   className="h-10 w-10 rounded-lg"
                 />
@@ -386,7 +391,10 @@ export default function AdminPanel() {
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem className="cursor-pointer">
+                  <DropdownMenuItem 
+                    className="cursor-pointer"
+                    onClick={() => setActiveSection('profile')}
+                  >
                     <User className="w-4 h-4 mr-2" />
                     Profile Settings
                   </DropdownMenuItem>
