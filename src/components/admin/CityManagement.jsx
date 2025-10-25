@@ -16,6 +16,10 @@ export default function CityManagement() {
   const [editingCity, setEditingCity] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCountry, setFilterCountry] = useState("all");
+  const [citySearchQuery, setCitySearchQuery] = useState("");
+  const [citySuggestions, setCitySuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [searchingCities, setSearchingCities] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: cities = [], isLoading } = useQuery({
@@ -34,6 +38,8 @@ export default function CityManagement() {
       queryClient.invalidateQueries({ queryKey: ['cities'] });
       setIsDialogOpen(false);
       setEditingCity(null);
+      setCitySearchQuery("");
+      setCitySuggestions([]);
     },
   });
 
@@ -43,6 +49,8 @@ export default function CityManagement() {
       queryClient.invalidateQueries({ queryKey: ['cities'] });
       setIsDialogOpen(false);
       setEditingCity(null);
+      setCitySearchQuery("");
+      setCitySuggestions([]);
     },
   });
 
@@ -52,6 +60,96 @@ export default function CityManagement() {
       queryClient.invalidateQueries({ queryKey: ['cities'] });
     },
   });
+
+  // Buscar ciudades con autocompletado usando Google Maps Places API
+  const searchCities = async (query) => {
+    if (!query || query.length < 3) {
+      setCitySuggestions([]);
+      return;
+    }
+
+    setSearchingCities(true);
+    try {
+      // Llamar función de geocoding que creamos
+      const response = await base44.functions.invoke('geocodeAddress', {
+        address: query,
+        language: 'en'
+      });
+
+      if (response.data.success) {
+        // Filtrar solo resultados que son ciudades
+        const cityResults = [response.data.result, ...(response.data.alternatives || [])]
+          .filter(r => 
+            r.types.includes('locality') || 
+            r.types.includes('administrative_area_level_1') ||
+            r.types.includes('administrative_area_level_2')
+          )
+          .slice(0, 5);
+
+        setCitySuggestions(cityResults.map(r => ({
+          name: r.components.locality || r.components.administrative_area_level_1,
+          full_name: r.formatted_address,
+          city_code: r.components.locality?.substring(0, 3).toUpperCase(),
+          latitude: r.lat,
+          longitude: r.lng,
+          country: r.components.country,
+          timezone: getTimezoneFromCoordinates(r.lat, r.lng),
+        })));
+        setShowSuggestions(true);
+      }
+    } catch (error) {
+      console.error('Error searching cities:', error);
+    } finally {
+      setSearchingCities(false);
+    }
+  };
+
+  // Estimar timezone basado en coordenadas (aproximación simple)
+  const getTimezoneFromCoordinates = (lat, lng) => {
+    // Aproximación simple basada en longitud
+    const offset = Math.round(lng / 15);
+    
+    // Mapeo básico de zonas horarias comunes
+    const timezoneMap = {
+      '-5': 'America/New_York',
+      '-6': 'America/Chicago',
+      '-7': 'America/Denver',
+      '-8': 'America/Los_Angeles',
+      '0': 'Europe/London',
+      '1': 'Europe/Paris',
+      '2': 'Europe/Athens',
+      '8': 'Asia/Shanghai',
+      '9': 'Asia/Tokyo',
+      '-3': 'America/Sao_Paulo',
+    };
+
+    return timezoneMap[offset.toString()] || 'UTC';
+  };
+
+  const handleCitySelect = (city) => {
+    setCitySearchQuery(city.name);
+    setShowSuggestions(false);
+    
+    // Auto-llenar campos
+    setTimeout(() => {
+      document.getElementById('city_name').value = city.name;
+      document.getElementById('city_code').value = city.city_code || '';
+      document.getElementById('latitude').value = city.latitude || '';
+      document.getElementById('longitude').value = city.longitude || '';
+      document.getElementById('timezone').value = city.timezone || '';
+    }, 100);
+  };
+
+  const handleCitySearchChange = (e) => {
+    const value = e.target.value;
+    setCitySearchQuery(value);
+    
+    // Debounce search
+    clearTimeout(window.citySearchTimeout);
+    window.citySearchTimeout = setTimeout(() => {
+      searchCities(value);
+    }, 500);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -102,7 +200,11 @@ export default function CityManagement() {
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => setEditingCity(null)}>
+            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => {
+              setEditingCity(null);
+              setCitySearchQuery("");
+              setCitySuggestions([]);
+            }}>
               <Plus className="w-4 h-4 mr-2" />
               Add City
             </Button>
@@ -112,10 +214,52 @@ export default function CityManagement() {
               <DialogTitle>{editingCity ? 'Edit City' : 'Add New City'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+              {/* AUTOCOMPLETADO DE CIUDADES */}
+              {!editingCity && (
+                <div className="relative">
+                  <Label>Search City *</Label>
+                  <div className="relative">
+                    <Input
+                      value={citySearchQuery}
+                      onChange={handleCitySearchChange}
+                      placeholder="Start typing a city name..."
+                      className="pr-10"
+                      onFocus={() => citySuggestions.length > 0 && setShowSuggestions(true)}
+                    />
+                    {searchingCities && (
+                      <Loader2 className="absolute right-3 top-3 w-4 h-4 animate-spin text-gray-400" />
+                    )}
+                  </div>
+                  
+                  {/* Sugerencias */}
+                  {showSuggestions && citySuggestions.length > 0 && (
+                    <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                      {citySuggestions.map((city, index) => (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => handleCitySelect(city)}
+                          className="w-full text-left px-4 py-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition-colors"
+                        >
+                          <div className="flex items-start gap-3">
+                            <MapPin className="w-5 h-5 text-[#15B46A] mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="font-semibold text-gray-900">{city.name}</p>
+                              <p className="text-sm text-gray-500">{city.full_name}</p>
+                            </div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <Label>City Name *</Label>
                   <Input
+                    id="city_name"
                     name="name"
                     defaultValue={editingCity?.name}
                     placeholder="e.g., Atlanta"
@@ -142,6 +286,7 @@ export default function CityManagement() {
                 <div>
                   <Label>City Code</Label>
                   <Input
+                    id="city_code"
                     name="city_code"
                     defaultValue={editingCity?.city_code}
                     placeholder="e.g., ATL"
@@ -151,6 +296,7 @@ export default function CityManagement() {
                 <div>
                   <Label>Timezone</Label>
                   <Input
+                    id="timezone"
                     name="timezone"
                     defaultValue={editingCity?.timezone}
                     placeholder="e.g., America/New_York"
@@ -160,6 +306,7 @@ export default function CityManagement() {
                 <div>
                   <Label>Latitude</Label>
                   <Input
+                    id="latitude"
                     type="number"
                     step="any"
                     name="latitude"
@@ -171,6 +318,7 @@ export default function CityManagement() {
                 <div>
                   <Label>Longitude</Label>
                   <Input
+                    id="longitude"
                     type="number"
                     step="any"
                     name="longitude"
