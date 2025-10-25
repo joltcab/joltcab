@@ -131,7 +131,21 @@ export default function TypeCityAssociation() {
     queryKey: ['price-configurations'],
     queryFn: async () => {
       const result = await base44.entities.PriceConfiguration.list();
-      return result;
+      
+      // Remove duplicates based on unique combination of city_id + service_type_id
+      const uniqueConfigs = [];
+      const seenCombinations = new Set();
+      
+      for (const config of result) {
+        const key = `${config.city_id}-${config.service_type_id}`;
+        if (!seenCombinations.has(key)) {
+          seenCombinations.add(key);
+          uniqueConfigs.push(config);
+        }
+      }
+      
+      console.log('💰 Unique Price Configs:', uniqueConfigs.length, 'out of', result.length);
+      return uniqueConfigs;
     }
   });
 
@@ -1474,16 +1488,24 @@ export default function TypeCityAssociation() {
         {/* Existing Configurations List */}
         {priceConfigs.length > 0 && (
           <div className="mt-8">
-            <h3 className="text-lg font-semibold mb-4">Existing Configurations</h3>
+            <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Existing Configurations</h3>
             <div className="space-y-3">
               {priceConfigs.map(config => {
                 const city = cities.find(c => c.id === config.city_id);
                 const serviceType = serviceTypes.find(s => s.id === config.service_type_id);
                 
+                // Create unique key
+                const uniqueKey = `${config.id}-${config.city_id}-${config.service_type_id}`;
+                
                 return (
-                  <div key={config.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 dark:border-gray-700">
+                  <div 
+                    key={uniqueKey}
+                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 dark:border-gray-700"
+                  >
                     <div>
-                      <p className="font-semibold">{city?.name} - {serviceType?.name}</p>
+                      <p className="font-semibold text-gray-900 dark:text-white">
+                        {city?.name} - {serviceType?.name}
+                      </p>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
                         Base: ${config.base_price} | Min: ${config.min_fare} | Provider Profit: {config.provider_profit}%
                       </p>
