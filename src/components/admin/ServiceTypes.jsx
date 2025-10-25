@@ -10,8 +10,8 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { 
-  Plus, Edit, Trash2, Car, Search, Star, Loader2, Upload, 
+import {
+  Plus, Edit, Trash2, Car, Search, Star, Loader2, Upload,
   Image as ImageIcon, CheckCircle, AlertCircle, ArrowUp, ArrowDown
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -41,7 +41,7 @@ export default function ServiceTypes() {
     queryKey: ['serviceTypes'],
     queryFn: async () => {
       console.log('🚗 [ServiceTypes] Fetching service types...');
-      const result = await base44.asServiceRole.entities.ServiceType.list('priority');
+      const result = await base44.entities.ServiceType.list('priority');
       console.log('✅ [ServiceTypes] Service types fetched:', result.length);
       console.table(result);
       return result;
@@ -51,7 +51,7 @@ export default function ServiceTypes() {
   const createMutation = useMutation({
     mutationFn: async (data) => {
       console.log('➕ [ServiceTypes] Creating service type:', data);
-      const result = await base44.asServiceRole.entities.ServiceType.create(data);
+      const result = await base44.entities.ServiceType.create(data);
       console.log('✅ [ServiceTypes] Service type created:', result);
       return result;
     },
@@ -70,7 +70,7 @@ export default function ServiceTypes() {
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }) => {
       console.log('✏️ [ServiceTypes] Updating service type:', id, data);
-      const result = await base44.asServiceRole.entities.ServiceType.update(id, data);
+      const result = await base44.entities.ServiceType.update(id, data);
       console.log('✅ [ServiceTypes] Service type updated:', result);
       return result;
     },
@@ -89,7 +89,7 @@ export default function ServiceTypes() {
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
       console.log('🗑️ [ServiceTypes] Deleting service type:', id);
-      await base44.asServiceRole.entities.ServiceType.delete(id);
+      await base44.entities.ServiceType.delete(id);
     },
     onSuccess: () => {
       console.log('🔄 [ServiceTypes] Invalidating queries after delete');
@@ -104,11 +104,11 @@ export default function ServiceTypes() {
       // Unset all defaults first
       for (const type of serviceTypes) {
         if (type.id !== id && type.default_selected) {
-          await base44.asServiceRole.entities.ServiceType.update(type.id, { default_selected: false });
+          await base44.entities.ServiceType.update(type.id, { default_selected: false });
         }
       }
       // Set new default
-      await base44.asServiceRole.entities.ServiceType.update(id, { default_selected: true });
+      await base44.entities.ServiceType.update(id, { default_selected: true });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['serviceTypes'] });
@@ -117,7 +117,7 @@ export default function ServiceTypes() {
 
   const changePriorityMutation = useMutation({
     mutationFn: async ({ id, newPriority }) => {
-      await base44.asServiceRole.entities.ServiceType.update(id, { priority: newPriority });
+      await base44.entities.ServiceType.update(id, { priority: newPriority });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['serviceTypes'] });
@@ -134,7 +134,7 @@ export default function ServiceTypes() {
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       console.log(`✅ [ServiceTypes] ${type} uploaded:`, file_url);
-      
+
       setFormData(prev => ({
         ...prev,
         [type === 'icon' ? 'icon_url' : 'map_pin_url']: file_url
@@ -209,8 +209,8 @@ export default function ServiceTypes() {
     }
 
     // Check if name already exists (except for current editing)
-    const nameExists = serviceTypes.some(t => 
-      t.name.toLowerCase() === formData.name.trim().toLowerCase() && 
+    const nameExists = serviceTypes.some(t =>
+      t.name.toLowerCase() === formData.name.trim().toLowerCase() &&
       t.id !== editingType?.id
     );
 
@@ -243,7 +243,7 @@ export default function ServiceTypes() {
   const handleMovePriority = (type, direction) => {
     const currentPriority = type.priority || 0;
     const newPriority = direction === 'up' ? currentPriority - 1 : currentPriority + 1;
-    
+
     if (newPriority < 1) return;
 
     changePriorityMutation.mutate({ id: type.id, newPriority });
@@ -654,7 +654,7 @@ export default function ServiceTypes() {
             <Alert className="bg-blue-50 border-blue-200">
               <AlertCircle className="w-4 h-4 text-blue-600" />
               <AlertDescription className="text-blue-900 text-sm">
-                Make sure to upload clear, high-quality icons. The service icon is displayed during booking, 
+                Make sure to upload clear, high-quality icons. The service icon is displayed during booking,
                 while the map pin shows the vehicle's location on the map.
               </AlertDescription>
             </Alert>
