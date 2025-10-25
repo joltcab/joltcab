@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -45,6 +46,7 @@ export default function TypeCityAssociation() {
     provider_tax: 0,
     is_zone: false,
     is_surge_hours: false,
+    distance_unit: 'km', // NEW: km or miles
   });
 
   const [surgeHours, setSurgeHours] = useState([
@@ -173,6 +175,7 @@ export default function TypeCityAssociation() {
           provider_tax: existingConfig.provider_tax || 0,
           is_zone: existingConfig.is_zone || false,
           is_surge_hours: existingConfig.is_surge_hours || false,
+          distance_unit: existingConfig.distance_unit || 'km', // NEW
         });
         
         if (existingConfig.surge_times && Array.isArray(existingConfig.surge_times)) {
@@ -220,6 +223,7 @@ export default function TypeCityAssociation() {
       provider_tax: 0,
       is_zone: false,
       is_surge_hours: false,
+      distance_unit: 'km', // NEW
     });
     setSurgeHours([
       { day: 0, dayName: 'Sun', is_surge: false, times: [] },
@@ -457,6 +461,28 @@ export default function TypeCityAssociation() {
                 </div>
               </Card>
 
+              {/* Distance Unit Selector - NEW */}
+              <Card className="p-4 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-sm font-semibold text-blue-900 dark:text-blue-100">Distance Unit</Label>
+                    <p className="text-xs text-blue-700 dark:text-blue-300">Select whether to use kilometers or miles for distance calculations</p>
+                  </div>
+                  <Select
+                    value={priceFormData.distance_unit}
+                    onValueChange={(v) => setPriceFormData({...priceFormData, distance_unit: v})}
+                  >
+                    <SelectTrigger className="w-32">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="km">Kilometers (km)</SelectItem>
+                      <SelectItem value="miles">Miles</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </Card>
+
               {/* Pricing Fields - 2 Columns */}
               <div className="grid md:grid-cols-2 gap-6">
                 {/* LEFT COLUMN */}
@@ -482,7 +508,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Distance for Base Price <span className="text-red-500">*</span></Label>
+                    <Label>Distance for Base Price <span className="text-red-500">*</span> ({priceFormData.distance_unit})</Label>
                     <Select
                       value={priceFormData.distance_for_base_price.toString()}
                       onValueChange={(v) => setPriceFormData({...priceFormData, distance_for_base_price: parseInt(v)})}
@@ -492,7 +518,7 @@ export default function TypeCityAssociation() {
                       </SelectTrigger>
                       <SelectContent>
                         {[...Array(26)].map((_, i) => (
-                          <SelectItem key={i} value={i.toString()}>{i} km</SelectItem>
+                          <SelectItem key={i} value={i.toString()}>{i} {priceFormData.distance_unit}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -509,7 +535,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Price Per Unit Distance <span className="text-red-500">*</span></Label>
+                    <Label>Price Per Unit Distance <span className="text-red-500">*</span> (per {priceFormData.distance_unit})</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -1146,7 +1172,7 @@ export default function TypeCityAssociation() {
                     />
                   </div>
                   <div>
-                    <Label className="text-xs">Distance (km)</Label>
+                    <Label className="text-xs">Distance ({priceFormData.distance_unit})</Label>
                     <Input
                       type="number"
                       value={newPackage.distance_for_base_price}
@@ -1174,7 +1200,7 @@ export default function TypeCityAssociation() {
                     />
                   </div>
                   <div>
-                    <Label className="text-xs">$/km extra</Label>
+                    <Label className="text-xs">$/{priceFormData.distance_unit} extra</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -1209,7 +1235,7 @@ export default function TypeCityAssociation() {
                           <th className="text-left p-3 text-sm">Distance</th>
                           <th className="text-left p-3 text-sm">Time</th>
                           <th className="text-left p-3 text-sm">Base Price</th>
-                          <th className="text-left p-3 text-sm">$/km</th>
+                          <th className="text-left p-3 text-sm">$/{priceFormData.distance_unit}</th>
                           <th className="text-left p-3 text-sm">$/min</th>
                           <th className="w-16"></th>
                         </tr>
@@ -1218,7 +1244,7 @@ export default function TypeCityAssociation() {
                         {rentalPackages.map((pkg, idx) => (
                           <tr key={idx} className="border-t dark:border-gray-700">
                             <td className="p-3 font-semibold">{pkg.package_name}</td>
-                            <td className="p-3">{pkg.distance_for_base_price} km</td>
+                            <td className="p-3">{pkg.distance_for_base_price} {priceFormData.distance_unit}</td>
                             <td className="p-3">{pkg.time_for_base_price} min</td>
                             <td className="p-3">
                               <Badge variant="secondary">${pkg.base_price.toFixed(2)}</Badge>
