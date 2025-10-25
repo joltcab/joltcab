@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Menu } from "lucide-react";
+import { Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
@@ -28,9 +34,8 @@ export default function Header({ language, setLanguage }) {
     }
   };
 
-  const handleAuthAction = () => {
+  const handleDashboard = () => {
     if (user) {
-      // Redirect to dashboard based on role
       const dashboards = {
         user: "UserDashboard",
         driver: "DriverDashboard",
@@ -40,16 +45,24 @@ export default function Header({ language, setLanguage }) {
         admin: "AdminPanel"
       };
       window.location.href = createPageUrl(dashboards[user.role] || "UserDashboard");
-    } else {
-      // Go to register page to choose user type
-      window.location.href = createPageUrl("Register");
     }
   };
 
-  const handleLogin = () => {
-    // Use Base44's integrated login - redirect back to home after login
-    base44.auth.redirectToLogin(createPageUrl("Home"));
-  };
+  const loginOptions = [
+    { label: "Passenger Login", role: "user", route: "PassengerAuth" },
+    { label: "Driver Login", role: "driver", route: "DriverRegister" },
+    { label: "Corporate Login", role: "corporate", route: "CorporateRegister" },
+    { label: "Hotel Login", role: "hotel", route: "HotelRegister" },
+    { label: "Dispatcher Login", role: "dispatcher", route: "DispatcherRegister" },
+  ];
+
+  const signUpOptions = [
+    { label: "Sign Up as Passenger", route: "PassengerAuth" },
+    { label: "Sign Up as Driver", route: "DriverRegister" },
+    { label: "Sign Up as Corporate", route: "CorporateRegister" },
+    { label: "Sign Up as Hotel", route: "HotelRegister" },
+    { label: "Sign Up as Dispatcher", route: "DispatcherRegister" },
+  ];
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -70,7 +83,7 @@ export default function Header({ language, setLanguage }) {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-6">
             <a href="#services" className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors">
               Services
             </a>
@@ -80,24 +93,62 @@ export default function Header({ language, setLanguage }) {
             <a href="#coverage" className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors">
               Coverage
             </a>
+            <a href={createPageUrl("Blog")} className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors">
+              Blog
+            </a>
             
-            <div className="flex items-center gap-3">
-              {!user && (
-                <Button
-                  variant="ghost"
-                  className="text-gray-700 hover:bg-gray-100"
-                  onClick={handleLogin}
-                >
-                  Sign In
-                </Button>
-              )}
+            {!user ? (
+              <>
+                {/* Login Dropdown */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="text-gray-700 hover:bg-gray-100">
+                      Login
+                      <ChevronDown className="ml-1 h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    {loginOptions.map((option) => (
+                      <DropdownMenuItem
+                        key={option.route}
+                        onClick={() => window.location.href = createPageUrl(option.route)}
+                        className="cursor-pointer"
+                      >
+                        {option.label}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {/* Sign Up Dropdown */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg rounded-full px-6">
+                      Sign Up
+                      <ChevronDown className="ml-1 h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    {signUpOptions.map((option) => (
+                      <DropdownMenuItem
+                        key={option.route}
+                        onClick={() => window.location.href = createPageUrl(option.route)}
+                        className="cursor-pointer"
+                      >
+                        {option.label}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
               <Button
-                className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg rounded-full px-6 py-3"
-                onClick={handleAuthAction}
+                className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg rounded-full px-6"
+                onClick={handleDashboard}
               >
-                {user ? 'Go to Dashboard' : 'Get Started'}
+                Go to Dashboard
               </Button>
-            </div>
+            )}
           </div>
 
           {/* Mobile menu button */}
@@ -133,23 +184,54 @@ export default function Header({ language, setLanguage }) {
                 <a href="#coverage" className="text-gray-700 hover:text-[#15B46A] font-medium py-2" onClick={() => setMobileMenuOpen(false)}>
                   Coverage
                 </a>
-                <div className="pt-4 border-t border-gray-200 space-y-3">
-                  {!user && (
-                    <Button
-                      variant="outline"
-                      className="w-full"
-                      onClick={() => { setMobileMenuOpen(false); handleLogin(); }}
-                    >
-                      Sign In
-                    </Button>
-                  )}
+                <a href={createPageUrl("Blog")} className="text-gray-700 hover:text-[#15B46A] font-medium py-2" onClick={() => setMobileMenuOpen(false)}>
+                  Blog
+                </a>
+
+                {!user ? (
+                  <>
+                    <div className="pt-4 border-t border-gray-200">
+                      <p className="text-xs font-semibold text-gray-500 mb-2 uppercase">Login As</p>
+                      {loginOptions.map((option) => (
+                        <Button
+                          key={option.route}
+                          variant="ghost"
+                          className="w-full justify-start mb-2"
+                          onClick={() => {
+                            setMobileMenuOpen(false);
+                            window.location.href = createPageUrl(option.route);
+                          }}
+                        >
+                          {option.label}
+                        </Button>
+                      ))}
+                    </div>
+
+                    <div className="pt-4 border-t border-gray-200">
+                      <p className="text-xs font-semibold text-gray-500 mb-2 uppercase">Sign Up As</p>
+                      {signUpOptions.map((option) => (
+                        <Button
+                          key={option.route}
+                          variant="outline"
+                          className="w-full justify-start mb-2"
+                          onClick={() => {
+                            setMobileMenuOpen(false);
+                            window.location.href = createPageUrl(option.route);
+                          }}
+                        >
+                          {option.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
                   <Button
                     className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white"
-                    onClick={() => { setMobileMenuOpen(false); handleAuthAction(); }}
+                    onClick={() => { setMobileMenuOpen(false); handleDashboard(); }}
                   >
-                    {user ? 'Go to Dashboard' : 'Get Started'}
+                    Go to Dashboard
                   </Button>
-                </div>
+                )}
               </div>
             </motion.div>
           )}
