@@ -39,6 +39,7 @@ import CorporateManagement from "../components/admin/CorporateManagement";
 import HotelsManagement from "../components/admin/HotelsManagement";
 import MapView from "../components/admin/MapView";
 import AdminProfile from "../components/admin/AdminProfile";
+import PriceConfiguration from "../components/admin/PriceConfiguration"; // NEW: Import PriceConfiguration component
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -163,6 +164,7 @@ export default function AdminPanel() {
     { id: 'trips', label: 'Trips', icon: MapPin },
     { id: 'map', label: 'Live Map', icon: Globe },
     { id: 'financials', label: 'Financials', icon: DollarSign },
+    { id: 'price-config', label: 'Price Configuration', icon: DollarSign }, // NEW: Price Configuration menu item
     {
       id: 'service-types-menu',
       label: 'Service Types',
@@ -305,6 +307,8 @@ export default function AdminPanel() {
         return <MapView />;
       case 'financials':
         return <FinancialOverview />;
+      case 'price-config': // NEW: Render PriceConfiguration component
+        return <PriceConfiguration />;
       case 'services':
         return <ServiceTypes />;
       case 'countries':
