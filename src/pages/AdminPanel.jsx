@@ -3,15 +3,12 @@ import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  Users, Car, MapPin, DollarSign, TrendingUp, Clock,
-  Calendar, AlertCircle, CheckCircle, XCircle, Building2,
-  FileText, Settings, Globe, Briefcase, Hotel, Radio,
-  BarChart3, Package, Percent, CreditCard
+  Users, Car, MapPin, DollarSign, Clock,
+  CheckCircle, XCircle, Calendar
 } from "lucide-react";
 import { motion } from "framer-motion";
 
-// Import existing components
-import SystemStatus from "../components/admin/SystemStatus";
+// Import components
 import UserManagement from "../components/admin/UserManagement";
 import ServiceProviders from "../components/admin/ServiceProviders";
 import TripManagement from "../components/admin/TripManagement";
@@ -115,78 +112,47 @@ export default function AdminPanel() {
   return (
     <div className="space-y-6">
       
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl p-6 text-white shadow-xl"
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">Admin Panel</h1>
-            <p className="text-gray-300">Complete system management and monitoring</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center">
-              <span className="text-2xl">👑</span>
-            </div>
-            <div>
-              <p className="font-semibold">{user.full_name}</p>
-              <p className="text-sm text-gray-300">Administrator</p>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Stats Overview */}
+      {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <Clock className="w-8 h-8 opacity-80" />
-                <span className="text-3xl font-bold">{stats.todayRequests}</span>
-              </div>
-              <p className="text-sm opacity-90">Today's Requests</p>
-            </CardContent>
-          </Card>
-        </motion.div>
+        <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <Clock className="w-8 h-8 opacity-80" />
+              <span className="text-3xl font-bold">{stats.todayRequests}</span>
+            </div>
+            <p className="text-sm opacity-90">Today's Requests</p>
+          </CardContent>
+        </Card>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white border-0">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <CheckCircle className="w-8 h-8 opacity-80" />
-                <span className="text-3xl font-bold">{stats.completedRequests}</span>
-              </div>
-              <p className="text-sm opacity-90">Completed Requests</p>
-            </CardContent>
-          </Card>
-        </motion.div>
+        <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white border-0">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <CheckCircle className="w-8 h-8 opacity-80" />
+              <span className="text-3xl font-bold">{stats.completedRequests}</span>
+            </div>
+            <p className="text-sm opacity-90">Completed Requests</p>
+          </CardContent>
+        </Card>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white border-0">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <Calendar className="w-8 h-8 opacity-80" />
-                <span className="text-3xl font-bold">{stats.scheduledRequests}</span>
-              </div>
-              <p className="text-sm opacity-90">Scheduled Requests</p>
-            </CardContent>
-          </Card>
-        </motion.div>
+        <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white border-0">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <Calendar className="w-8 h-8 opacity-80" />
+              <span className="text-3xl font-bold">{stats.scheduledRequests}</span>
+            </div>
+            <p className="text-sm opacity-90">Scheduled Requests</p>
+          </CardContent>
+        </Card>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-          <Card className="bg-gradient-to-br from-red-500 to-red-600 text-white border-0">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <XCircle className="w-8 h-8 opacity-80" />
-                <span className="text-3xl font-bold">{stats.cancelledRequests}</span>
-              </div>
-              <p className="text-sm opacity-90">Cancelled Requests</p>
-            </CardContent>
-          </Card>
-        </motion.div>
+        <Card className="bg-gradient-to-br from-red-500 to-red-600 text-white border-0">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <XCircle className="w-8 h-8 opacity-80" />
+              <span className="text-3xl font-bold">{stats.cancelledRequests}</span>
+            </div>
+            <p className="text-sm opacity-90">Cancelled Requests</p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* User Stats */}
@@ -257,82 +223,20 @@ export default function AdminPanel() {
       </Card>
 
       {/* Main Tabs */}
-      <Tabs defaultValue="dashboard" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 gap-2">
-          <TabsTrigger value="dashboard">
-            <BarChart3 className="w-4 h-4 mr-2" />
-            Dashboard
-          </TabsTrigger>
-          <TabsTrigger value="map">
-            <MapPin className="w-4 h-4 mr-2" />
-            Live Map
-          </TabsTrigger>
-          <TabsTrigger value="users">
-            <Users className="w-4 h-4 mr-2" />
-            Users
-          </TabsTrigger>
-          <TabsTrigger value="drivers">
-            <Car className="w-4 h-4 mr-2" />
-            Drivers
-          </TabsTrigger>
-          <TabsTrigger value="trips">
-            <MapPin className="w-4 h-4 mr-2" />
-            Trips
-          </TabsTrigger>
-          <TabsTrigger value="content">
-            <FileText className="w-4 h-4 mr-2" />
-            Content
-          </TabsTrigger>
-          <TabsTrigger value="config">
-            <Package className="w-4 h-4 mr-2" />
-            Config
-          </TabsTrigger>
-          <TabsTrigger value="settings">
-            <Settings className="w-4 h-4 mr-2" />
-            Settings
-          </TabsTrigger>
+      <Tabs defaultValue="users" className="w-full">
+        <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8">
+          <TabsTrigger value="users">Users</TabsTrigger>
+          <TabsTrigger value="drivers">Drivers</TabsTrigger>
+          <TabsTrigger value="trips">Trips</TabsTrigger>
+          <TabsTrigger value="map">Live Map</TabsTrigger>
+          <TabsTrigger value="content">Content</TabsTrigger>
+          <TabsTrigger value="config">Config</TabsTrigger>
+          <TabsTrigger value="dispatchers">Special</TabsTrigger>
+          <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="dashboard" className="space-y-4 mt-6">
-          <SystemStatus />
-          <FinancialOverview />
-        </TabsContent>
-
-        <TabsContent value="map" className="mt-6">
-          <MapView />
-        </TabsContent>
-
-        <TabsContent value="users" className="space-y-4 mt-6">
+        <TabsContent value="users" className="mt-6">
           <UserManagement />
-          
-          <Tabs defaultValue="dispatchers" className="mt-6">
-            <TabsList>
-              <TabsTrigger value="dispatchers">
-                <Radio className="w-4 h-4 mr-2" />
-                Dispatchers
-              </TabsTrigger>
-              <TabsTrigger value="corporate">
-                <Briefcase className="w-4 h-4 mr-2" />
-                Corporate
-              </TabsTrigger>
-              <TabsTrigger value="hotels">
-                <Hotel className="w-4 h-4 mr-2" />
-                Hotels
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="dispatchers" className="mt-4">
-              <DispatchersManagement />
-            </TabsContent>
-
-            <TabsContent value="corporate" className="mt-4">
-              <CorporateManagement />
-            </TabsContent>
-
-            <TabsContent value="hotels" className="mt-4">
-              <HotelsManagement />
-            </TabsContent>
-          </Tabs>
         </TabsContent>
 
         <TabsContent value="drivers" className="mt-6">
@@ -341,6 +245,10 @@ export default function AdminPanel() {
 
         <TabsContent value="trips" className="mt-6">
           <TripManagement />
+        </TabsContent>
+
+        <TabsContent value="map" className="mt-6">
+          <MapView />
         </TabsContent>
 
         <TabsContent value="content" className="space-y-4 mt-6">
@@ -363,26 +271,11 @@ export default function AdminPanel() {
         <TabsContent value="config" className="space-y-4 mt-6">
           <Tabs defaultValue="services" className="w-full">
             <TabsList className="grid w-full grid-cols-5">
-              <TabsTrigger value="services">
-                <Car className="w-4 h-4 mr-2" />
-                Services
-              </TabsTrigger>
-              <TabsTrigger value="countries">
-                <Globe className="w-4 h-4 mr-2" />
-                Countries
-              </TabsTrigger>
-              <TabsTrigger value="cities">
-                <Building2 className="w-4 h-4 mr-2" />
-                Cities
-              </TabsTrigger>
-              <TabsTrigger value="association">
-                <MapPin className="w-4 h-4 mr-2" />
-                Association
-              </TabsTrigger>
-              <TabsTrigger value="promos">
-                <Percent className="w-4 h-4 mr-2" />
-                Promos
-              </TabsTrigger>
+              <TabsTrigger value="services">Services</TabsTrigger>
+              <TabsTrigger value="countries">Countries</TabsTrigger>
+              <TabsTrigger value="cities">Cities</TabsTrigger>
+              <TabsTrigger value="association">Association</TabsTrigger>
+              <TabsTrigger value="promos">Promos</TabsTrigger>
             </TabsList>
 
             <TabsContent value="services" className="mt-4">
@@ -403,6 +296,28 @@ export default function AdminPanel() {
 
             <TabsContent value="promos" className="mt-4">
               <PromoCodes />
+            </TabsContent>
+          </Tabs>
+        </TabsContent>
+
+        <TabsContent value="dispatchers" className="space-y-4 mt-6">
+          <Tabs defaultValue="dispatchers" className="w-full">
+            <TabsList>
+              <TabsTrigger value="dispatchers">Dispatchers</TabsTrigger>
+              <TabsTrigger value="corporate">Corporate</TabsTrigger>
+              <TabsTrigger value="hotels">Hotels</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="dispatchers" className="mt-4">
+              <DispatchersManagement />
+            </TabsContent>
+
+            <TabsContent value="corporate" className="mt-4">
+              <CorporateManagement />
+            </TabsContent>
+
+            <TabsContent value="hotels" className="mt-4">
+              <HotelsManagement />
             </TabsContent>
           </Tabs>
         </TabsContent>
