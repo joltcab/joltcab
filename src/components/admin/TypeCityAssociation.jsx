@@ -25,7 +25,7 @@ export default function TypeCityAssociation() {
   const [selectedServiceType, setSelectedServiceType] = useState("");
   const [showPriceConfig, setShowPriceConfig] = useState(false);
   const [editingConfig, setEditingConfig] = useState(null);
-  const [saveMessage, setSaveMessage] = useState({ type: '', text: '' }); // NEW: For inline messages
+  const [saveMessage, setSaveMessage] = useState({ type: '', text: '' });
   
   // Price configuration form data
   const [priceFormData, setPriceFormData] = useState({
@@ -272,9 +272,11 @@ export default function TypeCityAssociation() {
     setRichAreaSurge([]);
   };
 
-  // Save mutation - FIXED
+  // Save mutation - COMPLETELY FIXED
   const saveMutation = useMutation({
     mutationFn: async () => {
+      console.log('💾 [TypeCity] Starting save mutation...');
+      
       if (!selectedCity || !selectedServiceType) {
         throw new Error('Please select city and service type');
       }
@@ -300,25 +302,33 @@ export default function TypeCityAssociation() {
         rich_area_surge: richAreaSurge,
       };
 
-      console.log('💾 Saving price config:', dataToSubmit);
+      console.log('📤 [TypeCity] Data to submit:', dataToSubmit);
 
       if (editingConfig) {
-        console.log('✏️ Updating existing config:', editingConfig.id);
-        return await base44.entities.PriceConfiguration.update(editingConfig.id, dataToSubmit);
+        console.log('✏️ [TypeCity] Updating config ID:', editingConfig.id);
+        const result = await base44.entities.PriceConfiguration.update(editingConfig.id, dataToSubmit);
+        console.log('✅ [TypeCity] Update result:', result);
+        return result;
       } else {
-        console.log('➕ Creating new config');
-        return await base44.entities.PriceConfiguration.create(dataToSubmit);
+        console.log('➕ [TypeCity] Creating new config');
+        const result = await base44.entities.PriceConfiguration.create(dataToSubmit);
+        console.log('✅ [TypeCity] Create result:', result);
+        return result;
       }
     },
     onSuccess: (data) => {
-      console.log('✅ Save successful:', data);
+      console.log('🎉 [TypeCity] Save successful!', data);
+      
+      // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: ['price-configurations'] });
+      
+      // Show success message
       setSaveMessage({ 
         type: 'success', 
-        text: editingConfig ? 'Configuration updated successfully!' : 'Configuration created successfully!' 
+        text: editingConfig ? '✓ Configuration updated successfully!' : '✓ Configuration created successfully!' 
       });
       
-      // Clear message after 2 seconds and navigate back
+      // Wait 2 seconds, then navigate back
       setTimeout(() => {
         setSaveMessage({ type: '', text: '' });
         setShowPriceConfig(false);
@@ -328,10 +338,10 @@ export default function TypeCityAssociation() {
       }, 2000);
     },
     onError: (error) => {
-      console.error('❌ Save failed:', error);
+      console.error('❌ [TypeCity] Save failed:', error);
       setSaveMessage({ 
         type: 'error', 
-        text: `Error: ${error.message}` 
+        text: `❌ Error: ${error.message}` 
       });
       
       // Clear error after 5 seconds
@@ -341,14 +351,14 @@ export default function TypeCityAssociation() {
 
   const handleAddSurgeTime = () => {
     if (!newSurge.start_time || !newSurge.end_time || !newSurge.multiplier) {
-      setSaveMessage({ type: 'error', text: 'Please fill all surge time fields' });
+      setSaveMessage({ type: 'error', text: '⚠️ Please fill all surge time fields' });
       setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
 
     const activeDayIndex = surgeHours.findIndex(d => d.is_surge);
     if (activeDayIndex === -1) {
-      setSaveMessage({ type: 'error', text: 'Please select at least one day for surge hours' });
+      setSaveMessage({ type: 'error', text: '⚠️ Please select at least one day for surge hours' });
       setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
@@ -358,6 +368,7 @@ export default function TypeCityAssociation() {
     setSurgeHours(updatedSurgeHours);
     
     setNewSurge({ start_time: '', end_time: '', multiplier: 1.5 });
+    setSaveMessage({ type: '', text: '' }); // Clear any previous errors
   };
 
   const handleRemoveSurgeTime = (dayIndex, timeIndex) => {
@@ -374,12 +385,13 @@ export default function TypeCityAssociation() {
 
   const handleAddZonePrice = () => {
     if (!newZonePrice.from_zone_id || !newZonePrice.to_zone_id || newZonePrice.amount === 0) {
-      setSaveMessage({ type: 'error', text: 'Please fill all zone to zone price fields' });
+      setSaveMessage({ type: 'error', text: '⚠️ Please fill all zone to zone price fields' });
       setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
     setZoneToZonePrices([...zoneToZonePrices, { ...newZonePrice }]);
     setNewZonePrice({ from_zone_id: '', to_zone_id: '', amount: 0 });
+    setSaveMessage({ type: '', text: '' });
   };
 
   const handleRemoveZonePrice = (index) => {
@@ -390,12 +402,13 @@ export default function TypeCityAssociation() {
 
   const handleAddAirportPrice = () => {
     if (!newAirportPrice.from_zone_id || !newAirportPrice.to_city_id || newAirportPrice.amount === 0) {
-      setSaveMessage({ type: 'error', text: 'Please fill all airport to city price fields' });
+      setSaveMessage({ type: 'error', text: '⚠️ Please fill all airport to city price fields' });
       setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
     setAirportToCityPrices([...airportToCityPrices, { ...newAirportPrice }]);
     setNewAirportPrice({ from_zone_id: '', to_city_id: '', amount: 0 });
+    setSaveMessage({ type: '', text: '' });
   };
 
   const handleRemoveAirportPrice = (index) => {
@@ -406,12 +419,13 @@ export default function TypeCityAssociation() {
 
   const handleAddCityPrice = () => {
     if (!newCityPrice.from_city_id || !newCityPrice.to_city_id || newCityPrice.amount === 0) {
-      setSaveMessage({ type: 'error', text: 'Please fill all city to city price fields' });
+      setSaveMessage({ type: 'error', text: '⚠️ Please fill all city to city price fields' });
       setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
     setCityToCityPrices([...cityToCityPrices, { ...newCityPrice }]);
     setNewCityPrice({ from_city_id: '', to_city_id: '', amount: 0 });
+    setSaveMessage({ type: '', text: '' });
   };
 
   const handleRemoveCityPrice = (index) => {
@@ -422,7 +436,7 @@ export default function TypeCityAssociation() {
 
   const handleAddRentalPackage = () => {
     if (!newPackage.package_name || newPackage.base_price === 0) {
-      setSaveMessage({ type: 'error', text: 'Please fill package name and base price' });
+      setSaveMessage({ type: 'error', text: '⚠️ Please fill package name and base price' });
       setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
@@ -436,6 +450,7 @@ export default function TypeCityAssociation() {
       price_per_unit_time: 0,
       business_status: true
     });
+    setSaveMessage({ type: '', text: '' });
   };
 
   const handleRemoveRentalPackage = (index) => {
@@ -446,12 +461,13 @@ export default function TypeCityAssociation() {
 
   const handleAddRichAreaSurge = () => {
     if (!newRichSurge.zone_id || !newRichSurge.surge_multiplier || newRichSurge.surge_multiplier <= 1) {
-      setSaveMessage({ type: 'error', text: 'Please select a zone and provide a surge multiplier greater than 1' });
+      setSaveMessage({ type: 'error', text: '⚠️ Please select a zone and provide a surge multiplier greater than 1' });
       setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
     setRichAreaSurge([...richAreaSurge, { ...newRichSurge }]);
     setNewRichSurge({ zone_id: '', surge_multiplier: 1.5 });
+    setSaveMessage({ type: '', text: '' });
   };
 
   const handleRemoveRichAreaSurge = (index) => {
@@ -495,7 +511,7 @@ export default function TypeCityAssociation() {
           </div>
         </CardHeader>
         <CardContent>
-          {/* Success/Error Message - NEW */}
+          {/* Success/Error Message - INLINE */}
           {saveMessage.text && (
             <div className={`mb-6 p-4 rounded-lg ${
               saveMessage.type === 'success' 
@@ -1459,7 +1475,10 @@ export default function TypeCityAssociation() {
             </Button>
             <Button
               type="button"
-              onClick={() => saveMutation.mutate()}
+              onClick={() => {
+                console.log('🖱️ [TypeCity] Save button clicked');
+                saveMutation.mutate();
+              }}
               className="bg-[#15B46A] hover:bg-[#0F9456] px-8"
               disabled={saveMutation.isPending}
             >
