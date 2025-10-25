@@ -12,7 +12,6 @@ import HotelRegister from './pages/HotelRegister';
 import DispatcherRegister from './pages/DispatcherRegister';
 import Profile from './pages/Profile';
 import CompleteVerification from './pages/CompleteVerification';
-import DeploymentGuide from './pages/DeploymentGuide';
 import AdminPanel from './pages/AdminPanel';
 import BlogEditor from './pages/BlogEditor';
 import EventEditor from './pages/EventEditor';
@@ -29,23 +28,13 @@ import TrackRide from './pages/TrackRide';
 import PaymentMethods from './pages/PaymentMethods';
 import TransactionHistory from './pages/TransactionHistory';
 import NotificationSettings from './pages/NotificationSettings';
-import SystemTest from './pages/SystemTest';
-import QuickSetup from './pages/QuickSetup';
-import ArchitectureAnalysis from './pages/ArchitectureAnalysis';
 import DriverVerification from './pages/DriverVerification';
-import DeploymentChecklist from './pages/DeploymentChecklist';
-import ProductionMonitoring from './pages/ProductionMonitoring';
-import TestRegistration from './pages/TestRegistration';
-import AdminLogin from './pages/AdminLogin';
-import Documentation from './pages/Documentation';
-import TestingSuite from './pages/TestingSuite';
 import DriverEarnings from './pages/DriverEarnings';
 import DriverPayments from './pages/DriverPayments';
 import VehicleManagement from './pages/VehicleManagement';
 import VehicleDocuments from './pages/VehicleDocuments';
 import Register from './pages/Register';
 import VerificationPending from './pages/VerificationPending';
-import DocumentVerificationSystem from './pages/DocumentVerificationSystem';
 import PartnerRegister from './pages/PartnerRegister';
 import PartnerDashboard from './pages/PartnerDashboard';
 import PartnerProviders from './pages/PartnerProviders';
@@ -65,12 +54,8 @@ import AdminPricingConfiguration from './pages/AdminPricingConfiguration';
 import AdminZoneManagement from './pages/AdminZoneManagement';
 import AdminZonePricing from './pages/AdminZonePricing';
 import AdminCarRentalPackages from './pages/AdminCarRentalPackages';
-import SystemVerification from './pages/SystemVerification';
 import AdminPromoCodes from './pages/AdminPromoCodes';
 import AdminReferrals from './pages/AdminReferrals';
-import MobileApps from './pages/MobileApps';
-import MobileCodeSamples from './pages/MobileCodeSamples';
-import MobileAppsDocumentation from './pages/MobileAppsDocumentation';
 import PWASetup from './pages/PWASetup';
 import BusinessPlan from './pages/BusinessPlan';
 import TestAuth from './pages/TestAuth';
@@ -92,7 +77,6 @@ export const PAGES = {
     "DispatcherRegister": DispatcherRegister,
     "Profile": Profile,
     "CompleteVerification": CompleteVerification,
-    "DeploymentGuide": DeploymentGuide,
     "AdminPanel": AdminPanel,
     "BlogEditor": BlogEditor,
     "EventEditor": EventEditor,
@@ -109,23 +93,13 @@ export const PAGES = {
     "PaymentMethods": PaymentMethods,
     "TransactionHistory": TransactionHistory,
     "NotificationSettings": NotificationSettings,
-    "SystemTest": SystemTest,
-    "QuickSetup": QuickSetup,
-    "ArchitectureAnalysis": ArchitectureAnalysis,
     "DriverVerification": DriverVerification,
-    "DeploymentChecklist": DeploymentChecklist,
-    "ProductionMonitoring": ProductionMonitoring,
-    "TestRegistration": TestRegistration,
-    "AdminLogin": AdminLogin,
-    "Documentation": Documentation,
-    "TestingSuite": TestingSuite,
     "DriverEarnings": DriverEarnings,
     "DriverPayments": DriverPayments,
     "VehicleManagement": VehicleManagement,
     "VehicleDocuments": VehicleDocuments,
     "Register": Register,
     "VerificationPending": VerificationPending,
-    "DocumentVerificationSystem": DocumentVerificationSystem,
     "PartnerRegister": PartnerRegister,
     "PartnerDashboard": PartnerDashboard,
     "PartnerProviders": PartnerProviders,
@@ -145,12 +119,8 @@ export const PAGES = {
     "AdminZoneManagement": AdminZoneManagement,
     "AdminZonePricing": AdminZonePricing,
     "AdminCarRentalPackages": AdminCarRentalPackages,
-    "SystemVerification": SystemVerification,
     "AdminPromoCodes": AdminPromoCodes,
     "AdminReferrals": AdminReferrals,
-    "MobileApps": MobileApps,
-    "MobileCodeSamples": MobileCodeSamples,
-    "MobileAppsDocumentation": MobileAppsDocumentation,
     "PWASetup": PWASetup,
     "BusinessPlan": BusinessPlan,
     "TestAuth": TestAuth,
