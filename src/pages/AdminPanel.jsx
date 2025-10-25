@@ -2,8 +2,8 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
-import { 
-  Users, Car, Settings, MapPin, DollarSign, 
+import {
+  Users, Car, Settings, MapPin, DollarSign,
   Clock, CheckCircle, XCircle, Calendar,
   Menu, X, BarChart3, FileText, Palette,
   Globe, Bell, Briefcase, Hotel, Radio,
@@ -45,6 +45,7 @@ export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
+  const [serviceTypesMenuOpen, setServiceTypesMenuOpen] = useState(false); // New state for submenu
   const [stats, setStats] = useState({
     todayRequests: 0,
     completedRequests: 0,
@@ -61,14 +62,23 @@ export default function AdminPanel() {
   useEffect(() => {
     loadUser();
     loadStats();
-    
+
     // Load dark mode preference
     const savedDarkMode = localStorage.getItem('adminDarkMode') === 'true';
     setDarkMode(savedDarkMode);
     if (savedDarkMode) {
       document.documentElement.classList.add('dark');
     }
-  }, []);
+
+    // Check if the current activeSection is within the service types submenu
+    const serviceSubmenuIds = ['services', 'countries', 'cities', 'association'];
+    if (serviceSubmenuIds.includes(activeSection)) {
+      setServiceTypesMenuOpen(true);
+    } else {
+      setServiceTypesMenuOpen(false); // Close if another main section is active
+    }
+
+  }, [activeSection]); // Dependency array: run when activeSection changes or on mount
 
   const loadUser = async () => {
     try {
@@ -93,7 +103,7 @@ export default function AdminPanel() {
       ]);
 
       const today = new Date().toISOString().split('T')[0];
-      
+
       const todayRides = rides.filter(r => r.created_date?.startsWith(today));
       const completed = rides.filter(r => r.status === 'completed');
       const scheduled = rides.filter(r => r.status === 'requested' && r.scheduled_date);
@@ -128,7 +138,7 @@ export default function AdminPanel() {
     const newDarkMode = !darkMode;
     setDarkMode(newDarkMode);
     localStorage.setItem('adminDarkMode', newDarkMode.toString());
-    
+
     if (newDarkMode) {
       document.documentElement.classList.add('dark');
     } else {
@@ -153,10 +163,18 @@ export default function AdminPanel() {
     { id: 'trips', label: 'Trips', icon: MapPin },
     { id: 'map', label: 'Live Map', icon: Globe },
     { id: 'financials', label: 'Financials', icon: DollarSign },
-    { id: 'services', label: 'Service Types', icon: Car },
-    { id: 'countries', label: 'Countries', icon: Globe },
-    { id: 'cities', label: 'Cities', icon: MapPin },
-    { id: 'association', label: 'Type-City', icon: FileText },
+    {
+      id: 'service-types-menu',
+      label: 'Service Types',
+      icon: Car,
+      isSubmenu: true,
+      submenuItems: [
+        { id: 'services', label: 'Service Types' },
+        { id: 'countries', label: 'Countries' },
+        { id: 'cities', label: 'Cities' },
+        { id: 'association', label: 'Type-City Association' }
+      ]
+    },
     { id: 'promos', label: 'Promo Codes', icon: DollarSign },
     { id: 'dispatchers', label: 'Dispatchers', icon: Radio },
     { id: 'corporate', label: 'Corporate', icon: Briefcase },
@@ -173,7 +191,7 @@ export default function AdminPanel() {
         return (
           <div className="space-y-6">
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Dashboard Overview</h2>
-            
+
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0">
@@ -355,6 +373,59 @@ export default function AdminPanel() {
               <div className="space-y-1">
                 {menuItems.map((item) => {
                   const Icon = item.icon;
+
+                  if (item.isSubmenu) {
+                    return (
+                      <div key={item.id}>
+                        <button
+                          onClick={() => setServiceTypesMenuOpen(!serviceTypesMenuOpen)}
+                          className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white
+                            ${serviceTypesMenuOpen || item.submenuItems.some(sub => sub.id === activeSection) ? 'bg-white/10' : ''}
+                          `}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Icon className="w-5 h-5" />
+                            <span>{item.label}</span>
+                          </div>
+                          <svg
+                            className={`w-4 h-4 transition-transform ${serviceTypesMenuOpen ? 'rotate-180' : ''}`}
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </button>
+
+                        <AnimatePresence>
+                          {serviceTypesMenuOpen && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="ml-4 mt-1 space-y-1 overflow-hidden"
+                            >
+                              {item.submenuItems.map((subItem) => (
+                                <button
+                                  key={subItem.id}
+                                  onClick={() => setActiveSection(subItem.id)}
+                                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-all text-sm ${
+                                    activeSection === subItem.id
+                                      ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
+                                      : 'text-white/70 dark:text-gray-400 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
+                                  }`}
+                                >
+                                  <span>• {subItem.label}</span>
+                                </button>
+                              ))}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  }
+
                   return (
                     <button
                       key={item.id}
@@ -391,7 +462,7 @@ export default function AdminPanel() {
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem 
+                  <DropdownMenuItem
                     className="cursor-pointer"
                     onClick={() => setActiveSection('profile')}
                   >
@@ -424,9 +495,9 @@ export default function AdminPanel() {
           >
             {sidebarOpen ? <X className="w-6 h-6 text-gray-600 dark:text-gray-300" /> : <Menu className="w-6 h-6 text-gray-600 dark:text-gray-300" />}
           </button>
-          
+
           <div className="flex items-center gap-4">
-            <button 
+            <button
               onClick={toggleDarkMode}
               className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
             >

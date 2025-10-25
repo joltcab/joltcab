@@ -602,31 +602,32 @@ export default function ServiceTypes() {
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/jpg,image/svg+xml"
-                        onChange={(e) => handleFileUpload(e.target.files[0], 'icon')}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            handleFileUpload(file, 'icon');
+                          }
+                        }}
                         className="hidden"
                         id="icon-upload"
                         disabled={uploadingIcon}
                       />
-                      <label htmlFor="icon-upload">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={uploadingIcon}
-                          asChild
-                        >
-                          <span>
-                            {uploadingIcon ? (
-                              <>
-                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                Uploading...
-                              </>
-                            ) : (
-                              'Upload Icon'
-                            )}
-                          </span>
-                        </Button>
-                      </label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={uploadingIcon}
+                        onClick={() => document.getElementById('icon-upload')?.click()}
+                      >
+                        {uploadingIcon ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Uploading...
+                          </>
+                        ) : (
+                          'Upload Icon'
+                        )}
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -667,31 +668,32 @@ export default function ServiceTypes() {
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/jpg,image/svg+xml"
-                        onChange={(e) => handleFileUpload(e.target.files[0], 'pin')}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            handleFileUpload(file, 'pin');
+                          }
+                        }}
                         className="hidden"
                         id="pin-upload"
                         disabled={uploadingPin}
                       />
-                      <label htmlFor="pin-upload">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={uploadingPin}
-                          asChild
-                        >
-                          <span>
-                            {uploadingPin ? (
-                              <>
-                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                Uploading...
-                              </>
-                            ) : (
-                              'Upload Pin'
-                            )}
-                          </span>
-                        </Button>
-                      </label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={uploadingPin}
+                        onClick={() => document.getElementById('pin-upload')?.click()}
+                      >
+                        {uploadingPin ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Uploading...
+                          </>
+                        ) : (
+                          'Upload Pin'
+                        )}
+                      </Button>
                     </div>
                   )}
                 </div>
