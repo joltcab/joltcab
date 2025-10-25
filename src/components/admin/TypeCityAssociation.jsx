@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Building2, Car, Save, Loader2, Plus, Trash2, Settings } from "lucide-react";
+import { Building2, Car, Save, Loader2, Plus, Trash2, Settings, Map } from "lucide-react";
+import ZoneDrawer from "../maps/ZoneDrawer";
 
 export default function TypeCityAssociation() {
   const [selectedCity, setSelectedCity] = useState("");
@@ -56,8 +56,6 @@ export default function TypeCityAssociation() {
     { day: 5, dayName: 'Fri', is_surge: false, times: [] },
     { day: 6, dayName: 'Sat', is_surge: false, times: [] },
   ]);
-
-  const [currentDay, setCurrentDay] = useState(0); // State to manage which day's surge times are shown
 
   const [newSurge, setNewSurge] = useState({
     start_time: '',
@@ -143,7 +141,7 @@ export default function TypeCityAssociation() {
   const { data: zones = [] } = useQuery({
     queryKey: ['zones', selectedCity],
     queryFn: () => base44.entities.Zone.filter({ city_id: selectedCity }),
-    enabled: !!selectedCity, // Only fetch zones if a city is selected
+    enabled: !!selectedCity,
   });
 
   // Load existing config when service type is selected
@@ -177,29 +175,16 @@ export default function TypeCityAssociation() {
           is_surge_hours: existingConfig.is_surge_hours || false,
         });
         
-        // Reset surge hours to default template first
-        const defaultSurgeHours = [
-          { day: 0, dayName: 'Sun', is_surge: false, times: [] },
-          { day: 1, dayName: 'Mon', is_surge: false, times: [] },
-          { day: 2, dayName: 'Tue', is_surge: false, times: [] },
-          { day: 3, dayName: 'Wed', is_surge: false, times: [] },
-          { day: 4, dayName: 'Thu', is_surge: false, times: [] },
-          { day: 5, dayName: 'Fri', is_surge: false, times: [] },
-          { day: 6, dayName: 'Sat', is_surge: false, times: [] },
-        ];
-        
         if (existingConfig.surge_times && Array.isArray(existingConfig.surge_times)) {
-          const updatedSurgeHours = [...defaultSurgeHours];
+          const updatedSurgeHours = [...surgeHours];
           existingConfig.surge_times.forEach(st => {
-            const dayIndex = updatedSurgeHours.findIndex(d => d.dayName === st.day);
+            const dayIndex = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(st.day);
             if (dayIndex !== -1) {
               updatedSurgeHours[dayIndex].is_surge = true;
               updatedSurgeHours[dayIndex].times = st.times || [];
             }
           });
           setSurgeHours(updatedSurgeHours);
-        } else {
-          setSurgeHours(defaultSurgeHours);
         }
 
         setZoneToZonePrices(existingConfig.zone_to_zone_prices || []);
@@ -207,48 +192,50 @@ export default function TypeCityAssociation() {
         setCityToCityPrices(existingConfig.city_to_city_prices || []);
         setRentalPackages(existingConfig.rental_packages || []);
         setRichAreaSurge(existingConfig.rich_area_surge || []);
-
       } else {
-        setEditingConfig(null);
-        // Reset to defaults
-        setPriceFormData({
-          provider_profit: 85,
-          min_fare: 1.75,
-          distance_for_base_price: 0,
-          base_price: 6,
-          price_per_unit_distance: 1.75,
-          price_per_unit_time: 0.25,
-          waiting_time_start_after_minute: 5,
-          price_for_waiting_time: 0.005,
-          max_space: 4,
-          car_rental_business: false,
-          business_status: true,
-          cancellation_fee: 4.5,
-          tax: 0,
-          user_miscellaneous_fee: 0,
-          user_tax: 0,
-          provider_miscellaneous_fee: 0,
-          provider_tax: 0,
-          is_zone: false,
-          is_surge_hours: false,
-        });
-        setSurgeHours([
-          { day: 0, dayName: 'Sun', is_surge: false, times: [] },
-          { day: 1, dayName: 'Mon', is_surge: false, times: [] },
-          { day: 2, dayName: 'Tue', is_surge: false, times: [] },
-          { day: 3, dayName: 'Wed', is_surge: false, times: [] },
-          { day: 4, dayName: 'Thu', is_surge: false, times: [] },
-          { day: 5, dayName: 'Fri', is_surge: false, times: [] },
-          { day: 6, dayName: 'Sat', is_surge: false, times: [] },
-        ]);
-        setZoneToZonePrices([]);
-        setAirportToCityPrices([]);
-        setCityToCityPrices([]);
-        setRentalPackages([]);
-        setRichAreaSurge([]);
+        resetFormData();
       }
     }
   }, [selectedCity, selectedServiceType, priceConfigs]);
+
+  const resetFormData = () => {
+    setEditingConfig(null);
+    setPriceFormData({
+      provider_profit: 85,
+      min_fare: 1.75,
+      distance_for_base_price: 0,
+      base_price: 6,
+      price_per_unit_distance: 1.75,
+      price_per_unit_time: 0.25,
+      waiting_time_start_after_minute: 5,
+      price_for_waiting_time: 0.005,
+      max_space: 4,
+      car_rental_business: false,
+      business_status: true,
+      cancellation_fee: 4.5,
+      tax: 0,
+      user_miscellaneous_fee: 0,
+      user_tax: 0,
+      provider_miscellaneous_fee: 0,
+      provider_tax: 0,
+      is_zone: false,
+      is_surge_hours: false,
+    });
+    setSurgeHours([
+      { day: 0, dayName: 'Sun', is_surge: false, times: [] },
+      { day: 1, dayName: 'Mon', is_surge: false, times: [] },
+      { day: 2, dayName: 'Tue', is_surge: false, times: [] },
+      { day: 3, dayName: 'Wed', is_surge: false, times: [] },
+      { day: 4, dayName: 'Thu', is_surge: false, times: [] },
+      { day: 5, dayName: 'Fri', is_surge: false, times: [] },
+      { day: 6, dayName: 'Sat', is_surge: false, times: [] },
+    ]);
+    setZoneToZonePrices([]);
+    setAirportToCityPrices([]);
+    setCityToCityPrices([]);
+    setRentalPackages([]);
+    setRichAreaSurge([]);
+  };
 
   // Save mutation
   const saveMutation = useMutation({
@@ -290,7 +277,6 @@ export default function TypeCityAssociation() {
       setShowPriceConfig(false);
     },
     onError: (error) => {
-      console.error('❌ Error saving configuration:', error);
       alert(`Error: ${error.message}`);
     }
   });
@@ -301,12 +287,14 @@ export default function TypeCityAssociation() {
       return;
     }
 
-    const updatedSurgeHours = [...surgeHours];
-    if (!updatedSurgeHours[currentDay].is_surge) {
-      alert("Please enable surge for the selected day first.");
+    const activeDayIndex = surgeHours.findIndex(d => d.is_surge);
+    if (activeDayIndex === -1) {
+      alert('Please select at least one day');
       return;
     }
-    updatedSurgeHours[currentDay].times.push({ ...newSurge });
+
+    const updatedSurgeHours = [...surgeHours];
+    updatedSurgeHours[activeDayIndex].times.push({ ...newSurge });
     setSurgeHours(updatedSurgeHours);
     
     setNewSurge({ start_time: '', end_time: '', multiplier: 1.5 });
@@ -326,7 +314,7 @@ export default function TypeCityAssociation() {
 
   const handleAddZonePrice = () => {
     if (!newZonePrice.from_zone_id || !newZonePrice.to_zone_id || newZonePrice.amount === 0) {
-      alert('Please fill all zone to zone price fields and ensure amount is not zero');
+      alert('Please fill all zone to zone price fields');
       return;
     }
     setZoneToZonePrices([...zoneToZonePrices, { ...newZonePrice }]);
@@ -341,7 +329,7 @@ export default function TypeCityAssociation() {
 
   const handleAddAirportPrice = () => {
     if (!newAirportPrice.from_zone_id || !newAirportPrice.to_city_id || newAirportPrice.amount === 0) {
-      alert('Please fill all airport to city price fields and ensure amount is not zero');
+      alert('Please fill all airport to city price fields');
       return;
     }
     setAirportToCityPrices([...airportToCityPrices, { ...newAirportPrice }]);
@@ -356,7 +344,7 @@ export default function TypeCityAssociation() {
 
   const handleAddCityPrice = () => {
     if (!newCityPrice.from_city_id || !newCityPrice.to_city_id || newCityPrice.amount === 0) {
-      alert('Please fill all city to city price fields and ensure amount is not zero');
+      alert('Please fill all city to city price fields');
       return;
     }
     setCityToCityPrices([...cityToCityPrices, { ...newCityPrice }]);
@@ -452,19 +440,19 @@ export default function TypeCityAssociation() {
             {/* TAB 1: ADD CITY TYPE */}
             <TabsContent value="add-city-type" className="space-y-6">
               {/* Country, City, Type Display (Read-only) */}
-              <Card className="p-4 bg-gray-50">
+              <Card className="p-4 bg-gray-50 dark:bg-gray-800">
                 <div className="grid md:grid-cols-3 gap-4">
                   <div>
-                    <Label className="text-gray-600 mb-1 block text-sm">Country</Label>
-                    <p className="font-semibold">{selectedCountryData?.name || 'N/A'}</p>
+                    <Label className="text-gray-600 dark:text-gray-400 mb-1 block text-sm">Country</Label>
+                    <p className="font-semibold text-gray-900 dark:text-white">{selectedCountryData?.name || 'N/A'}</p>
                   </div>
                   <div>
-                    <Label className="text-gray-600 mb-1 block text-sm">City</Label>
-                    <p className="font-semibold">{selectedCityData?.name || 'N/A'}</p>
+                    <Label className="text-gray-600 dark:text-gray-400 mb-1 block text-sm">City</Label>
+                    <p className="font-semibold text-gray-900 dark:text-white">{selectedCityData?.name || 'N/A'}</p>
                   </div>
                   <div>
-                    <Label className="text-gray-600 mb-1 block text-sm">Service Type</Label>
-                    <p className="font-semibold">{selectedServiceTypeData?.name || 'N/A'}</p>
+                    <Label className="text-gray-600 dark:text-gray-400 mb-1 block text-sm">Type</Label>
+                    <p className="font-semibold text-gray-900 dark:text-white">{selectedServiceTypeData?.name || 'N/A'}</p>
                   </div>
                 </div>
               </Card>
@@ -472,18 +460,9 @@ export default function TypeCityAssociation() {
               {/* Pricing Fields - 2 Columns */}
               <div className="grid md:grid-cols-2 gap-6">
                 {/* LEFT COLUMN */}
-                <Card className="p-4 space-y-4">
+                <div className="space-y-4">
                   <div>
-                    <Label>Max Space</Label>
-                    <Input
-                      type="number"
-                      value={priceFormData.max_space}
-                      onChange={(e) => setPriceFormData({...priceFormData, max_space: parseInt(e.target.value) || 0})}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Provider Profit (%)</Label>
+                    <Label>Provider Profit <span className="text-red-500">*</span> (%)</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -493,7 +472,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Min Fare</Label>
+                    <Label>Min. Fare <span className="text-red-500">*</span></Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -503,7 +482,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Distance for Base Price (km)</Label>
+                    <Label>Distance for Base Price <span className="text-red-500">*</span></Label>
                     <Select
                       value={priceFormData.distance_for_base_price.toString()}
                       onValueChange={(v) => setPriceFormData({...priceFormData, distance_for_base_price: parseInt(v)})}
@@ -520,7 +499,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Base Price</Label>
+                    <Label>Base Price <span className="text-red-500">*</span></Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -530,7 +509,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Price Per Unit Distance</Label>
+                    <Label>Price Per Unit Distance <span className="text-red-500">*</span></Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -540,7 +519,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Price Per Unit Time (min)</Label>
+                    <Label>Price Per Unit Time <span className="text-red-500">*</span> (min)</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -550,7 +529,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Waiting Time Start After (minutes)</Label>
+                    <Label>Waiting Time Start After Minute <span className="text-red-500">*</span></Label>
                     <Input
                       type="number"
                       value={priceFormData.waiting_time_start_after_minute}
@@ -559,12 +538,21 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Price For Waiting Time</Label>
+                    <Label>Price For Waiting Time <span className="text-red-500">*</span></Label>
                     <Input
                       type="number"
                       step="0.001"
                       value={priceFormData.price_for_waiting_time}
                       onChange={(e) => setPriceFormData({...priceFormData, price_for_waiting_time: parseFloat(e.target.value) || 0})}
+                    />
+                  </div>
+
+                  <div>
+                    <Label>Max Space <span className="text-red-500">*</span></Label>
+                    <Input
+                      type="number"
+                      value={priceFormData.max_space}
+                      onChange={(e) => setPriceFormData({...priceFormData, max_space: parseInt(e.target.value) || 0})}
                     />
                   </div>
 
@@ -583,12 +571,12 @@ export default function TypeCityAssociation() {
                       </SelectContent>
                     </Select>
                   </div>
-                </Card>
+                </div>
 
                 {/* RIGHT COLUMN */}
-                <Card className="p-4 space-y-4">
+                <div className="space-y-4">
                   <div>
-                    <Label className="block mb-2">Business Status</Label>
+                    <Label className="block mb-2">Business <span className="text-red-500">*</span></Label>
                     <Select
                       value={priceFormData.business_status ? "1" : "0"}
                       onValueChange={(v) => setPriceFormData({...priceFormData, business_status: v === "1"})}
@@ -614,7 +602,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Tax (%)</Label>
+                    <Label>Tax</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -634,7 +622,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>User Tax (%)</Label>
+                    <Label>User Tax</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -654,7 +642,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label>Provider Tax (%)</Label>
+                    <Label>Provider Tax</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -664,7 +652,7 @@ export default function TypeCityAssociation() {
                   </div>
 
                   <div>
-                    <Label className="block mb-2">Is Zone Pricing</Label>
+                    <Label className="block mb-2">Is Zone</Label>
                     <Select
                       value={priceFormData.is_zone ? "1" : "0"}
                       onValueChange={(v) => setPriceFormData({...priceFormData, is_zone: v === "1"})}
@@ -694,218 +682,262 @@ export default function TypeCityAssociation() {
                       </SelectContent>
                     </Select>
                   </div>
-                </Card>
+                </div>
               </div>
 
               {/* SURGE TIME CONFIGURATION */}
               {priceFormData.is_surge_hours && (
-                <Card className="p-6 mt-6">
-                  <h3 className="text-lg font-semibold mb-4">Surge Time Configuration</h3>
+                <Card className="p-6 mt-6 dark:bg-gray-800">
+                  <h3 className="text-lg font-semibold mb-4">Surge Time</h3>
                   
-                  <Tabs value={currentDay.toString()} onValueChange={(v) => setCurrentDay(parseInt(v))}>
-                    <TabsList className="grid grid-cols-7 mb-6">
-                      {surgeHours.map((day, idx) => (
-                        <TabsTrigger key={idx} value={idx.toString()}>
-                          {day.dayName}
-                        </TabsTrigger>
-                      ))}
-                    </TabsList>
+                  {/* Days checkboxes */}
+                  <div className="grid grid-cols-7 gap-2 mb-6">
+                    {surgeHours.map((day, idx) => (
+                      <div key={idx} className="flex flex-col items-center gap-2 p-2 border rounded-lg dark:border-gray-700">
+                        <Label className="text-sm font-semibold">{day.dayName}</Label>
+                        <Checkbox
+                          checked={day.is_surge}
+                          onCheckedChange={() => toggleDaySurge(idx)}
+                        />
+                        {day.is_surge && day.times.length > 0 && (
+                          <Badge variant="secondary" className="text-xs">{day.times.length}</Badge>
+                        )}
+                      </div>
+                    ))}
+                  </div>
 
-                    {surgeHours.map((day, dayIdx) => (
-                      <TabsContent key={dayIdx} value={dayIdx.toString()} className="space-y-4">
-                        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                          <div className="flex items-center gap-3">
-                            <Checkbox
-                              checked={day.is_surge}
-                              onCheckedChange={() => toggleDaySurge(dayIdx)}
+                  {/* Surge times table */}
+                  {surgeHours.some(d => d.is_surge) && (
+                    <div className="space-y-4">
+                      <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                        <p className="text-sm text-blue-800 dark:text-blue-200 font-medium">Add Surge Times</p>
+                        <div className="grid grid-cols-4 gap-4 mt-3">
+                          <div>
+                            <Label className="text-xs">Surge Start Time</Label>
+                            <Input
+                              type="time"
+                              value={newSurge.start_time}
+                              onChange={(e) => setNewSurge({...newSurge, start_time: e.target.value})}
+                              className="mt-1"
                             />
-                            <Label>Enable surge for {day.dayName}</Label>
+                          </div>
+                          <div>
+                            <Label className="text-xs">Surge End Time</Label>
+                            <Input
+                              type="time"
+                              value={newSurge.end_time}
+                              onChange={(e) => setNewSurge({...newSurge, end_time: e.target.value})}
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs">Surge Multiplier</Label>
+                            <Input
+                              type="number"
+                              step="0.1"
+                              value={newSurge.multiplier}
+                              onChange={(e) => setNewSurge({...newSurge, multiplier: parseFloat(e.target.value) || 1.5})}
+                              className="mt-1"
+                            />
+                          </div>
+                          <div className="flex items-end">
+                            <Button
+                              type="button"
+                              onClick={handleAddSurgeTime}
+                              className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+                            >
+                              <Plus className="w-4 h-4 mr-2" />
+                              Add
+                            </Button>
                           </div>
                         </div>
+                      </div>
 
-                        {day.is_surge && (
-                          <div className="space-y-4">
-                            <div className="grid grid-cols-4 gap-4">
-                              <div>
-                                <Label>Start Time</Label>
-                                <Input
-                                  type="time"
-                                  value={newSurge.start_time}
-                                  onChange={(e) => setNewSurge({...newSurge, start_time: e.target.value})}
-                                />
-                              </div>
-                              <div>
-                                <Label>End Time</Label>
-                                <Input
-                                  type="time"
-                                  value={newSurge.end_time}
-                                  onChange={(e) => setNewSurge({...newSurge, end_time: e.target.value})}
-                                />
-                              </div>
-                              <div>
-                                <Label>Multiplier</Label>
-                                <Input
-                                  type="number"
-                                  step="0.1"
-                                  value={newSurge.multiplier}
-                                  onChange={(e) => setNewSurge({...newSurge, multiplier: parseFloat(e.target.value) || 1.5})}
-                                />
-                              </div>
-                              <div className="flex items-end">
-                                <Button
-                                  type="button"
-                                  onClick={handleAddSurgeTime}
-                                  className="w-full bg-[#15B46A]"
-                                >
-                                  Add
-                                </Button>
-                              </div>
-                            </div>
-
-                            {day.times.length > 0 && (
-                              <div className="border rounded-lg">
-                                <table className="w-full">
-                                  <thead className="bg-gray-50">
-                                    <tr>
-                                      <th className="text-left p-3 font-semibold">Start Time</th>
-                                      <th className="text-left p-3 font-semibold">End Time</th>
-                                      <th className="text-left p-3 font-semibold">Multiplier</th>
-                                      <th className="w-16"></th>
+                      {/* Display surge times by day */}
+                      <div className="grid gap-3">
+                        {surgeHours.filter(d => d.is_surge && d.times.length > 0).map((day, dayIdx) => (
+                          <Card key={dayIdx} className="p-4 dark:bg-gray-800">
+                            <h4 className="font-semibold mb-3 flex items-center gap-2">
+                              <span className="w-8 h-8 bg-[#15B46A] text-white rounded-full flex items-center justify-center text-sm">
+                                {day.dayName.substring(0, 2)}
+                              </span>
+                              {day.dayName}
+                            </h4>
+                            <div className="border rounded-lg overflow-hidden dark:border-gray-700">
+                              <table className="w-full">
+                                <thead className="bg-gray-50 dark:bg-gray-900">
+                                  <tr>
+                                    <th className="text-left p-3 text-sm font-semibold">Start Time</th>
+                                    <th className="text-left p-3 text-sm font-semibold">End Time</th>
+                                    <th className="text-left p-3 text-sm font-semibold">Multiplier</th>
+                                    <th className="w-16"></th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {day.times.map((time, timeIdx) => (
+                                    <tr key={timeIdx} className="border-t dark:border-gray-700">
+                                      <td className="p-3">{time.start_time}</td>
+                                      <td className="p-3">{time.end_time}</td>
+                                      <td className="p-3">
+                                        <Badge variant="secondary">{time.multiplier}x</Badge>
+                                      </td>
+                                      <td className="p-3">
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => handleRemoveSurgeTime(surgeHours.findIndex(d => d.dayName === day.dayName), timeIdx)}
+                                        >
+                                          <Trash2 className="w-4 h-4 text-red-500" />
+                                        </Button>
+                                      </td>
                                     </tr>
-                                  </thead>
-                                  <tbody>
-                                    {day.times.map((time, timeIdx) => (
-                                      <tr key={timeIdx} className="border-t">
-                                        <td className="p-3">{time.start_time}</td>
-                                        <td className="p-3">{time.end_time}</td>
-                                        <td className="p-3">{time.multiplier}x</td>
-                                        <td className="p-3">
-                                          <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => handleRemoveSurgeTime(dayIdx, timeIdx)}
-                                          >
-                                            <Trash2 className="w-4 h-4 text-red-500" />
-                                          </Button>
-                                        </td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </TabsContent>
-                    ))}
-                  </Tabs>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </Card>
               )}
             </TabsContent>
 
             {/* TAB 2: ZONE TO ZONE PRICE */}
             <TabsContent value="zone-to-zone" className="space-y-6">
-              <Card className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Zone to Zone Price</h3>
-                <p className="text-sm text-gray-600 mb-4">Configure fixed prices between zones within the selected city.</p>
-                
-                <div className="grid grid-cols-4 gap-4 mb-4">
+              <Card className="p-6 dark:bg-gray-800">
+                <div className="flex items-center justify-between mb-4">
                   <div>
-                    <Label>From Zone</Label>
-                    <Select
-                      value={newZonePrice.from_zone_id}
-                      onValueChange={(v) => setNewZonePrice({...newZonePrice, from_zone_id: v})}
-                      disabled={!selectedCity || zones.length === 0}
+                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                      <Map className="w-5 h-5 text-[#15B46A]" />
+                      Zone to Zone Price
+                    </h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Configure fixed prices between zones</p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    onClick={() => window.open('/AdminZoneManagement', '_blank')}
+                    className="gap-2"
+                  >
+                    <Map className="w-4 h-4" />
+                    Manage Zones
+                  </Button>
+                </div>
+
+                {zones.length === 0 ? (
+                  <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                    <Map className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-600 dark:text-gray-400 mb-4">No zones found for this city</p>
+                    <Button
+                      onClick={() => window.open('/AdminZoneManagement', '_blank')}
+                      className="bg-[#15B46A] hover:bg-[#0F9456]"
                     >
-                      <SelectTrigger>
-                        <SelectValue placeholder={!selectedCity ? "Select city first" : zones.length === 0 ? "No zones found" : "Select zone"} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {zones.map(zone => (
-                          <SelectItem key={zone.id} value={zone.id}>{zone.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>To Zone</Label>
-                    <Select
-                      value={newZonePrice.to_zone_id}
-                      onValueChange={(v) => setNewZonePrice({...newZonePrice, to_zone_id: v})}
-                      disabled={!selectedCity || zones.length === 0}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder={!selectedCity ? "Select city first" : zones.length === 0 ? "No zones found" : "Select zone"} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {zones.map(zone => (
-                          <SelectItem key={zone.id} value={zone.id}>{zone.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Amount</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={newZonePrice.amount}
-                      onChange={(e) => setNewZonePrice({...newZonePrice, amount: parseFloat(e.target.value) || 0})}
-                    />
-                  </div>
-                  <div className="flex items-end">
-                    <Button onClick={handleAddZonePrice} className="w-full bg-[#15B46A]">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add
+                      Create Zones First
                     </Button>
                   </div>
-                </div>
-                
-                {zoneToZonePrices.length > 0 && (
-                  <div className="border rounded-lg">
-                    <table className="w-full">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th className="text-left p-3">From Zone</th>
-                          <th className="text-left p-3">To Zone</th>
-                          <th className="text-left p-3">Amount</th>
-                          <th className="w-16"></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {zoneToZonePrices.map((price, idx) => {
-                          const fromZone = zones.find(z => z.id === price.from_zone_id);
-                          const toZone = zones.find(z => z.id === price.to_zone_id);
-                          return (
-                            <tr key={idx} className="border-t">
-                              <td className="p-3">{fromZone?.name || 'N/A'}</td>
-                              <td className="p-3">{toZone?.name || 'N/A'}</td>
-                              <td className="p-3">${price.amount.toFixed(2)}</td>
-                              <td className="p-3">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => handleRemoveZonePrice(idx)}
-                                >
-                                  <Trash2 className="w-4 h-4 text-red-500" />
-                                </Button>
-                              </td>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-4 gap-4 mb-4">
+                      <div>
+                        <Label>From Zone</Label>
+                        <Select
+                          value={newZonePrice.from_zone_id}
+                          onValueChange={(v) => setNewZonePrice({...newZonePrice, from_zone_id: v})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select zone" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {zones.map(zone => (
+                              <SelectItem key={zone.id} value={zone.id}>{zone.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>To Zone</Label>
+                        <Select
+                          value={newZonePrice.to_zone_id}
+                          onValueChange={(v) => setNewZonePrice({...newZonePrice, to_zone_id: v})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select zone" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {zones.map(zone => (
+                              <SelectItem key={zone.id} value={zone.id}>{zone.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Amount</Label>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          value={newZonePrice.amount}
+                          onChange={(e) => setNewZonePrice({...newZonePrice, amount: parseFloat(e.target.value) || 0})}
+                          placeholder="0.00"
+                        />
+                      </div>
+                      <div className="flex items-end">
+                        <Button onClick={handleAddZonePrice} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
+                          <Plus className="w-4 h-4 mr-2" />
+                          Add
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    {zoneToZonePrices.length > 0 && (
+                      <div className="border rounded-lg dark:border-gray-700 overflow-hidden">
+                        <table className="w-full">
+                          <thead className="bg-gray-50 dark:bg-gray-900">
+                            <tr>
+                              <th className="text-left p-3 font-semibold">From Zone</th>
+                              <th className="text-left p-3 font-semibold">To Zone</th>
+                              <th className="text-left p-3 font-semibold">Amount</th>
+                              <th className="w-16"></th>
                             </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                          </thead>
+                          <tbody>
+                            {zoneToZonePrices.map((price, idx) => {
+                              const fromZone = zones.find(z => z.id === price.from_zone_id);
+                              const toZone = zones.find(z => z.id === price.to_zone_id);
+                              return (
+                                <tr key={idx} className="border-t dark:border-gray-700">
+                                  <td className="p-3">{fromZone?.name || 'N/A'}</td>
+                                  <td className="p-3">{toZone?.name || 'N/A'}</td>
+                                  <td className="p-3">
+                                    <Badge variant="secondary">${price.amount.toFixed(2)}</Badge>
+                                  </td>
+                                  <td className="p-3">
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => handleRemoveZonePrice(idx)}
+                                    >
+                                      <Trash2 className="w-4 h-4 text-red-500" />
+                                    </Button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </>
                 )}
               </Card>
             </TabsContent>
 
             {/* TAB 3: AIRPORT TO CITY PRICE */}
             <TabsContent value="airport-to-city" className="space-y-6">
-              <Card className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Airport to City Price</h3>
-                <p className="text-sm text-gray-600 mb-4">Configure fixed prices from airport zones to other cities or zones.</p>
+              <Card className="p-6 dark:bg-gray-800">
+                <h3 className="text-lg font-semibold mb-2">Airport to City Price</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Configure fixed prices from airport zones to other cities</p>
 
                 <div className="grid grid-cols-4 gap-4 mb-4">
                   <div>
@@ -913,13 +945,12 @@ export default function TypeCityAssociation() {
                     <Select
                       value={newAirportPrice.from_zone_id}
                       onValueChange={(v) => setNewAirportPrice({...newAirportPrice, from_zone_id: v})}
-                      disabled={!selectedCity || zones.length === 0}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder={!selectedCity ? "Select city first" : zones.length === 0 ? "No zones found" : "Select airport zone"} />
+                        <SelectValue placeholder="Select airport zone" />
                       </SelectTrigger>
                       <SelectContent>
-                        {zones.filter(z => z.is_airport).map(zone => ( // Assuming zones have an 'is_airport' property
+                        {zones.filter(z => z.is_airport).map(zone => (
                           <SelectItem key={zone.id} value={zone.id}>{zone.name}</SelectItem>
                         ))}
                       </SelectContent>
@@ -930,10 +961,9 @@ export default function TypeCityAssociation() {
                     <Select
                       value={newAirportPrice.to_city_id}
                       onValueChange={(v) => setNewAirportPrice({...newAirportPrice, to_city_id: v})}
-                      disabled={cities.length === 0}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder={cities.length === 0 ? "No cities available" : "Select city"} />
+                        <SelectValue placeholder="Select city" />
                       </SelectTrigger>
                       <SelectContent>
                         {cities.map(city => (
@@ -949,10 +979,11 @@ export default function TypeCityAssociation() {
                       step="0.01"
                       value={newAirportPrice.amount}
                       onChange={(e) => setNewAirportPrice({...newAirportPrice, amount: parseFloat(e.target.value) || 0})}
+                      placeholder="0.00"
                     />
                   </div>
                   <div className="flex items-end">
-                    <Button onClick={handleAddAirportPrice} className="w-full bg-[#15B46A]">
+                    <Button onClick={handleAddAirportPrice} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
                       <Plus className="w-4 h-4 mr-2" />
                       Add
                     </Button>
@@ -960,9 +991,9 @@ export default function TypeCityAssociation() {
                 </div>
 
                 {airportToCityPrices.length > 0 && (
-                  <div className="border rounded-lg">
+                  <div className="border rounded-lg dark:border-gray-700 overflow-hidden">
                     <table className="w-full">
-                      <thead className="bg-gray-50">
+                      <thead className="bg-gray-50 dark:bg-gray-900">
                         <tr>
                           <th className="text-left p-3">From Airport Zone</th>
                           <th className="text-left p-3">To City</th>
@@ -975,10 +1006,12 @@ export default function TypeCityAssociation() {
                           const fromZone = zones.find(z => z.id === price.from_zone_id);
                           const toCity = cities.find(c => c.id === price.to_city_id);
                           return (
-                            <tr key={idx} className="border-t">
+                            <tr key={idx} className="border-t dark:border-gray-700">
                               <td className="p-3">{fromZone?.name || 'N/A'}</td>
                               <td className="p-3">{toCity?.name || 'N/A'}</td>
-                              <td className="p-3">${price.amount.toFixed(2)}</td>
+                              <td className="p-3">
+                                <Badge variant="secondary">${price.amount.toFixed(2)}</Badge>
+                              </td>
                               <td className="p-3">
                                 <Button
                                   variant="ghost"
@@ -1000,9 +1033,9 @@ export default function TypeCityAssociation() {
 
             {/* TAB 4: CITY TO CITY PRICE */}
             <TabsContent value="city-to-city" className="space-y-6">
-              <Card className="p-6">
-                <h3 className="text-lg font-semibold mb-4">City to City Price</h3>
-                <p className="text-sm text-gray-600 mb-4">Configure fixed prices between different cities.</p>
+              <Card className="p-6 dark:bg-gray-800">
+                <h3 className="text-lg font-semibold mb-2">City to City Price</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Configure fixed prices between different cities</p>
 
                 <div className="grid grid-cols-4 gap-4 mb-4">
                   <div>
@@ -1010,10 +1043,9 @@ export default function TypeCityAssociation() {
                     <Select
                       value={newCityPrice.from_city_id}
                       onValueChange={(v) => setNewCityPrice({...newCityPrice, from_city_id: v})}
-                      disabled={cities.length === 0}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder={cities.length === 0 ? "No cities available" : "Select city"} />
+                        <SelectValue placeholder="Select city" />
                       </SelectTrigger>
                       <SelectContent>
                         {cities.map(city => (
@@ -1027,10 +1059,9 @@ export default function TypeCityAssociation() {
                     <Select
                       value={newCityPrice.to_city_id}
                       onValueChange={(v) => setNewCityPrice({...newCityPrice, to_city_id: v})}
-                      disabled={cities.length === 0}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder={cities.length === 0 ? "No cities available" : "Select city"} />
+                        <SelectValue placeholder="Select city" />
                       </SelectTrigger>
                       <SelectContent>
                         {cities.map(city => (
@@ -1046,10 +1077,11 @@ export default function TypeCityAssociation() {
                       step="0.01"
                       value={newCityPrice.amount}
                       onChange={(e) => setNewCityPrice({...newCityPrice, amount: parseFloat(e.target.value) || 0})}
+                      placeholder="0.00"
                     />
                   </div>
                   <div className="flex items-end">
-                    <Button onClick={handleAddCityPrice} className="w-full bg-[#15B46A]">
+                    <Button onClick={handleAddCityPrice} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
                       <Plus className="w-4 h-4 mr-2" />
                       Add
                     </Button>
@@ -1057,9 +1089,9 @@ export default function TypeCityAssociation() {
                 </div>
 
                 {cityToCityPrices.length > 0 && (
-                  <div className="border rounded-lg">
+                  <div className="border rounded-lg dark:border-gray-700 overflow-hidden">
                     <table className="w-full">
-                      <thead className="bg-gray-50">
+                      <thead className="bg-gray-50 dark:bg-gray-900">
                         <tr>
                           <th className="text-left p-3">From City</th>
                           <th className="text-left p-3">To City</th>
@@ -1072,10 +1104,12 @@ export default function TypeCityAssociation() {
                           const fromCity = cities.find(c => c.id === price.from_city_id);
                           const toCity = cities.find(c => c.id === price.to_city_id);
                           return (
-                            <tr key={idx} className="border-t">
+                            <tr key={idx} className="border-t dark:border-gray-700">
                               <td className="p-3">{fromCity?.name || 'N/A'}</td>
                               <td className="p-3">{toCity?.name || 'N/A'}</td>
-                              <td className="p-3">${price.amount.toFixed(2)}</td>
+                              <td className="p-3">
+                                <Badge variant="secondary">${price.amount.toFixed(2)}</Badge>
+                              </td>
                               <td className="p-3">
                                 <Button
                                   variant="ghost"
@@ -1097,90 +1131,98 @@ export default function TypeCityAssociation() {
 
             {/* TAB 5: CAR RENTAL PRICE */}
             <TabsContent value="car-rental" className="space-y-6">
-              <Card className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Car Rental Price</h3>
-                <p className="text-sm text-gray-600 mb-4">Configure car rental packages with included distance, time, and base prices.</p>
+              <Card className="p-6 dark:bg-gray-800">
+                <h3 className="text-lg font-semibold mb-2">Car Rental Price</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Configure rental packages with included distance, time, and prices</p>
                 
                 <div className="grid grid-cols-7 gap-3 mb-4">
                   <div>
-                    <Label>Package Name</Label>
+                    <Label className="text-xs">Package Name</Label>
                     <Input
                       value={newPackage.package_name}
                       onChange={(e) => setNewPackage({...newPackage, package_name: e.target.value})}
                       placeholder="e.g., 2 Hours"
+                      className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label>Distance (km)</Label>
+                    <Label className="text-xs">Distance (km)</Label>
                     <Input
                       type="number"
                       value={newPackage.distance_for_base_price}
                       onChange={(e) => setNewPackage({...newPackage, distance_for_base_price: parseFloat(e.target.value) || 0})}
+                      className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label>Time (min)</Label>
+                    <Label className="text-xs">Time (min)</Label>
                     <Input
                       type="number"
                       value={newPackage.time_for_base_price}
                       onChange={(e) => setNewPackage({...newPackage, time_for_base_price: parseFloat(e.target.value) || 0})}
+                      className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label>Base Price</Label>
+                    <Label className="text-xs">Base Price</Label>
                     <Input
                       type="number"
                       step="0.01"
                       value={newPackage.base_price}
                       onChange={(e) => setNewPackage({...newPackage, base_price: parseFloat(e.target.value) || 0})}
+                      className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label>$/km extra</Label>
+                    <Label className="text-xs">$/km extra</Label>
                     <Input
                       type="number"
                       step="0.01"
                       value={newPackage.price_per_unit_distance}
                       onChange={(e) => setNewPackage({...newPackage, price_per_unit_distance: parseFloat(e.target.value) || 0})}
+                      className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label>$/min extra</Label>
+                    <Label className="text-xs">$/min extra</Label>
                     <Input
                       type="number"
                       step="0.01"
                       value={newPackage.price_per_unit_time}
                       onChange={(e) => setNewPackage({...newPackage, price_per_unit_time: parseFloat(e.target.value) || 0})}
+                      className="mt-1"
                     />
                   </div>
                   <div className="flex items-end">
-                    <Button onClick={handleAddRentalPackage} className="w-full bg-[#15B46A]">
+                    <Button onClick={handleAddRentalPackage} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
                       <Plus className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
 
                 {rentalPackages.length > 0 && (
-                  <div className="border rounded-lg">
+                  <div className="border rounded-lg dark:border-gray-700 overflow-hidden">
                     <table className="w-full">
-                      <thead className="bg-gray-50">
+                      <thead className="bg-gray-50 dark:bg-gray-900">
                         <tr>
-                          <th className="text-left p-3">Package</th>
-                          <th className="text-left p-3">Distance</th>
-                          <th className="text-left p-3">Time</th>
-                          <th className="text-left p-3">Base Price</th>
-                          <th className="text-left p-3">$/km</th>
-                          <th className="text-left p-3">$/min</th>
+                          <th className="text-left p-3 text-sm">Package</th>
+                          <th className="text-left p-3 text-sm">Distance</th>
+                          <th className="text-left p-3 text-sm">Time</th>
+                          <th className="text-left p-3 text-sm">Base Price</th>
+                          <th className="text-left p-3 text-sm">$/km</th>
+                          <th className="text-left p-3 text-sm">$/min</th>
                           <th className="w-16"></th>
                         </tr>
                       </thead>
                       <tbody>
                         {rentalPackages.map((pkg, idx) => (
-                          <tr key={idx} className="border-t">
-                            <td className="p-3">{pkg.package_name}</td>
+                          <tr key={idx} className="border-t dark:border-gray-700">
+                            <td className="p-3 font-semibold">{pkg.package_name}</td>
                             <td className="p-3">{pkg.distance_for_base_price} km</td>
                             <td className="p-3">{pkg.time_for_base_price} min</td>
-                            <td className="p-3">${pkg.base_price.toFixed(2)}</td>
+                            <td className="p-3">
+                              <Badge variant="secondary">${pkg.base_price.toFixed(2)}</Badge>
+                            </td>
                             <td className="p-3">${pkg.price_per_unit_distance.toFixed(2)}</td>
                             <td className="p-3">${pkg.price_per_unit_time.toFixed(2)}</td>
                             <td className="p-3">
@@ -1203,9 +1245,9 @@ export default function TypeCityAssociation() {
 
             {/* TAB 6: RICH AREA SURGE */}
             <TabsContent value="rich-area" className="space-y-6">
-              <Card className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Rich Area Surge</h3>
-                <p className="text-sm text-gray-600 mb-4">Configure surge pricing multipliers for specific premium zones.</p>
+              <Card className="p-6 dark:bg-gray-800">
+                <h3 className="text-lg font-semibold mb-2">Rich Area Surge</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Configure surge pricing multipliers for specific premium zones</p>
                 
                 <div className="grid grid-cols-3 gap-4 mb-4">
                   <div>
@@ -1213,10 +1255,9 @@ export default function TypeCityAssociation() {
                     <Select
                       value={newRichSurge.zone_id}
                       onValueChange={(v) => setNewRichSurge({...newRichSurge, zone_id: v})}
-                      disabled={!selectedCity || zones.length === 0}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder={!selectedCity ? "Select city first" : zones.length === 0 ? "No zones found" : "Select zone"} />
+                        <SelectValue placeholder="Select zone" />
                       </SelectTrigger>
                       <SelectContent>
                         {zones.map(zone => (
@@ -1232,10 +1273,11 @@ export default function TypeCityAssociation() {
                       step="0.1"
                       value={newRichSurge.surge_multiplier}
                       onChange={(e) => setNewRichSurge({...newRichSurge, surge_multiplier: parseFloat(e.target.value) || 1.5})}
+                      placeholder="1.5"
                     />
                   </div>
                   <div className="flex items-end">
-                    <Button onClick={handleAddRichAreaSurge} className="w-full bg-[#15B46A]">
+                    <Button onClick={handleAddRichAreaSurge} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
                       <Plus className="w-4 h-4 mr-2" />
                       Add
                     </Button>
@@ -1243,9 +1285,9 @@ export default function TypeCityAssociation() {
                 </div>
 
                 {richAreaSurge.length > 0 && (
-                  <div className="border rounded-lg">
+                  <div className="border rounded-lg dark:border-gray-700 overflow-hidden">
                     <table className="w-full">
-                      <thead className="bg-gray-50">
+                      <thead className="bg-gray-50 dark:bg-gray-900">
                         <tr>
                           <th className="text-left p-3">Zone</th>
                           <th className="text-left p-3">Surge Multiplier</th>
@@ -1256,9 +1298,11 @@ export default function TypeCityAssociation() {
                         {richAreaSurge.map((surge, idx) => {
                           const zone = zones.find(z => z.id === surge.zone_id);
                           return (
-                            <tr key={idx} className="border-t">
+                            <tr key={idx} className="border-t dark:border-gray-700">
                               <td className="p-3">{zone?.name || 'N/A'}</td>
-                              <td className="p-3">{surge.surge_multiplier.toFixed(1)}x</td>
+                              <td className="p-3">
+                                <Badge variant="secondary">{surge.surge_multiplier.toFixed(1)}x</Badge>
+                              </td>
                               <td className="p-3">
                                 <Button
                                   variant="ghost"
@@ -1280,7 +1324,7 @@ export default function TypeCityAssociation() {
           </Tabs>
 
           {/* Submit Button */}
-          <div className="flex justify-center gap-3 pt-6 mt-6 border-t">
+          <div className="flex justify-center gap-3 pt-6 mt-6 border-t dark:border-gray-700">
             <Button
               type="button"
               variant="outline"
@@ -1331,7 +1375,7 @@ export default function TypeCityAssociation() {
             </label>
             <Select value={selectedCity} onValueChange={(value) => {
               setSelectedCity(value);
-              setSelectedServiceType(""); // Reset service type when city changes
+              setSelectedServiceType("");
             }}>
               <SelectTrigger>
                 <SelectValue placeholder={cities.length === 0 ? "No cities available" : "Choose a city..."} />
@@ -1411,15 +1455,15 @@ export default function TypeCityAssociation() {
                 const serviceType = serviceTypes.find(s => s.id === config.service_type_id);
                 
                 return (
-                  <div key={config.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                  <div key={config.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 dark:border-gray-700">
                     <div>
                       <p className="font-semibold">{city?.name} - {serviceType?.name}</p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
                         Base: ${config.base_price} | Min: ${config.min_fare} | Provider Profit: {config.provider_profit}%
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge className={config.business_status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                      <Badge className={config.business_status ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'}>
                         {config.business_status ? 'Active' : 'Inactive'}
                       </Badge>
                       <Button
