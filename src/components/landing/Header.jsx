@@ -53,7 +53,7 @@ export default function Header() {
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      isScrolled ? 'bg-white/95 backdrop-blur-md shadow-lg' : 'bg-transparent'
+      isScrolled ? 'bg-white/95 backdrop-blur-md shadow-lg' : 'bg-white/95 backdrop-blur-md shadow-md'
     }`}>
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
@@ -64,26 +64,20 @@ export default function Header() {
               alt="JoltCab"
               className="h-12 w-12 rounded-xl shadow-md"
             />
-            <span className={`text-2xl font-bold ${isScrolled ? 'text-gray-900' : 'text-white'}`}>
+            <span className="text-2xl font-bold text-gray-900">
               JoltCab
             </span>
           </div>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
-            <a href="#services" className={`font-medium hover:text-[#15B46A] transition-colors ${
-              isScrolled ? 'text-gray-700' : 'text-white'
-            }`}>
+            <a href="#services" className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors">
               Services
             </a>
-            <a href="#how-it-works" className={`font-medium hover:text-[#15B46A] transition-colors ${
-              isScrolled ? 'text-gray-700' : 'text-white'
-            }`}>
+            <a href="#how-it-works" className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors">
               How It Works
             </a>
-            <a href="#coverage" className={`font-medium hover:text-[#15B46A] transition-colors ${
-              isScrolled ? 'text-gray-700' : 'text-white'
-            }`}>
+            <a href="#coverage" className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors">
               Coverage
             </a>
             
@@ -91,7 +85,7 @@ export default function Header() {
               {!user && (
                 <Button
                   variant="ghost"
-                  className={isScrolled ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/10'}
+                  className="text-gray-700 hover:bg-gray-100"
                   onClick={handleLogin}
                 >
                   Sign In
@@ -112,7 +106,7 @@ export default function Header() {
               variant="ghost"
               size="icon"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={isScrolled ? 'text-gray-700' : 'text-white'}
+              className="text-gray-700"
             >
               <Menu className="h-6 w-6" />
             </Button>
