@@ -165,14 +165,14 @@ export default function AdminPanel() {
     { id: 'financials', label: 'Financials', icon: DollarSign },
     {
       id: 'service-types-menu',
-      label: 'Service & Pricing', // Changed label
+      label: 'Service & Pricing', // This label remains 'Service & Pricing' as per previous context
       icon: Car,
       isSubmenu: true,
       submenuItems: [
         { id: 'services', label: 'Service Types' },
         { id: 'countries', label: 'Countries' },
         { id: 'cities', label: 'Cities' },
-        { id: 'association', label: 'Price Configuration' } // Changed label
+        { id: 'association', label: 'Type-City Association' } // Changed label here
       ]
     },
     { id: 'promos', label: 'Promo Codes', icon: DollarSign },
