@@ -14,9 +14,10 @@ const GOOGLE_MAPS_API_KEY = Deno.env.get("GOOGLE_MAPS_API_KEY");
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-
-    if (!user) {
+    
+    // Verificar autenticación
+    const isAuth = await base44.auth.isAuthenticated();
+    if (!isAuth) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -29,9 +30,13 @@ Deno.serve(async (req) => {
       region // Bias de región (US, MX, etc.)
     } = await req.json();
 
+    console.log('🔍 Geocoding request:', { address, lat, lng, place_id });
+
     if (!GOOGLE_MAPS_API_KEY) {
+      console.error('❌ Google Maps API Key not configured');
       return Response.json({ 
-        error: 'Google Maps API Key not configured' 
+        success: false,
+        error: 'Google Maps API Key not configured. Please set it in Integration Settings.' 
       }, { status: 500 });
     }
 
@@ -62,15 +67,22 @@ Deno.serve(async (req) => {
     }
     else {
       return Response.json({ 
+        success: false,
         error: 'Either address, lat/lng, or place_id required' 
       }, { status: 400 });
     }
 
+    console.log('📡 Calling Google Maps API:', apiUrl.replace(GOOGLE_MAPS_API_KEY, 'REDACTED'));
+
     const response = await fetch(apiUrl);
     const data = await response.json();
 
+    console.log('📥 Google Maps API response status:', data.status);
+
     if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
+      console.error('❌ Google Maps API error:', data.status, data.error_message);
       return Response.json({ 
+        success: false,
         error: `Geocoding API error: ${data.status}`,
         details: data.error_message 
       }, { status: 400 });
@@ -78,7 +90,8 @@ Deno.serve(async (req) => {
 
     if (data.results.length === 0) {
       return Response.json({ 
-        error: 'No results found' 
+        success: false,
+        error: 'No results found for this location' 
       }, { status: 404 });
     }
 
@@ -88,10 +101,7 @@ Deno.serve(async (req) => {
       const components = {};
       result.address_components.forEach(component => {
         const type = component.types[0];
-        components[type] = {
-          long_name: component.long_name,
-          short_name: component.short_name
-        };
+        components[type] = component.long_name;
       });
 
       return {
@@ -101,16 +111,16 @@ Deno.serve(async (req) => {
         place_id: result.place_id,
         types: result.types,
         components: {
-          street_number: components.street_number?.long_name,
-          route: components.route?.long_name,
-          locality: components.locality?.long_name,
-          administrative_area_level_1: components.administrative_area_level_1?.short_name,
-          country: components.country?.long_name,
-          postal_code: components.postal_code?.long_name,
-          // Otros componentes útiles
-          neighborhood: components.neighborhood?.long_name,
-          sublocality: components.sublocality?.long_name,
-          premise: components.premise?.long_name
+          street_number: components.street_number,
+          route: components.route,
+          locality: components.locality,
+          administrative_area_level_1: components.administrative_area_level_1,
+          administrative_area_level_2: components.administrative_area_level_2,
+          country: components.country,
+          postal_code: components.postal_code,
+          neighborhood: components.neighborhood,
+          sublocality: components.sublocality,
+          premise: components.premise
         },
         viewport: result.geometry.viewport,
         location_type: result.geometry.location_type,
@@ -123,6 +133,8 @@ Deno.serve(async (req) => {
     // Primer resultado es el más relevante
     const primary = results[0];
 
+    console.log('✅ Geocoding successful:', primary.formatted_address);
+
     return Response.json({
       success: true,
       result: primary,
@@ -131,8 +143,9 @@ Deno.serve(async (req) => {
     });
 
   } catch (error) {
-    console.error('Geocoding error:', error);
+    console.error('❌ Geocoding error:', error);
     return Response.json({ 
+      success: false,
       error: error.message || 'Geocoding failed' 
     }, { status: 500 });
   }

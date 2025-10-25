@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -65,40 +66,73 @@ export default function CityManagement() {
   const searchCities = async (query) => {
     if (!query || query.length < 3) {
       setCitySuggestions([]);
+      setShowSuggestions(false);
       return;
     }
 
+    console.log('🔍 Searching cities for:', query);
     setSearchingCities(true);
+    
     try {
-      // Llamar función de geocoding que creamos
+      // Llamar función de geocoding
       const response = await base44.functions.invoke('geocodeAddress', {
         address: query,
         language: 'en'
       });
 
+      console.log('📡 Geocoding response:', response.data);
+
       if (response.data.success) {
         // Filtrar solo resultados que son ciudades
-        const cityResults = [response.data.result, ...(response.data.alternatives || [])]
-          .filter(r => 
-            r.types.includes('locality') || 
-            r.types.includes('administrative_area_level_1') ||
-            r.types.includes('administrative_area_level_2')
-          )
+        const allResults = [response.data.result, ...(response.data.alternatives || [])];
+        console.log('📍 Total results:', allResults.length);
+        
+        const cityResults = allResults
+          .filter(r => {
+            const isCity = r.types.includes('locality') || 
+                          r.types.includes('administrative_area_level_1') ||
+                          r.types.includes('administrative_area_level_2') ||
+                          r.types.includes('administrative_area_level_3');
+            console.log('🏙️ Checking result:', r.formatted_address, 'Is city:', isCity, 'Types:', r.types);
+            return isCity;
+          })
           .slice(0, 5);
 
-        setCitySuggestions(cityResults.map(r => ({
-          name: r.components.locality || r.components.administrative_area_level_1,
-          full_name: r.formatted_address,
-          city_code: r.components.locality?.substring(0, 3).toUpperCase(),
-          latitude: r.lat,
-          longitude: r.lng,
-          country: r.components.country,
-          timezone: getTimezoneFromCoordinates(r.lat, r.lng),
-        })));
-        setShowSuggestions(true);
+        console.log('✅ Filtered city results:', cityResults.length);
+
+        const suggestions = cityResults.map(r => {
+          const cityName = r.components.locality || 
+                          r.components.administrative_area_level_1 || 
+                          r.components.administrative_area_level_2;
+          
+          const cityCode = cityName ? cityName.substring(0, 3).toUpperCase() : '';
+          
+          return {
+            name: cityName,
+            full_name: r.formatted_address,
+            city_code: cityCode,
+            latitude: r.lat,
+            longitude: r.lng,
+            country: r.components.country,
+            timezone: getTimezoneFromCoordinates(r.lat, r.lng),
+          };
+        });
+
+        console.log('💡 Final suggestions:', suggestions);
+        
+        setCitySuggestions(suggestions);
+        setShowSuggestions(suggestions.length > 0);
+      } else {
+        console.error('❌ Geocoding failed:', response.data.error);
+        alert(`Error: ${response.data.error}\n\nPlease check that Google Maps API key is configured in Integration Settings.`);
+        setCitySuggestions([]);
+        setShowSuggestions(false);
       }
     } catch (error) {
-      console.error('Error searching cities:', error);
+      console.error('❌ Error searching cities:', error);
+      alert(`Error searching cities: ${error.message}\n\nPlease verify:\n1. Google Maps API key is set in Integration Settings\n2. Geocoding API is enabled in Google Cloud Console`);
+      setCitySuggestions([]);
+      setShowSuggestions(false);
     } finally {
       setSearchingCities(false);
     }
@@ -127,16 +161,25 @@ export default function CityManagement() {
   };
 
   const handleCitySelect = (city) => {
+    console.log('✅ City selected:', city);
     setCitySearchQuery(city.name);
     setShowSuggestions(false);
     
     // Auto-llenar campos
     setTimeout(() => {
-      document.getElementById('city_name').value = city.name;
-      document.getElementById('city_code').value = city.city_code || '';
-      document.getElementById('latitude').value = city.latitude || '';
-      document.getElementById('longitude').value = city.longitude || '';
-      document.getElementById('timezone').value = city.timezone || '';
+      const nameInput = document.getElementById('city_name');
+      const codeInput = document.getElementById('city_code');
+      const latInput = document.getElementById('latitude');
+      const lngInput = document.getElementById('longitude');
+      const tzInput = document.getElementById('timezone');
+
+      if (nameInput) nameInput.value = city.name || '';
+      if (codeInput) codeInput.value = city.city_code || '';
+      if (latInput) latInput.value = city.latitude || '';
+      if (lngInput) lngInput.value = city.longitude || '';
+      if (tzInput) tzInput.value = city.timezone || '';
+      
+      console.log('📝 Fields auto-filled');
     }, 100);
   };
 
@@ -146,9 +189,16 @@ export default function CityManagement() {
     
     // Debounce search
     clearTimeout(window.citySearchTimeout);
-    window.citySearchTimeout = setTimeout(() => {
-      searchCities(value);
-    }, 500);
+    
+    if (value.length >= 3) {
+      console.log('⏱️ Debouncing search for:', value);
+      window.citySearchTimeout = setTimeout(() => {
+        searchCities(value);
+      }, 800); // Aumentado a 800ms para evitar demasiadas llamadas
+    } else {
+      setCitySuggestions([]);
+      setShowSuggestions(false);
+    }
   };
 
   const handleSubmit = (e) => {
