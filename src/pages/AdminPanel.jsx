@@ -3,12 +3,12 @@ import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  Users, Car, Clock, CheckCircle, XCircle, Calendar, DollarSign,
-  Settings, Globe, Building2, MapPin, FileText, Zap, Percent,
-  Radio, Briefcase, Hotel, Star
+  Users, Car, MapPin, DollarSign, Clock,
+  CheckCircle, XCircle, Calendar
 } from "lucide-react";
+import { motion } from "framer-motion";
 
-// Import all admin components
+// Import components
 import UserManagement from "../components/admin/UserManagement";
 import ServiceProviders from "../components/admin/ServiceProviders";
 import TripManagement from "../components/admin/TripManagement";
@@ -41,7 +41,6 @@ export default function AdminPanel() {
     totalRevenue: 0
   });
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("overview");
 
   useEffect(() => {
     loadUser();
@@ -57,6 +56,7 @@ export default function AdminPanel() {
       }
       setUser(userData);
     } catch (error) {
+      console.error("Error loading user:", error);
       window.location.href = '/';
     }
   };
@@ -112,281 +112,233 @@ export default function AdminPanel() {
   return (
     <div className="space-y-6">
       
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        
-        {/* Tabs Navigation */}
-        <TabsList className="grid grid-cols-2 lg:grid-cols-6 gap-2 h-auto p-2 bg-gray-100">
-          <TabsTrigger value="overview" className="flex items-center gap-2">
-            <CheckCircle className="w-4 h-4" />
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="map" className="flex items-center gap-2">
-            <MapPin className="w-4 h-4" />
-            Live Map
-          </TabsTrigger>
-          <TabsTrigger value="users" className="flex items-center gap-2">
-            <Users className="w-4 h-4" />
-            Users
-          </TabsTrigger>
-          <TabsTrigger value="drivers" className="flex items-center gap-2">
-            <Car className="w-4 h-4" />
-            Drivers
-          </TabsTrigger>
-          <TabsTrigger value="trips" className="flex items-center gap-2">
-            <Clock className="w-4 h-4" />
-            Trips
-          </TabsTrigger>
-          <TabsTrigger value="more" className="flex items-center gap-2">
-            <Settings className="w-4 h-4" />
-            More
-          </TabsTrigger>
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <Clock className="w-8 h-8 opacity-80" />
+              <span className="text-3xl font-bold">{stats.todayRequests}</span>
+            </div>
+            <p className="text-sm opacity-90">Today's Requests</p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white border-0">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <CheckCircle className="w-8 h-8 opacity-80" />
+              <span className="text-3xl font-bold">{stats.completedRequests}</span>
+            </div>
+            <p className="text-sm opacity-90">Completed Requests</p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white border-0">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <Calendar className="w-8 h-8 opacity-80" />
+              <span className="text-3xl font-bold">{stats.scheduledRequests}</span>
+            </div>
+            <p className="text-sm opacity-90">Scheduled Requests</p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-red-500 to-red-600 text-white border-0">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <XCircle className="w-8 h-8 opacity-80" />
+              <span className="text-3xl font-bold">{stats.cancelledRequests}</span>
+            </div>
+            <p className="text-sm opacity-90">Cancelled Requests</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* User Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-3xl font-bold text-gray-900">{stats.totalUsers}</p>
+                <p className="text-sm text-gray-600 mt-1">Total Users</p>
+              </div>
+              <Users className="w-12 h-12 text-blue-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-3xl font-bold text-gray-900">{stats.totalDrivers}</p>
+                <p className="text-sm text-gray-600 mt-1">Total Drivers</p>
+              </div>
+              <Car className="w-12 h-12 text-green-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-3xl font-bold text-gray-900">{stats.onlineDrivers}</p>
+                <p className="text-sm text-gray-600 mt-1">Online Drivers</p>
+              </div>
+              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Revenue Overview */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <DollarSign className="w-5 h-5 text-green-600" />
+            Revenue Overview
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl border border-green-200">
+              <p className="text-sm text-green-700 mb-2">Today's Revenue</p>
+              <p className="text-4xl font-bold text-green-900">
+                ${stats.todayRevenue.toFixed(2)}
+              </p>
+            </div>
+            <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl border border-blue-200">
+              <p className="text-sm text-blue-700 mb-2">Total Revenue</p>
+              <p className="text-4xl font-bold text-blue-900">
+                ${stats.totalRevenue.toFixed(2)}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Main Tabs */}
+      <Tabs defaultValue="users" className="w-full">
+        <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8">
+          <TabsTrigger value="users">Users</TabsTrigger>
+          <TabsTrigger value="drivers">Drivers</TabsTrigger>
+          <TabsTrigger value="trips">Trips</TabsTrigger>
+          <TabsTrigger value="map">Live Map</TabsTrigger>
+          <TabsTrigger value="content">Content</TabsTrigger>
+          <TabsTrigger value="config">Config</TabsTrigger>
+          <TabsTrigger value="dispatchers">Special</TabsTrigger>
+          <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
 
-        {/* Overview Tab */}
-        <TabsContent value="overview" className="space-y-6">
-          
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">Today's Requests</CardTitle>
-                <Clock className="w-5 h-5 text-blue-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-gray-900">{stats.todayRequests}</div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">Completed Requests</CardTitle>
-                <CheckCircle className="w-5 h-5 text-green-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-gray-900">{stats.completedRequests}</div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">Scheduled Requests</CardTitle>
-                <Calendar className="w-5 h-5 text-purple-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-gray-900">{stats.scheduledRequests}</div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">Cancelled Requests</CardTitle>
-                <XCircle className="w-5 h-5 text-red-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-gray-900">{stats.cancelledRequests}</div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">Total Users</CardTitle>
-                <Users className="w-5 h-5 text-indigo-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-gray-900">{stats.totalUsers}</div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">Total Drivers</CardTitle>
-                <Car className="w-5 h-5 text-orange-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-gray-900">{stats.totalDrivers}</div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">Online Drivers</CardTitle>
-                <Car className="w-5 h-5 text-green-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-gray-900">{stats.onlineDrivers}</div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">Today's Revenue</CardTitle>
-                <DollarSign className="w-5 h-5 text-green-600" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-gray-900">${stats.todayRevenue.toFixed(2)}</div>
-              </CardContent>
-            </Card>
-
-          </div>
-
-          {/* Revenue Overview */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Revenue Overview</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Today's Revenue</span>
-                  <span className="text-2xl font-bold text-[#15B46A]">${stats.todayRevenue.toFixed(2)}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Total Revenue</span>
-                  <span className="text-2xl font-bold text-gray-900">${stats.totalRevenue.toFixed(2)}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-        </TabsContent>
-
-        {/* Map Tab */}
-        <TabsContent value="map">
-          <MapView />
-        </TabsContent>
-
-        {/* Users Tab */}
-        <TabsContent value="users">
+        <TabsContent value="users" className="mt-6">
           <UserManagement />
         </TabsContent>
 
-        {/* Drivers Tab */}
-        <TabsContent value="drivers">
+        <TabsContent value="drivers" className="mt-6">
           <ServiceProviders />
         </TabsContent>
 
-        {/* Trips Tab */}
-        <TabsContent value="trips">
+        <TabsContent value="trips" className="mt-6">
           <TripManagement />
         </TabsContent>
 
-        {/* More Tab */}
-        <TabsContent value="more">
-          <Tabs defaultValue="dispatchers" className="space-y-4">
-            <TabsList className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-              <TabsTrigger value="dispatchers">
-                <Radio className="w-4 h-4 mr-2" />
-                Dispatchers
-              </TabsTrigger>
-              <TabsTrigger value="corporate">
-                <Briefcase className="w-4 h-4 mr-2" />
-                Corporate
-              </TabsTrigger>
-              <TabsTrigger value="hotels">
-                <Hotel className="w-4 h-4 mr-2" />
-                Hotels
-              </TabsTrigger>
-              <TabsTrigger value="config">
-                <Settings className="w-4 h-4 mr-2" />
-                Configuration
-              </TabsTrigger>
+        <TabsContent value="map" className="mt-6">
+          <MapView />
+        </TabsContent>
+
+        <TabsContent value="content" className="space-y-4 mt-6">
+          <Tabs defaultValue="blog" className="w-full">
+            <TabsList>
+              <TabsTrigger value="blog">Blog & Events</TabsTrigger>
+              <TabsTrigger value="appearance">Appearance</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="dispatchers">
-              <DispatchersManagement />
+            <TabsContent value="blog" className="mt-4">
+              <ContentManagement />
             </TabsContent>
 
-            <TabsContent value="corporate">
-              <CorporateManagement />
+            <TabsContent value="appearance" className="mt-4">
+              <AppearanceManager />
             </TabsContent>
-
-            <TabsContent value="hotels">
-              <HotelsManagement />
-            </TabsContent>
-
-            <TabsContent value="config">
-              <Tabs defaultValue="settings" className="space-y-4">
-                <TabsList className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-                  <TabsTrigger value="settings">Basic Settings</TabsTrigger>
-                  <TabsTrigger value="services">Service Types</TabsTrigger>
-                  <TabsTrigger value="locations">Locations</TabsTrigger>
-                  <TabsTrigger value="content">Content</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="settings">
-                  <BasicSettings />
-                </TabsContent>
-
-                <TabsContent value="services">
-                  <Tabs defaultValue="types" className="space-y-4">
-                    <TabsList>
-                      <TabsTrigger value="types">Service Types</TabsTrigger>
-                      <TabsTrigger value="association">Type & City</TabsTrigger>
-                      <TabsTrigger value="promos">Promo Codes</TabsTrigger>
-                    </TabsList>
-
-                    <TabsContent value="types">
-                      <ServiceTypes />
-                    </TabsContent>
-
-                    <TabsContent value="association">
-                      <TypeCityAssociation />
-                    </TabsContent>
-
-                    <TabsContent value="promos">
-                      <PromoCodes />
-                    </TabsContent>
-                  </Tabs>
-                </TabsContent>
-
-                <TabsContent value="locations">
-                  <Tabs defaultValue="countries" className="space-y-4">
-                    <TabsList>
-                      <TabsTrigger value="countries">Countries</TabsTrigger>
-                      <TabsTrigger value="cities">Cities</TabsTrigger>
-                    </TabsList>
-
-                    <TabsContent value="countries">
-                      <CountryManagement />
-                    </TabsContent>
-
-                    <TabsContent value="cities">
-                      <CityManagement />
-                    </TabsContent>
-                  </Tabs>
-                </TabsContent>
-
-                <TabsContent value="content">
-                  <Tabs defaultValue="blog" className="space-y-4">
-                    <TabsList>
-                      <TabsTrigger value="blog">Blog & Events</TabsTrigger>
-                      <TabsTrigger value="appearance">Appearance</TabsTrigger>
-                      <TabsTrigger value="integrations">Integrations</TabsTrigger>
-                    </TabsList>
-
-                    <TabsContent value="blog">
-                      <ContentManagement />
-                    </TabsContent>
-
-                    <TabsContent value="appearance">
-                      <AppearanceManager />
-                    </TabsContent>
-
-                    <TabsContent value="integrations">
-                      <IntegrationSettings />
-                    </TabsContent>
-                  </Tabs>
-                </TabsContent>
-
-              </Tabs>
-            </TabsContent>
-
           </Tabs>
         </TabsContent>
 
-      </Tabs>
+        <TabsContent value="config" className="space-y-4 mt-6">
+          <Tabs defaultValue="services" className="w-full">
+            <TabsList className="grid w-full grid-cols-5">
+              <TabsTrigger value="services">Services</TabsTrigger>
+              <TabsTrigger value="countries">Countries</TabsTrigger>
+              <TabsTrigger value="cities">Cities</TabsTrigger>
+              <TabsTrigger value="association">Association</TabsTrigger>
+              <TabsTrigger value="promos">Promos</TabsTrigger>
+            </TabsList>
 
+            <TabsContent value="services" className="mt-4">
+              <ServiceTypes />
+            </TabsContent>
+
+            <TabsContent value="countries" className="mt-4">
+              <CountryManagement />
+            </TabsContent>
+
+            <TabsContent value="cities" className="mt-4">
+              <CityManagement />
+            </TabsContent>
+
+            <TabsContent value="association" className="mt-4">
+              <TypeCityAssociation />
+            </TabsContent>
+
+            <TabsContent value="promos" className="mt-4">
+              <PromoCodes />
+            </TabsContent>
+          </Tabs>
+        </TabsContent>
+
+        <TabsContent value="dispatchers" className="space-y-4 mt-6">
+          <Tabs defaultValue="dispatchers" className="w-full">
+            <TabsList>
+              <TabsTrigger value="dispatchers">Dispatchers</TabsTrigger>
+              <TabsTrigger value="corporate">Corporate</TabsTrigger>
+              <TabsTrigger value="hotels">Hotels</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="dispatchers" className="mt-4">
+              <DispatchersManagement />
+            </TabsContent>
+
+            <TabsContent value="corporate" className="mt-4">
+              <CorporateManagement />
+            </TabsContent>
+
+            <TabsContent value="hotels" className="mt-4">
+              <HotelsManagement />
+            </TabsContent>
+          </Tabs>
+        </TabsContent>
+
+        <TabsContent value="settings" className="space-y-4 mt-6">
+          <Tabs defaultValue="basic" className="w-full">
+            <TabsList>
+              <TabsTrigger value="basic">Basic Settings</TabsTrigger>
+              <TabsTrigger value="integrations">Integration Settings</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="basic" className="mt-4">
+              <BasicSettings />
+            </TabsContent>
+
+            <TabsContent value="integrations" className="mt-4">
+              <IntegrationSettings />
+            </TabsContent>
+          </Tabs>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
