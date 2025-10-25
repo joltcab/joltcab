@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -27,7 +26,7 @@ export default function CountryManagement() {
   }, []);
 
   const loadWorldCountries = async () => {
-    console.log("🌍 Starting to load world countries...");
+    console.log('🌍 Starting to load world countries...');
     setLoadingWorldCountries(true);
     setWorldCountriesError(null);
     
@@ -37,26 +36,26 @@ export default function CountryManagement() {
       
       // Opción 1: RestCountries v3.1
       try {
-        console.log("📡 Trying RestCountries v3.1...");
+        console.log('📡 Trying RestCountries v3.1...');
         const response = await fetch("https://restcountries.com/v3.1/all");
         if (response.ok) {
           data = await response.json();
-          console.log("✅ RestCountries v3.1 worked!");
+          console.log('✅ RestCountries v3.1 worked!');
         } else {
           throw new Error(`API v3.1 returned status ${response.status}`);
         }
       } catch (e) {
-        console.log("❌ RestCountries v3.1 failed:", e.message);
+        console.log('❌ RestCountries v3.1 failed:', e.message);
       }
       
       // Opción 2: RestCountries v2 (fallback)
       if (!data) {
         try {
-          console.log("📡 Trying RestCountries v2...");
+          console.log('📡 Trying RestCountries v2...');
           const response = await fetch("https://restcountries.com/v2/all");
           if (response.ok) {
             const v2Data = await response.json();
-            console.log("✅ RestCountries v2 worked!");
+            console.log('✅ RestCountries v2 worked!');
             // Convertir formato v2 a v3
             data = v2Data.map(c => {
               const currencies = c.currencies && c.currencies.length > 0
@@ -79,7 +78,7 @@ export default function CountryManagement() {
             throw new Error(`API v2 returned status ${response.status}`);
           }
         } catch (e) {
-          console.log("❌ RestCountries v2 failed:", e.message);
+          console.log('❌ RestCountries v2 failed:', e.message);
         }
       }
       
@@ -111,19 +110,19 @@ export default function CountryManagement() {
         };
       }).sort((a, b) => a.name.localeCompare(b.name));
 
-      console.log("✅ Formatted", formattedCountries.length, "countries");
-      console.log("🔍 Sample country:", formattedCountries[0]);
+      console.log('✅ Formatted', formattedCountries.length, 'countries');
+      console.log('🔍 Sample country:', formattedCountries[0]);
       
       setWorldCountries(formattedCountries);
       setLoadingWorldCountries(false);
       
     } catch (error) {
-      console.error("❌ Error loading world countries:", error);
+      console.error('❌ Error loading world countries:', error);
       setWorldCountriesError(error.message);
       setLoadingWorldCountries(false);
       
       // Fallback COMPLETO con todos los datos
-      console.log("⚠️ Using comprehensive fallback list...");
+      console.log('⚠️ Using comprehensive fallback list...');
       setWorldCountries([
         { name: 'United States', flag_url: 'https://flagcdn.com/w320/us.png', currency: 'USD', currency_sign: '$', country_code: '+1', alpha2: 'US' },
         { name: 'United Kingdom', flag_url: 'https://flagcdn.com/w320/gb.png', currency: 'GBP', currency_sign: '£', country_code: '+44', alpha2: 'GB' },
@@ -207,10 +206,10 @@ export default function CountryManagement() {
 
   // Cuando se selecciona un país del dropdown - MEJORADO
   const handleCountrySelect = (countryCode) => {
-    console.log("🎯 Selected country code:", countryCode);
+    console.log('🎯 Selected country code:', countryCode);
     setSelectedCountryCode(countryCode);
     const country = worldCountries.find(c => c.alpha2 === countryCode);
-    console.log("🎯 Found country:", country);
+    console.log('🎯 Found country:', country);
     
     if (country) {
       // Esperar a que el DOM se actualice.
