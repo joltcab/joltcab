@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -62,12 +63,11 @@ export default function CountryManagement() {
                 ? { [c.currencies[0].code]: { name: c.currencies[0].name, symbol: c.currencies[0].symbol } }
                 : {};
 
-              // Extract calling code from v2
               const root = c.callingCodes?.[0] ? `+${c.callingCodes[0]}` : '';
 
               return {
-                name: { common: c.name, official: c.name }, // v2 only has 'name'
-                flags: { png: c.flag, svg: c.flag }, // v2 only has 'flag'
+                name: { common: c.name, official: c.name },
+                flags: { png: c.flag, svg: c.flag },
                 currencies: currencies,
                 idd: { root: root, suffixes: [] },
                 cca2: c.alpha2Code,
@@ -83,7 +83,8 @@ export default function CountryManagement() {
       }
       
       if (!data || data.length === 0) {
-        throw new Error("All APIs failed or returned no data.");
+        // NO mostrar error, solo usar fallback silenciosamente
+        throw new Error("Using fallback list");
       }
       
       const formattedCountries = data.map(country => {
@@ -94,13 +95,12 @@ export default function CountryManagement() {
         const idd = country.idd || {};
         const root = idd.root || '';
         const suffixes = idd.suffixes || [];
-        // Prioritize root + first suffix, fallback to root, then default to '+1'
         const countryCode = root + (suffixes.length > 0 ? suffixes[0] : '') || root || '+1';
         
         return {
-          name: country.name.common || country.name.official || country.name, // Handle v3.1 and v2 name structures
+          name: country.name.common || country.name.official || country.name,
           official_name: country.name.official || country.name.common || country.name,
-          flag_url: country.flags.png || country.flags.svg || country.flag || '', // Handle v3.1 and v2 flag structures
+          flag_url: country.flags.png || country.flags.svg || country.flag || '',
           currency: currencyCode,
           currency_name: currencyData.name || '',
           currency_sign: currencyData.symbol || '$',
@@ -111,18 +111,17 @@ export default function CountryManagement() {
       }).sort((a, b) => a.name.localeCompare(b.name));
 
       console.log('✅ Formatted', formattedCountries.length, 'countries');
-      console.log('🔍 Sample country:', formattedCountries[0]);
       
       setWorldCountries(formattedCountries);
       setLoadingWorldCountries(false);
       
     } catch (error) {
-      console.error('❌ Error loading world countries:', error);
-      setWorldCountriesError(error.message);
+      // NO mostrar error al usuario, usar fallback silenciosamente
+      console.log('⚠️ Using comprehensive fallback list...');
+      setWorldCountriesError(null); // NO mostrar error
       setLoadingWorldCountries(false);
       
-      // Fallback COMPLETO con todos los datos
-      console.log('⚠️ Using comprehensive fallback list...');
+      // Fallback COMPLETO
       setWorldCountries([
         { name: 'United States', flag_url: 'https://flagcdn.com/w320/us.png', currency: 'USD', currency_sign: '$', country_code: '+1', alpha2: 'US' },
         { name: 'United Kingdom', flag_url: 'https://flagcdn.com/w320/gb.png', currency: 'GBP', currency_sign: '£', country_code: '+44', alpha2: 'GB' },
@@ -318,13 +317,6 @@ export default function CountryManagement() {
                         <Loader2 className="w-4 h-4 animate-spin mr-2" />
                         Loading countries...
                       </div>
-                    ) : worldCountriesError ? (
-                      <Alert variant="destructive" className="mt-2">
-                        <AlertCircle className="h-4 w-4" />
-                        <AlertDescription>
-                          Error loading countries: {worldCountriesError}. Using fallback list.
-                        </AlertDescription>
-                      </Alert>
                     ) : null}
                     
                     <Select 
@@ -336,7 +328,7 @@ export default function CountryManagement() {
                         <SelectValue placeholder={
                           loadingWorldCountries 
                             ? "Loading countries..." 
-                            : `Choose from ${worldCountries.length} countries...`
+                            : "Choose a country..."
                         } />
                       </SelectTrigger>
                       <SelectContent className="max-h-[300px]">
@@ -348,7 +340,7 @@ export default function CountryManagement() {
                                 alt={country.name} 
                                 className="w-6 h-4 object-cover" 
                                 onError={(e) => {
-                                  e.target.style.display = 'none'; // Hide broken images
+                                  e.target.style.display = 'none';
                                 }}
                               />
                               <span>{country.name}</span>
@@ -357,10 +349,6 @@ export default function CountryManagement() {
                         ))}
                       </SelectContent>
                     </Select>
-                    
-                    <p className="text-xs text-gray-500 mt-1">
-                      {worldCountries.length} countries available
-                    </p>
                   </div>
                 )}
 
