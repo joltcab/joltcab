@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -6,15 +7,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Globe, Loader2 } from "lucide-react";
+import { Plus, Globe, Loader2, AlertCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function CountryManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCountry, setEditingCountry] = useState(null);
   const [worldCountries, setWorldCountries] = useState([]);
   const [selectedCountryCode, setSelectedCountryCode] = useState("");
+  const [loadingWorldCountries, setLoadingWorldCountries] = useState(true);
+  const [worldCountriesError, setWorldCountriesError] = useState(null);
   const queryClient = useQueryClient();
 
   // Cargar países del mundo al montar
@@ -23,22 +27,204 @@ export default function CountryManagement() {
   }, []);
 
   const loadWorldCountries = async () => {
+    console.log("🌍 Starting to load world countries...");
+    setLoadingWorldCountries(true);
+    setWorldCountriesError(null);
+    
     try {
+      // Intentar con RestCountries API
+      console.log("📡 Fetching from RestCountries API...");
       const response = await fetch('https://restcountries.com/v3.1/all');
-      const data = await response.json();
       
-      const formattedCountries = data.map(country => ({
-        name: country.name.common,
-        flag_url: country.flags.png,
-        currency: country.currencies ? Object.keys(country.currencies)[0] : 'USD',
-        currency_sign: country.currencies ? Object.values(country.currencies)[0].symbol : '$',
-        country_code: country.idd.root + (country.idd.suffixes ? country.idd.suffixes[0] : ''),
-        alpha2: country.cca2,
-      })).sort((a, b) => a.name.localeCompare(b.name));
+      if (!response.ok) {
+        throw new Error(`API returned status ${response.status}`);
+      }
+      
+      const data = await response.json();
+      console.log("✅ Received data:", data.length, "countries");
+      
+      const formattedCountries = data.map(country => {
+        const currencies = country.currencies || {};
+        const currencyCode = Object.keys(currencies)[0] || 'USD';
+        const currencyData = currencies[currencyCode] || {};
+        
+        const idd = country.idd || {};
+        const root = idd.root || '';
+        const suffixes = idd.suffixes || [];
+        const countryCode = root + (suffixes.length > 0 ? suffixes[0] : '');
+        
+        return {
+          name: country.name.common,
+          official_name: country.name.official,
+          flag_url: country.flags.png || country.flags.svg || '',
+          currency: currencyCode,
+          currency_name: currencyData.name || '',
+          currency_sign: currencyData.symbol || '$',
+          country_code: countryCode,
+          alpha2: country.cca2,
+          alpha3: country.cca3,
+        };
+      }).sort((a, b) => a.name.localeCompare(b.name));
 
+      console.log("✅ Formatted", formattedCountries.length, "countries");
+      console.log("🔍 Sample country:", formattedCountries[0]);
+      
       setWorldCountries(formattedCountries);
+      setLoadingWorldCountries(false);
+      
     } catch (error) {
-      console.error('Error loading countries:', error);
+      console.error("❌ Error loading world countries:", error);
+      setWorldCountriesError(error.message);
+      setLoadingWorldCountries(false);
+      
+      // Fallback: usar países hardcodeados
+      console.log("⚠️ Using fallback countries...");
+      setWorldCountries([
+        {
+          name: 'United States',
+          flag_url: 'https://flagcdn.com/w320/us.png',
+          currency: 'USD',
+          currency_sign: '$',
+          country_code: '+1',
+          alpha2: 'US'
+        },
+        {
+          name: 'United Kingdom',
+          flag_url: 'https://flagcdn.com/w320/gb.png',
+          currency: 'GBP',
+          currency_sign: '£',
+          country_code: '+44',
+          alpha2: 'GB'
+        },
+        {
+          name: 'Canada',
+          flag_url: 'https://flagcdn.com/w320/ca.png',
+          currency: 'CAD',
+          currency_sign: '$',
+          country_code: '+1',
+          alpha2: 'CA'
+        },
+        {
+          name: 'Mexico',
+          flag_url: 'https://flagcdn.com/w320/mx.png',
+          currency: 'MXN',
+          currency_sign: '$',
+          country_code: '+52',
+          alpha2: 'MX'
+        },
+        {
+          name: 'Spain',
+          flag_url: 'https://flagcdn.com/w320/es.png',
+          currency: 'EUR',
+          currency_sign: '€',
+          country_code: '+34',
+          alpha2: 'ES'
+        },
+        {
+          name: 'France',
+          flag_url: 'https://flagcdn.com/w320/fr.png',
+          currency: 'EUR',
+          currency_sign: '€',
+          country_code: '+33',
+          alpha2: 'FR'
+        },
+        {
+          name: 'Germany',
+          flag_url: 'https://flagcdn.com/w320/de.png',
+          currency: 'EUR',
+          currency_sign: '€',
+          country_code: '+49',
+          alpha2: 'DE'
+        },
+        {
+          name: 'Italy',
+          flag_url: 'https://flagcdn.com/w320/it.png',
+          currency: 'EUR',
+          currency_sign: '€',
+          country_code: '+39',
+          alpha2: 'IT'
+        },
+        {
+          name: 'Brazil',
+          flag_url: 'https://flagcdn.com/w320/br.png',
+          currency: 'BRL',
+          currency_sign: 'R$',
+          country_code: '+55',
+          alpha2: 'BR'
+        },
+        {
+          name: 'Argentina',
+          flag_url: 'https://flagcdn.com/w320/ar.png',
+          currency: 'ARS',
+          currency_sign: '$',
+          country_code: '+54',
+          alpha2: 'AR'
+        },
+        {
+          name: 'Colombia',
+          flag_url: 'https://flagcdn.com/w320/co.png',
+          currency: 'COP',
+          currency_sign: '$',
+          country_code: '+57',
+          alpha2: 'CO'
+        },
+        {
+          name: 'Chile',
+          flag_url: 'https://flagcdn.com/w320/cl.png',
+          currency: 'CLP',
+          currency_sign: '$',
+          country_code: '+56',
+          alpha2: 'CL'
+        },
+        {
+          name: 'Peru',
+          flag_url: 'https://flagcdn.com/w320/pe.png',
+          currency: 'PEN',
+          currency_sign: 'S/',
+          country_code: '+51',
+          alpha2: 'PE'
+        },
+        {
+          name: 'Japan',
+          flag_url: 'https://flagcdn.com/w320/jp.png',
+          currency: 'JPY',
+          currency_sign: '¥',
+          country_code: '+81',
+          alpha2: 'JP'
+        },
+        {
+          name: 'China',
+          flag_url: 'https://flagcdn.com/w320/cn.png',
+          currency: 'CNY',
+          currency_sign: '¥',
+          country_code: '+86',
+          alpha2: 'CN'
+        },
+        {
+          name: 'India',
+          flag_url: 'https://flagcdn.com/w320/in.png',
+          currency: 'INR',
+          currency_sign: '₹',
+          country_code: '+91',
+          alpha2: 'IN'
+        },
+        {
+          name: 'Australia',
+          flag_url: 'https://flagcdn.com/w320/au.png',
+          currency: 'AUD',
+          currency_sign: '$',
+          country_code: '+61',
+          alpha2: 'AU'
+        },
+        {
+          name: 'South Africa',
+          flag_url: 'https://flagcdn.com/w320/za.png',
+          currency: 'ZAR',
+          currency_sign: 'R',
+          country_code: '+27',
+          alpha2: 'ZA'
+        },
+      ].sort((a, b) => a.name.localeCompare(b.name)));
     }
   };
 
@@ -69,15 +255,26 @@ export default function CountryManagement() {
 
   // Cuando se selecciona un país del dropdown
   const handleCountrySelect = (countryCode) => {
+    console.log("🎯 Selected country code:", countryCode);
     setSelectedCountryCode(countryCode);
     const country = worldCountries.find(c => c.alpha2 === countryCode);
+    console.log("🎯 Found country:", country);
+    
     if (country) {
       // Auto-llenar el formulario
-      document.getElementById('country_name').value = country.name;
-      document.getElementById('flag_url').value = country.flag_url;
-      document.getElementById('currency').value = country.currency;
-      document.getElementById('currency_sign').value = country.currency_sign;
-      document.getElementById('country_code').value = country.country_code;
+      const nameInput = document.getElementById('country_name');
+      const flagInput = document.getElementById('flag_url');
+      const currencyInput = document.getElementById('currency');
+      const signInput = document.getElementById('currency_sign');
+      const codeInput = document.getElementById('country_code');
+      
+      if (nameInput) nameInput.value = country.name;
+      if (flagInput) flagInput.value = country.flag_url;
+      if (currencyInput) currencyInput.value = country.currency;
+      if (signInput) signInput.value = country.currency_sign;
+      if (codeInput) codeInput.value = country.country_code;
+      
+      console.log("✅ Form auto-filled");
     }
   };
 
@@ -130,31 +327,65 @@ export default function CountryManagement() {
                 Add New Country
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>{editingCountry ? 'Edit Country' : 'Add New Country'}</DialogTitle>
               </DialogHeader>
               
               <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-                {/* DROPDOWN DE PAÍSES - Solo visible cuando NO está editando */}
+                {/* DROPDOWN DE PAÍSES */}
                 {!editingCountry && (
                   <div>
                     <Label>Select Country from World Map *</Label>
-                    <Select value={selectedCountryCode} onValueChange={handleCountrySelect}>
+                    
+                    {loadingWorldCountries ? (
+                      <div className="flex items-center justify-center p-4 border rounded-md text-sm text-gray-600">
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        Loading countries...
+                      </div>
+                    ) : worldCountriesError ? (
+                      <Alert variant="destructive" className="mt-2">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertDescription>
+                          Error loading countries: {worldCountriesError}. Using fallback list.
+                        </AlertDescription>
+                      </Alert>
+                    ) : null}
+                    
+                    <Select 
+                      value={selectedCountryCode} 
+                      onValueChange={handleCountrySelect}
+                      disabled={loadingWorldCountries}
+                    >
                       <SelectTrigger>
-                        <SelectValue placeholder="Choose a country..." />
+                        <SelectValue placeholder={
+                          loadingWorldCountries 
+                            ? "Loading countries..." 
+                            : `Choose from ${worldCountries.length} countries...`
+                        } />
                       </SelectTrigger>
                       <SelectContent className="max-h-[300px]">
                         {worldCountries.map((country) => (
                           <SelectItem key={country.alpha2} value={country.alpha2}>
                             <div className="flex items-center gap-2">
-                              <img src={country.flag_url} alt={country.name} className="w-6 h-4 object-cover" />
+                              <img 
+                                src={country.flag_url} 
+                                alt={country.name} 
+                                className="w-6 h-4 object-cover" 
+                                onError={(e) => {
+                                  e.target.style.display = 'none'; // Hide broken images
+                                }}
+                              />
                               <span>{country.name}</span>
                             </div>
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
+                    
+                    <p className="text-xs text-gray-500 mt-1">
+                      {worldCountries.length} countries available
+                    </p>
                   </div>
                 )}
 
