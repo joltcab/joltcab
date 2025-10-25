@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,46 +12,69 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Building2, Car, CheckCircle, XCircle, Save } from "lucide-react";
+import { Building2, Car, CheckCircle, XCircle, Save, Loader2 } from "lucide-react";
 
 export default function TypeCityAssociation() {
   const [selectedCity, setSelectedCity] = useState("");
   const [associations, setAssociations] = useState({});
+  const [loading, setLoading] = useState(false);
   
   const queryClient = useQueryClient();
 
   // Fetch data
-  const { data: cities = [] } = useQuery({
+  const { data: cities = [], isLoading: citiesLoading } = useQuery({
     queryKey: ['cities'],
     queryFn: () => base44.entities.City.list()
   });
 
-  const { data: serviceTypes = [] } = useQuery({
+  const { data: serviceTypes = [], isLoading: typesLoading } = useQuery({
     queryKey: ['service-types'],
     queryFn: () => base44.entities.ServiceType.list()
   });
 
-  const { data: priceConfigs = [] } = useQuery({
+  const { data: priceConfigs = [], isLoading: configsLoading } = useQuery({
     queryKey: ['price-configurations'],
     queryFn: () => base44.entities.PriceConfiguration.list()
   });
 
   // Load associations when city changes
-  React.useEffect(() => {
-    if (selectedCity) {
-      const cityConfigs = priceConfigs.filter(c => c.city_id === selectedCity);
-      const assoc = {};
-      serviceTypes.forEach(type => {
-        assoc[type.id] = cityConfigs.some(c => c.service_type_id === type.id);
-      });
-      setAssociations(assoc);
+  useEffect(() => {
+    if (selectedCity && serviceTypes.length > 0 && priceConfigs.length > 0) {
+      console.log('🔄 Loading associations for city:', selectedCity);
+      loadAssociations();
     }
   }, [selectedCity, priceConfigs, serviceTypes]);
+
+  const loadAssociations = () => {
+    setLoading(true);
+    try {
+      const cityConfigs = priceConfigs.filter(c => c.city_id === selectedCity);
+      console.log('📋 Found configs for city:', cityConfigs.length);
+      
+      const assoc = {};
+      serviceTypes.forEach(type => {
+        const hasConfig = cityConfigs.some(c => c.service_type_id === type.id);
+        assoc[type.id] = hasConfig;
+        console.log(`  ${type.name}: ${hasConfig ? '✅' : '❌'}`);
+      });
+      
+      setAssociations(assoc);
+    } catch (error) {
+      console.error('Error loading associations:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Save mutation
   const saveMutation = useMutation({
     mutationFn: async () => {
       const city = cities.find(c => c.id === selectedCity);
+      if (!city) {
+        throw new Error('City not found');
+      }
+
+      console.log('💾 Saving associations for city:', city.name);
       const promises = [];
 
       for (const [typeId, enabled] of Object.entries(associations)) {
@@ -59,8 +82,11 @@ export default function TypeCityAssociation() {
           c => c.city_id === selectedCity && c.service_type_id === typeId
         );
 
+        console.log(`  Type ${typeId}: ${enabled ? 'ENABLE' : 'DISABLE'} (exists: ${!!existingConfig})`);
+
         if (enabled && !existingConfig) {
           // Create new price config
+          console.log('    ➕ Creating config');
           promises.push(
             base44.entities.PriceConfiguration.create({
               service_type_id: typeId,
@@ -82,24 +108,29 @@ export default function TypeCityAssociation() {
           );
         } else if (!enabled && existingConfig) {
           // Delete price config
+          console.log('    ➖ Deleting config');
           promises.push(
             base44.entities.PriceConfiguration.delete(existingConfig.id)
           );
         }
       }
 
+      console.log(`🚀 Executing ${promises.length} operations...`);
       await Promise.all(promises);
+      console.log('✅ All operations completed');
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['price-configurations']);
       alert('Associations updated successfully!');
     },
     onError: (error) => {
+      console.error('❌ Error saving associations:', error);
       alert(`Error: ${error.message}`);
     }
   });
 
   const handleToggle = (typeId) => {
+    console.log('🔄 Toggling type:', typeId, 'from', associations[typeId], 'to', !associations[typeId]);
     setAssociations({
       ...associations,
       [typeId]: !associations[typeId]
@@ -111,10 +142,23 @@ export default function TypeCityAssociation() {
       alert('Please select a city first');
       return;
     }
+    console.log('💾 Save button clicked');
     saveMutation.mutate();
   };
 
   const selectedCityName = cities.find(c => c.id === selectedCity)?.name || '';
+
+  const isLoading = citiesLoading || typesLoading || configsLoading;
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="p-12 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card>
@@ -128,73 +172,106 @@ export default function TypeCityAssociation() {
         {/* City Selector */}
         <div>
           <label className="text-sm font-medium mb-2 block">Select City</label>
-          <Select value={selectedCity} onValueChange={setSelectedCity}>
+          <Select value={selectedCity} onValueChange={(value) => {
+            console.log('🏙️ City selected:', value);
+            setSelectedCity(value);
+          }}>
             <SelectTrigger>
               <SelectValue placeholder="Choose a city..." />
             </SelectTrigger>
             <SelectContent>
-              {cities.map(city => (
-                <SelectItem key={city.id} value={city.id}>
-                  {city.name}
-                </SelectItem>
-              ))}
+              {cities.length === 0 ? (
+                <div className="p-4 text-center text-gray-500">
+                  No cities available. Please add cities first.
+                </div>
+              ) : (
+                cities.map(city => (
+                  <SelectItem key={city.id} value={city.id}>
+                    {city.name}
+                  </SelectItem>
+                ))
+              )}
             </SelectContent>
           </Select>
         </div>
 
         {/* Service Types List */}
-        {selectedCity && (
+        {selectedCity && !loading && (
           <>
             <div className="space-y-3">
               <p className="text-sm text-gray-600">
                 Select which service types are available in <strong>{selectedCityName}</strong>
               </p>
               
-              {serviceTypes.map(type => (
-                <div
-                  key={type.id}
-                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <Car className="w-5 h-5 text-gray-400" />
-                    <div>
-                      <p className="font-medium">{type.name}</p>
-                      <p className="text-sm text-gray-500">{type.description || 'No description'}</p>
+              {serviceTypes.length === 0 ? (
+                <div className="p-8 text-center text-gray-500 border-2 border-dashed rounded-lg">
+                  <Car className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                  <p>No service types available. Please add service types first.</p>
+                </div>
+              ) : (
+                serviceTypes.map(type => (
+                  <div
+                    key={type.id}
+                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Car className="w-5 h-5 text-gray-400" />
+                      <div>
+                        <p className="font-medium">{type.name}</p>
+                        <p className="text-sm text-gray-500">{type.description || 'No description'}</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-3">
+                      {associations[type.id] ? (
+                        <Badge className="bg-green-100 text-green-800">
+                          <CheckCircle className="w-3 h-3 mr-1" />
+                          Enabled
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-gray-500">
+                          <XCircle className="w-3 h-3 mr-1" />
+                          Disabled
+                        </Badge>
+                      )}
+                      <Checkbox
+                        checked={associations[type.id] || false}
+                        onCheckedChange={() => handleToggle(type.id)}
+                      />
                     </div>
                   </div>
-                  
-                  <div className="flex items-center gap-3">
-                    {associations[type.id] ? (
-                      <Badge className="bg-green-100 text-green-800">
-                        <CheckCircle className="w-3 h-3 mr-1" />
-                        Enabled
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="text-gray-500">
-                        <XCircle className="w-3 h-3 mr-1" />
-                        Disabled
-                      </Badge>
-                    )}
-                    <Checkbox
-                      checked={associations[type.id] || false}
-                      onCheckedChange={() => handleToggle(type.id)}
-                    />
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
 
-            <div className="flex justify-end pt-4 border-t">
-              <Button
-                onClick={handleSave}
-                disabled={saveMutation.isPending}
-                className="bg-[#15B46A]"
-              >
-                <Save className="w-4 h-4 mr-2" />
-                {saveMutation.isPending ? 'Saving...' : 'Save Associations'}
-              </Button>
-            </div>
+            {serviceTypes.length > 0 && (
+              <div className="flex justify-end pt-4 border-t">
+                <Button
+                  onClick={handleSave}
+                  disabled={saveMutation.isPending}
+                  className="bg-[#15B46A]"
+                >
+                  {saveMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4 mr-2" />
+                      Save Associations
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
           </>
+        )}
+
+        {selectedCity && loading && (
+          <div className="py-12 flex items-center justify-center">
+            <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+          </div>
         )}
 
         {!selectedCity && (
