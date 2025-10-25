@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -8,9 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2, Globe, Loader2 } from "lucide-react"; // Removed Smartphone
+import { Plus, Edit, Globe, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-// Removed Tabs imports
 
 export default function CountryManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -40,13 +38,6 @@ export default function CountryManagement() {
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.Country.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['countries'] });
-    },
-  });
-
   const handleSubmit = (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
@@ -60,6 +51,7 @@ export default function CountryManagement() {
       bonus_to_user: parseFloat(formData.get('bonus_to_user')) || 150,
       bonus_to_referral: parseFloat(formData.get('bonus_to_referral')) || 150,
       referral_max_usage: parseInt(formData.get('referral_max_usage')) || 10,
+      flag_url: formData.get('flag_url') || '',
     };
 
     if (editingCountry) {
@@ -79,24 +71,24 @@ export default function CountryManagement() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold text-gray-900">Country Management</h2>
-          <p className="text-gray-600 mt-1">Configure countries where your service operates</p>
-        </div>
+      {/* Header con botón Add New Country centrado */}
+      <div className="flex justify-center">
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => setEditingCountry(null)}>
+            <Button 
+              className="bg-[#15B46A] hover:bg-[#0F9456] px-8" 
+              onClick={() => setEditingCountry(null)}
+            >
               <Plus className="w-4 h-4 mr-2" />
-              Add Country
+              Add New Country
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl"> {/* Changed max-w and removed max-h/overflow */}
+          <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>{editingCountry ? 'Edit Country' : 'Add New Country'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-              <div className="grid md:grid-cols-2 gap-4"> {/* Kept only the basic fields */}
+              <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <Label>Country Name *</Label>
                   <Input
@@ -108,7 +100,16 @@ export default function CountryManagement() {
                 </div>
 
                 <div>
-                  <Label>Currency Code *</Label>
+                  <Label>Flag URL</Label>
+                  <Input
+                    name="flag_url"
+                    defaultValue={editingCountry?.flag_url}
+                    placeholder="https://..."
+                  />
+                </div>
+
+                <div>
+                  <Label>Currency *</Label>
                   <Input
                     name="currency"
                     defaultValue={editingCountry?.currency}
@@ -118,7 +119,7 @@ export default function CountryManagement() {
                 </div>
 
                 <div>
-                  <Label>Currency Symbol *</Label>
+                  <Label>Currency Sign *</Label>
                   <Input
                     name="currency_sign"
                     defaultValue={editingCountry?.currency_sign}
@@ -138,7 +139,7 @@ export default function CountryManagement() {
                 </div>
 
                 <div>
-                  <Label>Bonus to User</Label>
+                  <Label>Referral Bonus to User</Label>
                   <Input
                     name="bonus_to_user"
                     type="number"
@@ -149,7 +150,7 @@ export default function CountryManagement() {
                 </div>
 
                 <div>
-                  <Label>Bonus to Referral</Label>
+                  <Label>Bonus to User Referral</Label>
                   <Input
                     name="bonus_to_referral"
                     type="number"
@@ -160,7 +161,7 @@ export default function CountryManagement() {
                 </div>
 
                 <div>
-                  <Label>Referral Max Usage</Label>
+                  <Label>User Referral Max Use</Label>
                   <Input
                     name="referral_max_usage"
                     type="number"
@@ -168,17 +169,17 @@ export default function CountryManagement() {
                     placeholder="10"
                   />
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <Switch
-                    name="business_status"
-                    defaultChecked={editingCountry?.business_status !== false}
-                  />
-                  <Label>Business Active</Label>
-                </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t">
+              <div className="flex items-center gap-2 pt-4">
+                <Switch
+                  name="business_status"
+                  defaultChecked={editingCountry?.business_status !== false}
+                />
+                <Label>Country Business (ON/OFF)</Label>
+              </div>
+
+              <div className="flex justify-center gap-3 pt-4 border-t">
                 <Button
                   type="button"
                   variant="outline"
@@ -198,86 +199,89 @@ export default function CountryManagement() {
         </Dialog>
       </div>
 
-      {/* Countries Grid */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Countries Grid - 4 columnas como en el HTML original */}
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
         {countries.length === 0 ? (
-          <Card className="md:col-span-2 lg:col-span-3">
+          <Card className="md:col-span-2 lg:col-span-4">
             <CardContent className="p-12 text-center">
               <Globe className="w-16 h-16 mx-auto mb-4 text-gray-300" />
               <p className="text-gray-600 mb-4">No countries configured yet</p>
-              <Button
-                onClick={() => {
-                  setIsDialogOpen(true);
-                  setEditingCountry(null);
-                }}
-                className="bg-[#15B46A] hover:bg-[#0F9456]"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add Your First Country
-              </Button>
             </CardContent>
           </Card>
         ) : (
           countries.map((country) => (
             <Card key={country.id} className="hover:shadow-lg transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl flex items-center justify-center text-white text-2xl">
-                      🌍
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lg text-gray-900">{country.name}</h3>
-                      <p className="text-sm text-gray-600">{country.country_code}</p>
-                    </div>
-                  </div>
-                  {country.business_status ? (
-                    <Badge className="bg-green-100 text-green-800">Active</Badge>
+              <CardContent className="p-0">
+                {/* Profile Image - Flag */}
+                <div className="bg-gray-50 p-4 text-center border-b">
+                  {country.flag_url ? (
+                    <img 
+                      src={country.flag_url} 
+                      alt={country.name}
+                      className="h-16 mx-auto object-contain"
+                      style={{ border: 'none', borderRadius: '0px' }}
+                    />
                   ) : (
-                    <Badge className="bg-gray-100 text-gray-800">Inactive</Badge>
+                    <div className="h-16 flex items-center justify-center">
+                      <Globe className="w-12 h-12 text-gray-400" />
+                    </div>
                   )}
-                </div>
-
-                <div className="space-y-2 text-sm text-gray-600 mb-4">
-                  <div className="flex justify-between">
-                    <span>Currency:</span>
-                    <span className="font-semibold">{country.currency_sign} {country.currency}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>User Bonus:</span>
-                    <span className="font-semibold">{country.currency_sign}{country.bonus_to_user}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Referral Bonus:</span>
-                    <span className="font-semibold">{country.currency_sign}{country.bonus_to_referral}</span>
+                  <div className="mt-3">
+                    <h3 className="font-bold text-lg text-gray-900">{country.name}</h3>
                   </div>
                 </div>
 
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => {
-                      setEditingCountry(country);
-                      setIsDialogOpen(true);
-                    }}
-                  >
-                    <Edit className="w-3 h-3 mr-1" />
-                    Edit
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="text-red-600 border-red-200 hover:bg-red-50"
-                    onClick={() => {
-                      if (confirm(`Delete "${country.name}"?`)) {
-                        deleteMutation.mutate(country.id);
-                      }
-                    }}
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </Button>
+                {/* Contact Info - Lista de detalles */}
+                <div className="p-4">
+                  <ul className="space-y-2 text-sm">
+                    <li className="flex justify-between items-center py-2 border-b">
+                      <span className="text-gray-600">Currency</span>
+                      <Badge variant="secondary">{country.currency}</Badge>
+                    </li>
+                    <li className="flex justify-between items-center py-2 border-b">
+                      <span className="text-gray-600">Sign</span>
+                      <Badge className="bg-yellow-100 text-yellow-800">{country.currency_sign}</Badge>
+                    </li>
+                    <li className="flex justify-between items-center py-2 border-b">
+                      <span className="text-gray-600">Country Code</span>
+                      <Badge className="bg-blue-100 text-blue-800">{country.country_code}</Badge>
+                    </li>
+                    <li className="flex justify-between items-center py-2 border-b">
+                      <span className="text-gray-600">Country Business</span>
+                      {country.business_status ? (
+                        <Badge className="bg-green-500 text-white">ON</Badge>
+                      ) : (
+                        <Badge className="bg-yellow-500 text-white">OFF</Badge>
+                      )}
+                    </li>
+                    <li className="flex justify-between items-center py-2 border-b">
+                      <span className="text-gray-600">Referral Bonus to User</span>
+                      <Badge variant="outline">{country.bonus_to_user}</Badge>
+                    </li>
+                    <li className="flex justify-between items-center py-2 border-b">
+                      <span className="text-gray-600">Bonus to User Referral</span>
+                      <Badge variant="outline">{country.bonus_to_referral}</Badge>
+                    </li>
+                    <li className="flex justify-between items-center py-2">
+                      <span className="text-gray-600">User Referral Max Use</span>
+                      <Badge variant="outline">{country.referral_max_usage}</Badge>
+                    </li>
+                  </ul>
+
+                  {/* Botón Edit centrado */}
+                  <div className="mt-4 flex justify-center">
+                    <Button
+                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                      style={{ width: '80px' }}
+                      onClick={() => {
+                        setEditingCountry(country);
+                        setIsDialogOpen(true);
+                      }}
+                    >
+                      <Edit className="w-3 h-3 mr-1" />
+                      Edit
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

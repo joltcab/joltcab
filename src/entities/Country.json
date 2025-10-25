@@ -6,6 +6,10 @@
       "type": "string",
       "description": "Country name"
     },
+    "flag_url": {
+      "type": "string",
+      "description": "Country flag image URL"
+    },
     "currency": {
       "type": "string",
       "default": "USD",
@@ -28,40 +32,22 @@
     "bonus_to_user": {
       "type": "number",
       "default": 150,
-      "description": "Bonus to user"
+      "description": "Referral bonus to user"
     },
     "bonus_to_referral": {
       "type": "number",
       "default": 150,
-      "description": "Bonus to referral"
+      "description": "Bonus to user referral"
     },
     "referral_max_usage": {
       "type": "number",
       "default": 10,
-      "description": "Referral max usage per user"
+      "description": "User referral max usage"
     }
   },
   "required": [
     "name",
     "currency",
     "country_code"
-  ],
-  "rls": {
-    "create": {
-      "user_condition": {
-        "role": "admin"
-      }
-    },
-    "read": {},
-    "update": {
-      "user_condition": {
-        "role": "admin"
-      }
-    },
-    "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
-    }
-  }
+  ]
 }
