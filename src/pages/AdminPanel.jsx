@@ -5,9 +5,19 @@ import {
   Users, Car, Settings, MapPin, DollarSign, 
   Clock, CheckCircle, XCircle, Calendar,
   Menu, X, BarChart3, FileText, Palette,
-  Globe, Bell, Briefcase, Hotel, Radio
+  Globe, Bell, Briefcase, Hotel, Radio,
+  Moon, Sun, LogOut, User
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 // Import components
 import UserManagement from "../components/admin/UserManagement";
@@ -32,6 +42,7 @@ export default function AdminPanel() {
   const [user, setUser] = useState(null);
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
   const [stats, setStats] = useState({
     todayRequests: 0,
     completedRequests: 0,
@@ -48,6 +59,13 @@ export default function AdminPanel() {
   useEffect(() => {
     loadUser();
     loadStats();
+    
+    // Load dark mode preference
+    const savedDarkMode = localStorage.getItem('adminDarkMode') === 'true';
+    setDarkMode(savedDarkMode);
+    if (savedDarkMode) {
+      document.documentElement.classList.add('dark');
+    }
   }, []);
 
   const loadUser = async () => {
@@ -104,6 +122,27 @@ export default function AdminPanel() {
     }
   };
 
+  const toggleDarkMode = () => {
+    const newDarkMode = !darkMode;
+    setDarkMode(newDarkMode);
+    localStorage.setItem('adminDarkMode', newDarkMode.toString());
+    
+    if (newDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await base44.auth.logout();
+      window.location.href = '/';
+    } catch (error) {
+      console.error("Error logging out:", error);
+    }
+  };
+
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
     { id: 'users', label: 'Users', icon: Users },
@@ -130,7 +169,7 @@ export default function AdminPanel() {
       case 'dashboard':
         return (
           <div className="space-y-6">
-            <h2 className="text-3xl font-bold text-gray-900">Dashboard Overview</h2>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Dashboard Overview</h2>
             
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -177,38 +216,38 @@ export default function AdminPanel() {
 
             {/* User Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card>
+              <Card className="dark:bg-gray-800">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-3xl font-bold text-gray-900">{stats.totalUsers}</p>
-                      <p className="text-sm text-gray-600 mt-1">Total Users</p>
+                      <p className="text-3xl font-bold text-gray-900 dark:text-white">{stats.totalUsers}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Users</p>
                     </div>
                     <Users className="w-12 h-12 text-blue-500" />
                   </div>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="dark:bg-gray-800">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-3xl font-bold text-gray-900">{stats.totalDrivers}</p>
-                      <p className="text-sm text-gray-600 mt-1">Total Drivers</p>
+                      <p className="text-3xl font-bold text-gray-900 dark:text-white">{stats.totalDrivers}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Drivers</p>
                     </div>
                     <Car className="w-12 h-12 text-green-500" />
                   </div>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="dark:bg-gray-800">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-3xl font-bold text-gray-900">{stats.onlineDrivers}</p>
-                      <p className="text-sm text-gray-600 mt-1">Online Now</p>
+                      <p className="text-3xl font-bold text-gray-900 dark:text-white">{stats.onlineDrivers}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Online Now</p>
                     </div>
-                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                    <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
                       <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
                     </div>
                   </div>
@@ -217,16 +256,16 @@ export default function AdminPanel() {
             </div>
 
             {/* Revenue */}
-            <Card>
+            <Card className="dark:bg-gray-800">
               <CardContent className="p-6">
                 <div className="grid md:grid-cols-2 gap-6">
-                  <div className="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl">
-                    <p className="text-sm text-green-700 mb-2">Today's Revenue</p>
-                    <p className="text-4xl font-bold text-green-900">${stats.todayRevenue.toFixed(2)}</p>
+                  <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 p-6 rounded-xl">
+                    <p className="text-sm text-green-700 dark:text-green-300 mb-2">Today's Revenue</p>
+                    <p className="text-4xl font-bold text-green-900 dark:text-white">${stats.todayRevenue.toFixed(2)}</p>
                   </div>
-                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl">
-                    <p className="text-sm text-blue-700 mb-2">Total Revenue</p>
-                    <p className="text-4xl font-bold text-blue-900">${stats.totalRevenue.toFixed(2)}</p>
+                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 p-6 rounded-xl">
+                    <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">Total Revenue</p>
+                    <p className="text-4xl font-bold text-blue-900 dark:text-white">${stats.totalRevenue.toFixed(2)}</p>
                   </div>
                 </div>
               </CardContent>
@@ -274,14 +313,14 @@ export default function AdminPanel() {
 
   if (loading || !user) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-100">
+      <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
         <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className={`flex h-screen ${darkMode ? 'dark' : ''}`}>
       {/* Sidebar */}
       <AnimatePresence>
         {sidebarOpen && (
@@ -289,10 +328,10 @@ export default function AdminPanel() {
             initial={{ x: -300 }}
             animate={{ x: 0 }}
             exit={{ x: -300 }}
-            className="w-64 bg-gradient-to-b from-[#15B46A] to-[#0F9456] text-white flex flex-col shadow-2xl"
+            className="w-64 bg-gradient-to-b from-[#15B46A] to-[#0F9456] dark:from-gray-800 dark:to-gray-900 text-white flex flex-col shadow-2xl"
           >
             {/* Logo */}
-            <div className="p-6 border-b border-white/20">
+            <div className="p-6 border-b border-white/20 dark:border-gray-700">
               <div className="flex items-center gap-3">
                 <img
                   src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
@@ -301,7 +340,7 @@ export default function AdminPanel() {
                 />
                 <div>
                   <h1 className="text-xl font-bold">JoltCab</h1>
-                  <p className="text-xs text-white/70">Admin Panel</p>
+                  <p className="text-xs text-white/70 dark:text-gray-400">Admin Panel</p>
                 </div>
               </div>
             </div>
@@ -317,8 +356,8 @@ export default function AdminPanel() {
                       onClick={() => setActiveSection(item.id)}
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                         activeSection === item.id
-                          ? 'bg-white text-[#15B46A] shadow-lg font-semibold'
-                          : 'text-white/80 hover:bg-white/10 hover:text-white'
+                          ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
+                          : 'text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
                       }`}
                     >
                       <Icon className="w-5 h-5" />
@@ -329,36 +368,64 @@ export default function AdminPanel() {
               </div>
             </nav>
 
-            {/* User Info */}
-            <div className="p-4 border-t border-white/20">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                  <Users className="w-5 h-5" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold">{user?.full_name || user?.email}</p>
-                  <p className="text-xs text-white/70">Administrator</p>
-                </div>
-              </div>
+            {/* User Profile */}
+            <div className="p-4 border-t border-white/20 dark:border-gray-700">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white/10 dark:hover:bg-gray-700 transition-colors">
+                    <Avatar className="w-10 h-10">
+                      <AvatarImage src={user?.profile_image} />
+                      <AvatarFallback className="bg-white/20 text-white">
+                        {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'A'}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 text-left">
+                      <p className="text-sm font-semibold text-white">{user?.full_name || user?.email}</p>
+                      <p className="text-xs text-white/70 dark:text-gray-400">Administrator</p>
+                    </div>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem className="cursor-pointer">
+                    <User className="w-4 h-4 mr-2" />
+                    Profile Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={toggleDarkMode} className="cursor-pointer">
+                    {darkMode ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
+                    {darkMode ? 'Light Mode' : 'Dark Mode'}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600">
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </motion.aside>
         )}
       </AnimatePresence>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden bg-gray-100 dark:bg-gray-900">
         {/* Header */}
-        <header className="bg-white shadow-sm p-4 flex items-center justify-between">
+        <header className="bg-white dark:bg-gray-800 shadow-sm p-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
-            {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {sidebarOpen ? <X className="w-6 h-6 text-gray-600 dark:text-gray-300" /> : <Menu className="w-6 h-6 text-gray-600 dark:text-gray-300" />}
           </button>
           
           <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-gray-100 rounded-lg relative">
-              <Bell className="w-5 h-5 text-gray-600" />
+            <button 
+              onClick={toggleDarkMode}
+              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            >
+              {darkMode ? <Sun className="w-5 h-5 text-gray-600 dark:text-gray-300" /> : <Moon className="w-5 h-5 text-gray-600 dark:text-gray-300" />}
+            </button>
+            <button className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg relative">
+              <Bell className="w-5 h-5 text-gray-600 dark:text-gray-300" />
               <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
             </button>
           </div>
