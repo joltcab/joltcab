@@ -42,12 +42,13 @@ export default function Layout({ children, currentPageName }) {
     base44.auth.logout();
   };
 
-  // Páginas sin layout
+  // Páginas sin layout (landing pages públicas)
   const noLayoutPages = [
     "Home", "Blog", "BlogPost", "Events", "Event", "Page", 
     "PassengerAuth", "DriverRegister", "CorporateRegister", 
     "HotelRegister", "DispatcherRegister", "PartnerRegister",
-    "CompleteVerification", "Register", "VerificationPending"
+    "CompleteVerification", "Register", "VerificationPending",
+    "TestAuth", "BusinessPlan", "PWASetup"
   ];
   
   if (noLayoutPages.includes(currentPageName)) {
