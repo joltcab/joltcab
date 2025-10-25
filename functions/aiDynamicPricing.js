@@ -28,10 +28,14 @@ Deno.serve(async (req) => {
       base_fare
     } = await req.json();
 
+    console.log('🤖 AI Dynamic Pricing - Input:', { pickup_lat, pickup_lng, service_type_id, city_id, base_fare });
+
     // 1. Obtener datos de demanda actual
     const activeRides = await base44.asServiceRole.entities.Ride.filter({
       status: 'requested'
     });
+
+    console.log('📊 Active ride requests:', activeRides.length);
 
     // 2. Obtener conductores disponibles
     const driversResponse = await base44.functions.invoke('findNearbyDrivers', {
@@ -44,9 +48,11 @@ Deno.serve(async (req) => {
     });
 
     const availableDrivers = driversResponse.data?.drivers?.length || 0;
+    console.log('🚗 Available drivers:', availableDrivers);
 
     // 3. Calcular ratio demanda/oferta
     const demandSupplyRatio = activeRides.length / Math.max(availableDrivers, 1);
+    console.log('📈 Demand/Supply Ratio:', demandSupplyRatio);
 
     // 4. Obtener hora actual y día de la semana
     const now = new Date();
@@ -54,6 +60,8 @@ Deno.serve(async (req) => {
     const dayOfWeek = now.getDay(); // 0 = Domingo, 6 = Sábado
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
     const isPeakHour = (hour >= 7 && hour <= 9) || (hour >= 17 && hour <= 19);
+
+    console.log('🕐 Time context:', { hour, dayOfWeek, isWeekend, isPeakHour });
 
     // 5. Obtener viajes recientes en la zona para análisis
     const recentRides = await base44.asServiceRole.entities.Ride.filter({
@@ -74,6 +82,8 @@ Deno.serve(async (req) => {
       return distance <= 5;
     });
 
+    console.log('📍 Recent rides in area:', nearbyRecentRides.length);
+
     // 6. Preparar contexto para IA
     const context = {
       current_demand: activeRides.length,
@@ -86,6 +96,8 @@ Deno.serve(async (req) => {
       base_fare: base_fare,
       location: { lat: pickup_lat, lng: pickup_lng }
     };
+
+    console.log('🧠 Context for AI:', context);
 
     // 7. Llamar a OpenAI para análisis inteligente
     const prompt = `You are a pricing optimization AI for a ride-hailing platform.
@@ -114,6 +126,8 @@ Respond ONLY with a JSON object:
   "confidence": 0.85
 }`;
 
+    console.log('🤖 Calling AI with prompt...');
+
     const aiResponse = await base44.integrations.Core.InvokeLLM({
       prompt: prompt,
       response_json_schema: {
@@ -126,11 +140,15 @@ Respond ONLY with a JSON object:
       }
     });
 
+    console.log('✅ AI Response:', aiResponse);
+
     // 8. Validar y ajustar multiplicador
     let surgeMultiplier = aiResponse.surge_multiplier || 1.0;
     
     // Límites de seguridad
     surgeMultiplier = Math.max(1.0, Math.min(3.0, surgeMultiplier));
+
+    console.log('📊 Final surge multiplier:', surgeMultiplier);
 
     // 9. Calcular nuevo precio
     const adjustedFare = base_fare * surgeMultiplier;
@@ -161,7 +179,7 @@ Respond ONLY with a JSON object:
     });
 
   } catch (error) {
-    console.error('AI dynamic pricing error:', error);
+    console.error('❌ AI dynamic pricing error:', error);
     
     // En caso de error, devolver precio base sin surge
     return Response.json({

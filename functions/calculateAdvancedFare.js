@@ -8,6 +8,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
  * - Time-based surcharge (surge hours)
  * - Multiple route options
  * - Promo code support
+ * - AI Dynamic Pricing Integration ✨
  */
 
 Deno.serve(async (req) => {
@@ -25,12 +26,15 @@ Deno.serve(async (req) => {
       service_type_id,
       city_id,
       scheduled_time, // timestamp o null para now
-      promo_code
+      promo_code,
+      use_ai_pricing = true // NEW: Enable AI pricing
     } = await req.json();
 
     if (!pickup || !dropoff || !service_type_id || !city_id) {
       return Response.json({ error: 'Missing required parameters' }, { status: 400 });
     }
+
+    console.log('💰 Calculate Advanced Fare - Input:', { pickup, dropoff, service_type_id, city_id, use_ai_pricing });
 
     // 1. Calcular ruta con tráfico
     const routeResponse = await base44.functions.invoke('calculateRoute', {
@@ -47,6 +51,8 @@ Deno.serve(async (req) => {
     const route = routeResponse.data.route;
     const distanceKm = route.distance_km;
     const durationMinutes = route.duration_in_traffic_minutes || route.duration_minutes;
+
+    console.log('🗺️ Route calculated:', { distanceKm, durationMinutes });
 
     // 2. Detectar zonas para pickup y dropoff
     const pickupZoneResponse = await base44.functions.invoke('detectZone', {
@@ -65,7 +71,7 @@ Deno.serve(async (req) => {
     const dropoffZone = dropoffZoneResponse.data.primary_zone;
 
     // 3. Obtener configuración de precio
-    const priceConfigs = await base44.entities.PriceConfiguration.filter({
+    const priceConfigs = await base44.asServiceRole.entities.PriceConfiguration.filter({
       service_type_id,
       city_id,
       business_status: true
@@ -76,6 +82,7 @@ Deno.serve(async (req) => {
     }
 
     const config = priceConfigs[0];
+    console.log('⚙️ Price config loaded:', config);
 
     // 4. Calcular precio base
     let fare = config.base_price || 6;
@@ -87,12 +94,14 @@ Deno.serve(async (req) => {
     // Tiempo
     fare += durationMinutes * (config.price_per_unit_time || 0.25);
 
+    console.log('💵 Base fare calculated:', fare);
+
     // 5. Zone-based pricing
     let zoneSurcharge = 0;
 
     // Si tiene zone pricing configurado y hay zonas
     if (config.is_zone && pickupZone && dropoffZone) {
-      const zonePrices = await base44.entities.ZonePrice.filter({
+      const zonePrices = await base44.asServiceRole.entities.ZonePrice.filter({
         price_configuration_id: config.id,
         from_zone_id: pickupZone.zone_id,
         to_zone_id: dropoffZone.zone_id
@@ -101,6 +110,7 @@ Deno.serve(async (req) => {
       if (zonePrices[0]) {
         // Usar precio fijo de zona
         fare = zonePrices[0].amount;
+        console.log('🗺️ Using zone-based price:', fare);
       }
     }
 
@@ -117,6 +127,7 @@ Deno.serve(async (req) => {
     // 6. Surge hours (time-based multiplier)
     let surgeMultiplier = 1.0;
     let surgeName = null;
+    let surgeSource = 'none';
 
     if (config.is_surge_hours && config.surge_times) {
       const now = scheduled_time ? new Date(scheduled_time) : new Date();
@@ -127,30 +138,66 @@ Deno.serve(async (req) => {
         if (surge.day === dayOfWeek && currentTime >= surge.start_time && currentTime <= surge.end_time) {
           surgeMultiplier = surge.multiplier;
           surgeName = `${surge.day} ${surge.start_time}-${surge.end_time}`;
+          surgeSource = 'configured';
+          console.log('📅 Configured surge applied:', surgeMultiplier);
           break;
         }
       }
     }
 
-    fare *= surgeMultiplier;
+    // 🤖 7. AI DYNAMIC PRICING - Override surge if enabled
+    if (use_ai_pricing && !scheduled_time) { // Only for immediate rides
+      console.log('🤖 Calling AI Dynamic Pricing...');
+      try {
+        const aiPricingResponse = await base44.functions.invoke('aiDynamicPricing', {
+          pickup_lat: pickup.lat,
+          pickup_lng: pickup.lng,
+          service_type_id,
+          city_id,
+          base_fare: fare
+        });
 
-    // 7. Aplicar tarifas adicionales
+        if (aiPricingResponse.data.success) {
+          const aiSurge = aiPricingResponse.data.pricing.surge_multiplier;
+          
+          // Use AI surge if it's higher than configured surge
+          if (aiSurge > surgeMultiplier) {
+            surgeMultiplier = aiSurge;
+            surgeName = 'AI Dynamic Pricing';
+            surgeSource = 'ai';
+            console.log('🤖 AI surge applied:', aiSurge);
+            console.log('🧠 AI reasoning:', aiPricingResponse.data.ai_analysis.reasoning);
+          }
+        }
+      } catch (aiError) {
+        console.warn('⚠️ AI pricing failed, using configured surge:', aiError.message);
+      }
+    }
+
+    // Aplicar surge multiplier
+    if (surgeMultiplier > 1) {
+      const surgeAmount = fare * (surgeMultiplier - 1);
+      fare += surgeAmount;
+      console.log(`📈 Surge applied (${surgeSource}):`, surgeMultiplier, 'New fare:', fare);
+    }
+
+    // 8. Aplicar tarifas adicionales
     fare += config.user_miscellaneous_fee || 0;
 
-    // 8. Tax
+    // 9. Tax
     fare *= (1 + (config.tax || 0) / 100);
 
-    // 9. Minimum fare
+    // 10. Minimum fare
     if (fare < (config.min_fare || 0)) {
       fare = config.min_fare;
     }
 
-    // 10. Promo code
+    // 11. Promo code
     let discount = 0;
     let promoDetails = null;
 
     if (promo_code) {
-      const promos = await base44.entities.PromoCode.filter({
+      const promos = await base44.asServiceRole.entities.PromoCode.filter({
         code: promo_code.toUpperCase(),
         active: true
       });
@@ -190,9 +237,11 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 11. Calculate provider earnings
+    // 12. Calculate provider earnings
     const providerProfit = (config.provider_profit || 85) / 100;
     const providerEarning = fare * providerProfit;
+
+    console.log('✅ Final fare calculated:', Number(fare.toFixed(2)));
 
     return Response.json({
       success: true,
@@ -204,6 +253,7 @@ Deno.serve(async (req) => {
         zone_surcharge: zoneSurcharge,
         surge_multiplier: surgeMultiplier,
         surge_name: surgeName,
+        surge_source: surgeSource, // 'none', 'configured', or 'ai'
         tax: Number(((fare / (1 + (config.tax || 0) / 100)) * ((config.tax || 0) / 100)).toFixed(2)),
         discount: discount,
         promo: promoDetails,
@@ -221,11 +271,12 @@ Deno.serve(async (req) => {
       zones: {
         pickup: pickupZone,
         dropoff: dropoffZone
-      }
+      },
+      ai_enabled: use_ai_pricing
     });
 
   } catch (error) {
-    console.error('Advanced fare calculation error:', error);
+    console.error('❌ Advanced fare calculation error:', error);
     return Response.json({ 
       error: error.message || 'Fare calculation failed' 
     }, { status: 500 });
