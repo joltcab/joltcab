@@ -32,16 +32,60 @@ export default function CountryManagement() {
     setWorldCountriesError(null);
     
     try {
-      // Intentar con RestCountries API
-      console.log("📡 Fetching from RestCountries API...");
-      const response = await fetch('https://restcountries.com/v3.1/all');
+      // Intentar con múltiples APIs
+      let data = null;
       
-      if (!response.ok) {
-        throw new Error(`API returned status ${response.status}`);
+      // Opción 1: RestCountries v3.1
+      try {
+        console.log("📡 Trying RestCountries v3.1...");
+        const response = await fetch("https://restcountries.com/v3.1/all");
+        if (response.ok) {
+          data = await response.json();
+          console.log("✅ RestCountries v3.1 worked!");
+        } else {
+          throw new Error(`API v3.1 returned status ${response.status}`);
+        }
+      } catch (e) {
+        console.log("❌ RestCountries v3.1 failed:", e.message);
       }
       
-      const data = await response.json();
-      console.log("✅ Received data:", data.length, "countries");
+      // Opción 2: RestCountries v2 (fallback)
+      if (!data) {
+        try {
+          console.log("📡 Trying RestCountries v2...");
+          const response = await fetch("https://restcountries.com/v2/all");
+          if (response.ok) {
+            const v2Data = await response.json();
+            console.log("✅ RestCountries v2 worked!");
+            // Convertir formato v2 a v3
+            data = v2Data.map(c => {
+              const currencies = c.currencies && c.currencies.length > 0
+                ? { [c.currencies[0].code]: { name: c.currencies[0].name, symbol: c.currencies[0].symbol } }
+                : {};
+
+              // Extract calling code from v2
+              const root = c.callingCodes?.[0] ? `+${c.callingCodes[0]}` : '';
+
+              return {
+                name: { common: c.name, official: c.name }, // v2 only has 'name'
+                flags: { png: c.flag, svg: c.flag }, // v2 only has 'flag'
+                currencies: currencies,
+                idd: { root: root, suffixes: [] },
+                cca2: c.alpha2Code,
+                cca3: c.alpha3Code,
+              };
+            });
+          } else {
+            throw new Error(`API v2 returned status ${response.status}`);
+          }
+        } catch (e) {
+          console.log("❌ RestCountries v2 failed:", e.message);
+        }
+      }
+      
+      if (!data || data.length === 0) {
+        throw new Error("All APIs failed or returned no data.");
+      }
       
       const formattedCountries = data.map(country => {
         const currencies = country.currencies || {};
@@ -51,18 +95,19 @@ export default function CountryManagement() {
         const idd = country.idd || {};
         const root = idd.root || '';
         const suffixes = idd.suffixes || [];
-        const countryCode = root + (suffixes.length > 0 ? suffixes[0] : '');
+        // Prioritize root + first suffix, fallback to root, then default to '+1'
+        const countryCode = root + (suffixes.length > 0 ? suffixes[0] : '') || root || '+1';
         
         return {
-          name: country.name.common,
-          official_name: country.name.official,
-          flag_url: country.flags.png || country.flags.svg || '',
+          name: country.name.common || country.name.official || country.name, // Handle v3.1 and v2 name structures
+          official_name: country.name.official || country.name.common || country.name,
+          flag_url: country.flags.png || country.flags.svg || country.flag || '', // Handle v3.1 and v2 flag structures
           currency: currencyCode,
           currency_name: currencyData.name || '',
           currency_sign: currencyData.symbol || '$',
           country_code: countryCode,
-          alpha2: country.cca2,
-          alpha3: country.cca3,
+          alpha2: country.cca2 || country.alpha2Code,
+          alpha3: country.cca3 || country.alpha3Code,
         };
       }).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -77,153 +122,60 @@ export default function CountryManagement() {
       setWorldCountriesError(error.message);
       setLoadingWorldCountries(false);
       
-      // Fallback: usar países hardcodeados
-      console.log("⚠️ Using fallback countries...");
+      // Fallback COMPLETO con todos los datos
+      console.log("⚠️ Using comprehensive fallback list...");
       setWorldCountries([
-        {
-          name: 'United States',
-          flag_url: 'https://flagcdn.com/w320/us.png',
-          currency: 'USD',
-          currency_sign: '$',
-          country_code: '+1',
-          alpha2: 'US'
-        },
-        {
-          name: 'United Kingdom',
-          flag_url: 'https://flagcdn.com/w320/gb.png',
-          currency: 'GBP',
-          currency_sign: '£',
-          country_code: '+44',
-          alpha2: 'GB'
-        },
-        {
-          name: 'Canada',
-          flag_url: 'https://flagcdn.com/w320/ca.png',
-          currency: 'CAD',
-          currency_sign: '$',
-          country_code: '+1',
-          alpha2: 'CA'
-        },
-        {
-          name: 'Mexico',
-          flag_url: 'https://flagcdn.com/w320/mx.png',
-          currency: 'MXN',
-          currency_sign: '$',
-          country_code: '+52',
-          alpha2: 'MX'
-        },
-        {
-          name: 'Spain',
-          flag_url: 'https://flagcdn.com/w320/es.png',
-          currency: 'EUR',
-          currency_sign: '€',
-          country_code: '+34',
-          alpha2: 'ES'
-        },
-        {
-          name: 'France',
-          flag_url: 'https://flagcdn.com/w320/fr.png',
-          currency: 'EUR',
-          currency_sign: '€',
-          country_code: '+33',
-          alpha2: 'FR'
-        },
-        {
-          name: 'Germany',
-          flag_url: 'https://flagcdn.com/w320/de.png',
-          currency: 'EUR',
-          currency_sign: '€',
-          country_code: '+49',
-          alpha2: 'DE'
-        },
-        {
-          name: 'Italy',
-          flag_url: 'https://flagcdn.com/w320/it.png',
-          currency: 'EUR',
-          currency_sign: '€',
-          country_code: '+39',
-          alpha2: 'IT'
-        },
-        {
-          name: 'Brazil',
-          flag_url: 'https://flagcdn.com/w320/br.png',
-          currency: 'BRL',
-          currency_sign: 'R$',
-          country_code: '+55',
-          alpha2: 'BR'
-        },
-        {
-          name: 'Argentina',
-          flag_url: 'https://flagcdn.com/w320/ar.png',
-          currency: 'ARS',
-          currency_sign: '$',
-          country_code: '+54',
-          alpha2: 'AR'
-        },
-        {
-          name: 'Colombia',
-          flag_url: 'https://flagcdn.com/w320/co.png',
-          currency: 'COP',
-          currency_sign: '$',
-          country_code: '+57',
-          alpha2: 'CO'
-        },
-        {
-          name: 'Chile',
-          flag_url: 'https://flagcdn.com/w320/cl.png',
-          currency: 'CLP',
-          currency_sign: '$',
-          country_code: '+56',
-          alpha2: 'CL'
-        },
-        {
-          name: 'Peru',
-          flag_url: 'https://flagcdn.com/w320/pe.png',
-          currency: 'PEN',
-          currency_sign: 'S/',
-          country_code: '+51',
-          alpha2: 'PE'
-        },
-        {
-          name: 'Japan',
-          flag_url: 'https://flagcdn.com/w320/jp.png',
-          currency: 'JPY',
-          currency_sign: '¥',
-          country_code: '+81',
-          alpha2: 'JP'
-        },
-        {
-          name: 'China',
-          flag_url: 'https://flagcdn.com/w320/cn.png',
-          currency: 'CNY',
-          currency_sign: '¥',
-          country_code: '+86',
-          alpha2: 'CN'
-        },
-        {
-          name: 'India',
-          flag_url: 'https://flagcdn.com/w320/in.png',
-          currency: 'INR',
-          currency_sign: '₹',
-          country_code: '+91',
-          alpha2: 'IN'
-        },
-        {
-          name: 'Australia',
-          flag_url: 'https://flagcdn.com/w320/au.png',
-          currency: 'AUD',
-          currency_sign: '$',
-          country_code: '+61',
-          alpha2: 'AU'
-        },
-        {
-          name: 'South Africa',
-          flag_url: 'https://flagcdn.com/w320/za.png',
-          currency: 'ZAR',
-          currency_sign: 'R',
-          country_code: '+27',
-          alpha2: 'ZA'
-        },
+        { name: 'United States', flag_url: 'https://flagcdn.com/w320/us.png', currency: 'USD', currency_sign: '$', country_code: '+1', alpha2: 'US' },
+        { name: 'United Kingdom', flag_url: 'https://flagcdn.com/w320/gb.png', currency: 'GBP', currency_sign: '£', country_code: '+44', alpha2: 'GB' },
+        { name: 'Canada', flag_url: 'https://flagcdn.com/w320/ca.png', currency: 'CAD', currency_sign: '$', country_code: '+1', alpha2: 'CA' },
+        { name: 'Mexico', flag_url: 'https://flagcdn.com/w320/mx.png', currency: 'MXN', currency_sign: '$', country_code: '+52', alpha2: 'MX' },
+        { name: 'Spain', flag_url: 'https://flagcdn.com/w320/es.png', currency: 'EUR', currency_sign: '€', country_code: '+34', alpha2: 'ES' },
+        { name: 'France', flag_url: 'https://flagcdn.com/w320/fr.png', currency: 'EUR', currency_sign: '€', country_code: '+33', alpha2: 'FR' },
+        { name: 'Germany', flag_url: 'https://flagcdn.com/w320/de.png', currency: 'EUR', currency_sign: '€', country_code: '+49', alpha2: 'DE' },
+        { name: 'Italy', flag_url: 'https://flagcdn.com/w320/it.png', currency: 'EUR', currency_sign: '€', country_code: '+39', alpha2: 'IT' },
+        { name: 'Brazil', flag_url: 'https://flagcdn.com/w320/br.png', currency: 'BRL', currency_sign: 'R$', country_code: '+55', alpha2: 'BR' },
+        { name: 'Argentina', flag_url: 'https://flagcdn.com/w320/ar.png', currency: 'ARS', currency_sign: '$', country_code: '+54', alpha2: 'AR' },
+        { name: 'Colombia', flag_url: 'https://flagcdn.com/w320/co.png', currency: 'COP', currency_sign: '$', country_code: '+57', alpha2: 'CO' },
+        { name: 'Chile', flag_url: 'https://flagcdn.com/w320/cl.png', currency: 'CLP', currency_sign: '$', country_code: '+56', alpha2: 'CL' },
+        { name: 'Peru', flag_url: 'https://flagcdn.com/w320/pe.png', currency: 'PEN', currency_sign: 'S/', country_code: '+51', alpha2: 'PE' },
+        { name: 'Ecuador', flag_url: 'https://flagcdn.com/w320/ec.png', currency: 'USD', currency_sign: '$', country_code: '+593', alpha2: 'EC' },
+        { name: 'Venezuela', flag_url: 'https://flagcdn.com/w320/ve.png', currency: 'VES', currency_sign: 'Bs.', country_code: '+58', alpha2: 'VE' },
+        { name: 'Japan', flag_url: 'https://flagcdn.com/w320/jp.png', currency: 'JPY', currency_sign: '¥', country_code: '+81', alpha2: 'JP' },
+        { name: 'China', flag_url: 'https://flagcdn.com/w320/cn.png', currency: 'CNY', currency_sign: '¥', country_code: '+86', alpha2: 'CN' },
+        { name: 'India', flag_url: 'https://flagcdn.com/w320/in.png', currency: 'INR', currency_sign: '₹', country_code: '+91', alpha2: 'IN' },
+        { name: 'Australia', flag_url: 'https://flagcdn.com/w320/au.png', currency: 'AUD', currency_sign: '$', country_code: '+61', alpha2: 'AU' },
+        { name: 'South Africa', flag_url: 'https://flagcdn.com/w320/za.png', currency: 'ZAR', currency_sign: 'R', country_code: '+27', alpha2: 'ZA' },
+        { name: 'South Korea', flag_url: 'https://flagcdn.com/w320/kr.png', currency: 'KRW', currency_sign: '₩', country_code: '+82', alpha2: 'KR' },
+        { name: 'Russia', flag_url: 'https://flagcdn.com/w320/ru.png', currency: 'RUB', currency_sign: '₽', country_code: '+7', alpha2: 'RU' },
+        { name: 'Turkey', flag_url: 'https://flagcdn.com/w320/tr.png', currency: 'TRY', currency_sign: '₺', country_code: '+90', alpha2: 'TR' },
+        { name: 'Saudi Arabia', flag_url: 'https://flagcdn.com/w320/sa.png', currency: 'SAR', currency_sign: 'ر.س', country_code: '+966', alpha2: 'SA' },
+        { name: 'UAE', flag_url: 'https://flagcdn.com/w320/ae.png', currency: 'AED', currency_sign: 'د.إ', country_code: '+971', alpha2: 'AE' },
+        { name: 'Egypt', flag_url: 'https://flagcdn.com/w320/eg.png', currency: 'EGP', currency_sign: '£', country_code: '+20', alpha2: 'EG' },
+        { name: 'Nigeria', flag_url: 'https://flagcdn.com/w320/ng.png', currency: 'NGN', currency_sign: '₦', country_code: '+234', alpha2: 'NG' },
+        { name: 'Kenya', flag_url: 'https://flagcdn.com/w320/ke.png', currency: 'KES', currency_sign: 'KSh', country_code: '+254', alpha2: 'KE' },
+        { name: 'Portugal', flag_url: 'https://flagcdn.com/w320/pt.png', currency: 'EUR', currency_sign: '€', country_code: '+351', alpha2: 'PT' },
+        { name: 'Netherlands', flag_url: 'https://flagcdn.com/w320/nl.png', currency: 'EUR', currency_sign: '€', country_code: '+31', alpha2: 'NL' },
+        { name: 'Belgium', flag_url: 'https://flagcdn.com/w320/be.png', currency: 'EUR', currency_sign: '€', country_code: '+32', alpha2: 'BE' },
+        { name: 'Switzerland', flag_url: 'https://flagcdn.com/w320/ch.png', currency: 'CHF', currency_sign: 'CHF', country_code: '+41', alpha2: 'CH' },
+        { name: 'Sweden', flag_url: 'https://flagcdn.com/w320/se.png', currency: 'SEK', currency_sign: 'kr', country_code: '+46', alpha2: 'SE' },
+        { name: 'Norway', flag_url: 'https://flagcdn.com/w320/no.png', currency: 'NOK', currency_sign: 'kr', country_code: '+47', alpha2: 'NO' },
+        { name: 'Denmark', flag_url: 'https://flagcdn.com/w320/dk.png', currency: 'DKK', currency_sign: 'kr', country_code: '+45', alpha2: 'DK' },
+        { name: 'Poland', flag_url: 'https://flagcdn.com/w320/pl.png', currency: 'PLN', currency_sign: 'zł', country_code: '+48', alpha2: 'PL' },
+        { name: 'Greece', flag_url: 'https://flagcdn.com/w320/gr.png', currency: 'EUR', currency_sign: '€', country_code: '+30', alpha2: 'GR' },
+        { name: 'Austria', flag_url: 'https://flagcdn.com/w320/at.png', currency: 'EUR', currency_sign: '€', country_code: '+43', alpha2: 'AT' },
+        { name: 'Ireland', flag_url: 'https://flagcdn.com/w320/ie.png', currency: 'EUR', currency_sign: '€', country_code: '+353', alpha2: 'IE' },
+        { name: 'New Zealand', flag_url: 'https://flagcdn.com/w320/nz.png', currency: 'NZD', currency_sign: '$', country_code: '+64', alpha2: 'NZ' },
+        { name: 'Singapore', flag_url: 'https://flagcdn.com/w320/sg.png', currency: 'SGD', currency_sign: '$', country_code: '+65', alpha2: 'SG' },
+        { name: 'Malaysia', flag_url: 'https://flagcdn.com/w320/my.png', currency: 'MYR', currency_sign: 'RM', country_code: '+60', alpha2: 'MY' },
+        { name: 'Thailand', flag_url: 'https://flagcdn.com/w320/th.png', currency: 'THB', currency_sign: '฿', country_code: '+66', alpha2: 'TH' },
+        { name: 'Philippines', flag_url: 'https://flagcdn.com/w320/ph.png', currency: 'PHP', currency_sign: '₱', country_code: '+63', alpha2: 'PH' },
+        { name: 'Indonesia', flag_url: 'https://flagcdn.com/w320/id.png', currency: 'IDR', currency_sign: 'Rp', country_code: '+62', alpha2: 'ID' },
+        { name: 'Vietnam', flag_url: 'https://flagcdn.com/w320/vn.png', currency: 'VND', currency_sign: '₫', country_code: '+84', alpha2: 'VN' },
+        { name: 'Pakistan', flag_url: 'https://flagcdn.com/w320/pk.png', currency: 'PKR', currency_sign: '₨', country_code: '+92', alpha2: 'PK' },
+        { name: 'Bangladesh', flag_url: 'https://flagcdn.com/w320/bd.png', currency: 'BDT', currency_sign: '৳', country_code: '+880', alpha2: 'BD' },
+        { name: 'Israel', flag_url: 'https://flagcdn.com/w320/il.png', currency: 'ILS', currency_sign: '₪', country_code: '+972', alpha2: 'IL' },
+        { name: 'Czech Republic', flag_url: 'https://flagcdn.com/w320/cz.png', currency: 'CZK', currency_sign: 'Kč', country_code: '+420', alpha2: 'CZ' },
+        { name: 'Hungary', flag_url: 'https://flagcdn.com/w320/hu.png', currency: 'HUF', currency_sign: 'Ft', country_code: '+36', alpha2: 'HU' },
       ].sort((a, b) => a.name.localeCompare(b.name)));
     }
   };
@@ -253,7 +205,7 @@ export default function CountryManagement() {
     },
   });
 
-  // Cuando se selecciona un país del dropdown
+  // Cuando se selecciona un país del dropdown - MEJORADO
   const handleCountrySelect = (countryCode) => {
     console.log("🎯 Selected country code:", countryCode);
     setSelectedCountryCode(countryCode);
@@ -261,20 +213,44 @@ export default function CountryManagement() {
     console.log("🎯 Found country:", country);
     
     if (country) {
-      // Auto-llenar el formulario
-      const nameInput = document.getElementById('country_name');
-      const flagInput = document.getElementById('flag_url');
-      const currencyInput = document.getElementById('currency');
-      const signInput = document.getElementById('currency_sign');
-      const codeInput = document.getElementById('country_code');
-      
-      if (nameInput) nameInput.value = country.name;
-      if (flagInput) flagInput.value = country.flag_url;
-      if (currencyInput) currencyInput.value = country.currency;
-      if (signInput) signInput.value = country.currency_sign;
-      if (codeInput) codeInput.value = country.country_code;
-      
-      console.log("✅ Form auto-filled");
+      // Esperar a que el DOM se actualice.
+      // Esto es necesario porque el Select de Shadcn/ui puede no renderizar
+      // los inputs inmediatamente después del cambio de estado,
+      // y accederlos con document.getElementById podría dar null.
+      setTimeout(() => {
+        const nameInput = document.getElementById('country_name');
+        const flagInput = document.getElementById('flag_url');
+        const currencyInput = document.getElementById('currency');
+        const signInput = document.getElementById('currency_sign');
+        const codeInput = document.getElementById('country_code');
+        
+        if (nameInput) {
+          nameInput.value = country.name;
+          // Trigger change event for react if it's not a controlled component
+          nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+          console.log('✅ Set name:', country.name);
+        }
+        if (flagInput) {
+          flagInput.value = country.flag_url;
+          flagInput.dispatchEvent(new Event('input', { bubbles: true }));
+          console.log('✅ Set flag:', country.flag_url);
+        }
+        if (currencyInput) {
+          currencyInput.value = country.currency;
+          currencyInput.dispatchEvent(new Event('input', { bubbles: true }));
+          console.log('✅ Set currency:', country.currency);
+        }
+        if (signInput) {
+          signInput.value = country.currency_sign;
+          signInput.dispatchEvent(new Event('input', { bubbles: true }));
+          console.log('✅ Set sign:', country.currency_sign);
+        }
+        if (codeInput) {
+          codeInput.value = country.country_code;
+          codeInput.dispatchEvent(new Event('input', { bubbles: true }));
+          console.log('✅ Set code:', country.country_code);
+        }
+      }, 100); // Small delay to ensure DOM is ready
     }
   };
 
