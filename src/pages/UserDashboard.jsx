@@ -1,3 +1,7 @@
+import DashboardHeader from "../components/shared/DashboardHeader";
+
+// Dentro del return, al inicio:
+<DashboardHeader title="User Dashboard" user={user} />
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
