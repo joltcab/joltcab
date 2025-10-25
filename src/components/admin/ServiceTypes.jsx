@@ -127,11 +127,66 @@ export default function ServiceTypes() {
   const handleFileUpload = async (file, type) => {
     if (!file) return;
 
-    console.log(`📤 [ServiceTypes] Uploading ${type}:`, file.name);
+    console.log(`📤 [ServiceTypes] Validating ${type}:`, file.name);
+
+    // Validar tipo de archivo
+    if (!file.type.startsWith('image/')) {
+      alert('Please upload a valid image file (PNG, JPG, SVG, etc.)');
+      return;
+    }
+
+    // Validar tamaño del archivo (max 5MB)
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSize) {
+      alert('Image file is too large. Maximum size is 5MB.');
+      return;
+    }
+
     const uploadType = type === 'icon' ? setUploadingIcon : setUploadingPin;
     uploadType(true);
 
     try {
+      // Validar dimensiones de la imagen
+      const img = new Image();
+      const objectUrl = URL.createObjectURL(file);
+
+      await new Promise((resolve, reject) => {
+        img.onload = () => {
+          const expectedWidth = type === 'icon' ? 80 : 60;
+          const expectedHeight = type === 'icon' ? 80 : 60;
+
+          console.log(`📐 Image dimensions: ${img.width}x${img.height}`);
+          console.log(`📏 Expected: ${expectedWidth}x${expectedHeight}`);
+
+          // Permitir imágenes más grandes pero advertir
+          if (img.width !== expectedWidth || img.height !== expectedHeight) {
+            const proceed = confirm(
+              `⚠️ Image size is ${img.width}x${img.height}px.\n\n` +
+              `Recommended size is ${expectedWidth}x${expectedHeight}px.\n\n` +
+              `The image will be resized automatically on the server. Continue?`
+            );
+
+            if (!proceed) {
+              URL.revokeObjectURL(objectUrl);
+              reject(new Error('Upload cancelled by user'));
+              return;
+            }
+          }
+
+          URL.revokeObjectURL(objectUrl);
+          resolve();
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Failed to load image'));
+        };
+
+        img.src = objectUrl;
+      });
+
+      // Subir imagen
+      console.log(`☁️ Uploading ${type} to storage...`);
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       console.log(`✅ [ServiceTypes] ${type} uploaded:`, file_url);
 
@@ -139,9 +194,12 @@ export default function ServiceTypes() {
         ...prev,
         [type === 'icon' ? 'icon_url' : 'map_pin_url']: file_url
       }));
+
     } catch (error) {
       console.error(`❌ [ServiceTypes] Failed to upload ${type}:`, error);
-      alert(`Failed to upload ${type}. Please try again.`);
+      if (error.message !== 'Upload cancelled by user') {
+        alert(`Failed to upload ${type}. Please try again.`);
+      }
     } finally {
       uploadType(false);
     }
@@ -327,14 +385,14 @@ export default function ServiceTypes() {
                     <div className="flex gap-3">
                       <div className="w-20 h-20 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden">
                         {type.icon_url ? (
-                          <img src={type.icon_url} alt={type.name} className="w-full h-full object-cover" />
+                          <img src={type.icon_url} alt={type.name} className="w-full h-full object-contain" />
                         ) : (
                           <Car className="w-10 h-10 text-gray-400" />
                         )}
                       </div>
                       <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden">
                         {type.map_pin_url ? (
-                          <img src={type.map_pin_url} alt={`${type.name} pin`} className="w-full h-full object-cover" />
+                          <img src={type.map_pin_url} alt={`${type.name} pin`} className="w-full h-full object-contain" />
                         ) : (
                           <ImageIcon className="w-8 h-8 text-gray-400" />
                         )}
@@ -510,18 +568,21 @@ export default function ServiceTypes() {
               </div>
             </div>
 
-            {/* Icons Upload */}
+            {/* Icons Upload with Preview */}
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <Label>Service Icon (80x80)</Label>
+                <Label>Service Icon (80x80px recommended)</Label>
                 <div className="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-4">
                   {formData.icon_url ? (
                     <div className="relative">
-                      <img
-                        src={formData.icon_url}
-                        alt="Service icon"
-                        className="w-20 h-20 object-cover rounded-lg mx-auto mb-2"
-                      />
+                      <div className="w-20 h-20 mx-auto mb-2 border border-gray-200 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center">
+                        <img
+                          src={formData.icon_url}
+                          alt="Service icon"
+                          className="max-w-full max-h-full object-contain"
+                        />
+                      </div>
+                      <p className="text-xs text-center text-gray-500 mb-2">Icon Preview</p>
                       <Button
                         type="button"
                         variant="outline"
@@ -535,9 +596,12 @@ export default function ServiceTypes() {
                   ) : (
                     <div className="text-center">
                       <Upload className="w-10 h-10 text-gray-400 mx-auto mb-2" />
+                      <p className="text-sm text-gray-600 mb-3">
+                        Upload 80x80px image
+                      </p>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/png,image/jpeg,image/jpg,image/svg+xml"
                         onChange={(e) => handleFileUpload(e.target.files[0], 'icon')}
                         className="hidden"
                         id="icon-upload"
@@ -566,18 +630,24 @@ export default function ServiceTypes() {
                     </div>
                   )}
                 </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Accepts: PNG, JPG, SVG • Max 5MB
+                </p>
               </div>
 
               <div>
-                <Label>Map Pin Icon (60x60)</Label>
+                <Label>Map Pin Icon (60x60px recommended)</Label>
                 <div className="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-4">
                   {formData.map_pin_url ? (
                     <div className="relative">
-                      <img
-                        src={formData.map_pin_url}
-                        alt="Map pin"
-                        className="w-16 h-16 object-cover rounded-lg mx-auto mb-2"
-                      />
+                      <div className="w-16 h-16 mx-auto mb-2 border border-gray-200 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center">
+                        <img
+                          src={formData.map_pin_url}
+                          alt="Map pin"
+                          className="max-w-full max-h-full object-contain"
+                        />
+                      </div>
+                      <p className="text-xs text-center text-gray-500 mb-2">Pin Preview</p>
                       <Button
                         type="button"
                         variant="outline"
@@ -591,9 +661,12 @@ export default function ServiceTypes() {
                   ) : (
                     <div className="text-center">
                       <ImageIcon className="w-10 h-10 text-gray-400 mx-auto mb-2" />
+                      <p className="text-sm text-gray-600 mb-3">
+                        Upload 60x60px image
+                      </p>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/png,image/jpeg,image/jpg,image/svg+xml"
                         onChange={(e) => handleFileUpload(e.target.files[0], 'pin')}
                         className="hidden"
                         id="pin-upload"
@@ -622,6 +695,9 @@ export default function ServiceTypes() {
                     </div>
                   )}
                 </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Accepts: PNG, JPG, SVG • Max 5MB
+                </p>
               </div>
             </div>
 
@@ -654,8 +730,8 @@ export default function ServiceTypes() {
             <Alert className="bg-blue-50 border-blue-200">
               <AlertCircle className="w-4 h-4 text-blue-600" />
               <AlertDescription className="text-blue-900 text-sm">
-                Make sure to upload clear, high-quality icons. The service icon is displayed during booking,
-                while the map pin shows the vehicle's location on the map.
+                Make sure to upload clear, high-quality images. The service icon is displayed during booking,
+                while the map pin shows the vehicle's location on the map. Images that don't match recommended dimensions will be resized.
               </AlertDescription>
             </Alert>
 
