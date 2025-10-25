@@ -1,22 +1,11 @@
-import DashboardHeader from "../components/shared/DashboardHeader";
-
-// Dentro del return, al inicio:
-<DashboardHeader title="User Dashboard" user={user} />
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Car,
-  DollarSign,
-  Star,
-  TrendingUp,
-  MapPin,
-  Clock,
-  CheckCircle,
-} from "lucide-react";
+import { Car, DollarSign, Star, TrendingUp, Clock, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
+import DashboardHeader from "../components/shared/DashboardHeader";
 import OnlineToggle from "../components/tracking/OnlineToggle";
 import ActiveRideTracker from "../components/driver/ActiveRideTracker";
 import AIChat from "../components/AIChat";
@@ -86,34 +75,16 @@ export default function DriverDashboard() {
   const todayEarnings = todayRides.reduce((sum, r) => sum + (r.agreed_price || 0), 0);
 
   const stats = [
-    {
-      icon: DollarSign,
-      label: "Today's Earnings",
-      value: `$${todayEarnings.toFixed(2)}`,
-      color: "bg-green-500",
-    },
-    {
-      icon: Car,
-      label: "Total Trips",
-      value: completedRides.length,
-      color: "bg-blue-500",
-    },
-    {
-      icon: Star,
-      label: "Rating",
-      value: driverProfile?.rating?.toFixed(1) || "5.0",
-      color: "bg-yellow-500",
-    },
-    {
-      icon: CheckCircle,
-      label: "Today's Trips",
-      value: todayRides.length,
-      color: "bg-purple-500",
-    },
+    { icon: DollarSign, label: "Today's Earnings", value: `$${todayEarnings.toFixed(2)}`, color: "bg-green-500" },
+    { icon: Car, label: "Total Trips", value: completedRides.length, color: "bg-blue-500" },
+    { icon: Star, label: "Rating", value: driverProfile?.rating?.toFixed(1) || "5.0", color: "bg-yellow-500" },
+    { icon: CheckCircle, label: "Today's Trips", value: todayRides.length, color: "bg-purple-500" }
   ];
 
   return (
     <>
+      <DashboardHeader title="Driver Dashboard" user={user} />
+      
       <div className="space-y-8 p-6">
         {/* Welcome Header with Online Toggle */}
         <motion.div
@@ -173,10 +144,7 @@ export default function DriverDashboard() {
             ) : (
               <div className="space-y-4">
                 {completedRides.slice(0, 5).map((ride) => (
-                  <div
-                    key={ride.id}
-                    className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
-                  >
+                  <div key={ride.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 bg-[#15B46A]/10 rounded-full flex items-center justify-center">
                         <Car className="w-6 h-6 text-[#15B46A]" />
@@ -203,7 +171,6 @@ export default function DriverDashboard() {
         </Card>
       </div>
 
-      {/* AI Chat */}
       <AIChat userRole="driver" />
     </>
   );

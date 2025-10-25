@@ -1,23 +1,11 @@
-import DashboardHeader from "../components/shared/DashboardHeader";
-
-// Dentro del return, al inicio:
-<DashboardHeader title="User Dashboard" user={user} />
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  MapPin,
-  DollarSign,
-  Star,
-  MessageCircle,
-  TrendingUp,
-  Car,
-  Clock,
-  Calendar,
-} from "lucide-react";
+import { Car, DollarSign, Star, TrendingUp, Clock, Calendar, Download, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
+import DashboardHeader from "../components/shared/DashboardHeader";
 import AIChat from "../components/AIChat";
 import RideBookingDialog from "../components/booking/RideBookingDialog";
 
@@ -79,38 +67,20 @@ export default function UserDashboard() {
   }
 
   const stats = [
-    {
-      icon: Car,
-      label: "Total Trips",
-      value: rides.length,
-      color: "bg-blue-500",
-    },
-    {
-      icon: DollarSign,
-      label: "Wallet",
-      value: `$${wallet?.balance || 0}`,
-      color: "bg-green-500",
-    },
-    {
-      icon: Star,
-      label: "Your Rating",
-      value: "4.9",
-      color: "bg-yellow-500",
-    },
-    {
-      icon: TrendingUp,
-      label: "This Month",
-      value: rides.filter(r => {
-        const rideDate = new Date(r.created_date);
-        const now = new Date();
-        return rideDate.getMonth() === now.getMonth() && rideDate.getFullYear() === now.getFullYear();
-      }).length,
-      color: "bg-purple-500",
-    },
+    { icon: Car, label: "Total Trips", value: rides.length, color: "bg-blue-500" },
+    { icon: DollarSign, label: "Wallet", value: `$${wallet?.balance || 0}`, color: "bg-green-500" },
+    { icon: Star, label: "Your Rating", value: "4.9", color: "bg-yellow-500" },
+    { icon: TrendingUp, label: "This Month", value: rides.filter(r => {
+      const rideDate = new Date(r.created_date);
+      const now = new Date();
+      return rideDate.getMonth() === now.getMonth() && rideDate.getFullYear() === now.getFullYear();
+    }).length, color: "bg-purple-500" }
   ];
 
   return (
     <>
+      <DashboardHeader title="Passenger Dashboard" user={user} />
+      
       <div className="space-y-8 p-6">
         {/* Welcome Header */}
         <motion.div
@@ -178,20 +148,14 @@ export default function UserDashboard() {
               <div className="text-center py-12">
                 <Car className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                 <p className="text-gray-600 mb-4">No rides yet</p>
-                <Button
-                  onClick={() => setShowBookingDialog(true)}
-                  className="bg-[#15B46A] hover:bg-[#0F9456]"
-                >
+                <Button onClick={() => setShowBookingDialog(true)} className="bg-[#15B46A] hover:bg-[#0F9456]">
                   Book Your First Ride
                 </Button>
               </div>
             ) : (
               <div className="space-y-4">
                 {rides.slice(0, 5).map((ride) => (
-                  <div
-                    key={ride.id}
-                    className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
-                  >
+                  <div key={ride.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 bg-[#15B46A]/10 rounded-full flex items-center justify-center">
                         <Car className="w-6 h-6 text-[#15B46A]" />
@@ -218,7 +182,6 @@ export default function UserDashboard() {
         </Card>
       </div>
 
-      {/* Booking Dialog */}
       {showBookingDialog && (
         <RideBookingDialog
           isOpen={showBookingDialog}
@@ -227,7 +190,6 @@ export default function UserDashboard() {
         />
       )}
 
-      {/* AI Chat */}
       <AIChat userRole="user" />
     </>
   );
