@@ -39,7 +39,7 @@ import CorporateManagement from "../components/admin/CorporateManagement";
 import HotelsManagement from "../components/admin/HotelsManagement";
 import MapView from "../components/admin/MapView";
 import AdminProfile from "../components/admin/AdminProfile";
-import PriceConfiguration from "../components/admin/PriceConfiguration"; // NEW: Import PriceConfiguration component
+import PriceConfiguration from "../components/admin/PriceConfigurationForm"; // Corrected: Import PriceConfiguration from PriceConfigurationForm
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
