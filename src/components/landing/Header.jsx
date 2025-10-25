@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Menu, ChevronDown } from "lucide-react";
+import { Menu, ChevronDown, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
 import { createPageUrl } from "@/utils";
@@ -45,6 +46,15 @@ export default function Header({ language, setLanguage }) {
         admin: "AdminPanel"
       };
       window.location.href = createPageUrl(dashboards[user.role] || "UserDashboard");
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await base44.auth.logout();
+      window.location.href = createPageUrl("Home");
+    } catch (error) {
+      console.error("Error logging out:", error);
     }
   };
 
@@ -142,12 +152,30 @@ export default function Header({ language, setLanguage }) {
                 </DropdownMenu>
               </>
             ) : (
-              <Button
-                className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg rounded-full px-6"
-                onClick={handleDashboard}
-              >
-                Go to Dashboard
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg rounded-full px-6">
+                    {user.full_name || user.email}
+                    <ChevronDown className="ml-1 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem
+                    onClick={handleDashboard}
+                    className="cursor-pointer"
+                  >
+                    Go to Dashboard
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={handleLogout}
+                    className="cursor-pointer text-red-600"
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
 
@@ -225,12 +253,23 @@ export default function Header({ language, setLanguage }) {
                     </div>
                   </>
                 ) : (
-                  <Button
-                    className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white"
-                    onClick={() => { setMobileMenuOpen(false); handleDashboard(); }}
-                  >
-                    Go to Dashboard
-                  </Button>
+                  <div className="pt-4 border-t border-gray-200">
+                    <p className="text-sm font-semibold text-gray-900 mb-3">{user.full_name || user.email}</p>
+                    <Button
+                      className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white mb-2"
+                      onClick={() => { setMobileMenuOpen(false); handleDashboard(); }}
+                    >
+                      Go to Dashboard
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full text-red-600 border-red-600"
+                      onClick={() => { setMobileMenuOpen(false); handleLogout(); }}
+                    >
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Logout
+                    </Button>
+                  </div>
                 )}
               </div>
             </motion.div>
