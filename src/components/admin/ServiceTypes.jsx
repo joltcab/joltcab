@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -38,34 +39,68 @@ export default function ServiceTypes() {
 
   const { data: serviceTypes = [], isLoading } = useQuery({
     queryKey: ['serviceTypes'],
-    queryFn: () => base44.asServiceRole.entities.ServiceType.list('priority'),
+    queryFn: async () => {
+      console.log('🚗 [ServiceTypes] Fetching service types...');
+      const result = await base44.asServiceRole.entities.ServiceType.list('priority');
+      console.log('✅ [ServiceTypes] Service types fetched:', result.length);
+      console.table(result);
+      return result;
+    },
   });
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.asServiceRole.entities.ServiceType.create(data),
+    mutationFn: async (data) => {
+      console.log('➕ [ServiceTypes] Creating service type:', data);
+      const result = await base44.asServiceRole.entities.ServiceType.create(data);
+      console.log('✅ [ServiceTypes] Service type created:', result);
+      return result;
+    },
     onSuccess: () => {
+      console.log('🔄 [ServiceTypes] Invalidating queries after create');
       queryClient.invalidateQueries({ queryKey: ['serviceTypes'] });
       handleCloseDialog();
+      alert('Service type created successfully!');
     },
+    onError: (error) => {
+      console.error('❌ [ServiceTypes] Error creating service type:', error);
+      alert(`Error creating service type: ${error.message}`);
+    }
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.asServiceRole.entities.ServiceType.update(id, data),
+    mutationFn: async ({ id, data }) => {
+      console.log('✏️ [ServiceTypes] Updating service type:', id, data);
+      const result = await base44.asServiceRole.entities.ServiceType.update(id, data);
+      console.log('✅ [ServiceTypes] Service type updated:', result);
+      return result;
+    },
     onSuccess: () => {
+      console.log('🔄 [ServiceTypes] Invalidating queries after update');
       queryClient.invalidateQueries({ queryKey: ['serviceTypes'] });
       handleCloseDialog();
+      alert('Service type updated successfully!');
     },
+    onError: (error) => {
+      console.error('❌ [ServiceTypes] Error updating service type:', error);
+      alert(`Error updating service type: ${error.message}`);
+    }
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.asServiceRole.entities.ServiceType.delete(id),
+    mutationFn: async (id) => {
+      console.log('🗑️ [ServiceTypes] Deleting service type:', id);
+      await base44.asServiceRole.entities.ServiceType.delete(id);
+    },
     onSuccess: () => {
+      console.log('🔄 [ServiceTypes] Invalidating queries after delete');
       queryClient.invalidateQueries({ queryKey: ['serviceTypes'] });
+      alert('Service type deleted successfully!');
     },
   });
 
   const setDefaultMutation = useMutation({
     mutationFn: async (id) => {
+      console.log('⭐ [ServiceTypes] Setting default service type:', id);
       // Unset all defaults first
       for (const type of serviceTypes) {
         if (type.id !== id && type.default_selected) {
@@ -92,17 +127,20 @@ export default function ServiceTypes() {
   const handleFileUpload = async (file, type) => {
     if (!file) return;
 
+    console.log(`📤 [ServiceTypes] Uploading ${type}:`, file.name);
     const uploadType = type === 'icon' ? setUploadingIcon : setUploadingPin;
     uploadType(true);
 
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      console.log(`✅ [ServiceTypes] ${type} uploaded:`, file_url);
       
       setFormData(prev => ({
         ...prev,
         [type === 'icon' ? 'icon_url' : 'map_pin_url']: file_url
       }));
     } catch (error) {
+      console.error(`❌ [ServiceTypes] Failed to upload ${type}:`, error);
       alert(`Failed to upload ${type}. Please try again.`);
     } finally {
       uploadType(false);
@@ -111,6 +149,7 @@ export default function ServiceTypes() {
 
   const handleOpenDialog = (type = null) => {
     if (type) {
+      console.log('✏️ [ServiceTypes] Opening dialog to edit:', type.name);
       setEditingType(type);
       setFormData({
         name: type.name,
@@ -124,6 +163,7 @@ export default function ServiceTypes() {
         map_pin_url: type.map_pin_url || ""
       });
     } else {
+      console.log('➕ [ServiceTypes] Opening dialog to create new service type');
       setEditingType(null);
       setFormData({
         name: "",
@@ -141,6 +181,7 @@ export default function ServiceTypes() {
   };
 
   const handleCloseDialog = () => {
+    console.log('❌ [ServiceTypes] Closing dialog');
     setIsDialogOpen(false);
     setEditingType(null);
     setFormData({
@@ -158,8 +199,11 @@ export default function ServiceTypes() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log('📝 [ServiceTypes] Form submitted');
+    console.log('📋 [ServiceTypes] Form data:', formData);
 
     if (!formData.name.trim()) {
+      console.error('❌ [ServiceTypes] Service name is empty');
       alert("Please enter service name");
       return;
     }
@@ -171,6 +215,7 @@ export default function ServiceTypes() {
     );
 
     if (nameExists) {
+      console.error('❌ [ServiceTypes] Service type name already exists:', formData.name);
       alert("Service type with this name already exists");
       return;
     }
@@ -179,6 +224,8 @@ export default function ServiceTypes() {
       ...formData,
       name: formData.name.trim()
     };
+
+    console.log('🚀 [ServiceTypes] Submitting data:', data);
 
     if (editingType) {
       updateMutation.mutate({ id: editingType.id, data });
@@ -214,6 +261,8 @@ export default function ServiceTypes() {
       </div>
     );
   }
+
+  console.log('🎨 [ServiceTypes] Rendering. Service types:', serviceTypes.length);
 
   return (
     <div className="space-y-6">
