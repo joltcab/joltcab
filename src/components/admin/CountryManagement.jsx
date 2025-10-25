@@ -7,27 +7,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Globe, Loader2, Search } from "lucide-react";
+import { Plus, Edit, Globe, Loader2, Search, Check } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-} from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function CountryManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCountry, setEditingCountry] = useState(null);
   const [worldCountries, setWorldCountries] = useState([]);
   const [selectedWorldCountry, setSelectedWorldCountry] = useState(null);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showCountrySelector, setShowCountrySelector] = useState(true);
   const queryClient = useQueryClient();
 
   // Cargar países del mundo al montar el componente
@@ -37,7 +27,6 @@ export default function CountryManagement() {
 
   const loadWorldCountries = async () => {
     try {
-      // Usar API pública de países
       const response = await fetch('https://restcountries.com/v3.1/all');
       const data = await response.json();
       
@@ -63,7 +52,7 @@ export default function CountryManagement() {
       })).sort((a, b) => a.name.localeCompare(b.name));
 
       setWorldCountries(formattedCountries);
-      console.log('✅ Loaded', formattedCountries.length, 'countries from API');
+      console.log('✅ Loaded', formattedCountries.length, 'countries from world database');
     } catch (error) {
       console.error('Error loading world countries:', error);
     }
@@ -81,6 +70,7 @@ export default function CountryManagement() {
       setIsDialogOpen(false);
       setEditingCountry(null);
       setSelectedWorldCountry(null);
+      setShowCountrySelector(true);
     },
   });
 
@@ -91,12 +81,13 @@ export default function CountryManagement() {
       setIsDialogOpen(false);
       setEditingCountry(null);
       setSelectedWorldCountry(null);
+      setShowCountrySelector(true);
     },
   });
 
   const handleWorldCountrySelect = (country) => {
     setSelectedWorldCountry(country);
-    setSearchOpen(false);
+    setShowCountrySelector(false);
   };
 
   const handleSubmit = (e) => {
@@ -125,8 +116,16 @@ export default function CountryManagement() {
   const handleOpenDialog = () => {
     setEditingCountry(null);
     setSelectedWorldCountry(null);
+    setShowCountrySelector(true);
+    setSearchQuery("");
     setIsDialogOpen(true);
   };
+
+  const filteredWorldCountries = worldCountries.filter(country =>
+    country.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    country.capital.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    country.region.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   if (isLoading) {
     return (
@@ -151,209 +150,227 @@ export default function CountryManagement() {
                 Add New Country
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-5xl max-h-[90vh]">
               <DialogHeader>
-                <DialogTitle>{editingCountry ? 'Edit Country' : 'Add New Country'}</DialogTitle>
+                <DialogTitle>
+                  {editingCountry ? 'Edit Country' : showCountrySelector ? 'Select Country from World Map' : 'Configure Country'}
+                </DialogTitle>
               </DialogHeader>
               
-              <form onSubmit={handleSubmit} className="space-y-6 pt-4">
-                {/* Solo mostrar selector si NO está editando */}
-                {!editingCountry && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <Label className="mb-2 block font-semibold text-blue-900">
-                      🌍 Search Country from World Database
-                    </Label>
-                    <Popover open={searchOpen} onOpenChange={setSearchOpen}>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant="outline"
-                          role="combobox"
-                          className="w-full justify-between"
-                        >
-                          {selectedWorldCountry ? (
-                            <div className="flex items-center gap-2">
-                              <img src={selectedWorldCountry.flag_url} alt="" className="w-6 h-4" />
-                              <span>{selectedWorldCountry.name}</span>
+              {/* SELECTOR DE PAÍSES DEL MUNDO - Solo cuando NO está editando */}
+              {!editingCountry && showCountrySelector && (
+                <div className="space-y-4">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Input
+                      placeholder="Search countries by name, capital, or region..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <p className="text-sm text-gray-600">
+                        {worldCountries.length} countries available
+                      </p>
+                      <p className="text-sm font-semibold text-[#15B46A]">
+                        {filteredWorldCountries.length} showing
+                      </p>
+                    </div>
+
+                    <ScrollArea className="h-[450px] pr-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {filteredWorldCountries.map((country) => (
+                          <button
+                            key={country.alpha2}
+                            onClick={() => handleWorldCountrySelect(country)}
+                            className="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-200 hover:border-[#15B46A] hover:shadow-md transition-all text-left group"
+                          >
+                            <img 
+                              src={country.flag_url} 
+                              alt={country.name}
+                              className="w-12 h-8 object-cover rounded shadow-sm"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="font-semibold text-gray-900 truncate group-hover:text-[#15B46A]">
+                                {country.name}
+                              </div>
+                              <div className="text-xs text-gray-500 truncate">
+                                {country.capital} • {country.currency}
+                              </div>
                             </div>
-                          ) : (
-                            <span className="text-gray-500">Select a country...</span>
-                          )}
-                          <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-[500px] p-0" align="start">
-                        <Command>
-                          <CommandInput placeholder="Search country..." />
-                          <CommandEmpty>No country found.</CommandEmpty>
-                          <CommandGroup className="max-h-[300px] overflow-auto">
-                            {worldCountries.map((country) => (
-                              <CommandItem
-                                key={country.alpha2}
-                                onSelect={() => handleWorldCountrySelect(country)}
-                                className="flex items-center gap-3 cursor-pointer"
-                              >
-                                <img src={country.flag_url} alt="" className="w-8 h-5 object-cover" />
-                                <div className="flex-1">
-                                  <div className="font-medium">{country.name}</div>
-                                  <div className="text-xs text-gray-500">
-                                    {country.capital} • {country.currency} • {country.country_code}
-                                  </div>
-                                </div>
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
-                    
-                    {selectedWorldCountry && (
-                      <div className="mt-4 p-4 bg-white rounded border border-gray-200">
-                        <div className="flex items-start gap-4">
-                          <img 
-                            src={selectedWorldCountry.flag_url} 
-                            alt={selectedWorldCountry.name}
-                            className="w-16 h-12 object-cover rounded"
-                          />
-                          <div className="flex-1">
-                            <h4 className="font-bold text-lg">{selectedWorldCountry.name}</h4>
-                            <div className="grid grid-cols-2 gap-2 mt-2 text-sm">
-                              <div><strong>Currency:</strong> {selectedWorldCountry.currency}</div>
-                              <div><strong>Sign:</strong> {selectedWorldCountry.currency_sign}</div>
-                              <div><strong>Code:</strong> {selectedWorldCountry.country_code}</div>
-                              <div><strong>Capital:</strong> {selectedWorldCountry.capital}</div>
-                            </div>
+                            <Check className="w-5 h-5 text-[#15B46A] opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </button>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  </div>
+                </div>
+              )}
+
+              {/* FORMULARIO - Solo cuando se selecciona un país o está editando */}
+              {(!showCountrySelector || editingCountry) && (
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  {selectedWorldCountry && !editingCountry && (
+                    <div className="bg-gradient-to-r from-[#15B46A]/10 to-blue-50 border-2 border-[#15B46A] rounded-lg p-4">
+                      <div className="flex items-center gap-4">
+                        <img 
+                          src={selectedWorldCountry.flag_url} 
+                          alt={selectedWorldCountry.name}
+                          className="w-20 h-14 object-cover rounded-lg shadow-md"
+                        />
+                        <div className="flex-1">
+                          <h3 className="text-xl font-bold text-gray-900">{selectedWorldCountry.name}</h3>
+                          <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-2 text-sm">
+                            <div><strong>Capital:</strong> {selectedWorldCountry.capital}</div>
+                            <div><strong>Region:</strong> {selectedWorldCountry.region}</div>
+                            <div><strong>Currency:</strong> {selectedWorldCountry.currency}</div>
+                            <div><strong>Phone Code:</strong> {selectedWorldCountry.country_code}</div>
                           </div>
                         </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedWorldCountry(null);
+                            setShowCountrySelector(true);
+                          }}
+                        >
+                          Change
+                        </Button>
                       </div>
-                    )}
-                  </div>
-                )}
+                    </div>
+                  )}
 
-                {/* Formulario */}
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <Label>Country Name *</Label>
-                    <Input
-                      name="name"
-                      defaultValue={editingCountry?.name}
-                      value={selectedWorldCountry?.name}
-                      placeholder="e.g., United States"
-                      required
-                      readOnly={!!selectedWorldCountry}
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Country Name *</Label>
+                      <Input
+                        name="name"
+                        defaultValue={editingCountry?.name}
+                        value={selectedWorldCountry?.name}
+                        placeholder="e.g., United States"
+                        required
+                        readOnly={!!selectedWorldCountry}
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Flag URL</Label>
+                      <Input
+                        name="flag_url"
+                        defaultValue={editingCountry?.flag_url}
+                        value={selectedWorldCountry?.flag_url}
+                        placeholder="https://..."
+                        readOnly={!!selectedWorldCountry}
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Currency *</Label>
+                      <Input
+                        name="currency"
+                        defaultValue={editingCountry?.currency}
+                        value={selectedWorldCountry?.currency}
+                        placeholder="e.g., USD"
+                        required
+                        readOnly={!!selectedWorldCountry}
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Currency Sign *</Label>
+                      <Input
+                        name="currency_sign"
+                        defaultValue={editingCountry?.currency_sign}
+                        value={selectedWorldCountry?.currency_sign}
+                        placeholder="e.g., $"
+                        required
+                        readOnly={!!selectedWorldCountry}
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Country Phone Code *</Label>
+                      <Input
+                        name="country_code"
+                        defaultValue={editingCountry?.country_code}
+                        value={selectedWorldCountry?.country_code}
+                        placeholder="e.g., +1"
+                        required
+                        readOnly={!!selectedWorldCountry}
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Referral Bonus to User</Label>
+                      <Input
+                        name="bonus_to_user"
+                        type="number"
+                        step="0.01"
+                        defaultValue={editingCountry?.bonus_to_user || 150}
+                        placeholder="150"
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Bonus to User Referral</Label>
+                      <Input
+                        name="bonus_to_referral"
+                        type="number"
+                        step="0.01"
+                        defaultValue={editingCountry?.bonus_to_referral || 150}
+                        placeholder="150"
+                      />
+                    </div>
+
+                    <div>
+                      <Label>User Referral Max Use</Label>
+                      <Input
+                        name="referral_max_usage"
+                        type="number"
+                        defaultValue={editingCountry?.referral_max_usage || 10}
+                        placeholder="10"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-4">
+                    <Switch
+                      name="business_status"
+                      defaultChecked={editingCountry?.business_status !== false}
                     />
+                    <Label>Country Business (ON/OFF)</Label>
                   </div>
 
-                  <div>
-                    <Label>Flag URL</Label>
-                    <Input
-                      name="flag_url"
-                      defaultValue={editingCountry?.flag_url}
-                      value={selectedWorldCountry?.flag_url}
-                      placeholder="https://..."
-                      readOnly={!!selectedWorldCountry}
-                    />
+                  <div className="flex justify-center gap-3 pt-4 border-t">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setIsDialogOpen(false);
+                        setEditingCountry(null);
+                        setSelectedWorldCountry(null);
+                        setShowCountrySelector(true);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button type="submit" className="bg-[#5cb85c] hover:bg-[#4cae4c]">
+                      {editingCountry ? 'Update' : 'Create'} Country
+                    </Button>
                   </div>
-
-                  <div>
-                    <Label>Currency *</Label>
-                    <Input
-                      name="currency"
-                      defaultValue={editingCountry?.currency}
-                      value={selectedWorldCountry?.currency}
-                      placeholder="e.g., USD"
-                      required
-                      readOnly={!!selectedWorldCountry}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Currency Sign *</Label>
-                    <Input
-                      name="currency_sign"
-                      defaultValue={editingCountry?.currency_sign}
-                      value={selectedWorldCountry?.currency_sign}
-                      placeholder="e.g., $"
-                      required
-                      readOnly={!!selectedWorldCountry}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Country Phone Code *</Label>
-                    <Input
-                      name="country_code"
-                      defaultValue={editingCountry?.country_code}
-                      value={selectedWorldCountry?.country_code}
-                      placeholder="e.g., +1"
-                      required
-                      readOnly={!!selectedWorldCountry}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Referral Bonus to User</Label>
-                    <Input
-                      name="bonus_to_user"
-                      type="number"
-                      step="0.01"
-                      defaultValue={editingCountry?.bonus_to_user || 150}
-                      placeholder="150"
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Bonus to User Referral</Label>
-                    <Input
-                      name="bonus_to_referral"
-                      type="number"
-                      step="0.01"
-                      defaultValue={editingCountry?.bonus_to_referral || 150}
-                      placeholder="150"
-                    />
-                  </div>
-
-                  <div>
-                    <Label>User Referral Max Use</Label>
-                    <Input
-                      name="referral_max_usage"
-                      type="number"
-                      defaultValue={editingCountry?.referral_max_usage || 10}
-                      placeholder="10"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 pt-4">
-                  <Switch
-                    name="business_status"
-                    defaultChecked={editingCountry?.business_status !== false}
-                  />
-                  <Label>Country Business (ON/OFF)</Label>
-                </div>
-
-                <div className="flex justify-center gap-3 pt-4 border-t">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setIsDialogOpen(false);
-                      setEditingCountry(null);
-                      setSelectedWorldCountry(null);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit" className="bg-[#5cb85c] hover:bg-[#4cae4c]">
-                    {editingCountry ? 'Update' : 'Create'} Country
-                  </Button>
-                </div>
-              </form>
+                </form>
+              )}
             </DialogContent>
           </Dialog>
         </div>
       </div>
 
-      {/* Grid de países */}
+      {/* Grid de países configurados */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {countries.length === 0 ? (
           <div className="col-span-full">
@@ -396,80 +413,78 @@ export default function CountryManagement() {
                 </div>
 
                 <div className="px-4 pb-4">
-                  <div>
-                    <ul className="border-b border-gray-200 mb-4">
-                      <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                        <span className="text-gray-700">Currency</span>
-                        <Badge variant="secondary" className="bg-gray-200 text-gray-800">
-                          {country.currency}
-                        </Badge>
-                      </li>
+                  <ul className="border-b border-gray-200 mb-4">
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
+                      <span className="text-gray-700">Currency</span>
+                      <Badge variant="secondary" className="bg-gray-200 text-gray-800">
+                        {country.currency}
+                      </Badge>
+                    </li>
 
-                      <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                        <span className="text-gray-700">Sign</span>
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
+                      <span className="text-gray-700">Sign</span>
+                      <Badge className="bg-[#f0ad4e] text-white hover:bg-[#ec971f]">
+                        {country.currency_sign}
+                      </Badge>
+                    </li>
+
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
+                      <span className="text-gray-700">Country Code</span>
+                      <Badge className="bg-[#5bc0de] text-white hover:bg-[#31b0d5]">
+                        {country.country_code}
+                      </Badge>
+                    </li>
+
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
+                      <span className="text-gray-700">Country Business</span>
+                      {country.business_status ? (
+                        <Badge className="bg-[#5cb85c] text-white hover:bg-[#4cae4c]">
+                          ON
+                        </Badge>
+                      ) : (
                         <Badge className="bg-[#f0ad4e] text-white hover:bg-[#ec971f]">
-                          {country.currency_sign}
+                          OFF
                         </Badge>
-                      </li>
+                      )}
+                    </li>
 
-                      <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                        <span className="text-gray-700">Country Code</span>
-                        <Badge className="bg-[#5bc0de] text-white hover:bg-[#31b0d5]">
-                          {country.country_code}
-                        </Badge>
-                      </li>
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
+                      <span className="text-gray-700">Referral Bonus to User</span>
+                      <Badge variant="secondary" className="bg-gray-200 text-gray-800">
+                        {country.bonus_to_user}
+                      </Badge>
+                    </li>
 
-                      <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                        <span className="text-gray-700">Country Business</span>
-                        {country.business_status ? (
-                          <Badge className="bg-[#5cb85c] text-white hover:bg-[#4cae4c]">
-                            ON
-                          </Badge>
-                        ) : (
-                          <Badge className="bg-[#f0ad4e] text-white hover:bg-[#ec971f]">
-                            OFF
-                          </Badge>
-                        )}
-                      </li>
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
+                      <span className="text-gray-700">Bonus to User Referral</span>
+                      <Badge variant="secondary" className="bg-gray-200 text-gray-800">
+                        {country.bonus_to_referral}
+                      </Badge>
+                    </li>
 
-                      <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                        <span className="text-gray-700">Referral Bonus to User</span>
-                        <Badge variant="secondary" className="bg-gray-200 text-gray-800">
-                          {country.bonus_to_user}
-                        </Badge>
-                      </li>
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
+                      <span className="text-gray-700">User Referral Max Use</span>
+                      <Badge variant="secondary" className="bg-gray-200 text-gray-800">
+                        {country.referral_max_usage}
+                      </Badge>
+                    </li>
+                  </ul>
 
-                      <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                        <span className="text-gray-700">Bonus to User Referral</span>
-                        <Badge variant="secondary" className="bg-gray-200 text-gray-800">
-                          {country.bonus_to_referral}
-                        </Badge>
-                      </li>
-
-                      <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                        <span className="text-gray-700">User Referral Max Use</span>
-                        <Badge variant="secondary" className="bg-gray-200 text-gray-800">
-                          {country.referral_max_usage}
-                        </Badge>
-                      </li>
-                    </ul>
-
-                    <form className="text-center">
-                      <Button
-                        type="button"
-                        className="bg-[#337ab7] hover:bg-[#286090] text-white"
-                        style={{ width: '80px' }}
-                        onClick={() => {
-                          setEditingCountry(country);
-                          setIsDialogOpen(true);
-                        }}
-                      >
-                        Edit
-                      </Button>
-                    </form>
-                  </div>
+                  <form className="text-center">
+                    <Button
+                      type="button"
+                      className="bg-[#337ab7] hover:bg-[#286090] text-white"
+                      style={{ width: '80px' }}
+                      onClick={() => {
+                        setEditingCountry(country);
+                        setShowCountrySelector(false);
+                        setIsDialogOpen(true);
+                      }}
+                    >
+                      Edit
+                    </Button>
+                  </form>
                 </div>
-
               </div>
             </div>
           ))
