@@ -380,7 +380,9 @@ export default function AdminPanel() {
                         <button
                           onClick={() => setServiceTypesMenuOpen(!serviceTypesMenuOpen)}
                           className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white
-                            ${serviceTypesMenuOpen || item.submenuItems.some(sub => sub.id === activeSection) ? 'bg-white/10' : ''}
+                            ${serviceTypesMenuOpen || item.submenuItems.some(sub => sub.id === activeSection) 
+                              ? 'bg-[#0F9456] dark:bg-gray-700' 
+                              : ''}
                           `}
                         >
                           <div className="flex items-center gap-3">
