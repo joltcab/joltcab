@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -25,7 +24,13 @@ export default function CityManagement() {
 
   const { data: cities = [], isLoading } = useQuery({
     queryKey: ['cities'],
-    queryFn: () => base44.entities.City.list('-created_date'),
+    queryFn: async () => {
+      console.log('🏙️ [CityManagement] Fetching cities...');
+      const result = await base44.entities.City.list('-created_date');
+      console.log('✅ [CityManagement] Cities fetched:', result.length);
+      console.table(result);
+      return result;
+    },
   });
 
   const { data: countries = [] } = useQuery({
@@ -34,35 +39,62 @@ export default function CityManagement() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.City.create(data),
+    mutationFn: async (data) => {
+      console.log('➕ [CityManagement] Creating city:', data);
+      const result = await base44.entities.City.create(data);
+      console.log('✅ [CityManagement] City created:', result);
+      return result;
+    },
     onSuccess: () => {
+      console.log('🔄 [CityManagement] Invalidating queries after create');
       queryClient.invalidateQueries({ queryKey: ['cities'] });
       setIsDialogOpen(false);
       setEditingCity(null);
       setCitySearchQuery("");
       setCitySuggestions([]);
+      alert('City created successfully!');
     },
+    onError: (error) => {
+      console.error('❌ [CityManagement] Error creating city:', error);
+      alert(`Error creating city: ${error.message}`);
+    }
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.City.update(id, data),
+    mutationFn: async ({ id, data }) => {
+      console.log('✏️ [CityManagement] Updating city:', id, data);
+      const result = await base44.entities.City.update(id, data);
+      console.log('✅ [CityManagement] City updated:', result);
+      return result;
+    },
     onSuccess: () => {
+      console.log('🔄 [CityManagement] Invalidating queries after update');
       queryClient.invalidateQueries({ queryKey: ['cities'] });
       setIsDialogOpen(false);
       setEditingCity(null);
       setCitySearchQuery("");
       setCitySuggestions([]);
+      alert('City updated successfully!');
     },
+    onError: (error) => {
+      console.error('❌ [CityManagement] Error updating city:', error);
+      alert(`Error updating city: ${error.message}`);
+    }
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.City.delete(id),
+    mutationFn: async (id) => {
+      console.log('🗑️ [CityManagement] Deleting city:', id);
+      await base44.entities.City.delete(id);
+    },
     onSuccess: () => {
+      console.log('🔄 [CityManagement] Invalidating queries after delete');
       queryClient.invalidateQueries({ queryKey: ['cities'] });
+      alert('City deleted successfully!');
     },
   });
 
-  // Buscar ciudades con autocompletado usando Google Maps Places API
+  // Buscar ciudades con autocompletado
   const searchCities = async (query) => {
     if (!query || query.length < 3) {
       setCitySuggestions([]);
@@ -74,7 +106,6 @@ export default function CityManagement() {
     setSearchingCities(true);
     
     try {
-      // Llamar función de geocoding (ahora con fallback automático)
       const response = await base44.functions.invoke('geocodeAddress', {
         address: query,
         language: 'en'
@@ -83,19 +114,14 @@ export default function CityManagement() {
       console.log('📡 Geocoding response:', response.data);
 
       if (response.data.success) {
-        // Filtrar solo resultados que son ciudades
         const allResults = [response.data.result, ...(response.data.alternatives || [])];
-        console.log('📍 Total results:', allResults.length, 'Source:', response.data.source);
+        console.log('📍 Total results:', allResults.length);
         
         const cityResults = allResults
           .filter(r => {
             const isCity = r.types.includes('locality') || 
                           r.types.includes('administrative_area_level_1') ||
-                          r.types.includes('administrative_area_level_2') ||
-                          r.types.includes('city') || // Added city type
-                          r.types.includes('town') || // Added town type
-                          r.types.includes('village'); // Added village type
-            // console.log('🏙️ Checking result:', r.formatted_address, 'Is city:', isCity, 'Types:', r.types); // Keep for debugging if needed
+                          r.types.includes('administrative_area_level_2');
             return isCity;
           })
           .slice(0, 5);
@@ -106,7 +132,7 @@ export default function CityManagement() {
           const cityName = r.components.locality || 
                           r.components.administrative_area_level_1 || 
                           r.components.administrative_area_level_2 ||
-                          r.formatted_address.split(',')[0]; // Fallback to first part of formatted address
+                          r.formatted_address.split(',')[0];
           
           const cityCode = cityName ? cityName.substring(0, 3).toUpperCase() : '';
           
@@ -127,13 +153,11 @@ export default function CityManagement() {
         setShowSuggestions(suggestions.length > 0);
       } else {
         console.error('❌ Geocoding failed:', response.data.error);
-        // NO mostrar alerta, solo log
         setCitySuggestions([]);
         setShowSuggestions(false);
       }
     } catch (error) {
       console.error('❌ Error searching cities:', error);
-      // NO mostrar alerta, solo log
       setCitySuggestions([]);
       setShowSuggestions(false);
     } finally {
@@ -141,12 +165,9 @@ export default function CityManagement() {
     }
   };
 
-  // Estimar timezone basado en coordenadas (aproximación simple)
   const getTimezoneFromCoordinates = (lat, lng) => {
-    // Aproximación simple basada en longitud
     const offset = Math.round(lng / 15);
     
-    // Mapeo básico de zonas horarias comunes
     const timezoneMap = {
       '-5': 'America/New_York',
       '-6': 'America/Chicago',
@@ -190,14 +211,13 @@ export default function CityManagement() {
     const value = e.target.value;
     setCitySearchQuery(value);
     
-    // Debounce search
     clearTimeout(window.citySearchTimeout);
     
     if (value.length >= 3) {
       console.log('⏱️ Debouncing search for:', value);
       window.citySearchTimeout = setTimeout(() => {
         searchCities(value);
-      }, 800); // Aumentado a 800ms para evitar demasiadas llamadas
+      }, 800);
     } else {
       setCitySuggestions([]);
       setShowSuggestions(false);
@@ -217,6 +237,13 @@ export default function CityManagement() {
       timezone: formData.get('timezone') || '',
       business_status: formData.get('business_status') === 'on',
     };
+
+    console.log('📝 Form data:', data);
+
+    if (!data.name || !data.country_id) {
+      alert('Please fill in required fields: City Name and Country');
+      return;
+    }
 
     if (editingCity) {
       updateMutation.mutate({ id: editingCity.id, data });
@@ -244,12 +271,14 @@ export default function CityManagement() {
     );
   }
 
+  console.log('🎨 [CityManagement] Rendering. Cities:', cities.length);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold text-gray-900">City Management</h2>
-          <p className="text-gray-600 mt-1">Manage cities where your service operates</p>
+          <p className="text-gray-600 mt-1">Manage cities where your service operates ({cities.length} cities)</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
@@ -393,8 +422,19 @@ export default function CityManagement() {
                 <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-[#15B46A] hover:bg-[#0F9456]">
-                  {editingCity ? 'Update City' : 'Create City'}
+                <Button 
+                  type="submit" 
+                  className="bg-[#15B46A] hover:bg-[#0F9456]"
+                  disabled={createMutation.isPending || updateMutation.isPending}
+                >
+                  {(createMutation.isPending || updateMutation.isPending) ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {editingCity ? 'Updating...' : 'Creating...'}
+                    </>
+                  ) : (
+                    editingCity ? 'Update City' : 'Create City'
+                  )}
                 </Button>
               </div>
             </form>
