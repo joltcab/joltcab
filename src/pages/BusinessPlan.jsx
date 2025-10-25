@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -6,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import {
   TrendingUp, Target, DollarSign, Users, Calendar,
   Rocket, MapPin, Award, Zap, BarChart3, PieChart,
-  CheckCircle, AlertCircle, ArrowRight, Building2
+  CheckCircle, AlertCircle, ArrowRight, Building2,
+  Settings, Clock // Added Settings and Clock icons
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -1434,36 +1436,973 @@ export default function BusinessPlan() {
           </Card>
         </TabsContent>
 
-        {/* More tabs here... */}
-        <TabsContent value="operations">
+        {/* OPERATIONS */}
+        <TabsContent value="operations" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Operations Plan</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Settings className="w-5 h-5 text-[#15B46A]" />
+                Operations Plan
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-gray-600">Operations content coming soon...</p>
+            <CardContent className="space-y-6">
+              
+              {/* Team Structure */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">👥 Team Structure</h3>
+                
+                <div className="space-y-4">
+                  {/* Year 1 Team */}
+                  <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-lg border-l-4 border-blue-500">
+                    <h4 className="font-bold text-lg mb-3 text-blue-900">Year 1 Team (Lean Startup)</h4>
+                    
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="bg-white p-4 rounded-lg">
+                        <h5 className="font-bold mb-2">Co-Founders (2)</h5>
+                        <ul className="text-sm space-y-1 text-gray-700">
+                          <li>• CEO (Operations, Business Dev)</li>
+                          <li>• CTO (Tech, Product)</li>
+                          <li>• Salary: Equity only (first 6 months)</li>
+                          <li>• Then: $3K/month each</li>
+                        </ul>
+                      </div>
+
+                      <div className="bg-white p-4 rounded-lg">
+                        <h5 className="font-bold mb-2">Contractors (Part-time)</h5>
+                        <ul className="text-sm space-y-1 text-gray-700">
+                          <li>• Customer Support (1) - $800/month</li>
+                          <li>• Marketing Manager (1) - $1,200/month</li>
+                          <li>• B2B Sales (1) - $1,500/month + commission</li>
+                          <li>• Total: $3,500/month</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 p-3 bg-blue-50 rounded">
+                      <p className="text-sm font-semibold text-blue-900">Total Team Cost: ~$10K/month (after month 6)</p>
+                    </div>
+                  </div>
+
+                  {/* Year 2 Team */}
+                  <div className="bg-gradient-to-r from-green-50 to-green-100 p-6 rounded-lg border-l-4 border-green-500">
+                    <h4 className="font-bold text-lg mb-3 text-green-900">Year 2 Team (Growth Phase)</h4>
+                    
+                    <div className="grid md:grid-cols-3 gap-4">
+                      <div className="bg-white p-4 rounded-lg">
+                        <h5 className="font-bold mb-2">Leadership (3)</h5>
+                        <ul className="text-sm space-y-1 text-gray-700">
+                          <li>• CEO</li>
+                          <li>• CTO</li>
+                          <li>• COO (Operations)</li>
+                        </ul>
+                      </div>
+
+                      <div className="bg-white p-4 rounded-lg">
+                        <h5 className="font-bold mb-2">Operations (5)</h5>
+                        <ul className="text-sm space-y-1 text-gray-700">
+                          <li>• Ops Manager</li>
+                          <li>• Support Team (2)</li>
+                          <li>• Driver Relations (2)</li>
+                        </ul>
+                      </div>
+
+                      <div className="bg-white p-4 rounded-lg">
+                        <h5 className="font-bold mb-2">Growth (4)</h5>
+                        <ul className="text-sm space-y-1 text-gray-700">
+                          <li>• Marketing Manager</li>
+                          <li>• B2B Sales (2)</li>
+                          <li>• Product Manager</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 p-3 bg-green-50 rounded">
+                      <p className="text-sm font-semibold text-green-900">Total Team: 12 people | Cost: ~$40K/month</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Daily Operations */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">🔄 Daily Operations Flow</h3>
+                
+                <div className="space-y-3">
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-bold mb-2 flex items-center gap-2">
+                      <Clock className="w-5 h-5 text-[#15B46A]" />
+                      Morning (6am - 12pm)
+                    </h4>
+                    <ul className="text-sm text-gray-700 space-y-1">
+                      <li>✓ Monitor overnight rides & issues</li>
+                      <li>✓ Check driver availability & onboarding queue</li>
+                      <li>✓ Review key metrics dashboard</li>
+                      <li>✓ Respond to urgent support tickets</li>
+                      <li>✓ Peak hour support (7-9am)</li>
+                    </ul>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-bold mb-2 flex items-center gap-2">
+                      <Clock className="w-5 h-5 text-[#15B46A]" />
+                      Afternoon (12pm - 6pm)
+                    </h4>
+                    <ul className="text-sm text-gray-700 space-y-1">
+                      <li>✓ B2B sales calls & meetings</li>
+                      <li>✓ Driver verification & approvals</li>
+                      <li>✓ Marketing campaign execution</li>
+                      <li>✓ Product development sprint</li>
+                      <li>✓ Team standup meeting</li>
+                    </ul>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-bold mb-2 flex items-center gap-2">
+                      <Clock className="w-5 h-5 text-[#15B46A]" />
+                      Evening (6pm - 12am)
+                    </h4>
+                    <ul className="text-sm text-gray-700 space-y-1">
+                      <li>✓ Peak hour support (6-9pm)</li>
+                      <li>✓ Monitor live rides</li>
+                      <li>✓ Process driver payouts</li>
+                      <li>✓ Daily report generation</li>
+                      <li>✓ Emergency on-call available</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              {/* Key Processes */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">⚙️ Key Operational Processes</h3>
+                
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-bold mb-3 text-[#15B46A]">Driver Onboarding (48hrs)</h4>
+                    <ol className="text-sm text-gray-700 space-y-2">
+                      <li className="flex gap-2">
+                        <span className="font-bold">1.</span>
+                        <div>
+                          <p className="font-semibold">Application Submit</p>
+                          <p className="text-xs text-gray-600">Driver fills form online</p>
+                        </div>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="font-bold">2.</span>
+                        <div>
+                          <p className="font-semibold">Document Upload</p>
+                          <p className="text-xs text-gray-600">License, insurance, registration</p>
+                        </div>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="font-bold">3.</span>
+                        <div>
+                          <p className="font-semibold">AI Verification</p>
+                          <p className="text-xs text-gray-600">Automated document check (2 hrs)</p>
+                        </div>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="font-bold">4.</span>
+                        <div>
+                          <p className="font-semibold">Background Check</p>
+                          <p className="text-xs text-gray-600">Criminal & driving history (24 hrs)</p>
+                        </div>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="font-bold">5.</span>
+                        <div>
+                          <p className="font-semibold">Manual Review</p>
+                          <p className="text-xs text-gray-600">Admin final approval (4 hrs)</p>
+                        </div>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="font-bold">6.</span>
+                        <div>
+                          <p className="font-semibold">Training & Activation</p>
+                          <p className="text-xs text-gray-600">Video training + first ride bonus</p>
+                        </div>
+                      </li>
+                    </ol>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-bold mb-3 text-[#15B46A]">Issue Resolution SLA</h4>
+                    <div className="space-y-3">
+                      <div className="bg-red-50 p-3 rounded">
+                        <p className="font-semibold text-red-900 mb-1">P0 - Critical (15 min)</p>
+                        <ul className="text-xs text-red-800 space-y-0.5">
+                          <li>• Safety incident</li>
+                          <li>• Payment failure</li>
+                          <li>• System outage</li>
+                        </ul>
+                      </div>
+                      <div className="bg-orange-50 p-3 rounded">
+                        <p className="font-semibold text-orange-900 mb-1">P1 - High (1 hour)</p>
+                        <ul className="text-xs text-orange-800 space-y-0.5">
+                          <li>• Driver/passenger dispute</li>
+                          <li>• Pricing error</li>
+                          <li>• Account locked</li>
+                        </ul>
+                      </div>
+                      <div className="bg-yellow-50 p-3 rounded">
+                        <p className="font-semibold text-yellow-900 mb-1">P2 - Medium (4 hours)</p>
+                        <ul className="text-xs text-yellow-800 space-y-0.5">
+                          <li>• App bug</li>
+                          <li>• Refund request</li>
+                          <li>• Feature request</li>
+                        </ul>
+                      </div>
+                      <div className="bg-green-50 p-3 rounded">
+                        <p className="font-semibold text-green-900 mb-1">P3 - Low (24 hours)</p>
+                        <ul className="text-xs text-green-800 space-y-0.5">
+                          <li>• General inquiry</li>
+                          <li>• Profile update</li>
+                          <li>• Documentation</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-bold mb-3 text-[#15B46A]">Weekly Payout Process</h4>
+                    <ol className="text-sm text-gray-700 space-y-2">
+                      <li className="flex gap-2">
+                        <span className="font-bold">Mon:</span>
+                        <span>Calculate weekly earnings (automated)</span>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="font-bold">Tue:</span>
+                        <span>Driver confirms bank details</span>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="font-bold">Wed:</span>
+                        <span>Admin reviews & approves batch</span>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="font-bold">Thu:</span>
+                        <span>Process transfers via Stripe</span>
+                      </li>
+                      <li className="flex gap-2">
+                        <span className="font-bold">Fri:</span>
+                        <span>Drivers receive funds (2-3 days)</span>
+                      </li>
+                    </ol>
+                    <div className="mt-3 p-2 bg-blue-50 rounded text-xs">
+                      <p className="font-semibold">Alternative: Instant Payout (0.5% fee)</p>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-bold mb-3 text-[#15B46A]">Corporate Account Setup</h4>
+                    <ol className="text-sm text-gray-700 space-y-2">
+                      <li>1. Sales call & demo (1 hr)</li>
+                      <li>2. Custom proposal & pricing</li>
+                      <li>3. Contract negotiation (1-2 weeks)</li>
+                      <li>4. Account setup & integration</li>
+                      <li>5. Employee training session</li>
+                      <li>6. Dedicated account manager assigned</li>
+                      <li>7. Monthly QBR scheduled</li>
+                    </ol>
+                    <div className="mt-3 p-2 bg-purple-50 rounded text-xs">
+                      <p className="font-semibold">Avg Deal Size: $2K-5K/month</p>
+                      <p>Sales Cycle: 2-4 weeks</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tech Infrastructure */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">🖥️ Tech Infrastructure</h3>
+                
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-bold mb-3">Core Stack</h4>
+                    <ul className="text-sm space-y-2">
+                      <li className="flex items-start gap-2">
+                        <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <p className="font-semibold">Frontend: React (Web) + React Native (Mobile)</p>
+                          <p className="text-xs text-gray-600">Shared codebase, fast iteration</p>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <p className="font-semibold">Backend: Base44 + Deno Functions</p>
+                          <p className="text-xs text-gray-600">Serverless, auto-scaling</p>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <p className="font-semibold">Database: PostgreSQL (Base44)</p>
+                          <p className="text-xs text-gray-600">Managed, automatic backups</p>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <p className="font-semibold">Hosting: Vercel + Supabase</p>
+                          <p className="text-xs text-gray-600">99.9% uptime SLA</p>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-bold mb-3">Third-Party Services</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between items-center">
+                        <span>Stripe (Payments)</span>
+                        <Badge variant="outline">2.9% + $0.30</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span>Twilio (SMS)</span>
+                        <Badge variant="outline">$0.0075/msg</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span>Google Maps API</span>
+                        <Badge variant="outline">$200/mo</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span>Firebase (Push)</span>
+                        <Badge variant="outline">Free tier</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span>Sendgrid (Email)</span>
+                        <Badge variant="outline">$15/mo</Badge>
+                      </div>
+                      <div className="flex justify-between items-center pt-2 border-t font-semibold">
+                        <span>Total Tech Cost:</span>
+                        <span>~$500/mo</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Monitoring & Analytics */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">📊 Key Metrics to Monitor Daily</h3>
+                
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div className="border rounded-lg p-4 bg-gradient-to-br from-blue-50 to-blue-100">
+                    <h4 className="font-bold mb-3 text-blue-900">Growth Metrics</h4>
+                    <ul className="text-sm space-y-1 text-blue-800">
+                      <li>• Total Rides (daily/weekly/monthly)</li>
+                      <li>• New Users (passengers + drivers)</li>
+                      <li>• Active Users (D1/D7/D30)</li>
+                      <li>• Retention Rate</li>
+                      <li>• Churn Rate</li>
+                    </ul>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-gradient-to-br from-green-50 to-green-100">
+                    <h4 className="font-bold mb-3 text-green-900">Financial Metrics</h4>
+                    <ul className="text-sm space-y-1 text-green-800">
+                      <li>• Revenue (B2C + B2B)</li>
+                      <li>• GMV (Gross Merchandise Value)</li>
+                      <li>• Take Rate (%)</li>
+                      <li>• CAC (Customer Acquisition Cost)</li>
+                      <li>• LTV (Lifetime Value)</li>
+                    </ul>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-gradient-to-br from-purple-50 to-purple-100">
+                    <h4 className="font-bold mb-3 text-purple-900">Quality Metrics</h4>
+                    <ul className="text-sm space-y-1 text-purple-800">
+                      <li>• Avg Driver Rating</li>
+                      <li>• Avg Passenger Rating</li>
+                      <li>• Cancellation Rate</li>
+                      <li>• ETA Accuracy</li>
+                      <li>• Support Response Time</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="roadmap">
+        {/* ROADMAP */}
+        <TabsContent value="roadmap" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Product Roadmap</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-[#15B46A]" />
+                Product Roadmap
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-gray-600">Roadmap content coming soon...</p>
+            <CardContent className="space-y-6">
+              
+              {/* Timeline Overview */}
+              <div className="relative">
+                <div className="absolute left-4 top-0 bottom-0 w-1 bg-gradient-to-b from-[#15B46A] to-gray-300"></div>
+                
+                <div className="space-y-8">
+                  {/* Q1 */}
+                  <div className="relative pl-12">
+                    <div className="absolute left-0 w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                      1
+                    </div>
+                    <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-lg border-l-4 border-blue-500">
+                      <h3 className="text-xl font-bold mb-2 text-blue-900">Q1: MVP & Launch</h3>
+                      <p className="text-sm text-blue-700 mb-4">Jan-Mar | Focus: Build & Validate</p>
+                      
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div>
+                          <h4 className="font-semibold mb-2 text-blue-900">Core Features</h4>
+                          <ul className="text-sm space-y-1 text-blue-800">
+                            <li>✓ Ride booking (passenger)</li>
+                            <li>✓ Ride acceptance (driver)</li>
+                            <li>✓ Real-time tracking</li>
+                            <li>✓ In-app payments (Stripe)</li>
+                            <li>✓ Ratings & reviews</li>
+                            <li>✓ Basic admin panel</li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-2 text-blue-900">Tech Milestones</h4>
+                          <ul className="text-sm space-y-1 text-blue-800">
+                            <li>✓ Web app (PWA)</li>
+                            <li>✓ Driver & passenger portals</li>
+                            <li>✓ Payment integration</li>
+                            <li>✓ Maps & navigation</li>
+                            <li>✓ SMS notifications</li>
+                            <li>✓ Basic analytics</li>
+                          </ul>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-4 p-3 bg-blue-50 rounded">
+                        <p className="text-sm font-semibold text-blue-900">Goal: 500 rides | 50 active drivers | 200 users</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Q2 */}
+                  <div className="relative pl-12">
+                    <div className="absolute left-0 w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                      2
+                    </div>
+                    <div className="bg-gradient-to-r from-green-50 to-green-100 p-6 rounded-lg border-l-4 border-green-500">
+                      <h3 className="text-xl font-bold mb-2 text-green-900">Q2: Growth & Iteration</h3>
+                      <p className="text-sm text-green-700 mb-4">Apr-Jun | Focus: Scale & Optimize</p>
+                      
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div>
+                          <h4 className="font-semibold mb-2 text-green-900">New Features</h4>
+                          <ul className="text-sm space-y-1 text-green-800">
+                            <li>✓ Price negotiation system</li>
+                            <li>✓ Scheduled rides</li>
+                            <li>✓ Corporate accounts (B2B)</li>
+                            <li>✓ Wallet & credits</li>
+                            <li>✓ Referral program</li>
+                            <li>✓ Driver earnings dashboard</li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-2 text-green-900">Tech Improvements</h4>
+                          <ul className="text-sm space-y-1 text-green-800">
+                            <li>✓ Native mobile apps (iOS/Android)</li>
+                            <li>✓ Push notifications</li>
+                            <li>✓ Advanced analytics</li>
+                            <li>✓ AI document verification</li>
+                            <li>✓ Background checks integration</li>
+                            <li>✓ Performance optimization</li>
+                          </ul>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-4 p-3 bg-green-50 rounded">
+                        <p className="text-sm font-semibold text-green-900">Goal: 5,000 rides/mo | 5 corporate accounts | Break-even</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Q3 */}
+                  <div className="relative pl-12">
+                    <div className="absolute left-0 w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                      3
+                    </div>
+                    <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-lg border-l-4 border-purple-500">
+                      <h3 className="text-xl font-bold mb-2 text-purple-900">Q3: Expansion & New Revenue</h3>
+                      <p className="text-sm text-purple-700 mb-4">Jul-Sep | Focus: Geographic & Product Expansion</p>
+                      
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div>
+                          <h4 className="font-semibold mb-2 text-purple-900">New Features</h4>
+                          <ul className="text-sm space-y-1 text-purple-800">
+                            <li>✓ Hotel partnerships</li>
+                            <li>✓ Dispatcher accounts</li>
+                            <li>✓ Car rental packages</li>
+                            <li>✓ Zone pricing</li>
+                            <li>✓ Airport service</li>
+                            <li>✓ Multi-city support</li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-2 text-purple-900">Geographic</h4>
+                          <ul className="text-sm space-y-1 text-purple-800">
+                            <li>✓ Launch 2nd city (Guadalajara)</li>
+                            <li>✓ Full CDMX coverage</li>
+                            <li>✓ Inter-city trips</li>
+                            <li>✓ Regional partnerships</li>
+                            <li>✓ Multi-language support</li>
+                          </ul>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-4 p-3 bg-purple-50 rounded">
+                        <p className="text-sm font-semibold text-purple-900">Goal: 20,000 rides/mo | 20 corporate accounts | $150K revenue</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Q4 */}
+                  <div className="relative pl-12">
+                    <div className="absolute left-0 w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                      4
+                    </div>
+                    <div className="bg-gradient-to-r from-orange-50 to-orange-100 p-6 rounded-lg border-l-4 border-orange-500">
+                      <h3 className="text-xl font-bold mb-2 text-orange-900">Q4: Scale & Profitability</h3>
+                      <p className="text-sm text-orange-700 mb-4">Oct-Dec | Focus: Market Dominance</p>
+                      
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div>
+                          <h4 className="font-semibold mb-2 text-orange-900">Advanced Features</h4>
+                          <ul className="text-sm space-y-1 text-orange-800">
+                            <li>✓ AI dynamic pricing</li>
+                            <li>✓ AI driver matching</li>
+                            <li>✓ Loyalty program</li>
+                            <li>✓ Subscription model</li>
+                            <li>✓ Advanced analytics</li>
+                            <li>✓ WhatsApp booking</li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-2 text-orange-900">Business</h4>
+                          <ul className="text-sm space-y-1 text-orange-800">
+                            <li>✓ Partner program (fleets)</li>
+                            <li>✓ 50+ corporate accounts</li>
+                            <li>✓ 3 cities operational</li>
+                            <li>✓ Profitability achieved</li>
+                            <li>✓ Series A preparation</li>
+                          </ul>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-4 p-3 bg-orange-50 rounded">
+                        <p className="text-sm font-semibold text-orange-900">Goal: 30,000 rides/mo | 50 corporate accounts | $270K annual revenue</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Feature Priority Matrix */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">🎯 Feature Priority Matrix</h3>
+                
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="border-4 border-red-500 rounded-lg p-4 bg-red-50">
+                    <h4 className="font-bold mb-3 text-red-900">🔥 Critical (Do First)</h4>
+                    <ul className="text-sm space-y-1 text-red-800">
+                      <li>• Core booking flow</li>
+                      <li>• Payment processing</li>
+                      <li>• Real-time tracking</li>
+                      <li>• Basic safety features</li>
+                      <li>• Driver verification</li>
+                    </ul>
+                  </div>
+
+                  <div className="border-4 border-orange-500 rounded-lg p-4 bg-orange-50">
+                    <h4 className="font-bold mb-3 text-orange-900">⚡ High Priority (Do Soon)</h4>
+                    <ul className="text-sm space-y-1 text-orange-800">
+                      <li>• Price negotiation</li>
+                      <li>• Corporate accounts</li>
+                      <li>• Mobile apps</li>
+                      <li>• Scheduled rides</li>
+                      <li>• Referral program</li>
+                    </ul>
+                  </div>
+
+                  <div className="border-4 border-blue-500 rounded-lg p-4 bg-blue-50">
+                    <h4 className="font-bold mb-3 text-blue-900">📝 Medium Priority (Later)</h4>
+                    <ul className="text-sm space-y-1 text-blue-800">
+                      <li>• Car rental packages</li>
+                      <li>• Zone pricing</li>
+                      <li>• Hotel partnerships</li>
+                      <li>• Multi-city support</li>
+                      <li>• Advanced analytics</li>
+                    </ul>
+                  </div>
+
+                  <div className="border-4 border-gray-500 rounded-lg p-4 bg-gray-50">
+                    <h4 className="font-bold mb-3 text-gray-900">💡 Nice to Have (Future)</h4>
+                    <ul className="text-sm space-y-1 text-gray-700">
+                      <li>• AI chatbot</li>
+                      <li>• Subscription model</li>
+                      <li>• WhatsApp booking</li>
+                      <li>• Loyalty tiers</li>
+                      <li>• Carbon offset</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="risks">
+        {/* RISKS */}
+        <TabsContent value="risks" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Risks & Mitigation</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <AlertCircle className="w-5 h-5 text-[#15B46A]" />
+                Risks & Mitigation Strategies
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-gray-600">Risk analysis coming soon...</p>
+            <CardContent className="space-y-6">
+              
+              {/* Market Risks */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">🌍 Market Risks</h3>
+                
+                <div className="space-y-4">
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-red-900">Competition from Uber/DiDi</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          Incumbents could lower prices or copy our features
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Focus on niche (price-conscious, transparency)</li>
+                        <li>✓ Build strong local partnerships (fleet owners)</li>
+                        <li>✓ Superior driver economics (15% vs 30%)</li>
+                        <li>✓ B2B focus (harder to replicate)</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-red-900">Chicken & Egg Problem</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          Need drivers to attract passengers, need passengers to attract drivers
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Partner with existing fleet (20-30 drivers Day 1)</li>
+                        <li>✓ Subsidize early rides ($3,000 budget for free rides)</li>
+                        <li>✓ Geo-focus (1 small area first)</li>
+                        <li>✓ Driver referral bonuses ($50 per new driver)</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-orange-900">Regulatory Changes</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          Government could impose new regulations or licenses
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Legal consultation before launch</li>
+                        <li>✓ Work with local taxi associations</li>
+                        <li>✓ Lobby-friendly positioning (helping drivers)</li>
+                        <li>✓ Flexible model (can pivot to dispatch if needed)</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Operational Risks */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">⚙️ Operational Risks</h3>
+                
+                <div className="space-y-4">
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-red-900">Safety Incidents</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          Driver or passenger safety issues could damage reputation
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Strict background checks (criminal + driving history)</li>
+                        <li>✓ AI document verification</li>
+                        <li>✓ Real-time ride monitoring</li>
+                        <li>✓ SOS button + 24/7 support</li>
+                        <li>✓ Insurance coverage ($1M liability)</li>
+                        <li>✓ Share trip details with emergency contacts</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-orange-900">Payment Fraud</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          Chargebacks, stolen cards, fake rides
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Stripe fraud detection (built-in)</li>
+                        <li>✓ 3D Secure for high-value transactions</li>
+                        <li>✓ Driver GPS tracking (proof of service)</li>
+                        <li>✓ Passenger verification (phone + email)</li>
+                        <li>✓ ML fraud detection model</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-orange-900">Technical Downtime</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          App crashes, server outages during peak hours
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Use reliable infrastructure (Vercel + Supabase)</li>
+                        <li>✓ 99.9% uptime SLA</li>
+                        <li>✓ Auto-scaling (handles traffic spikes)</li>
+                        <li>✓ Real-time monitoring (Sentry + Analytics)</li>
+                        <li>✓ Fallback: WhatsApp booking during outages</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Financial Risks */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">💰 Financial Risks</h3>
+                
+                <div className="space-y-4">
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-red-900">Running Out of Cash</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          Burn rate too high, can't reach profitability
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Conservative financial model (break-even Month 6)</li>
+                        <li>✓ Low fixed costs (no office, contractors)</li>
+                        <li>✓ B2B revenue (predictable, recurring)</li>
+                        <li>✓ Flexible burn rate (can cut marketing if needed)</li>
+                        <li>✓ Multiple funding options (angels, VCs, revenue)</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-orange-900">Unit Economics Don't Work</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          CAC too high, LTV too low, can't be profitable
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Test pricing early (MVP phase)</li>
+                        <li>✓ Multiple revenue streams (B2C + B2B)</li>
+                        <li>✓ Low commission = high driver retention</li>
+                        <li>✓ Referral program (organic growth)</li>
+                        <li>✓ Can adjust commission if needed (15% → 18%)</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-yellow-900">Pricing War with Uber</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          Uber lowers prices, we can't compete
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Don't compete on price alone</li>
+                        <li>✓ Differentiate: transparency, negotiation</li>
+                        <li>✓ Focus on niches (corporate, hotels)</li>
+                        <li>✓ Build brand loyalty (better driver experience)</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Team Risks */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">👥 Team Risks</h3>
+                
+                <div className="space-y-4">
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-red-900">Co-Founder Conflict</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          Disagreements on strategy, equity, or direction
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Clear roles & responsibilities from Day 1</li>
+                        <li>✓ Vesting schedule (4 years, 1 year cliff)</li>
+                        <li>✓ Written founders' agreement</li>
+                        <li>✓ Regular check-ins & open communication</li>
+                        <li>✓ Advisor/board for conflict resolution</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-orange-900">Can't Hire Fast Enough</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          Growth outpaces hiring, quality suffers
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Start with contractors (flexible)</li>
+                        <li>✓ Automate operations where possible</li>
+                        <li>✓ Build hiring pipeline early</li>
+                        <li>✓ Partner with agencies for support/ops</li>
+                        <li>✓ Strong onboarding process</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <div>
+                        <h4 className="font-bold text-yellow-900">Key Person Risk</h4>
+                        <p className="text-sm text-gray-700 mt-1">
+                          Founder gets sick, quits, or is unavailable
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 p-3 rounded">
+                      <p className="font-semibold text-green-900 text-sm mb-1">Mitigation:</p>
+                      <ul className="text-xs text-green-800 space-y-0.5">
+                        <li>✓ Document all processes & decisions</li>
+                        <li>✓ Cross-training team members</li>
+                        <li>✓ Build strong #2 in each department</li>
+                        <li>✓ Key person insurance (if funded)</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Risk Summary Matrix */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">📊 Risk Priority Matrix</h3>
+                
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="border-4 border-red-500 rounded-lg p-4 bg-red-50">
+                    <h4 className="font-bold mb-3 text-red-900">🔴 High Impact + High Probability</h4>
+                    <ul className="text-sm space-y-1 text-red-800">
+                      <li>• Chicken & egg problem</li>
+                      <li>• Running out of cash</li>
+                      <li>• Competition from Uber</li>
+                    </ul>
+                    <p className="text-xs mt-2 font-semibold">Action: Address immediately</p>
+                  </div>
+
+                  <div className="border-4 border-orange-500 rounded-lg p-4 bg-orange-50">
+                    <h4 className="font-bold mb-3 text-orange-900">🟠 High Impact + Low Probability</h4>
+                    <ul className="text-sm space-y-1 text-orange-800">
+                      <li>• Safety incident</li>
+                      <li>• Regulatory shutdown</li>
+                      <li>• Technical catastrophe</li>
+                    </ul>
+                    <p className="text-xs mt-2 font-semibold">Action: Prepare contingency</p>
+                  </div>
+
+                  <div className="border-4 border-yellow-500 rounded-lg p-4 bg-yellow-50">
+                    <h4 className="font-bold mb-3 text-yellow-900">🟡 Low Impact + High Probability</h4>
+                    <ul className="text-sm space-y-1 text-yellow-800">
+                      <li>• Payment fraud (small scale)</li>
+                      <li>• Driver churn</li>
+                      <li>• Minor app bugs</li>
+                    </ul>
+                    <p className="text-xs mt-2 font-semibold">Action: Monitor & manage</p>
+                  </div>
+
+                  <div className="border-4 border-green-500 rounded-lg p-4 bg-green-50">
+                    <h4 className="font-bold mb-3 text-green-900">🟢 Low Impact + Low Probability</h4>
+                    <ul className="text-sm space-y-1 text-green-800">
+                      <li>• Minor team conflicts</li>
+                      <li>• Small technical issues</li>
+                      <li>• Competitor minor feature</li>
+                    </ul>
+                    <p className="text-xs mt-2 font-semibold">Action: Low priority</p>
+                  </div>
+                </div>
+              </div>
+
             </CardContent>
           </Card>
         </TabsContent>
