@@ -12,10 +12,8 @@ import HotelRegister from './pages/HotelRegister';
 import DispatcherRegister from './pages/DispatcherRegister';
 import Profile from './pages/Profile';
 import CompleteVerification from './pages/CompleteVerification';
-import AdminDashboard from './pages/AdminDashboard';
 import DeploymentGuide from './pages/DeploymentGuide';
 import AdminPanel from './pages/AdminPanel';
-import TestAdmin from './pages/TestAdmin';
 import BlogEditor from './pages/BlogEditor';
 import EventEditor from './pages/EventEditor';
 import PageEditor from './pages/PageEditor';
@@ -24,7 +22,6 @@ import BlogPost from './pages/BlogPost';
 import Events from './pages/Events';
 import Event from './pages/Event';
 import Page from './pages/Page';
-import Test from './pages/Test';
 import PassengerAuth from './pages/PassengerAuth';
 import RideHistory from './pages/RideHistory';
 import RideDetail from './pages/RideDetail';
@@ -95,10 +92,8 @@ export const PAGES = {
     "DispatcherRegister": DispatcherRegister,
     "Profile": Profile,
     "CompleteVerification": CompleteVerification,
-    "AdminDashboard": AdminDashboard,
     "DeploymentGuide": DeploymentGuide,
     "AdminPanel": AdminPanel,
-    "TestAdmin": TestAdmin,
     "BlogEditor": BlogEditor,
     "EventEditor": EventEditor,
     "PageEditor": PageEditor,
@@ -107,7 +102,6 @@ export const PAGES = {
     "Events": Events,
     "Event": Event,
     "Page": Page,
-    "Test": Test,
     "PassengerAuth": PassengerAuth,
     "RideHistory": RideHistory,
     "RideDetail": RideDetail,
