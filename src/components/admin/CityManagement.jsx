@@ -74,7 +74,7 @@ export default function CityManagement() {
     setSearchingCities(true);
     
     try {
-      // Llamar función de geocoding
+      // Llamar función de geocoding (ahora con fallback automático)
       const response = await base44.functions.invoke('geocodeAddress', {
         address: query,
         language: 'en'
@@ -85,15 +85,17 @@ export default function CityManagement() {
       if (response.data.success) {
         // Filtrar solo resultados que son ciudades
         const allResults = [response.data.result, ...(response.data.alternatives || [])];
-        console.log('📍 Total results:', allResults.length);
+        console.log('📍 Total results:', allResults.length, 'Source:', response.data.source);
         
         const cityResults = allResults
           .filter(r => {
             const isCity = r.types.includes('locality') || 
                           r.types.includes('administrative_area_level_1') ||
                           r.types.includes('administrative_area_level_2') ||
-                          r.types.includes('administrative_area_level_3');
-            console.log('🏙️ Checking result:', r.formatted_address, 'Is city:', isCity, 'Types:', r.types);
+                          r.types.includes('city') || // Added city type
+                          r.types.includes('town') || // Added town type
+                          r.types.includes('village'); // Added village type
+            // console.log('🏙️ Checking result:', r.formatted_address, 'Is city:', isCity, 'Types:', r.types); // Keep for debugging if needed
             return isCity;
           })
           .slice(0, 5);
@@ -103,7 +105,8 @@ export default function CityManagement() {
         const suggestions = cityResults.map(r => {
           const cityName = r.components.locality || 
                           r.components.administrative_area_level_1 || 
-                          r.components.administrative_area_level_2;
+                          r.components.administrative_area_level_2 ||
+                          r.formatted_address.split(',')[0]; // Fallback to first part of formatted address
           
           const cityCode = cityName ? cityName.substring(0, 3).toUpperCase() : '';
           
@@ -124,13 +127,13 @@ export default function CityManagement() {
         setShowSuggestions(suggestions.length > 0);
       } else {
         console.error('❌ Geocoding failed:', response.data.error);
-        alert(`Error: ${response.data.error}\n\nPlease check that Google Maps API key is configured in Integration Settings.`);
+        // NO mostrar alerta, solo log
         setCitySuggestions([]);
         setShowSuggestions(false);
       }
     } catch (error) {
       console.error('❌ Error searching cities:', error);
-      alert(`Error searching cities: ${error.message}\n\nPlease verify:\n1. Google Maps API key is set in Integration Settings\n2. Geocoding API is enabled in Google Cloud Console`);
+      // NO mostrar alerta, solo log
       setCitySuggestions([]);
       setShowSuggestions(false);
     } finally {
