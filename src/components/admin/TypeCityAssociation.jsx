@@ -24,6 +24,7 @@ export default function TypeCityAssociation() {
   const [selectedServiceType, setSelectedServiceType] = useState("");
   const [showPriceConfig, setShowPriceConfig] = useState(false);
   const [editingConfig, setEditingConfig] = useState(null);
+  const [saveMessage, setSaveMessage] = useState({ type: '', text: '' }); // NEW: For inline messages
   
   // Price configuration form data
   const [priceFormData, setPriceFormData] = useState({
@@ -202,7 +203,18 @@ export default function TypeCityAssociation() {
             }
           });
           setSurgeHours(updatedSurgeHours);
+        } else {
+          setSurgeHours([
+            { day: 0, dayName: 'Sun', is_surge: false, times: [] },
+            { day: 1, dayName: 'Mon', is_surge: false, times: [] },
+            { day: 2, dayName: 'Tue', is_surge: false, times: [] },
+            { day: 3, dayName: 'Wed', is_surge: false, times: [] },
+            { day: 4, dayName: 'Thu', is_surge: false, times: [] },
+            { day: 5, dayName: 'Fri', is_surge: false, times: [] },
+            { day: 6, dayName: 'Sat', is_surge: false, times: [] },
+          ]);
         }
+
 
         setZoneToZonePrices(existingConfig.zone_to_zone_prices || []);
         setAirportToCityPrices(existingConfig.airport_to_city_prices || []);
@@ -212,6 +224,7 @@ export default function TypeCityAssociation() {
       } else {
         resetFormData();
       }
+      setSaveMessage({ type: '', text: '' }); // Clear any previous messages when selecting new config
     }
   }, [selectedCity, selectedServiceType, priceConfigs]);
 
@@ -255,7 +268,7 @@ export default function TypeCityAssociation() {
     setRichAreaSurge([]);
   };
 
-  // Save mutation
+  // Save mutation - FIXED
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (!selectedCity || !selectedServiceType) {
@@ -270,44 +283,69 @@ export default function TypeCityAssociation() {
         service_type_id: selectedServiceType,
         country_id: city.country_id,
         city_id: selectedCity,
-        surge_times: surgeHours
+        surge_times: priceFormData.is_surge_hours ? surgeHours
           .filter(day => day.is_surge && day.times.length > 0)
           .map(day => ({
             day: day.dayName,
             times: day.times
-          })),
-        zone_to_zone_prices: zoneToZonePrices,
-        airport_to_city_prices: airportToCityPrices,
+          })) : [],
+        zone_to_zone_prices: priceFormData.is_zone ? zoneToZonePrices : [],
+        airport_to_city_prices: priceFormData.is_zone ? airportToCityPrices : [],
         city_to_city_prices: cityToCityPrices,
-        rental_packages: rentalPackages,
+        rental_packages: priceFormData.car_rental_business ? rentalPackages : [],
         rich_area_surge: richAreaSurge,
       };
 
+      console.log('💾 Saving price config:', dataToSubmit);
+
       if (editingConfig) {
+        console.log('✏️ Updating existing config:', editingConfig.id);
         return await base44.entities.PriceConfiguration.update(editingConfig.id, dataToSubmit);
       } else {
+        console.log('➕ Creating new config');
         return await base44.entities.PriceConfiguration.create(dataToSubmit);
       }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries(['price-configurations']);
-      alert(editingConfig ? 'Configuration updated successfully!' : 'Configuration created successfully!');
-      setShowPriceConfig(false);
+    onSuccess: (data) => {
+      console.log('✅ Save successful:', data);
+      queryClient.invalidateQueries({ queryKey: ['price-configurations'] });
+      setSaveMessage({ 
+        type: 'success', 
+        text: editingConfig ? 'Configuration updated successfully!' : 'Configuration created successfully!' 
+      });
+      
+      // Clear message after 2 seconds and navigate back
+      setTimeout(() => {
+        setSaveMessage({ type: '', text: '' });
+        setShowPriceConfig(false);
+        setSelectedCity("");
+        setSelectedServiceType("");
+        resetFormData();
+      }, 2000);
     },
     onError: (error) => {
-      alert(`Error: ${error.message}`);
+      console.error('❌ Save failed:', error);
+      setSaveMessage({ 
+        type: 'error', 
+        text: `Error: ${error.message}` 
+      });
+      
+      // Clear error after 5 seconds
+      setTimeout(() => setSaveMessage({ type: '', text: '' }), 5000);
     }
   });
 
   const handleAddSurgeTime = () => {
     if (!newSurge.start_time || !newSurge.end_time || !newSurge.multiplier) {
-      alert('Please fill all surge time fields');
+      setSaveMessage({ type: 'error', text: 'Please fill all surge time fields' });
+      setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
 
     const activeDayIndex = surgeHours.findIndex(d => d.is_surge);
     if (activeDayIndex === -1) {
-      alert('Please select at least one day');
+      setSaveMessage({ type: 'error', text: 'Please select at least one day for surge hours' });
+      setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
 
@@ -332,7 +370,8 @@ export default function TypeCityAssociation() {
 
   const handleAddZonePrice = () => {
     if (!newZonePrice.from_zone_id || !newZonePrice.to_zone_id || newZonePrice.amount === 0) {
-      alert('Please fill all zone to zone price fields');
+      setSaveMessage({ type: 'error', text: 'Please fill all zone to zone price fields' });
+      setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
     setZoneToZonePrices([...zoneToZonePrices, { ...newZonePrice }]);
@@ -347,7 +386,8 @@ export default function TypeCityAssociation() {
 
   const handleAddAirportPrice = () => {
     if (!newAirportPrice.from_zone_id || !newAirportPrice.to_city_id || newAirportPrice.amount === 0) {
-      alert('Please fill all airport to city price fields');
+      setSaveMessage({ type: 'error', text: 'Please fill all airport to city price fields' });
+      setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
     setAirportToCityPrices([...airportToCityPrices, { ...newAirportPrice }]);
@@ -362,7 +402,8 @@ export default function TypeCityAssociation() {
 
   const handleAddCityPrice = () => {
     if (!newCityPrice.from_city_id || !newCityPrice.to_city_id || newCityPrice.amount === 0) {
-      alert('Please fill all city to city price fields');
+      setSaveMessage({ type: 'error', text: 'Please fill all city to city price fields' });
+      setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
     setCityToCityPrices([...cityToCityPrices, { ...newCityPrice }]);
@@ -377,7 +418,8 @@ export default function TypeCityAssociation() {
 
   const handleAddRentalPackage = () => {
     if (!newPackage.package_name || newPackage.base_price === 0) {
-      alert('Please fill package name and base price');
+      setSaveMessage({ type: 'error', text: 'Please fill package name and base price' });
+      setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
     setRentalPackages([...rentalPackages, { ...newPackage }]);
@@ -400,7 +442,8 @@ export default function TypeCityAssociation() {
 
   const handleAddRichAreaSurge = () => {
     if (!newRichSurge.zone_id || !newRichSurge.surge_multiplier || newRichSurge.surge_multiplier <= 1) {
-      alert('Please select a zone and provide a surge multiplier greater than 1');
+      setSaveMessage({ type: 'error', text: 'Please select a zone and provide a surge multiplier greater than 1' });
+      setTimeout(() => setSaveMessage({ type: '', text: '' }), 3000);
       return;
     }
     setRichAreaSurge([...richAreaSurge, { ...newRichSurge }]);
@@ -432,19 +475,44 @@ export default function TypeCityAssociation() {
     const selectedCountryData = countries.find(c => c.id === selectedCityData?.country_id);
 
     return (
-      <Card>
+      <Card className="dark:bg-gray-800">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
               <Settings className="w-5 h-5 text-[#15B46A]" />
-              {editingConfig ? 'Edit' : 'Add'} City Type Price Configuration
+              {editingConfig ? 'Edit' : 'Add'} Price Configuration
             </CardTitle>
-            <Button variant="outline" onClick={() => setShowPriceConfig(false)}>
+            <Button variant="outline" onClick={() => {
+              setShowPriceConfig(false);
+              setSaveMessage({ type: '', text: '' });
+            }}>
               ← Back to List
             </Button>
           </div>
         </CardHeader>
         <CardContent>
+          {/* Success/Error Message - NEW */}
+          {saveMessage.text && (
+            <div className={`mb-6 p-4 rounded-lg ${
+              saveMessage.type === 'success' 
+                ? 'bg-green-50 border border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-800 dark:text-green-200' 
+                : 'bg-red-50 border border-red-200 text-red-800 dark:bg-red-900/20 dark:border-red-800 dark:text-red-200'
+            }`}>
+              <div className="flex items-center gap-2">
+                {saveMessage.type === 'success' ? (
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
+                  </svg>
+                ) : (
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd"/>
+                  </svg>
+                )}
+                <p className="font-semibold">{saveMessage.text}</p>
+              </div>
+            </div>
+          )}
+
           <Tabs defaultValue="add-city-type" className="w-full">
             <TabsList className="grid w-full grid-cols-6 mb-6">
               <TabsTrigger value="add-city-type">Add City Type</TabsTrigger>
@@ -817,7 +885,9 @@ export default function TypeCityAssociation() {
                                   {day.times.map((time, timeIdx) => (
                                     <tr key={timeIdx} className="border-t dark:border-gray-700">
                                       <td className="p-3">{time.start_time}</td>
-                                      <td className="p-3">{time.end_time}</td>
+                                      <td className="p-3">
+                                        {time.end_time}
+                                      </td>
                                       <td className="p-3">
                                         <Badge variant="secondary">{time.multiplier}x</Badge>
                                       </td>
@@ -1368,8 +1438,12 @@ export default function TypeCityAssociation() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setShowPriceConfig(false)}
+              onClick={() => {
+                setShowPriceConfig(false);
+                setSaveMessage({ type: '', text: '' });
+              }}
               className="px-8"
+              disabled={saveMutation.isPending}
             >
               Cancel
             </Button>
@@ -1387,7 +1461,7 @@ export default function TypeCityAssociation() {
               ) : (
                 <>
                   <Save className="w-4 h-4 mr-2" />
-                  {editingConfig ? 'Update' : 'Submit'}
+                  {editingConfig ? 'Update Configuration' : 'Save Configuration'}
                 </>
               )}
             </Button>
