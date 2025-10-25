@@ -76,6 +76,7 @@ import MobileCodeSamples from './pages/MobileCodeSamples';
 import MobileAppsDocumentation from './pages/MobileAppsDocumentation';
 import PWASetup from './pages/PWASetup';
 import BusinessPlan from './pages/BusinessPlan';
+import TestAuth from './pages/TestAuth';
 import Layout from './Layout.jsx';
 
 
@@ -158,6 +159,7 @@ export const PAGES = {
     "MobileAppsDocumentation": MobileAppsDocumentation,
     "PWASetup": PWASetup,
     "BusinessPlan": BusinessPlan,
+    "TestAuth": TestAuth,
 }
 
 export const pagesConfig = {
