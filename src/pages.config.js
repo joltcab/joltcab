@@ -75,6 +75,7 @@ import MobileApps from './pages/MobileApps';
 import MobileCodeSamples from './pages/MobileCodeSamples';
 import MobileAppsDocumentation from './pages/MobileAppsDocumentation';
 import PWASetup from './pages/PWASetup';
+import BusinessPlan from './pages/BusinessPlan';
 import Layout from './Layout.jsx';
 
 
@@ -156,6 +157,7 @@ export const PAGES = {
     "MobileCodeSamples": MobileCodeSamples,
     "MobileAppsDocumentation": MobileAppsDocumentation,
     "PWASetup": PWASetup,
+    "BusinessPlan": BusinessPlan,
 }
 
 export const pagesConfig = {
