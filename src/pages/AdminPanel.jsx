@@ -165,14 +165,14 @@ export default function AdminPanel() {
     { id: 'financials', label: 'Financials', icon: DollarSign },
     {
       id: 'service-types-menu',
-      label: 'Service Types',
+      label: 'Service & Pricing', // Changed label
       icon: Car,
       isSubmenu: true,
       submenuItems: [
         { id: 'services', label: 'Service Types' },
         { id: 'countries', label: 'Countries' },
         { id: 'cities', label: 'Cities' },
-        { id: 'association', label: 'Type-City Association' }
+        { id: 'association', label: 'Price Configuration' } // Changed label
       ]
     },
     { id: 'promos', label: 'Promo Codes', icon: DollarSign },

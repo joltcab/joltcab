@@ -51,6 +51,16 @@ export default function ServiceTypes() {
   const createMutation = useMutation({
     mutationFn: async (data) => {
       console.log('➕ [ServiceTypes] Creating service type:', data);
+      
+      // Check if service type with this name already exists
+      const existing = serviceTypes.find(t => 
+        t.name.toLowerCase().trim() === data.name.toLowerCase().trim()
+      );
+      
+      if (existing) {
+        throw new Error('Service type with this name already exists');
+      }
+      
       const result = await base44.entities.ServiceType.create(data);
       console.log('✅ [ServiceTypes] Service type created:', result);
       return result;
@@ -63,7 +73,7 @@ export default function ServiceTypes() {
     },
     onError: (error) => {
       console.error('❌ [ServiceTypes] Error creating service type:', error);
-      alert(`Error creating service type: ${error.message}`);
+      alert(`Error: ${error.message}`);
     }
   });
 
@@ -266,17 +276,20 @@ export default function ServiceTypes() {
       return;
     }
 
-    // Check if name already exists (except for current editing)
-    const nameExists = serviceTypes.some(t =>
-      t.name.toLowerCase() === formData.name.trim().toLowerCase() &&
-      t.id !== editingType?.id
-    );
-
-    if (nameExists) {
-      console.error('❌ [ServiceTypes] Service type name already exists:', formData.name);
-      alert("Service type with this name already exists");
-      return;
+    // Check if name already exists for update scenario (moved from global to here for clarity)
+    // The createMutation handles the uniqueness check for new creations
+    if (editingType) {
+      const nameExistsForOthers = serviceTypes.some(t =>
+        t.name.toLowerCase().trim() === formData.name.trim().toLowerCase() &&
+        t.id !== editingType.id
+      );
+      if (nameExistsForOthers) {
+        console.error('❌ [ServiceTypes] Service type name already exists for another type:', formData.name);
+        alert("Service type with this name already exists for another service type.");
+        return;
+      }
     }
+
 
     const data = {
       ...formData,
