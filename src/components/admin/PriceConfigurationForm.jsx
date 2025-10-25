@@ -8,14 +8,19 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, Trash2, Loader2, Save } from "lucide-react";
+import { Plus, Trash2, Loader2, Save, Info } from "lucide-react";
 import { motion } from "framer-motion";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export default function PriceConfigurationForm() {
   const [selectedCountry, setSelectedCountry] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
   const [selectedServiceType, setSelectedServiceType] = useState("");
-  const [loading, setLoading] = useState(false);
   
   const [formData, setFormData] = useState({
     provider_profit: 85,
@@ -37,7 +42,6 @@ export default function PriceConfigurationForm() {
     provider_tax: 0,
     is_zone: false,
     is_surge_hours: false,
-    surge_times: []
   });
 
   const [surgeHours, setSurgeHours] = useState([
@@ -163,268 +167,341 @@ export default function PriceConfigurationForm() {
       provider_tax: 0,
       is_zone: false,
       is_surge_hours: false,
-      surge_times: []
     });
+    setSurgeHours([
+      { day: 0, dayName: 'Sun', is_surge: false, times: [] },
+      { day: 1, dayName: 'Mon', is_surge: false, times: [] },
+      { day: 2, dayName: 'Tue', is_surge: false, times: [] },
+      { day: 3, dayName: 'Wed', is_surge: false, times: [] },
+      { day: 4, dayName: 'Thu', is_surge: false, times: [] },
+      { day: 5, dayName: 'Fri', is_surge: false, times: [] },
+      { day: 6, dayName: 'Sat', is_surge: false, times: [] },
+    ]);
   };
 
+  const TooltipField = ({ label, value, onChange, tooltip, type = "text", step, min, ...props }) => (
+    <div className="form-group mb-4">
+      <Label className="block text-sm font-medium text-gray-700 mb-2">{label}</Label>
+      <TooltipProvider>
+        <div className="flex gap-2">
+          <Input
+            type={type}
+            value={value}
+            onChange={onChange}
+            step={step}
+            min={min}
+            className="flex-1"
+            {...props}
+          />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button type="button" variant="outline" size="icon" className="shrink-0">
+                <Info className="w-4 h-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="max-w-xs">{tooltip}</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </TooltipProvider>
+    </div>
+  );
+
   return (
-    <Card>
+    <Card className="w-full">
       <CardHeader>
-        <CardTitle>Create Price Configuration</CardTitle>
+        <CardTitle className="text-2xl">Add City Type Price Configuration</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit}>
           <Tabs defaultValue="basic" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="basic">Basic Setup</TabsTrigger>
-              <TabsTrigger value="pricing">Pricing Details</TabsTrigger>
-              <TabsTrigger value="surge">Surge Hours</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-3 mb-6">
+              <TabsTrigger value="basic">Basic Configuration</TabsTrigger>
+              <TabsTrigger value="zone">Zone & Surge Pricing</TabsTrigger>
+              <TabsTrigger value="surge-hours">Surge Hours</TabsTrigger>
             </TabsList>
 
-            {/* BASIC SETUP TAB */}
+            {/* TAB 1: BASIC CONFIGURATION */}
             <TabsContent value="basic" className="space-y-6">
-              <div className="grid md:grid-cols-3 gap-4">
-                <div>
-                  <Label>Country *</Label>
-                  <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select country" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {countries.map(c => (
-                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+              {/* Country, City, Type Selection */}
+              <Card className="p-4">
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div>
+                    <Label className="mb-2 block">Country<span className="text-red-500">*</span></Label>
+                    <Select value={selectedCountry} onValueChange={setSelectedCountry}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select country" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {countries.map(c => (
+                          <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                <div>
-                  <Label>City *</Label>
-                  <Select value={selectedCity} onValueChange={setSelectedCity} disabled={!selectedCountry}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select city" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {cities.map(c => (
-                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                  <div>
+                    <Label className="mb-2 block">City<span className="text-red-500">*</span></Label>
+                    <Select value={selectedCity} onValueChange={setSelectedCity} disabled={!selectedCountry}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select city" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {cities.map(c => (
+                          <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                <div>
-                  <Label>Service Type *</Label>
-                  <Select value={selectedServiceType} onValueChange={setSelectedServiceType}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select service type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {serviceTypes.map(s => (
-                        <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div>
+                    <Label className="mb-2 block">Service Type<span className="text-red-500">*</span></Label>
+                    <Select value={selectedServiceType} onValueChange={setSelectedServiceType}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select service type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {serviceTypes.map(s => (
+                          <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
-              </div>
+              </Card>
 
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <Label>Max Space (Passengers)</Label>
-                  <Input
-                    type="number"
-                    value={formData.max_space}
-                    onChange={(e) => setFormData({...formData, max_space: parseInt(e.target.value)})}
-                  />
-                </div>
-                <div>
-                  <Label>Provider Profit (%)</Label>
-                  <Input
-                    type="number"
-                    value={formData.provider_profit}
-                    onChange={(e) => setFormData({...formData, provider_profit: parseFloat(e.target.value)})}
-                  />
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                  <Label>Car Rental Business</Label>
-                  <Switch
-                    checked={formData.is_car_rental_business}
-                    onCheckedChange={(v) => setFormData({...formData, is_car_rental_business: v})}
-                  />
-                </div>
-                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                  <Label>Business Status</Label>
-                  <Switch
-                    checked={formData.business_status}
-                    onCheckedChange={(v) => setFormData({...formData, business_status: v})}
-                  />
-                </div>
-              </div>
-            </TabsContent>
-
-            {/* PRICING DETAILS TAB */}
-            <TabsContent value="pricing" className="space-y-6">
+              {/* Pricing Fields - 2 Columns */}
               <div className="grid md:grid-cols-2 gap-6">
-                {/* Column 1 */}
-                <div className="space-y-4">
-                  <div>
-                    <Label>Min Fare</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={formData.min_fare}
-                      onChange={(e) => setFormData({...formData, min_fare: parseFloat(e.target.value)})}
-                    />
+                {/* LEFT COLUMN */}
+                <Card className="p-4 space-y-4">
+                  <TooltipField
+                    label="Max Space"
+                    value={formData.max_space}
+                    onChange={(e) => setFormData({...formData, max_space: parseInt(e.target.value) || 0})}
+                    type="number"
+                    tooltip="Maximum number of passengers allowed"
+                  />
+
+                  <TooltipField
+                    label="Provider Profit (%)"
+                    value={formData.provider_profit}
+                    onChange={(e) => setFormData({...formData, provider_profit: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Percentage of fare that goes to the provider/driver"
+                  />
+
+                  <TooltipField
+                    label="Min Fare"
+                    value={formData.min_fare}
+                    onChange={(e) => setFormData({...formData, min_fare: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Minimum fare charged for any ride"
+                  />
+
+                  <div className="form-group mb-4">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">Distance for Base Price (km)</Label>
+                    <Select
+                      value={formData.base_price_distance.toString()}
+                      onValueChange={(v) => setFormData({...formData, base_price_distance: parseInt(v)})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[...Array(26)].map((_, i) => (
+                          <SelectItem key={i} value={i.toString()}>{i} km</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
 
-                  <div>
-                    <Label>Distance for Base Price (km)</Label>
-                    <Input
-                      type="number"
-                      value={formData.base_price_distance}
-                      onChange={(e) => setFormData({...formData, base_price_distance: parseInt(e.target.value)})}
-                    />
+                  <TooltipField
+                    label="Base Price"
+                    value={formData.base_price}
+                    onChange={(e) => setFormData({...formData, base_price: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Starting price for the ride"
+                  />
+
+                  <TooltipField
+                    label="Price Per Unit Distance"
+                    value={formData.price_per_unit_distance}
+                    onChange={(e) => setFormData({...formData, price_per_unit_distance: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Price charged per kilometer/mile"
+                  />
+
+                  <TooltipField
+                    label="Price Per Unit Time (min)"
+                    value={formData.price_per_unit_time}
+                    onChange={(e) => setFormData({...formData, price_per_unit_time: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Price charged per minute of ride duration"
+                  />
+
+                  <TooltipField
+                    label="Waiting Time Start After (minutes)"
+                    value={formData.waiting_time_start_after_minute}
+                    onChange={(e) => setFormData({...formData, waiting_time_start_after_minute: parseInt(e.target.value) || 0})}
+                    type="number"
+                    tooltip="Free waiting time in minutes before charges apply"
+                  />
+
+                  <TooltipField
+                    label="Price For Waiting Time"
+                    value={formData.price_for_waiting_time}
+                    onChange={(e) => setFormData({...formData, price_for_waiting_time: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.001"
+                    tooltip="Price per minute after free waiting time"
+                  />
+
+                  <div className="form-group mb-4">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">Car Rental Business</Label>
+                    <Select
+                      value={formData.is_car_rental_business ? "1" : "0"}
+                      onValueChange={(v) => setFormData({...formData, is_car_rental_business: v === "1"})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">ON</SelectItem>
+                        <SelectItem value="0">OFF</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </Card>
+
+                {/* RIGHT COLUMN */}
+                <Card className="p-4 space-y-4">
+                  <div className="form-group mb-4">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">Business Status</Label>
+                    <Select
+                      value={formData.business_status ? "1" : "0"}
+                      onValueChange={(v) => setFormData({...formData, business_status: v === "1"})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">ON</SelectItem>
+                        <SelectItem value="0">OFF</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
 
-                  <div>
-                    <Label>Base Price</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={formData.base_price}
-                      onChange={(e) => setFormData({...formData, base_price: parseFloat(e.target.value)})}
-                    />
+                  <TooltipField
+                    label="Cancellation Fee"
+                    value={formData.cancellation_fee}
+                    onChange={(e) => setFormData({...formData, cancellation_fee: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Fee charged when a ride is cancelled"
+                  />
+
+                  <TooltipField
+                    label="Tax (%)"
+                    value={formData.tax}
+                    onChange={(e) => setFormData({...formData, tax: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Tax percentage applied to the fare"
+                  />
+
+                  <TooltipField
+                    label="User Miscellaneous Fee"
+                    value={formData.user_miscellaneous_fee}
+                    onChange={(e) => setFormData({...formData, user_miscellaneous_fee: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Additional fees charged to the user"
+                  />
+
+                  <TooltipField
+                    label="User Tax (%)"
+                    value={formData.user_tax}
+                    onChange={(e) => setFormData({...formData, user_tax: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Tax percentage on user's total"
+                  />
+
+                  <TooltipField
+                    label="Provider Miscellaneous Fee"
+                    value={formData.provider_miscellaneous_fee}
+                    onChange={(e) => setFormData({...formData, provider_miscellaneous_fee: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Additional fees charged to provider"
+                  />
+
+                  <TooltipField
+                    label="Provider Tax (%)"
+                    value={formData.provider_tax}
+                    onChange={(e) => setFormData({...formData, provider_tax: parseFloat(e.target.value) || 0})}
+                    type="number"
+                    step="0.01"
+                    tooltip="Tax percentage on provider's earnings"
+                  />
+
+                  <div className="form-group mb-4">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">Is Zone Pricing</Label>
+                    <Select
+                      value={formData.is_zone ? "1" : "0"}
+                      onValueChange={(v) => setFormData({...formData, is_zone: v === "1"})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">ON</SelectItem>
+                        <SelectItem value="0">OFF</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
 
-                  <div>
-                    <Label>Price Per Unit Distance</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={formData.price_per_unit_distance}
-                      onChange={(e) => setFormData({...formData, price_per_unit_distance: parseFloat(e.target.value)})}
-                    />
+                  <div className="form-group mb-4">
+                    <Label className="block text-sm font-medium text-gray-700 mb-2">Is Surge Hours</Label>
+                    <Select
+                      value={formData.is_surge_hours ? "1" : "0"}
+                      onValueChange={(v) => setFormData({...formData, is_surge_hours: v === "1"})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">ON</SelectItem>
+                        <SelectItem value="0">OFF</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-
-                  <div>
-                    <Label>Price Per Unit Time (min)</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={formData.price_per_unit_time}
-                      onChange={(e) => setFormData({...formData, price_per_unit_time: parseFloat(e.target.value)})}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Waiting Time Start After (min)</Label>
-                    <Input
-                      type="number"
-                      value={formData.waiting_time_start_after_minute}
-                      onChange={(e) => setFormData({...formData, waiting_time_start_after_minute: parseInt(e.target.value)})}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Price For Waiting Time</Label>
-                    <Input
-                      type="number"
-                      step="0.001"
-                      value={formData.price_for_waiting_time}
-                      onChange={(e) => setFormData({...formData, price_for_waiting_time: parseFloat(e.target.value)})}
-                    />
-                  </div>
-                </div>
-
-                {/* Column 2 */}
-                <div className="space-y-4">
-                  <div>
-                    <Label>Cancellation Fee</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={formData.cancellation_fee}
-                      onChange={(e) => setFormData({...formData, cancellation_fee: parseFloat(e.target.value)})}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Tax (%)</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={formData.tax}
-                      onChange={(e) => setFormData({...formData, tax: parseFloat(e.target.value)})}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>User Miscellaneous Fee</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={formData.user_miscellaneous_fee}
-                      onChange={(e) => setFormData({...formData, user_miscellaneous_fee: parseFloat(e.target.value)})}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>User Tax (%)</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={formData.user_tax}
-                      onChange={(e) => setFormData({...formData, user_tax: parseFloat(e.target.value)})}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Provider Miscellaneous Fee</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={formData.provider_miscellaneous_fee}
-                      onChange={(e) => setFormData({...formData, provider_miscellaneous_fee: parseFloat(e.target.value)})}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Provider Tax (%)</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={formData.provider_tax}
-                      onChange={(e) => setFormData({...formData, provider_tax: parseFloat(e.target.value)})}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                    <Label>Is Zone Pricing</Label>
-                    <Switch
-                      checked={formData.is_zone}
-                      onCheckedChange={(v) => setFormData({...formData, is_zone: v})}
-                    />
-                  </div>
-                </div>
+                </Card>
               </div>
             </TabsContent>
 
-            {/* SURGE HOURS TAB */}
-            <TabsContent value="surge" className="space-y-6">
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg mb-4">
-                <Label>Enable Surge Hours</Label>
-                <Switch
-                  checked={formData.is_surge_hours}
-                  onCheckedChange={(v) => setFormData({...formData, is_surge_hours: v})}
-                />
-              </div>
+            {/* TAB 2: ZONE & SURGE PRICING */}
+            <TabsContent value="zone" className="space-y-6">
+              <Card className="p-6">
+                <h3 className="text-lg font-semibold mb-4">Zone to Zone Pricing</h3>
+                <p className="text-sm text-gray-600">Zone-based pricing configuration will be available here</p>
+              </Card>
+            </TabsContent>
 
-              {formData.is_surge_hours && (
-                <div>
+            {/* TAB 3: SURGE HOURS */}
+            <TabsContent value="surge-hours" className="space-y-6">
+              {formData.is_surge_hours ? (
+                <Card className="p-6">
+                  <h3 className="text-lg font-semibold mb-4">Surge Time Configuration</h3>
+                  
                   <Tabs value={currentDay.toString()} onValueChange={(v) => setCurrentDay(parseInt(v))}>
-                    <TabsList className="grid grid-cols-7">
+                    <TabsList className="grid grid-cols-7 mb-6">
                       {surgeHours.map((day, idx) => (
                         <TabsTrigger key={idx} value={idx.toString()}>
                           {day.dayName}
@@ -434,17 +511,31 @@ export default function PriceConfigurationForm() {
 
                     {surgeHours.map((day, dayIdx) => (
                       <TabsContent key={dayIdx} value={dayIdx.toString()} className="space-y-4">
-                        <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
-                          <Switch
-                            checked={day.is_surge}
-                            onCheckedChange={() => toggleDaySurge(dayIdx)}
-                          />
-                          <Label>Enable surge for {day.dayName}</Label>
+                        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <Switch
+                              checked={day.is_surge}
+                              onCheckedChange={() => toggleDaySurge(dayIdx)}
+                            />
+                            <Label>Enable surge for {day.dayName}</Label>
+                          </div>
+                          
+                          {day.is_surge && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={handleAddSurgeTime}
+                              className="bg-[#15B46A]"
+                            >
+                              <Plus className="w-4 h-4 mr-2" />
+                              Add Time
+                            </Button>
+                          )}
                         </div>
 
                         {day.is_surge && (
-                          <div>
-                            <div className="grid grid-cols-4 gap-4 mb-4">
+                          <div className="space-y-4">
+                            <div className="grid grid-cols-4 gap-4">
                               <div>
                                 <Label>Start Time</Label>
                                 <Input
@@ -471,31 +562,34 @@ export default function PriceConfigurationForm() {
                                 />
                               </div>
                               <div className="flex items-end">
-                                <Button type="button" onClick={handleAddSurgeTime} className="w-full">
-                                  <Plus className="w-4 h-4 mr-2" />
+                                <Button
+                                  type="button"
+                                  onClick={handleAddSurgeTime}
+                                  className="w-full bg-[#15B46A]"
+                                >
                                   Add
                                 </Button>
                               </div>
                             </div>
 
                             {day.times.length > 0 && (
-                              <div className="border rounded-lg p-4">
+                              <div className="border rounded-lg">
                                 <table className="w-full">
-                                  <thead>
-                                    <tr className="border-b">
-                                      <th className="text-left p-2">Start Time</th>
-                                      <th className="text-left p-2">End Time</th>
-                                      <th className="text-left p-2">Multiplier</th>
-                                      <th></th>
+                                  <thead className="bg-gray-50">
+                                    <tr>
+                                      <th className="text-left p-3 font-semibold">Start Time</th>
+                                      <th className="text-left p-3 font-semibold">End Time</th>
+                                      <th className="text-left p-3 font-semibold">Multiplier</th>
+                                      <th className="w-16"></th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {day.times.map((time, timeIdx) => (
-                                      <tr key={timeIdx} className="border-b">
-                                        <td className="p-2">{time.start_time}</td>
-                                        <td className="p-2">{time.end_time}</td>
-                                        <td className="p-2">{time.multiplier}x</td>
-                                        <td className="p-2">
+                                      <tr key={timeIdx} className="border-t">
+                                        <td className="p-3">{time.start_time}</td>
+                                        <td className="p-3">{time.end_time}</td>
+                                        <td className="p-3">{time.multiplier}x</td>
+                                        <td className="p-3">
                                           <Button
                                             type="button"
                                             variant="ghost"
@@ -516,19 +610,28 @@ export default function PriceConfigurationForm() {
                       </TabsContent>
                     ))}
                   </Tabs>
-                </div>
+                </Card>
+              ) : (
+                <Card className="p-12 text-center">
+                  <p className="text-gray-500">Enable "Is Surge Hours" in Basic Configuration to set surge pricing times</p>
+                </Card>
               )}
             </TabsContent>
           </Tabs>
 
           {/* Submit Button */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <Button type="button" variant="outline" onClick={resetForm}>
+          <div className="flex justify-center gap-3 pt-6 mt-6 border-t">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={resetForm}
+              className="px-8"
+            >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="bg-[#15B46A]"
+              className="bg-[#15B46A] hover:bg-[#0F9456] px-8"
               disabled={createMutation.isPending}
             >
               {createMutation.isPending ? (
@@ -539,7 +642,7 @@ export default function PriceConfigurationForm() {
               ) : (
                 <>
                   <Save className="w-4 h-4 mr-2" />
-                  Create Price Configuration
+                  Submit
                 </>
               )}
             </Button>
