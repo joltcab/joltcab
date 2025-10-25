@@ -1,11 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
- * GEOCODE ADDRESS - Convierte dirección en coordenadas y viceversa
- * Usa múltiples servicios con fallback automático
+ * GEOCODE ADDRESS - Convierte dirección en coordenadas
+ * Lee API keys desde SystemConfiguration
  */
-
-const GOOGLE_MAPS_API_KEY = Deno.env.get("GOOGLE_MAPS_API_KEY");
 
 Deno.serve(async (req) => {
   try {
@@ -27,7 +25,21 @@ Deno.serve(async (req) => {
       language,
     } = await req.json();
 
-    console.log('🔍 Geocoding request:', { address, lat, lng, hasApiKey: !!GOOGLE_MAPS_API_KEY });
+    console.log('🔍 Geocoding request:', { address, lat, lng });
+
+    // 🔑 Obtener API key desde SystemConfiguration
+    let GOOGLE_MAPS_API_KEY = null;
+    try {
+      const configs = await base44.asServiceRole.entities.SystemConfiguration.filter({
+        config_key: 'google_maps_api_key'
+      });
+      if (configs[0]) {
+        GOOGLE_MAPS_API_KEY = configs[0].config_value;
+        console.log('✅ Google Maps API Key found in database');
+      }
+    } catch (error) {
+      console.log('⚠️ Could not read API key from database:', error.message);
+    }
 
     // Opción 1: Usar Google Maps si hay API key
     if (GOOGLE_MAPS_API_KEY && address) {
@@ -77,9 +89,14 @@ Deno.serve(async (req) => {
             result_count: results.length,
             source: 'google'
           });
+        } else if (data.status === 'REQUEST_DENIED') {
+          console.error('❌ Google Maps API key invalid or Geocoding API not enabled');
+          // Continue to fallback
+        } else {
+          console.log('⚠️ Google Maps returned status:', data.status);
         }
       } catch (error) {
-        console.log('⚠️ Google Maps failed, trying fallback...', error.message);
+        console.log('⚠️ Google Maps failed:', error.message);
       }
     }
 

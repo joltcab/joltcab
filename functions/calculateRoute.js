@@ -1,3 +1,4 @@
+
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
@@ -8,9 +9,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
  * - Múltiples alternativas
  * - Waypoints support
  * - Distance matrix
+ * Lee API key desde SystemConfiguration
  */
-
-const GOOGLE_MAPS_API_KEY = Deno.env.get("GOOGLE_MAPS_API_KEY");
 
 Deno.serve(async (req) => {
   try {
@@ -35,6 +35,19 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Origin and destination required' }, { status: 400 });
     }
 
+    // 🔑 Obtener API key desde SystemConfiguration
+    let GOOGLE_MAPS_API_KEY = null;
+    try {
+      const configs = await base44.asServiceRole.entities.SystemConfiguration.filter({
+        config_key: 'google_maps_api_key'
+      });
+      if (configs.length > 0 && configs[0].config_value) {
+        GOOGLE_MAPS_API_KEY = configs[0].config_value;
+      }
+    } catch (error) {
+      console.log('⚠️ Could not read API key from SystemConfiguration:', error.message);
+    }
+    
     // Fallback si no hay Google Maps API Key
     if (!GOOGLE_MAPS_API_KEY) {
       console.warn('Google Maps API Key not set, using Haversine fallback');
@@ -85,30 +98,67 @@ Deno.serve(async (req) => {
 
     // Procesar rutas
     const routes = data.routes.map(route => {
-      const leg = route.legs[0];
+      // Directions API can return multiple legs if waypoints are provided without 'optimize:true'
+      // or if origin/destination implicitly contains waypoints.
+      // For simplicity, we typically consider the first leg for the main route summary
+      // when multiple legs represent segments of a single main route.
+      // If 'optimize:true' is used with waypoints, `route.legs` will contain one leg per segment
+      // (e.g., origin to wp1, wp1 to wp2, wp2 to destination).
+      // Here, we sum properties from all legs for the main route.
       
+      let totalDistanceValue = 0;
+      let totalDurationValue = 0;
+      let totalDurationTrafficValue = 0;
+      let allSteps = [];
+      let startAddress = '';
+      let endAddress = '';
+      let startLocation = null;
+      let endLocation = null;
+
+      if (route.legs && route.legs.length > 0) {
+        startAddress = route.legs[0].start_address;
+        startLocation = route.legs[0].start_location;
+        endAddress = route.legs[route.legs.length - 1].end_address;
+        endLocation = route.legs[route.legs.length - 1].end_location;
+
+        for (const leg of route.legs) {
+          totalDistanceValue += leg.distance ? leg.distance.value : 0;
+          totalDurationValue += leg.duration ? leg.duration.value : 0;
+          if (leg.duration_in_traffic) {
+            totalDurationTrafficValue += leg.duration_in_traffic.value;
+          }
+          if (leg.steps) {
+            allSteps = allSteps.concat(leg.steps.map(step => ({
+              distance: step.distance.text,
+              duration: step.duration.text,
+              instruction: step.html_instructions.replace(/<[^>]*>/g, ''), // Strip HTML
+              maneuver: step.maneuver,
+              start_location: step.start_location,
+              end_location: step.end_location
+            })));
+          }
+        }
+      }
+
+      const durationTrafficText = (totalDurationTrafficValue > 0) 
+        ? `${Math.ceil(totalDurationTrafficValue / 60)} mins` // Simple conversion for display
+        : null;
+
       return {
-        distance_km: leg.distance.value / 1000,
-        distance_text: leg.distance.text,
-        duration_minutes: Math.ceil(leg.duration.value / 60),
-        duration_text: leg.duration.text,
-        duration_in_traffic_minutes: leg.duration_in_traffic 
-          ? Math.ceil(leg.duration_in_traffic.value / 60)
+        distance_km: totalDistanceValue / 1000,
+        distance_text: `${(totalDistanceValue / 1000).toFixed(1)} km`, // Recalculate for consistency
+        duration_minutes: Math.ceil(totalDurationValue / 60),
+        duration_text: `${Math.ceil(totalDurationValue / 60)} mins`, // Recalculate for consistency
+        duration_in_traffic_minutes: (totalDurationTrafficValue > 0)
+          ? Math.ceil(totalDurationTrafficValue / 60)
           : null,
-        duration_in_traffic_text: leg.duration_in_traffic?.text,
-        start_address: leg.start_address,
-        end_address: leg.end_address,
-        start_location: leg.start_location,
-        end_location: leg.end_location,
-        polyline: route.overview_polyline.points,
-        steps: leg.steps.map(step => ({
-          distance: step.distance.text,
-          duration: step.duration.text,
-          instruction: step.html_instructions.replace(/<[^>]*>/g, ''), // Strip HTML
-          maneuver: step.maneuver,
-          start_location: step.start_location,
-          end_location: step.end_location
-        })),
+        duration_in_traffic_text: durationTrafficText,
+        start_address: startAddress,
+        end_address: endAddress,
+        start_location: startLocation,
+        end_location: endLocation,
+        polyline: route.overview_polyline ? route.overview_polyline.points : null,
+        steps: allSteps,
         warnings: route.warnings,
         via_waypoints: route.via_waypoint || []
       };
