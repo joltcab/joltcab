@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,13 +7,67 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Globe, Loader2 } from "lucide-react";
+import { Plus, Edit, Globe, Loader2, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 export default function CountryManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCountry, setEditingCountry] = useState(null);
+  const [worldCountries, setWorldCountries] = useState([]);
+  const [selectedWorldCountry, setSelectedWorldCountry] = useState(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const queryClient = useQueryClient();
+
+  // Cargar países del mundo al montar el componente
+  useEffect(() => {
+    loadWorldCountries();
+  }, []);
+
+  const loadWorldCountries = async () => {
+    try {
+      // Usar API pública de países
+      const response = await fetch('https://restcountries.com/v3.1/all');
+      const data = await response.json();
+      
+      const formattedCountries = data.map(country => ({
+        name: country.name.common,
+        official_name: country.name.official,
+        flag_url: country.flags.png,
+        flag_svg: country.flags.svg,
+        currency: country.currencies ? Object.keys(country.currencies)[0] : 'USD',
+        currency_name: country.currencies ? Object.values(country.currencies)[0].name : '',
+        currency_sign: country.currencies ? Object.values(country.currencies)[0].symbol : '$',
+        country_code: country.idd.root + (country.idd.suffixes ? country.idd.suffixes[0] : ''),
+        alpha2: country.cca2,
+        alpha3: country.cca3,
+        region: country.region,
+        subregion: country.subregion,
+        capital: country.capital ? country.capital[0] : '',
+        population: country.population,
+        languages: country.languages ? Object.values(country.languages).join(', ') : '',
+        timezones: country.timezones,
+        lat: country.latlng ? country.latlng[0] : 0,
+        lng: country.latlng ? country.latlng[1] : 0
+      })).sort((a, b) => a.name.localeCompare(b.name));
+
+      setWorldCountries(formattedCountries);
+      console.log('✅ Loaded', formattedCountries.length, 'countries from API');
+    } catch (error) {
+      console.error('Error loading world countries:', error);
+    }
+  };
 
   const { data: countries = [], isLoading } = useQuery({
     queryKey: ['countries'],
@@ -26,6 +80,7 @@ export default function CountryManagement() {
       queryClient.invalidateQueries({ queryKey: ['countries'] });
       setIsDialogOpen(false);
       setEditingCountry(null);
+      setSelectedWorldCountry(null);
     },
   });
 
@@ -35,8 +90,14 @@ export default function CountryManagement() {
       queryClient.invalidateQueries({ queryKey: ['countries'] });
       setIsDialogOpen(false);
       setEditingCountry(null);
+      setSelectedWorldCountry(null);
     },
   });
+
+  const handleWorldCountrySelect = (country) => {
+    setSelectedWorldCountry(country);
+    setSearchOpen(false);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -61,6 +122,12 @@ export default function CountryManagement() {
     }
   };
 
+  const handleOpenDialog = () => {
+    setEditingCountry(null);
+    setSelectedWorldCountry(null);
+    setIsDialogOpen(true);
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
@@ -71,32 +138,108 @@ export default function CountryManagement() {
 
   return (
     <div className="space-y-6 p-6">
-      {/* Panel con botón centrado - EXACTO al HTML */}
+      {/* Panel con botón centrado */}
       <div className="bg-white rounded-lg shadow p-6">
         <div className="flex justify-center">
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button 
                 className="bg-[#5cb85c] hover:bg-[#4cae4c] text-white font-normal"
-                onClick={() => setEditingCountry(null)}
+                onClick={handleOpenDialog}
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add New Country
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>{editingCountry ? 'Edit Country' : 'Add New Country'}</DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+              
+              <form onSubmit={handleSubmit} className="space-y-6 pt-4">
+                {/* Solo mostrar selector si NO está editando */}
+                {!editingCountry && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <Label className="mb-2 block font-semibold text-blue-900">
+                      🌍 Search Country from World Database
+                    </Label>
+                    <Popover open={searchOpen} onOpenChange={setSearchOpen}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          className="w-full justify-between"
+                        >
+                          {selectedWorldCountry ? (
+                            <div className="flex items-center gap-2">
+                              <img src={selectedWorldCountry.flag_url} alt="" className="w-6 h-4" />
+                              <span>{selectedWorldCountry.name}</span>
+                            </div>
+                          ) : (
+                            <span className="text-gray-500">Select a country...</span>
+                          )}
+                          <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[500px] p-0" align="start">
+                        <Command>
+                          <CommandInput placeholder="Search country..." />
+                          <CommandEmpty>No country found.</CommandEmpty>
+                          <CommandGroup className="max-h-[300px] overflow-auto">
+                            {worldCountries.map((country) => (
+                              <CommandItem
+                                key={country.alpha2}
+                                onSelect={() => handleWorldCountrySelect(country)}
+                                className="flex items-center gap-3 cursor-pointer"
+                              >
+                                <img src={country.flag_url} alt="" className="w-8 h-5 object-cover" />
+                                <div className="flex-1">
+                                  <div className="font-medium">{country.name}</div>
+                                  <div className="text-xs text-gray-500">
+                                    {country.capital} • {country.currency} • {country.country_code}
+                                  </div>
+                                </div>
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    
+                    {selectedWorldCountry && (
+                      <div className="mt-4 p-4 bg-white rounded border border-gray-200">
+                        <div className="flex items-start gap-4">
+                          <img 
+                            src={selectedWorldCountry.flag_url} 
+                            alt={selectedWorldCountry.name}
+                            className="w-16 h-12 object-cover rounded"
+                          />
+                          <div className="flex-1">
+                            <h4 className="font-bold text-lg">{selectedWorldCountry.name}</h4>
+                            <div className="grid grid-cols-2 gap-2 mt-2 text-sm">
+                              <div><strong>Currency:</strong> {selectedWorldCountry.currency}</div>
+                              <div><strong>Sign:</strong> {selectedWorldCountry.currency_sign}</div>
+                              <div><strong>Code:</strong> {selectedWorldCountry.country_code}</div>
+                              <div><strong>Capital:</strong> {selectedWorldCountry.capital}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Formulario */}
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
                     <Label>Country Name *</Label>
                     <Input
                       name="name"
                       defaultValue={editingCountry?.name}
+                      value={selectedWorldCountry?.name}
                       placeholder="e.g., United States"
                       required
+                      readOnly={!!selectedWorldCountry}
                     />
                   </div>
 
@@ -105,7 +248,9 @@ export default function CountryManagement() {
                     <Input
                       name="flag_url"
                       defaultValue={editingCountry?.flag_url}
+                      value={selectedWorldCountry?.flag_url}
                       placeholder="https://..."
+                      readOnly={!!selectedWorldCountry}
                     />
                   </div>
 
@@ -114,8 +259,10 @@ export default function CountryManagement() {
                     <Input
                       name="currency"
                       defaultValue={editingCountry?.currency}
+                      value={selectedWorldCountry?.currency}
                       placeholder="e.g., USD"
                       required
+                      readOnly={!!selectedWorldCountry}
                     />
                   </div>
 
@@ -124,8 +271,10 @@ export default function CountryManagement() {
                     <Input
                       name="currency_sign"
                       defaultValue={editingCountry?.currency_sign}
+                      value={selectedWorldCountry?.currency_sign}
                       placeholder="e.g., $"
                       required
+                      readOnly={!!selectedWorldCountry}
                     />
                   </div>
 
@@ -134,8 +283,10 @@ export default function CountryManagement() {
                     <Input
                       name="country_code"
                       defaultValue={editingCountry?.country_code}
+                      value={selectedWorldCountry?.country_code}
                       placeholder="e.g., +1"
                       required
+                      readOnly={!!selectedWorldCountry}
                     />
                   </div>
 
@@ -187,6 +338,7 @@ export default function CountryManagement() {
                     onClick={() => {
                       setIsDialogOpen(false);
                       setEditingCountry(null);
+                      setSelectedWorldCountry(null);
                     }}
                   >
                     Cancel
@@ -201,7 +353,7 @@ export default function CountryManagement() {
         </div>
       </div>
 
-      {/* Grid de países - EXACTO al HTML: col-md-3 = 4 columnas */}
+      {/* Grid de países */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {countries.length === 0 ? (
           <div className="col-span-full">
@@ -215,12 +367,8 @@ export default function CountryManagement() {
         ) : (
           countries.map((country) => (
             <div key={country.id} className="col-span-1">
-              {/* PANEL DEFAULT - EXACTO al HTML */}
               <div className="bg-white rounded-lg shadow border border-gray-200">
-                
-                {/* PANEL BODY PROFILE - Imagen y nombre */}
                 <div className="p-6 text-center">
-                  {/* PROFILE IMAGE */}
                   <div className="mb-4">
                     {country.flag_url ? (
                       <img 
@@ -240,7 +388,6 @@ export default function CountryManagement() {
                     )}
                   </div>
                   
-                  {/* PROFILE DATA NAME */}
                   <div>
                     <div className="font-bold text-lg text-gray-900">
                       {country.name}
@@ -248,13 +395,9 @@ export default function CountryManagement() {
                   </div>
                 </div>
 
-                {/* PANEL BODY - Contact Info */}
                 <div className="px-4 pb-4">
-                  {/* CONTACT INFO */}
                   <div>
-                    {/* LIST GROUP BORDER BOTTOM */}
                     <ul className="border-b border-gray-200 mb-4">
-                      {/* Currency */}
                       <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
                         <span className="text-gray-700">Currency</span>
                         <Badge variant="secondary" className="bg-gray-200 text-gray-800">
@@ -262,7 +405,6 @@ export default function CountryManagement() {
                         </Badge>
                       </li>
 
-                      {/* Sign - badge-warning (amarillo) */}
                       <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
                         <span className="text-gray-700">Sign</span>
                         <Badge className="bg-[#f0ad4e] text-white hover:bg-[#ec971f]">
@@ -270,7 +412,6 @@ export default function CountryManagement() {
                         </Badge>
                       </li>
 
-                      {/* Country Code - badge-info (azul) */}
                       <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
                         <span className="text-gray-700">Country Code</span>
                         <Badge className="bg-[#5bc0de] text-white hover:bg-[#31b0d5]">
@@ -278,7 +419,6 @@ export default function CountryManagement() {
                         </Badge>
                       </li>
 
-                      {/* Country Business - badge-success (verde) si ON, badge-warning (amarillo) si OFF */}
                       <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
                         <span className="text-gray-700">Country Business</span>
                         {country.business_status ? (
@@ -292,7 +432,6 @@ export default function CountryManagement() {
                         )}
                       </li>
 
-                      {/* Referral Bonus to User */}
                       <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
                         <span className="text-gray-700">Referral Bonus to User</span>
                         <Badge variant="secondary" className="bg-gray-200 text-gray-800">
@@ -300,7 +439,6 @@ export default function CountryManagement() {
                         </Badge>
                       </li>
 
-                      {/* Bonus to User Referral */}
                       <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
                         <span className="text-gray-700">Bonus to User Referral</span>
                         <Badge variant="secondary" className="bg-gray-200 text-gray-800">
@@ -308,7 +446,6 @@ export default function CountryManagement() {
                         </Badge>
                       </li>
 
-                      {/* User Referral Max Use */}
                       <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
                         <span className="text-gray-700">User Referral Max Use</span>
                         <Badge variant="secondary" className="bg-gray-200 text-gray-800">
@@ -317,7 +454,6 @@ export default function CountryManagement() {
                       </li>
                     </ul>
 
-                    {/* Form con botón Edit - btn-primary (azul), width: 80px, centrado */}
                     <form className="text-center">
                       <Button
                         type="button"
