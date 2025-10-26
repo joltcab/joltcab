@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,7 +6,8 @@ import {
   Clock, CheckCircle, XCircle, Calendar,
   Menu, X, BarChart3, FileText, Palette,
   Globe, Bell, Briefcase, Hotel, Radio,
-  Moon, Sun, LogOut, User, TrendingUp // Added TrendingUp icon
+  Moon, Sun, LogOut, User, TrendingUp,
+  ChevronLeft, ChevronRight
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -40,14 +40,12 @@ import MapView from "../components/admin/MapView";
 import AdminProfile from "../components/admin/AdminProfile";
 import RoleManagement from "../components/admin/RoleManagement";
 import AdminManagement from "../components/admin/AdminManagement";
-import AdvancedAnalytics from "../components/admin/AdvancedAnalytics"; // Added AdvancedAnalytics import
+import AdvancedAnalytics from "../components/admin/AdvancedAnalytics";
 
-// Utility function to create page URLs
 const createPageUrl = (pageName) => {
   if (pageName === "Home") {
     return "/";
   }
-  // This is a placeholder for other page names, adjust as needed
   return `/${pageName.toLowerCase()}`;
 };
 
@@ -55,6 +53,7 @@ export default function AdminPanel() {
   const [user, setUser] = useState(null);
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [serviceTypesMenuOpen, setServiceTypesMenuOpen] = useState(false);
   const [stats, setStats] = useState({
@@ -73,6 +72,10 @@ export default function AdminPanel() {
   useEffect(() => {
     loadUser();
     loadStats();
+    
+    // Load saved sidebar state
+    const savedCollapsed = localStorage.getItem('adminSidebarCollapsed') === 'true';
+    setSidebarCollapsed(savedCollapsed);
   }, []);
 
   useEffect(() => {
@@ -94,13 +97,13 @@ export default function AdminPanel() {
     try {
       const userData = await base44.auth.me();
       if (userData.role !== 'admin') {
-        window.location.href = createPageUrl("Home"); // Redirect non-admins to Home
+        window.location.href = createPageUrl("Home");
         return;
       }
       setUser(userData);
     } catch (error) {
       console.error("Error loading user:", error);
-      window.location.href = createPageUrl("Home"); // Redirect on error to Home
+      window.location.href = createPageUrl("Home");
     }
   };
 
@@ -154,20 +157,25 @@ export default function AdminPanel() {
     }
   };
 
+  const toggleSidebarCollapse = () => {
+    const newCollapsed = !sidebarCollapsed;
+    setSidebarCollapsed(newCollapsed);
+    localStorage.setItem('adminSidebarCollapsed', newCollapsed.toString());
+  };
+
   const handleLogout = async () => {
     try {
       await base44.auth.logout();
     } catch (error) {
       console.error("Error logging out:", error);
     } finally {
-      // Always redirect to Home after logout attempt
       window.location.href = createPageUrl("Home");
     }
   };
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
-    { id: 'analytics', label: 'Advanced Analytics', icon: TrendingUp }, // New menu item
+    { id: 'analytics', label: 'Advanced Analytics', icon: TrendingUp },
     { id: 'profile', label: 'My Profile', icon: User },
     { id: 'users', label: 'Users', icon: Users },
     { id: 'drivers', label: 'Drivers', icon: Car },
@@ -303,7 +311,7 @@ export default function AdminPanel() {
             </Card>
           </div>
         );
-      case 'analytics': // New case for Advanced Analytics
+      case 'analytics':
         return <AdvancedAnalytics />;
       case 'profile':
         return <AdminProfile user={user} onUpdate={loadUser} />;
@@ -361,19 +369,42 @@ export default function AdminPanel() {
   return (
     <div className={`flex h-screen ${darkMode ? 'dark' : ''}`}>
       {sidebarOpen && (
-        <aside className="w-64 bg-gradient-to-b from-[#15B46A] to-[#0F9456] dark:from-gray-800 dark:to-gray-900 text-white flex flex-col shadow-2xl">
-          <div className="p-6 border-b border-white/20 dark:border-gray-700">
-            <div className="flex items-center gap-3">
+        <aside className={`${sidebarCollapsed ? 'w-20' : 'w-64'} bg-gradient-to-b from-[#15B46A] to-[#0F9456] dark:from-gray-800 dark:to-gray-900 text-white flex flex-col shadow-2xl transition-all duration-300`}>
+          {/* Header with Logo and Collapse Button */}
+          <div className="p-4 border-b border-white/20 dark:border-gray-700 flex items-center justify-between">
+            {!sidebarCollapsed && (
+              <div className="flex items-center gap-3">
+                <img
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
+                  alt="JoltCab"
+                  className="h-10 w-10 rounded-lg"
+                />
+                <div>
+                  <h1 className="text-xl font-bold">JoltCab</h1>
+                  <p className="text-xs text-white/70 dark:text-gray-400">Admin Panel</p>
+                </div>
+              </div>
+            )}
+            
+            {sidebarCollapsed && (
               <img
                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
                 alt="JoltCab"
-                className="h-10 w-10 rounded-lg"
+                className="h-10 w-10 rounded-lg mx-auto"
               />
-              <div>
-                <h1 className="text-xl font-bold">JoltCab</h1>
-                <p className="text-xs text-white/70 dark:text-gray-400">Admin Panel</p>
-              </div>
-            </div>
+            )}
+
+            <button
+              onClick={toggleSidebarCollapse}
+              className="p-2 hover:bg-white/10 dark:hover:bg-gray-700 rounded-lg transition-colors"
+              title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+            >
+              {sidebarCollapsed ? (
+                <ChevronRight className="w-5 h-5" />
+              ) : (
+                <ChevronLeft className="w-5 h-5" />
+              )}
+            </button>
           </div>
 
           <nav className="flex-1 overflow-y-auto p-4">
@@ -386,25 +417,28 @@ export default function AdminPanel() {
                     <div key={item.id}>
                       <button
                         onClick={() => setServiceTypesMenuOpen(!serviceTypesMenuOpen)}
-                        className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white ${
+                        className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-between'} gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white ${
                           serviceTypesMenuOpen ? 'bg-[#0F9456] dark:bg-gray-700' : ''
                         }`}
+                        title={sidebarCollapsed ? item.label : ''}
                       >
                         <div className="flex items-center gap-3">
                           <Icon className="w-5 h-5" />
-                          <span>{item.label}</span>
+                          {!sidebarCollapsed && <span>{item.label}</span>}
                         </div>
-                        <svg
-                          className={`w-4 h-4 transition-transform ${serviceTypesMenuOpen ? 'rotate-180' : ''}`}
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
+                        {!sidebarCollapsed && (
+                          <svg
+                            className={`w-4 h-4 transition-transform ${serviceTypesMenuOpen ? 'rotate-180' : ''}`}
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        )}
                       </button>
 
-                      {serviceTypesMenuOpen && (
+                      {serviceTypesMenuOpen && !sidebarCollapsed && (
                         <div className="ml-4 mt-1 space-y-1">
                           {item.submenuItems.map((subItem) => (
                             <button
@@ -429,14 +463,15 @@ export default function AdminPanel() {
                   <button
                     key={item.id}
                     onClick={() => setActiveSection(item.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                    className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'} px-4 py-3 rounded-lg transition-all ${
                       activeSection === item.id
                         ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
                         : 'text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
                     }`}
+                    title={sidebarCollapsed ? item.label : ''}
                   >
                     <Icon className="w-5 h-5" />
-                    <span>{item.label}</span>
+                    {!sidebarCollapsed && <span>{item.label}</span>}
                   </button>
                 );
               })}
@@ -446,7 +481,8 @@ export default function AdminPanel() {
           <div className="p-4 border-t border-white/20 dark:border-gray-700">
             <button 
               onClick={() => setActiveSection('profile')}
-              className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white/10 dark:hover:bg-gray-700 transition-colors"
+              className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'} p-3 rounded-lg hover:bg-white/10 dark:hover:bg-gray-700 transition-colors`}
+              title={sidebarCollapsed ? user?.full_name || user?.email : ''}
             >
               <Avatar className="w-10 h-10">
                 <AvatarImage src={user?.profile_image} />
@@ -454,18 +490,21 @@ export default function AdminPanel() {
                   {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'A'}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1 text-left">
-                <p className="text-sm font-semibold text-white">{user?.full_name || user?.email}</p>
-                <p className="text-xs text-white/70 dark:text-gray-400">Administrator</p>
-              </div>
+              {!sidebarCollapsed && (
+                <div className="flex-1 text-left">
+                  <p className="text-sm font-semibold text-white">{user?.full_name || user?.email}</p>
+                  <p className="text-xs text-white/70 dark:text-gray-400">Administrator</p>
+                </div>
+              )}
             </button>
             
-            <div className="mt-2 flex gap-2">
+            <div className={`mt-2 flex ${sidebarCollapsed ? 'flex-col' : 'flex-row'} gap-2`}>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={toggleDarkMode}
                 className="flex-1 text-white hover:bg-white/10"
+                title={darkMode ? "Light Mode" : "Dark Mode"}
               >
                 {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </Button>
@@ -474,6 +513,7 @@ export default function AdminPanel() {
                 size="sm"
                 onClick={handleLogout}
                 className="flex-1 text-white hover:bg-white/10"
+                title="Logout"
               >
                 <LogOut className="w-4 h-4" />
               </Button>
