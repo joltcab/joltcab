@@ -5,12 +5,12 @@ import { RealtimeProvider } from "./components/realtime/RealtimeProvider";
 import PWAInstaller from "./components/pwa/PWAInstaller";
 
 export default function Layout({ children, currentPageName }) {
-  // SOLO estas páginas NO tienen Header/Footer (tienen diseño completo propio)
+  // Páginas que NO deben tener Header/Footer (tienen su propio layout completo)
   const fullCustomLayoutPages = [
-    "AdminPanel",  // Panel admin tiene su propio layout completo
+    "AdminPanel",  // Panel admin tiene su propio layout completo - NO HEADER
   ];
   
-  // Páginas de autenticación (Header simple + formulario)
+  // Páginas de autenticación (sin Header/Footer)
   const authPages = [
     "PassengerAuth",
     "DriverRegister", 
@@ -56,7 +56,7 @@ export default function Layout({ children, currentPageName }) {
     "TrackRide",
   ];
 
-  // Admin Panel = sin layout
+  // Admin Panel y otras páginas con layout completo = SIN HEADER/FOOTER
   if (fullCustomLayoutPages.includes(currentPageName)) {
     return (
       <RealtimeProvider>
@@ -66,15 +66,12 @@ export default function Layout({ children, currentPageName }) {
     );
   }
 
-  // Auth = Header simple + formulario
+  // Auth = sin Header/Footer
   if (authPages.includes(currentPageName)) {
     return (
       <RealtimeProvider>
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-          <Header language="en" setLanguage={() => {}} />
-          <div className="pt-20">
-            {children}
-          </div>
+          {children}
         </div>
         <PWAInstaller />
       </RealtimeProvider>

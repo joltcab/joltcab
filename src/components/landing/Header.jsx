@@ -102,21 +102,20 @@ export default function Header({ language, setLanguage }) {
 
   return (
     <>
-      {/* Header Principal */}
+      {/* Header fijo */}
       <header 
         className={`fixed top-0 left-0 right-0 z-[9999] transition-all duration-300 ${
           isScrolled ? 'bg-white shadow-lg' : 'bg-white shadow-md'
         }`}
-        style={{ position: 'fixed', width: '100%' }}
+        style={{ width: '100%' }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
             
             {/* LOGO - Izquierda */}
             <div 
-              className="flex items-center gap-2 cursor-pointer z-[10000]" 
+              className="flex items-center gap-2 sm:gap-3 cursor-pointer flex-shrink-0" 
               onClick={() => window.location.href = createPageUrl("Home")}
-              style={{ flexShrink: 0 }}
             >
               <img
                 src={header.logo_url || "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"}
@@ -128,7 +127,7 @@ export default function Header({ language, setLanguage }) {
               </span>
             </div>
 
-            {/* MENÚ DESKTOP - Centro/Derecha (hidden en mobile) */}
+            {/* MENÚ DESKTOP - hidden en mobile */}
             <div className="hidden lg:flex items-center gap-4 xl:gap-6">
               {menuItems.map((item, index) => (
                 <a 
@@ -211,17 +210,16 @@ export default function Header({ language, setLanguage }) {
               )}
             </div>
 
-            {/* BOTÓN HAMBURGUESA - Derecha (SIEMPRE visible en mobile) */}
+            {/* BOTÓN HAMBURGUESA - SIEMPRE visible en mobile */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors z-[10000]"
+              className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
               style={{ 
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 width: '40px',
-                height: '40px',
-                flexShrink: 0
+                height: '40px'
               }}
               aria-label="Menu"
             >
@@ -236,7 +234,7 @@ export default function Header({ language, setLanguage }) {
         </div>
       </header>
 
-      {/* MENÚ MOBILE - Slide from right */}
+      {/* MENÚ MOBILE */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <>
@@ -247,7 +245,7 @@ export default function Header({ language, setLanguage }) {
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
               className="fixed inset-0 bg-black/50 z-[9998] lg:hidden"
-              style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
+              style={{ top: 0, left: 0, right: 0, bottom: 0 }}
             />
 
             {/* Panel */}
@@ -257,7 +255,7 @@ export default function Header({ language, setLanguage }) {
               exit={{ x: '100%' }}
               transition={{ type: 'tween', duration: 0.3 }}
               className="fixed top-0 right-0 bottom-0 w-[85%] sm:w-80 bg-white shadow-2xl z-[9999] overflow-y-auto"
-              style={{ position: 'fixed', height: '100vh' }}
+              style={{ height: '100vh' }}
             >
               <div className="p-6">
                 {/* Close button */}
