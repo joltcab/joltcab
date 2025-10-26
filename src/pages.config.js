@@ -58,6 +58,7 @@ import AdminReferrals from './pages/AdminReferrals';
 import PWASetup from './pages/PWASetup';
 import BusinessPlan from './pages/BusinessPlan';
 import TestAuth from './pages/TestAuth';
+import CarRental from './pages/CarRental';
 import Layout from './Layout.jsx';
 
 
@@ -122,6 +123,7 @@ export const PAGES = {
     "PWASetup": PWASetup,
     "BusinessPlan": BusinessPlan,
     "TestAuth": TestAuth,
+    "CarRental": CarRental,
 }
 
 export const pagesConfig = {

@@ -1,6 +1,8 @@
 import React from "react";
 import Header from "./components/landing/Header";
 import Footer from "./components/landing/Footer";
+import { RealtimeProvider } from "./components/realtime/RealtimeProvider";
+import PWAInstaller from "./components/pwa/PWAInstaller";
 
 export default function Layout({ children, currentPageName }) {
   // Páginas que NO deben tener layout (son full-custom o tienen su propio layout)
@@ -26,20 +28,28 @@ export default function Layout({ children, currentPageName }) {
 
   // Si es una página sin layout, mostrar solo contenido
   if (noLayoutPages.includes(currentPageName) || authPages.includes(currentPageName)) {
-    return <>{children}</>;
+    return (
+      <RealtimeProvider>
+        {children}
+        <PWAInstaller />
+      </RealtimeProvider>
+    );
   }
 
   // Para el resto de páginas: Header + Contenido + Footer
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <Header language="en" setLanguage={() => {}} />
-      
-      {/* Espaciado para el header fijo */}
-      <div className="pt-20">
-        {children}
+    <RealtimeProvider>
+      <div className="min-h-screen flex flex-col bg-white">
+        <Header language="en" setLanguage={() => {}} />
+        
+        {/* Espaciado para el header fijo */}
+        <div className="pt-20">
+          {children}
+        </div>
+        
+        <Footer language="en" />
+        <PWAInstaller />
       </div>
-      
-      <Footer language="en" />
-    </div>
+    </RealtimeProvider>
   );
 }
