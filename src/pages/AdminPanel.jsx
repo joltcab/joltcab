@@ -7,7 +7,7 @@ import {
   Clock, CheckCircle, XCircle, Calendar,
   Menu, X, BarChart3, FileText, Palette,
   Globe, Bell, Briefcase, Hotel, Radio,
-  Moon, Sun, LogOut, User
+  Moon, Sun, LogOut, User, TrendingUp // Added TrendingUp icon
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,7 @@ import MapView from "../components/admin/MapView";
 import AdminProfile from "../components/admin/AdminProfile";
 import RoleManagement from "../components/admin/RoleManagement";
 import AdminManagement from "../components/admin/AdminManagement";
+import AdvancedAnalytics from "../components/admin/AdvancedAnalytics"; // Added AdvancedAnalytics import
 
 // Utility function to create page URLs
 const createPageUrl = (pageName) => {
@@ -166,6 +167,7 @@ export default function AdminPanel() {
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+    { id: 'analytics', label: 'Advanced Analytics', icon: TrendingUp }, // New menu item
     { id: 'profile', label: 'My Profile', icon: User },
     { id: 'users', label: 'Users', icon: Users },
     { id: 'drivers', label: 'Drivers', icon: Car },
@@ -301,6 +303,8 @@ export default function AdminPanel() {
             </Card>
           </div>
         );
+      case 'analytics': // New case for Advanced Analytics
+        return <AdvancedAnalytics />;
       case 'profile':
         return <AdminProfile user={user} onUpdate={loadUser} />;
       case 'users':
