@@ -67,6 +67,7 @@ export default function AdminManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingAdmin, setEditingAdmin] = useState(null);
   const [selectedPermissions, setSelectedPermissions] = useState([]);
+  const [upgrading, setUpgrading] = useState(false);
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -127,6 +128,23 @@ export default function AdminManagement() {
     },
     onError: (error) => {
       alert(`Error deleting admin: ${error.message}`);
+    }
+  });
+
+  const upgradeMutation = useMutation({
+    mutationFn: async (admin_email) => {
+      const response = await base44.functions.invoke('upgradeToSuperAdmin', { admin_email });
+      if (!response.data?.success) {
+        throw new Error(response.data?.error || 'Failed to upgrade admin');
+      }
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
+      alert("✓ Admin upgraded to Super Admin successfully!");
+    },
+    onError: (error) => {
+      alert(`Error upgrading admin: ${error.message}`);
     }
   });
 
@@ -219,6 +237,17 @@ export default function AdminManagement() {
     }
   };
 
+  const handleUpgradeToSuperAdmin = async (admin) => {
+    if (confirm(`Upgrade "${admin.username}" to Super Admin? This will grant FULL ACCESS to all system resources.`)) {
+      setUpgrading(true);
+      try {
+        await upgradeMutation.mutateAsync(admin.email);
+      } finally {
+        setUpgrading(false);
+      }
+    }
+  };
+
   const filteredAdmins = admins.filter(admin =>
     admin.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     admin.email?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -230,7 +259,7 @@ export default function AdminManagement() {
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
             <UserCog className="w-5 h-5" />
-            Admin Management ({admins.length})
+            Admin Management ({admins.length} total admins)
           </CardTitle>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
@@ -437,7 +466,9 @@ export default function AdminManagement() {
                 <div className="flex items-center gap-4">
                   <div className={`
                     w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold
-                    ${admin.type === 0 ? 'bg-gradient-to-br from-red-500 to-orange-500' : 'bg-gradient-to-br from-[#15B46A] to-[#0F9456]'}
+                    ${admin.type === 0 || admin.admin_role === 'super_admin'
+                      ? 'bg-gradient-to-br from-purple-500 to-pink-500'
+                      : 'bg-gradient-to-br from-[#15B46A] to-[#0F9456]'}
                   `}>
                     {admin.first_name?.charAt(0) || admin.username?.charAt(0) || 'A'}
                   </div>
@@ -450,8 +481,8 @@ export default function AdminManagement() {
                           : admin.username
                         }
                       </p>
-                      {admin.type === 0 && (
-                        <Badge className="bg-red-100 text-red-800">
+                      {(admin.type === 0 || admin.admin_role === 'super_admin') && (
+                        <Badge className="bg-purple-100 text-purple-800">
                           <Shield className="w-3 h-3 mr-1" />
                           Super Admin
                         </Badge>
@@ -492,6 +523,20 @@ export default function AdminManagement() {
                       <XCircle className="w-3 h-3 mr-1" />
                       Inactive
                     </Badge>
+                  )}
+
+                  {/* Upgrade to Super Admin Button */}
+                  {admin.type !== 0 && admin.admin_role !== 'super_admin' && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleUpgradeToSuperAdmin(admin)}
+                      disabled={upgrading}
+                      className="text-purple-600 border-purple-200 hover:bg-purple-50"
+                    >
+                      <Shield className="w-4 h-4 mr-1" />
+                      {upgrading ? 'Upgrading...' : 'Upgrade'}
+                    </Button>
                   )}
 
                   <Button
