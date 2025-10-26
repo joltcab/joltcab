@@ -470,15 +470,29 @@ export default function Home() {
 
       <Header language={language} setLanguage={setLanguage} />
       <Hero t={t.hero} />
-      <HowItWorks t={t.howItWorks} />
-      <PassengerSection t={t.passenger} />
-      <DriverSection t={t.driver} />
-      <BusinessSection t={t.corporate} />
-      <HotelSection t={t.hotel} />
-      <DispatcherSection t={t.dispatcher} />
-      <WhatsAppSection t={t.whatsapp} />
+      
+      {/* Add ID for How It Works section */}
+      <div id="how-it-works">
+        <HowItWorks t={t.howItWorks} />
+      </div>
+      
+      {/* Add ID for Services section */}
+      <div id="services">
+        <PassengerSection t={t.passenger} />
+        <DriverSection t={t.driver} />
+        <BusinessSection t={t.corporate} />
+        <HotelSection t={t.hotel} />
+        <DispatcherSection t={t.dispatcher} />
+        <WhatsAppSection t={t.whatsapp} />
+      </div>
+      
       <Testimonials t={t.testimonials} />
-      <CoverageMap t={t.coverage} />
+      
+      {/* Add ID for Coverage section */}
+      <div id="coverage">
+        <CoverageMap t={t.coverage} />
+      </div>
+      
       <Footer language={language} />
     </div>
   );

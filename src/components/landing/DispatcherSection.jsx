@@ -1,9 +1,8 @@
+
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Radio, MapPin, Clock, DollarSign } from "lucide-react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { createPageUrl } from "@/utils";
 
 export default function DispatcherSection({ t }) {
   const benefitIcons = [Radio, MapPin, Clock, DollarSign];
@@ -57,14 +56,13 @@ export default function DispatcherSection({ t }) {
               })}
             </div>
 
-            <Link to={createPageUrl("DispatcherRegister")}>
-              <Button
-                size="lg"
-                className="rounded-full bg-gray-900 hover:bg-gray-800 text-white px-10 shadow-lg"
-              >
-                {t.cta}
-              </Button>
-            </Link>
+            <Button
+              size="lg"
+              className="rounded-full bg-gray-900 hover:bg-gray-800 text-white px-10 shadow-lg"
+              onClick={() => alert("Dispatcher registration form coming soon")}
+            >
+              {t.cta}
+            </Button>
           </motion.div>
 
           {/* Right - Visual */}

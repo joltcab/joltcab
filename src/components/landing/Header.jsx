@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Menu, ChevronDown, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,28 @@ export default function Header({ language, setLanguage }) {
     }
   };
 
+  // Smooth scroll handler for internal links
+  const handleNavClick = (e, url) => {
+    if (url.startsWith('#')) {
+      e.preventDefault();
+      const element = document.querySelector(url);
+      if (element) {
+        const headerOffset = 80; // Height of fixed header
+        const elementPosition = element.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth'
+        });
+        setMobileMenuOpen(false);
+      }
+    } else {
+      // For external links or full page navigations, close mobile menu and let default behavior take over
+      setMobileMenuOpen(false);
+    }
+  };
+
   const loginOptions = [
     { label: "Passenger Login", role: "user", route: "PassengerAuth" },
     { label: "Driver Login", role: "driver", route: "DriverRegister" },
@@ -108,7 +131,8 @@ export default function Header({ language, setLanguage }) {
               <a 
                 key={index}
                 href={item.url} 
-                className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors"
+                onClick={(e) => handleNavClick(e, item.url)}
+                className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors cursor-pointer"
               >
                 {item.label}
               </a>
@@ -214,8 +238,8 @@ export default function Header({ language, setLanguage }) {
                   <a 
                     key={index}
                     href={item.url} 
-                    className="text-gray-700 hover:text-[#15B46A] font-medium py-2" 
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={(e) => handleNavClick(e, item.url)}
+                    className="text-gray-700 hover:text-[#15B46A] font-medium py-2 cursor-pointer"
                   >
                     {item.label}
                   </a>
