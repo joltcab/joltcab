@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -74,11 +73,9 @@ export default function AdminPanel() {
     loadUser();
     loadStats();
     
-    // Load saved sidebar state
     const savedCollapsed = localStorage.getItem('adminSidebarCollapsed') === 'true';
     setSidebarCollapsed(savedCollapsed);
 
-    // En mobile, empezar con sidebar cerrado
     if (window.innerWidth < 1024) {
       setSidebarOpen(false);
     }
@@ -475,7 +472,6 @@ export default function AdminPanel() {
                                 key={subItem.id}
                                 onClick={() => {
                                   setActiveSection(subItem.id);
-                                  // Cerrar sidebar en mobile al seleccionar
                                   if (window.innerWidth < 1024) {
                                     setSidebarOpen(false);
                                   }
@@ -500,7 +496,6 @@ export default function AdminPanel() {
                       key={item.id}
                       onClick={() => {
                         setActiveSection(item.id);
-                        // Cerrar sidebar en mobile al seleccionar
                         if (window.innerWidth < 1024) {
                           setSidebarOpen(false);
                         }
