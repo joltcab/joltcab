@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -16,10 +17,13 @@ export default function UserManagement() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: users = [] } = useQuery({
+  const { data: allUsers = [] } = useQuery({
     queryKey: ['allUsers'],
     queryFn: () => base44.entities.User.list('-created_date', 100),
   });
+
+  // FILTRAR: Solo mostrar users que NO sean admins
+  const users = allUsers.filter(user => user.role !== 'admin');
 
   const updateUserMutation = useMutation({
     mutationFn: ({ userId, data }) => base44.entities.User.update(userId, data),
@@ -69,7 +73,7 @@ export default function UserManagement() {
       corporate: "bg-purple-100 text-purple-800",
       hotel: "bg-orange-100 text-orange-800",
       dispatcher: "bg-gray-100 text-gray-800",
-      admin: "bg-red-100 text-red-800",
+      partner: "bg-pink-100 text-pink-800",
     };
     return colors[role] || "bg-gray-100 text-gray-800";
   };
@@ -91,6 +95,9 @@ export default function UserManagement() {
             <Users className="w-5 h-5" />
             User Management ({users.length} total users)
           </CardTitle>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+            Regular users, drivers, corporate accounts, hotels, and dispatchers. Admins are managed separately.
+          </p>
           <div className="mt-4">
             <div className="relative">
               <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
@@ -259,7 +266,7 @@ export default function UserManagement() {
                     <SelectItem value="corporate">Corporate</SelectItem>
                     <SelectItem value="hotel">Hotel</SelectItem>
                     <SelectItem value="dispatcher">Dispatcher</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
+                    <SelectItem value="partner">Partner</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
