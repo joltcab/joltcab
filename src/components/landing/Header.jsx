@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Menu, ChevronDown, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,11 +11,13 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
+import { useAppearanceSettings } from "../appearance/useAppearanceSettings";
 
 export default function Header({ language, setLanguage }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [user, setUser] = useState(null);
+  const { header } = useAppearanceSettings();
 
   useEffect(() => {
     checkAuth();
@@ -73,6 +74,16 @@ export default function Header({ language, setLanguage }) {
     { label: "Sign Up as Hotel", route: "HotelRegister" },
   ];
 
+  // Default menu items if none configured
+  const defaultMenuItems = [
+    { label: "Services", url: "#services" },
+    { label: "How It Works", url: "#how-it-works" },
+    { label: "Coverage", url: "#coverage" },
+    { label: "Blog", url: createPageUrl("Blog") }
+  ];
+
+  const menuItems = header.menu_items?.length > 0 ? header.menu_items : defaultMenuItems;
+
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       isScrolled ? 'bg-white/95 backdrop-blur-md shadow-lg' : 'bg-white/95 backdrop-blur-md shadow-md'
@@ -82,29 +93,26 @@ export default function Header({ language, setLanguage }) {
           {/* Logo */}
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => window.location.href = createPageUrl("Home")}>
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-              alt="JoltCab"
+              src={header.logo_url}
+              alt={header.site_name}
               className="h-12 w-12 rounded-xl shadow-md"
             />
             <span className="text-2xl font-bold text-gray-900">
-              JoltCab
+              {header.site_name}
             </span>
           </div>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
-            <a href="#services" className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors">
-              Services
-            </a>
-            <a href="#how-it-works" className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors">
-              How It Works
-            </a>
-            <a href="#coverage" className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors">
-              Coverage
-            </a>
-            <a href={createPageUrl("Blog")} className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors">
-              Blog
-            </a>
+            {menuItems.map((item, index) => (
+              <a 
+                key={index}
+                href={item.url} 
+                className="font-medium text-gray-700 hover:text-[#15B46A] transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
             
             {!user ? (
               <>
@@ -202,18 +210,16 @@ export default function Header({ language, setLanguage }) {
               className="md:hidden bg-white rounded-2xl shadow-2xl p-6 mt-4 mb-4 overflow-hidden"
             >
               <div className="flex flex-col gap-4">
-                <a href="#services" className="text-gray-700 hover:text-[#15B46A] font-medium py-2" onClick={() => setMobileMenuOpen(false)}>
-                  Services
-                </a>
-                <a href="#how-it-works" className="text-gray-700 hover:text-[#15B46A] font-medium py-2" onClick={() => setMobileMenuOpen(false)}>
-                  How It Works
-                </a>
-                <a href="#coverage" className="text-gray-700 hover:text-[#15B46A] font-medium py-2" onClick={() => setMobileMenuOpen(false)}>
-                  Coverage
-                </a>
-                <a href={createPageUrl("Blog")} className="text-gray-700 hover:text-[#15B46A] font-medium py-2" onClick={() => setMobileMenuOpen(false)}>
-                  Blog
-                </a>
+                {menuItems.map((item, index) => (
+                  <a 
+                    key={index}
+                    href={item.url} 
+                    className="text-gray-700 hover:text-[#15B46A] font-medium py-2" 
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {item.label}
+                  </a>
+                ))}
 
                 {!user ? (
                   <>

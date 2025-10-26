@@ -1,9 +1,9 @@
-
 import React from "react";
-import { Facebook, Instagram, Twitter } from "lucide-react"; // Removed Mail, MapPin, Phone as they are no longer used
+import { Facebook, Instagram, Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
+import { useAppearanceSettings } from "../appearance/useAppearanceSettings";
 
 export default function Footer({ language }) {
-  const currentYear = new Date().getFullYear();
+  const { footer } = useAppearanceSettings();
 
   const translations = {
     en: {
@@ -21,9 +21,7 @@ export default function Footer({ language }) {
       privacy: "Privacy Policy",
       cookies: "Cookie Policy",
       followUs: "Follow Us",
-      rights: "All rights reserved",
-      description: "The ride-hailing platform where you negotiate your fare.",
-      downloadApp: "Download the App"
+      contactInfo: "Contact Information"
     },
     es: {
       company: "Empresa",
@@ -40,47 +38,7 @@ export default function Footer({ language }) {
       privacy: "Política de Privacidad",
       cookies: "Política de Cookies",
       followUs: "Síguenos",
-      rights: "Todos los derechos reservados",
-      description: "La plataforma de transporte donde tú negocias tu tarifa.",
-      downloadApp: "Descargar la App"
-    },
-    fr: {
-      company: "Entreprise",
-      about: "À Propos",
-      careers: "Carrières",
-      press: "Presse",
-      blog: "Blog",
-      support: "Support",
-      help: "Centre d'Aide",
-      safety: "Sécurité",
-      contact: "Contact",
-      legal: "Légal",
-      terms: "Conditions d'Utilisation",
-      privacy: "Politique de Confidentialité",
-      cookies: "Politique des Cookies",
-      followUs: "Suivez-nous",
-      rights: "Tous droits réservés",
-      description: "La plateforme de covoiturage où vous négociez votre tarif.",
-      downloadApp: "Télécharger l'App"
-    },
-    pt: {
-      company: "Empresa",
-      about: "Sobre Nós",
-      careers: "Carreiras",
-      press: "Imprensa",
-      blog: "Blog",
-      support: "Suporte",
-      help: "Centro de Ajuda",
-      safety: "Segurança",
-      contact: "Contato",
-      legal: "Legal",
-      terms: "Termos de Serviço",
-      privacy: "Política de Privacidade",
-      cookies: "Política de Cookies",
-      followUs: "Siga-nos",
-      rights: "Todos os direitos reservados",
-      description: "A plataforma de transporte onde você negocia sua tarifa.",
-      downloadApp: "Baixar o App"
+      contactInfo: "Información de Contacto"
     }
   };
 
@@ -89,9 +47,9 @@ export default function Footer({ language }) {
   return (
     <footer className="bg-gray-900 text-white pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           {/* Logo & Description */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-1">
             <div className="flex items-center gap-3 mb-4">
               <img
                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
@@ -100,13 +58,41 @@ export default function Footer({ language }) {
               />
               <span className="text-2xl font-bold">JoltCab</span>
             </div>
-            <p className="text-gray-400 leading-relaxed mb-4">
-              {t.description}
-            </p>
             <p className="text-gray-400 leading-relaxed">
-              {t.downloadApp}
+              The ride-hailing platform where you negotiate your fare.
             </p>
           </div>
+
+          {/* Contact Info */}
+          {(footer.contact_info?.email || footer.contact_info?.phone || footer.contact_info?.address) && (
+            <div>
+              <h3 className="font-bold text-lg mb-4">{t.contactInfo}</h3>
+              <ul className="space-y-3">
+                {footer.contact_info?.email && (
+                  <li className="flex items-center gap-2 text-gray-400">
+                    <Mail className="w-4 h-4 text-[#15B46A]" />
+                    <a href={`mailto:${footer.contact_info.email}`} className="hover:text-white transition-colors">
+                      {footer.contact_info.email}
+                    </a>
+                  </li>
+                )}
+                {footer.contact_info?.phone && (
+                  <li className="flex items-center gap-2 text-gray-400">
+                    <Phone className="w-4 h-4 text-[#15B46A]" />
+                    <a href={`tel:${footer.contact_info.phone}`} className="hover:text-white transition-colors">
+                      {footer.contact_info.phone}
+                    </a>
+                  </li>
+                )}
+                {footer.contact_info?.address && (
+                  <li className="flex items-start gap-2 text-gray-400">
+                    <MapPin className="w-4 h-4 text-[#15B46A] mt-1" />
+                    <span>{footer.contact_info.address}</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
 
           {/* Company Links */}
           <div>
@@ -135,28 +121,6 @@ export default function Footer({ language }) {
             </ul>
           </div>
 
-          {/* Support Links */}
-          <div>
-            <h3 className="font-bold text-lg mb-4">{t.support}</h3>
-            <ul className="space-y-3">
-              <li>
-                <a href="#help-center" className="text-gray-400 hover:text-white transition-colors">
-                  {t.help}
-                </a>
-              </li>
-              <li>
-                <a href="#safety" className="text-gray-400 hover:text-white transition-colors">
-                  {t.safety}
-                </a>
-              </li>
-              <li>
-                <a href="#contact" className="text-gray-400 hover:text-white transition-colors">
-                  {t.contact}
-                </a>
-              </li>
-            </ul>
-          </div>
-
           {/* Legal Links */}
           <div>
             <h3 className="font-bold text-lg mb-4">{t.legal}</h3>
@@ -178,36 +142,60 @@ export default function Footer({ language }) {
               </li>
             </ul>
           </div>
+        </div>
 
-          {/* Follow Us */}
-          <div>
+        {/* Social Links */}
+        {(footer.social_links?.facebook || footer.social_links?.instagram || footer.social_links?.twitter || footer.social_links?.linkedin) && (
+          <div className="mb-8 pb-8 border-b border-gray-800">
             <h3 className="font-bold text-lg mb-4">{t.followUs}</h3>
             <div className="flex gap-4">
-              <a
-                href="#"
-                className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
-              >
-                <Facebook className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
-              >
-                <Instagram className="w-5 h-5" />
-              </a>
-              <a
-                href="#"
-                className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
-              >
-                <Twitter className="w-5 h-5" />
-              </a>
+              {footer.social_links?.facebook && (
+                <a
+                  href={footer.social_links.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
+                >
+                  <Facebook className="w-5 h-5" />
+                </a>
+              )}
+              {footer.social_links?.instagram && (
+                <a
+                  href={footer.social_links.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
+                >
+                  <Instagram className="w-5 h-5" />
+                </a>
+              )}
+              {footer.social_links?.twitter && (
+                <a
+                  href={footer.social_links.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
+                >
+                  <Twitter className="w-5 h-5" />
+                </a>
+              )}
+              {footer.social_links?.linkedin && (
+                <a
+                  href={footer.social_links.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
+                >
+                  <Linkedin className="w-5 h-5" />
+                </a>
+              )}
             </div>
           </div>
-        </div>
+        )}
 
         {/* Bottom */}
         <div className="pt-8 border-t border-gray-800 text-center text-gray-400">
-          <p>© {currentYear} {t.rights}</p>
+          <p>{footer.footer_text}</p>
         </div>
       </div>
     </footer>

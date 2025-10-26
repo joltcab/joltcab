@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -13,6 +14,7 @@ import WhatsAppSection from "../components/landing/WhatsAppSection";
 import Testimonials from "../components/landing/Testimonials";
 import CoverageMap from "../components/landing/CoverageMap";
 import Footer from "../components/landing/Footer";
+import WhatsAppButton from "../components/appearance/WhatsAppButton";
 
 // Traducciones
 const translations = {
@@ -455,6 +457,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white">
+      <WhatsAppButton />
+      
       {showAdminLink && (
         <a
           href={createPageUrl("AdminPanel")}
