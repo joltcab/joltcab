@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
  * SEED ROLES - Inicializa los 8 roles del sistema RBAC
- * Solo ejecutar una vez o cuando necesites resetear roles
+ * SUPER ADMIN tiene TODOS los permisos en TODOS los recursos
  */
 
 Deno.serve(async (req) => {
@@ -21,26 +21,38 @@ Deno.serve(async (req) => {
       {
         name: "super_admin",
         display_name: "Super Administrator",
-        description: "Acceso completo al sistema con todos los permisos",
+        description: "Acceso COMPLETO y TOTAL al sistema con TODOS los permisos en TODOS los recursos",
         level: 100,
         permissions: {
-          dashboard: { read: true },
-          users: { create: true, read: true, update: true, delete: true, export: true },
+          dashboard: { read: true, create: true, update: true, delete: true, export: true, approve: true },
+          users: { create: true, read: true, update: true, delete: true, export: true, approve: true },
           providers: { create: true, read: true, update: true, delete: true, approve: true, export: true },
-          trips: { create: true, read: true, update: true, delete: true, export: true },
-          payments: { create: true, read: true, update: true, delete: true, export: true },
-          settings: { read: true, update: true },
-          reports: { read: true, export: true },
-          notifications: { create: true, read: true, update: true, delete: true },
-          promo_codes: { create: true, read: true, update: true, delete: true },
-          reviews: { read: true, update: true, delete: true },
-          support_tickets: { create: true, read: true, update: true, delete: true },
-          tasks: { create: true, read: true, update: true, delete: true },
-          analytics: { read: true, export: true },
-          countries: { create: true, read: true, update: true, delete: true },
-          cities: { create: true, read: true, update: true, delete: true },
-          vehicles: { create: true, read: true, update: true, delete: true },
-          documents: { read: true, approve: true, delete: true }
+          trips: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          payments: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          settings: { read: true, update: true, create: true, delete: true, export: true, approve: true },
+          reports: { read: true, export: true, create: true, update: true, delete: true, approve: true },
+          notifications: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          promo_codes: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          reviews: { read: true, update: true, delete: true, create: true, export: true, approve: true },
+          support_tickets: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          tasks: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          analytics: { read: true, export: true, create: true, update: true, delete: true, approve: true },
+          countries: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          cities: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          vehicles: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          documents: { read: true, approve: true, delete: true, create: true, update: true, export: true },
+          dispatchers: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          corporate: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          hotels: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          partners: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          roles: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          admins: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          content: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          appearance: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          integrations: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          zones: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          pricing: { create: true, read: true, update: true, delete: true, export: true, approve: true },
+          service_types: { create: true, read: true, update: true, delete: true, export: true, approve: true },
         }
       },
       {
@@ -65,7 +77,10 @@ Deno.serve(async (req) => {
           countries: { read: true },
           cities: { read: true },
           vehicles: { read: true },
-          documents: { read: true, approve: true }
+          documents: { read: true, approve: true },
+          dispatchers: { read: true, update: true },
+          corporate: { read: true, update: true },
+          hotels: { read: true, update: true },
         }
       },
       {
@@ -88,7 +103,10 @@ Deno.serve(async (req) => {
           countries: { read: true },
           cities: { create: true, read: true, update: true },
           vehicles: { read: true, update: true },
-          documents: { read: true }
+          documents: { read: true },
+          dispatchers: { read: true },
+          corporate: { read: true },
+          hotels: { read: true },
         }
       },
       {
@@ -175,7 +193,6 @@ Deno.serve(async (req) => {
     
     for (const roleData of roles) {
       try {
-        // Verificar si ya existe
         const existing = await base44.asServiceRole.entities.Role.filter({
           name: roleData.name
         });
@@ -202,7 +219,11 @@ Deno.serve(async (req) => {
     return Response.json({
       success: true,
       message: `Successfully created/updated ${created.length} roles`,
-      roles: created.map(r => ({ name: r.name, level: r.level }))
+      roles: created.map(r => ({ 
+        name: r.name, 
+        level: r.level,
+        permissions_count: Object.keys(r.permissions || {}).length 
+      }))
     });
 
   } catch (error) {

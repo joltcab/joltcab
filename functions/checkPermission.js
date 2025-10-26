@@ -2,12 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
  * CHECK PERMISSION - Middleware para verificar permisos RBAC
- * 
- * Uso:
- * const hasPermission = await base44.functions.invoke('checkPermission', {
- *   resource: 'users',
- *   action: 'create'
- * });
+ * SUPER ADMIN siempre tiene acceso a TODO
  */
 
 Deno.serve(async (req) => {
@@ -33,12 +28,25 @@ Deno.serve(async (req) => {
 
     console.log(`🔐 [CheckPermission] User: ${user.email}, Role: ${user.role}, Resource: ${resource}, Action: ${action}`);
 
-    // Si es super_admin, siempre tiene permiso
-    if (user.role === 'admin' && user.admin_role === 'super_admin') {
-      return Response.json({ hasPermission: true });
+    // ✅ SUPER ADMIN TIENE ACCESO A TODO - SIEMPRE
+    if (user.role === 'admin') {
+      // Buscar si es super_admin
+      const adminUsers = await base44.asServiceRole.entities.AdminUser.filter({
+        email: user.email
+      });
+
+      if (adminUsers[0] && adminUsers[0].admin_role === 'super_admin') {
+        console.log('✅ [CheckPermission] SUPER ADMIN - Full access granted');
+        return Response.json({ 
+          hasPermission: true,
+          role: 'super_admin',
+          level: 100,
+          message: 'Super Admin has full access'
+        });
+      }
     }
 
-    // Buscar AdminUser
+    // Para otros roles, verificar permisos normalmente
     const adminUsers = await base44.asServiceRole.entities.AdminUser.filter({
       email: user.email
     });
