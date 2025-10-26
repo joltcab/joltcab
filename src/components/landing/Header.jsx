@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Menu, ChevronDown, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -63,7 +64,6 @@ export default function Header({ language, setLanguage }) {
     { label: "Driver Login", role: "driver", route: "DriverRegister" },
     { label: "Corporate Login", role: "corporate", route: "CorporateRegister" },
     { label: "Hotel Login", role: "hotel", route: "HotelRegister" },
-    { label: "Dispatcher Login", role: "dispatcher", route: "DispatcherRegister" },
   ];
 
   const signUpOptions = [
@@ -71,7 +71,6 @@ export default function Header({ language, setLanguage }) {
     { label: "Sign Up as Driver", route: "DriverRegister" },
     { label: "Sign Up as Corporate", route: "CorporateRegister" },
     { label: "Sign Up as Hotel", route: "HotelRegister" },
-    { label: "Sign Up as Dispatcher", route: "DispatcherRegister" },
   ];
 
   return (

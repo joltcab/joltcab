@@ -4,16 +4,32 @@ import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Radio, Search, CheckCircle, XCircle, Clock, Trash2, Loader2 } from "lucide-react";
+import { Radio, Edit, Trash2, Search, CheckCircle, XCircle, Clock, Plus } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function DispatchersManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [editingDispatcher, setEditingDispatcher] = useState(null);
+  const [message, setMessage] = useState({ type: '', text: '' });
+  
+  const [formData, setFormData] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+    password: "",
+    country: "",
+    phone: "",
+  });
+
   const queryClient = useQueryClient();
 
-  const { data: dispatchers = [], isLoading } = useQuery({
+  const { data: dispatchers = [] } = useQuery({
     queryKey: ['dispatcherProfiles'],
     queryFn: () => base44.entities.DispatcherProfile.list('-created_date'),
   });
@@ -21,6 +37,51 @@ export default function DispatchersManagement() {
   const { data: users = [] } = useQuery({
     queryKey: ['users'],
     queryFn: () => base44.entities.User.list(),
+  });
+
+  const { data: countries = [] } = useQuery({
+    queryKey: ['countries'],
+    queryFn: () => base44.entities.Country.list(),
+  });
+
+  // Create/Update dispatcher mutation
+  const saveMutation = useMutation({
+    mutationFn: async (data) => {
+      console.log('💾 [Dispatcher] Saving:', data);
+      
+      const response = await base44.functions.invoke('registerDispatcher', {
+        full_name: `${data.first_name} ${data.last_name}`,
+        email: data.email,
+        password: data.password,
+        phone: data.phone,
+        dispatcher_name: `${data.first_name} ${data.last_name}`,
+        country: data.country,
+        city: '',
+      });
+
+      if (!response.data?.success) {
+        throw new Error(response.data?.error || 'Failed to save dispatcher');
+      }
+
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dispatcherProfiles'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      
+      setMessage({ type: 'success', text: '✓ Dispatcher saved successfully!' });
+      
+      setTimeout(() => {
+        setShowAddDialog(false);
+        setEditingDispatcher(null);
+        resetForm();
+        setMessage({ type: '', text: '' });
+      }, 2000);
+    },
+    onError: (error) => {
+      console.error('❌ [Dispatcher] Error:', error);
+      setMessage({ type: 'error', text: `❌ ${error.message}` });
+    },
   });
 
   const updateStatusMutation = useMutation({
@@ -36,6 +97,64 @@ export default function DispatchersManagement() {
       queryClient.invalidateQueries({ queryKey: ['dispatcherProfiles'] });
     },
   });
+
+  const resetForm = () => {
+    setFormData({
+      first_name: "",
+      last_name: "",
+      email: "",
+      password: "",
+      country: "",
+      phone: "",
+    });
+  };
+
+  const handleEdit = (dispatcher) => {
+    const user = getUserInfo(dispatcher.user_email);
+    setEditingDispatcher(dispatcher);
+    setFormData({
+      first_name: user?.full_name?.split(' ')[0] || '',
+      last_name: user?.full_name?.split(' ').slice(1).join(' ') || '',
+      email: dispatcher.user_email,
+      password: '', // No mostrar password
+      country: user?.country || '',
+      phone: user?.phone || '',
+    });
+    setShowAddDialog(true);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setMessage({ type: '', text: '' });
+
+    // Validations
+    if (!formData.first_name || !formData.last_name) {
+      setMessage({ type: 'error', text: '❌ First name and last name are required' });
+      return;
+    }
+
+    if (!formData.email || !formData.email.includes('@')) {
+      setMessage({ type: 'error', text: '❌ Valid email is required' });
+      return;
+    }
+
+    if (!editingDispatcher && (!formData.password || formData.password.length < 6)) {
+      setMessage({ type: 'error', text: '❌ Password must be at least 6 characters' });
+      return;
+    }
+
+    if (!formData.country) {
+      setMessage({ type: 'error', text: '❌ Please select a country' });
+      return;
+    }
+
+    if (!formData.phone) {
+      setMessage({ type: 'error', text: '❌ Phone number is required' });
+      return;
+    }
+
+    saveMutation.mutate(formData);
+  };
 
   const filteredDispatchers = dispatchers.filter(dispatcher => {
     const matchesSearch = dispatcher.dispatcher_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -57,14 +176,6 @@ export default function DispatchersManagement() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -79,6 +190,174 @@ export default function DispatchersManagement() {
           <Badge className="bg-green-100 text-green-800">
             {dispatchers.filter(d => d.status === 'active').length} Active
           </Badge>
+          
+          {/* Add Dispatcher Button */}
+          <Dialog open={showAddDialog} onOpenChange={(open) => {
+            setShowAddDialog(open);
+            if (!open) {
+              setEditingDispatcher(null);
+              resetForm();
+              setMessage({ type: '', text: '' });
+            }
+          }}>
+            <DialogTrigger asChild>
+              <Button className="bg-[#15B46A] hover:bg-[#0F9456] text-white">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Dispatcher
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-bold">
+                  {editingDispatcher ? 'Edit Dispatcher' : 'Add Dispatcher'}
+                </DialogTitle>
+              </DialogHeader>
+
+              {/* Message */}
+              {message.text && (
+                <Alert className={`${message.type === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                  <AlertDescription className={message.type === 'success' ? 'text-green-800' : 'text-red-800'}>
+                    {message.text}
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              {/* Form */}
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {/* First Name */}
+                <div className="space-y-2">
+                  <Label htmlFor="first_name">
+                    First Name <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="first_name"
+                    value={formData.first_name}
+                    onChange={(e) => setFormData({...formData, first_name: e.target.value})}
+                    placeholder="Enter first name"
+                    required
+                  />
+                </div>
+
+                {/* Last Name */}
+                <div className="space-y-2">
+                  <Label htmlFor="last_name">
+                    Last Name <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="last_name"
+                    value={formData.last_name}
+                    onChange={(e) => setFormData({...formData, last_name: e.target.value})}
+                    placeholder="Enter last name"
+                    required
+                  />
+                </div>
+
+                {/* Email */}
+                <div className="space-y-2">
+                  <Label htmlFor="email">
+                    Email <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                    placeholder="Enter email address"
+                    disabled={!!editingDispatcher}
+                    required
+                  />
+                </div>
+
+                {/* Password */}
+                <div className="space-y-2">
+                  <Label htmlFor="password">
+                    Password {!editingDispatcher && <span className="text-red-500">*</span>}
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={formData.password}
+                    onChange={(e) => setFormData({...formData, password: e.target.value})}
+                    placeholder={editingDispatcher ? "Leave blank to keep current" : "Minimum 6 characters"}
+                    required={!editingDispatcher}
+                    minLength={6}
+                  />
+                </div>
+
+                {/* Country */}
+                <div className="space-y-2">
+                  <Label htmlFor="country">
+                    Country <span className="text-red-500">*</span>
+                  </Label>
+                  <Select
+                    value={formData.country}
+                    onValueChange={(value) => setFormData({...formData, country: value})}
+                    required
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select country" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {countries.map((country) => (
+                        <SelectItem key={country.id} value={country.name}>
+                          {country.country_code} {country.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Phone */}
+                <div className="space-y-2">
+                  <Label htmlFor="phone">
+                    Phone Number <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '');
+                      setFormData({...formData, phone: value});
+                    }}
+                    placeholder="Enter phone number"
+                    maxLength={15}
+                    required
+                  />
+                </div>
+
+                {/* Buttons */}
+                <div className="flex justify-end gap-3 pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setShowAddDialog(false);
+                      setEditingDispatcher(null);
+                      resetForm();
+                      setMessage({ type: '', text: '' });
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={saveMutation.isPending}
+                    className="bg-[#15B46A] hover:bg-[#0F9456]"
+                  >
+                    {saveMutation.isPending ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        Saving...
+                      </div>
+                    ) : (
+                      'Submit'
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
@@ -117,7 +396,7 @@ export default function DispatchersManagement() {
             <div className="text-center py-12 text-gray-500">
               <Radio className="w-16 h-16 mx-auto mb-4 text-gray-300" />
               <p className="text-lg font-semibold mb-2">No dispatchers found</p>
-              <p className="text-sm">Dispatchers will appear here after registration</p>
+              <p className="text-sm">Click "Add Dispatcher" to create one</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -172,6 +451,14 @@ export default function DispatchersManagement() {
                       </div>
 
                       <div className="flex flex-col gap-2 ml-4">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleEdit(dispatcher)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+
                         {dispatcher.status === 'pending' && (
                           <>
                             <Button
@@ -179,8 +466,7 @@ export default function DispatchersManagement() {
                               className="bg-green-600 hover:bg-green-700 text-white"
                               onClick={() => updateStatusMutation.mutate({ id: dispatcher.id, status: 'active' })}
                             >
-                              <CheckCircle className="w-4 h-4 mr-1" />
-                              Approve
+                              <CheckCircle className="w-4 h-4" />
                             </Button>
                             <Button
                               size="sm"
@@ -188,8 +474,7 @@ export default function DispatchersManagement() {
                               className="text-red-600 border-red-200 hover:bg-red-50"
                               onClick={() => updateStatusMutation.mutate({ id: dispatcher.id, status: 'suspended' })}
                             >
-                              <XCircle className="w-4 h-4 mr-1" />
-                              Reject
+                              <XCircle className="w-4 h-4" />
                             </Button>
                           </>
                         )}
@@ -201,8 +486,7 @@ export default function DispatchersManagement() {
                             className="text-orange-600 border-orange-200 hover:bg-orange-50"
                             onClick={() => updateStatusMutation.mutate({ id: dispatcher.id, status: 'suspended' })}
                           >
-                            <Clock className="w-4 h-4 mr-1" />
-                            Suspend
+                            <Clock className="w-4 h-4" />
                           </Button>
                         )}
                         
@@ -212,8 +496,7 @@ export default function DispatchersManagement() {
                             className="bg-green-600 hover:bg-green-700 text-white"
                             onClick={() => updateStatusMutation.mutate({ id: dispatcher.id, status: 'active' })}
                           >
-                            <CheckCircle className="w-4 h-4 mr-1" />
-                            Activate
+                            <CheckCircle className="w-4 h-4" />
                           </Button>
                         )}
 
@@ -232,7 +515,6 @@ export default function DispatchersManagement() {
                       </div>
                     </div>
 
-                    {/* Registration Date */}
                     <div className="mt-4 pt-4 border-t text-xs text-gray-500">
                       Registered: {new Date(dispatcher.created_date).toLocaleDateString()}
                     </div>
