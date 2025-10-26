@@ -5,10 +5,18 @@ import { RealtimeProvider } from "./components/realtime/RealtimeProvider";
 import PWAInstaller from "./components/pwa/PWAInstaller";
 
 export default function Layout({ children, currentPageName }) {
-  // Páginas que NO deben tener Header/Footer (tienen su propio layout completo)
-  const fullCustomLayoutPages = [
-    "AdminPanel",  // Panel admin tiene su propio layout completo - NO HEADER/FOOTER
-  ];
+  console.log("🔍 Current Page:", currentPageName);
+
+  // ⚠️ ADMIN PANEL - SIN NADA, SOLO EL CHILDREN
+  if (currentPageName === "AdminPanel") {
+    console.log("✅ AdminPanel detected - NO Header/Footer");
+    return (
+      <RealtimeProvider>
+        {children}
+        <PWAInstaller />
+      </RealtimeProvider>
+    );
+  }
   
   // Páginas de autenticación (sin Header/Footer)
   const authPages = [
@@ -21,6 +29,18 @@ export default function Layout({ children, currentPageName }) {
     "Register",
     "TestAuth",
   ];
+
+  if (authPages.includes(currentPageName)) {
+    console.log("🔐 Auth page - NO Header/Footer");
+    return (
+      <RealtimeProvider>
+        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+          {children}
+        </div>
+        <PWAInstaller />
+      </RealtimeProvider>
+    );
+  }
 
   // Dashboards (tienen DashboardHeader, no el Header global)
   const dashboardPages = [
@@ -56,30 +76,8 @@ export default function Layout({ children, currentPageName }) {
     "TrackRide",
   ];
 
-  // Admin Panel = SOLO children, SIN NADA MÁS
-  if (fullCustomLayoutPages.includes(currentPageName)) {
-    return (
-      <RealtimeProvider>
-        {children}
-        <PWAInstaller />
-      </RealtimeProvider>
-    );
-  }
-
-  // Auth = sin Header/Footer
-  if (authPages.includes(currentPageName)) {
-    return (
-      <RealtimeProvider>
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-          {children}
-        </div>
-        <PWAInstaller />
-      </RealtimeProvider>
-    );
-  }
-
-  // Dashboards = sin Header global
   if (dashboardPages.includes(currentPageName)) {
+    console.log("📊 Dashboard page - NO Header global");
     return (
       <RealtimeProvider>
         {children}
@@ -89,6 +87,7 @@ export default function Layout({ children, currentPageName }) {
   }
 
   // TODAS LAS DEMÁS PÁGINAS = Header + Footer
+  console.log("🏠 Landing page - WITH Header/Footer");
   return (
     <RealtimeProvider>
       <div className="min-h-screen flex flex-col bg-white">
