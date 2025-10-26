@@ -5,14 +5,12 @@ import { RealtimeProvider } from "./components/realtime/RealtimeProvider";
 import PWAInstaller from "./components/pwa/PWAInstaller";
 
 export default function Layout({ children, currentPageName }) {
-  // Páginas que NO deben tener layout (tienen su propio Header/Footer completo)
-  const noLayoutPages = [
-    "Home",  // Home tiene Header/Footer integrado
+  // SOLO estas páginas NO tienen Header/Footer (tienen diseño completo propio)
+  const fullCustomLayoutPages = [
     "AdminPanel",  // Panel admin tiene su propio layout completo
-    "TrackRide",  // Vista de tracking limpia (fullscreen map)
   ];
   
-  // Páginas de autenticación (sin Header/Footer, solo formulario)
+  // Páginas de autenticación (Header simple + formulario)
   const authPages = [
     "PassengerAuth",
     "DriverRegister", 
@@ -24,7 +22,7 @@ export default function Layout({ children, currentPageName }) {
     "TestAuth",
   ];
 
-  // Páginas de dashboard (sin Header/Footer global, tienen su propio dashboard header)
+  // Dashboards (tienen DashboardHeader, no el Header global)
   const dashboardPages = [
     "UserDashboard",
     "DriverDashboard",
@@ -55,10 +53,11 @@ export default function Layout({ children, currentPageName }) {
     "PartnerWallet",
     "PartnerReferrals",
     "CarRental",
+    "TrackRide",
   ];
 
-  // Si es página sin layout, solo contenido
-  if (noLayoutPages.includes(currentPageName)) {
+  // Admin Panel = sin layout
+  if (fullCustomLayoutPages.includes(currentPageName)) {
     return (
       <RealtimeProvider>
         {children}
@@ -67,19 +66,22 @@ export default function Layout({ children, currentPageName }) {
     );
   }
 
-  // Si es página de auth, sin Header/Footer
+  // Auth = Header simple + formulario
   if (authPages.includes(currentPageName)) {
     return (
       <RealtimeProvider>
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-          {children}
+          <Header language="en" setLanguage={() => {}} />
+          <div className="pt-20">
+            {children}
+          </div>
         </div>
         <PWAInstaller />
       </RealtimeProvider>
     );
   }
 
-  // Si es dashboard, sin Header/Footer global (tienen su propio DashboardHeader)
+  // Dashboards = sin Header global
   if (dashboardPages.includes(currentPageName)) {
     return (
       <RealtimeProvider>
@@ -89,14 +91,14 @@ export default function Layout({ children, currentPageName }) {
     );
   }
 
-  // Para TODAS las demás páginas (Blog, BlogPost, Events, etc.): Header + Contenido + Footer
+  // TODAS LAS DEMÁS PÁGINAS = Header + Footer
+  // (Home, Blog, BlogPost, Events, Event, Page, etc.)
   return (
     <RealtimeProvider>
       <div className="min-h-screen flex flex-col bg-white">
         <Header language="en" setLanguage={() => {}} />
         
-        {/* Espaciado para el header fijo */}
-        <div className="pt-20 flex-1">
+        <div className="flex-1">
           {children}
         </div>
         

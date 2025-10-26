@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
-import Header from "../components/landing/Header";
 import Hero from "../components/landing/Hero";
 import HowItWorks from "../components/landing/HowItWorks";
 import PassengerSection from "../components/landing/PassengerSection";
@@ -13,7 +12,6 @@ import DispatcherSection from "../components/landing/DispatcherSection";
 import WhatsAppSection from "../components/landing/WhatsAppSection";
 import Testimonials from "../components/landing/Testimonials";
 import CoverageMap from "../components/landing/CoverageMap";
-import Footer from "../components/landing/Footer";
 import WhatsAppButton from "../components/appearance/WhatsAppButton";
 
 // Traducciones
@@ -468,7 +466,8 @@ export default function Home() {
         </a>
       )}
 
-      <Header language={language} setLanguage={setLanguage} />
+      {/* El Header ahora viene del Layout */}
+      
       <Hero t={t.hero} />
       
       {/* Add ID for How It Works section */}
@@ -493,7 +492,7 @@ export default function Home() {
         <CoverageMap t={t.coverage} />
       </div>
       
-      <Footer language={language} />
+      {/* El Footer ahora viene del Layout */}
     </div>
   );
 }
