@@ -61,6 +61,7 @@ export default function Header({ language, setLanguage }) {
   };
 
   const handleNavClick = (e, url) => {
+    setMobileMenuOpen(false);
     if (url.startsWith('#')) {
       e.preventDefault();
       const element = document.querySelector(url);
@@ -68,23 +69,19 @@ export default function Header({ language, setLanguage }) {
         const headerOffset = 80;
         const elementPosition = element.getBoundingClientRect().top;
         const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
         window.scrollTo({
           top: offsetPosition,
           behavior: 'smooth'
         });
-        setMobileMenuOpen(false);
       }
-    } else {
-      setMobileMenuOpen(false);
     }
   };
 
   const loginOptions = [
-    { label: "Passenger Login", role: "user", route: "PassengerAuth" },
-    { label: "Driver Login", role: "driver", route: "DriverRegister" },
-    { label: "Corporate Login", role: "corporate", route: "CorporateRegister" },
-    { label: "Hotel Login", role: "hotel", route: "HotelRegister" },
+    { label: "Passenger Login", route: "PassengerAuth" },
+    { label: "Driver Login", route: "DriverRegister" },
+    { label: "Corporate Login", route: "CorporateRegister" },
+    { label: "Hotel Login", route: "HotelRegister" },
   ];
 
   const signUpOptions = [
@@ -105,28 +102,33 @@ export default function Header({ language, setLanguage }) {
 
   return (
     <>
-      {/* Header fijo con z-index alto */}
-      <header className={`fixed top-0 left-0 right-0 z-[9999] transition-all duration-300 ${
-        isScrolled ? 'bg-white shadow-lg' : 'bg-white shadow-md'
-      }`}>
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Header Principal */}
+      <header 
+        className={`fixed top-0 left-0 right-0 z-[9999] transition-all duration-300 ${
+          isScrolled ? 'bg-white shadow-lg' : 'bg-white shadow-md'
+        }`}
+        style={{ position: 'fixed', width: '100%' }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
-            {/* Logo */}
+            
+            {/* LOGO - Izquierda */}
             <div 
-              className="flex items-center gap-2 sm:gap-3 cursor-pointer flex-shrink-0" 
+              className="flex items-center gap-2 cursor-pointer z-[10000]" 
               onClick={() => window.location.href = createPageUrl("Home")}
+              style={{ flexShrink: 0 }}
             >
               <img
-                src={header.logo_url}
-                alt={header.site_name}
+                src={header.logo_url || "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"}
+                alt={header.site_name || "JoltCab"}
                 className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl shadow-md"
               />
-              <span className="text-lg sm:text-2xl font-bold text-gray-900">
-                {header.site_name}
+              <span className="text-lg sm:text-2xl font-bold text-gray-900 hidden sm:inline">
+                {header.site_name || "JoltCab"}
               </span>
             </div>
 
-            {/* Desktop Navigation */}
+            {/* MENÚ DESKTOP - Centro/Derecha (hidden en mobile) */}
             <div className="hidden lg:flex items-center gap-4 xl:gap-6">
               {menuItems.map((item, index) => (
                 <a 
@@ -209,125 +211,138 @@ export default function Header({ language, setLanguage }) {
               )}
             </div>
 
-            {/* Mobile menu button - SIEMPRE VISIBLE */}
-            <Button
-              variant="ghost"
-              size="icon"
+            {/* BOTÓN HAMBURGUESA - Derecha (SIEMPRE visible en mobile) */}
+            <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden text-gray-700 hover:bg-gray-100 flex-shrink-0 z-[10000]"
+              className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors z-[10000]"
+              style={{ 
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '40px',
+                height: '40px',
+                flexShrink: 0
+              }}
+              aria-label="Menu"
             >
               {mobileMenuOpen ? (
-                <X className="h-6 w-6" />
+                <X className="h-6 w-6 text-gray-700" />
               ) : (
-                <Menu className="h-6 w-6" />
+                <Menu className="h-6 w-6 text-gray-700" />
               )}
-            </Button>
+            </button>
+
           </div>
-        </nav>
+        </div>
       </header>
 
-      {/* Mobile Navigation Overlay - z-index MUY alto */}
+      {/* MENÚ MOBILE - Slide from right */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <>
-            {/* Backdrop oscuro */}
+            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
               className="fixed inset-0 bg-black/50 z-[9998] lg:hidden"
+              style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
             />
 
-            {/* Menu Panel */}
+            {/* Panel */}
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'tween', duration: 0.3 }}
-              className="fixed top-0 right-0 bottom-0 w-full sm:w-80 bg-white shadow-2xl z-[9999] lg:hidden overflow-y-auto"
+              className="fixed top-0 right-0 bottom-0 w-[85%] sm:w-80 bg-white shadow-2xl z-[9999] overflow-y-auto"
+              style={{ position: 'fixed', height: '100vh' }}
             >
               <div className="p-6">
                 {/* Close button */}
-                <div className="flex justify-end mb-6">
-                  <Button
-                    variant="ghost"
-                    size="icon"
+                <div className="flex justify-between items-center mb-6 pb-4 border-b">
+                  <span className="text-lg font-bold text-gray-900">Menu</span>
+                  <button
                     onClick={() => setMobileMenuOpen(false)}
-                    className="text-gray-700"
+                    className="p-2 rounded-lg hover:bg-gray-100"
                   >
-                    <X className="h-6 w-6" />
-                  </Button>
+                    <X className="h-6 w-6 text-gray-700" />
+                  </button>
                 </div>
 
                 {/* Menu Items */}
-                <div className="flex flex-col gap-4">
+                <div className="space-y-2">
                   {menuItems.map((item, index) => (
                     <a 
                       key={index}
                       href={item.url} 
                       onClick={(e) => handleNavClick(e, item.url)}
-                      className="text-gray-700 hover:text-[#15B46A] font-medium py-3 px-4 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                      className="block text-gray-700 hover:text-[#15B46A] hover:bg-gray-50 font-medium py-3 px-4 rounded-lg transition-colors"
                     >
                       {item.label}
                     </a>
                   ))}
-
-                  {!user ? (
-                    <>
-                      <div className="pt-4 border-t border-gray-200">
-                        <p className="text-xs font-semibold text-gray-500 mb-3 uppercase px-4">Login As</p>
-                        {loginOptions.map((option) => (
-                          <Button
-                            key={option.route}
-                            variant="ghost"
-                            className="w-full justify-start mb-2"
-                            onClick={() => {
-                              setMobileMenuOpen(false);
-                              window.location.href = createPageUrl(option.route);
-                            }}
-                          >
-                            {option.label}
-                          </Button>
-                        ))}
-                      </div>
-
-                      <div className="pt-4 border-t border-gray-200">
-                        <p className="text-xs font-semibold text-gray-500 mb-3 uppercase px-4">Sign Up As</p>
-                        {signUpOptions.map((option) => (
-                          <Button
-                            key={option.route}
-                            className="w-full justify-start mb-2 bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white"
-                            onClick={() => {
-                              setMobileMenuOpen(false);
-                              window.location.href = createPageUrl(option.route);
-                            }}
-                          >
-                            {option.label}
-                          </Button>
-                        ))}
-                      </div>
-                    </>
-                  ) : (
-                    <div className="pt-4 border-t border-gray-200">
-                      <p className="text-sm font-semibold text-gray-900 mb-3 px-4">{user.full_name || user.email}</p>
-                      <Button
-                        className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white mb-2"
-                        onClick={() => { setMobileMenuOpen(false); handleDashboard(); }}
-                      >
-                        Go to Dashboard
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className="w-full text-red-600 border-red-600"
-                        onClick={() => { setMobileMenuOpen(false); handleLogout(); }}
-                      >
-                        <LogOut className="w-4 h-4 mr-2" />
-                        Logout
-                      </Button>
-                    </div>
-                  )}
                 </div>
+
+                {!user ? (
+                  <>
+                    {/* Login Options */}
+                    <div className="mt-6 pt-6 border-t">
+                      <p className="text-xs font-semibold text-gray-500 mb-3 uppercase px-4">Login As</p>
+                      <div className="space-y-2">
+                        {loginOptions.map((option) => (
+                          <button
+                            key={option.route}
+                            onClick={() => {
+                              setMobileMenuOpen(false);
+                              window.location.href = createPageUrl(option.route);
+                            }}
+                            className="w-full text-left text-gray-700 hover:bg-gray-50 py-3 px-4 rounded-lg transition-colors"
+                          >
+                            {option.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Sign Up Options */}
+                    <div className="mt-6 pt-6 border-t">
+                      <p className="text-xs font-semibold text-gray-500 mb-3 uppercase px-4">Sign Up As</p>
+                      <div className="space-y-2">
+                        {signUpOptions.map((option) => (
+                          <button
+                            key={option.route}
+                            onClick={() => {
+                              setMobileMenuOpen(false);
+                              window.location.href = createPageUrl(option.route);
+                            }}
+                            className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white py-3 px-4 rounded-lg font-semibold hover:shadow-lg transition-all"
+                          >
+                            {option.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="mt-6 pt-6 border-t">
+                    <p className="text-sm font-semibold text-gray-900 mb-3 px-4">{user.full_name || user.email}</p>
+                    <button
+                      onClick={() => { setMobileMenuOpen(false); handleDashboard(); }}
+                      className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white py-3 px-4 rounded-lg font-semibold mb-2 hover:shadow-lg transition-all"
+                    >
+                      Go to Dashboard
+                    </button>
+                    <button
+                      onClick={() => { setMobileMenuOpen(false); handleLogout(); }}
+                      className="w-full border-2 border-red-600 text-red-600 py-3 px-4 rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-red-50 transition-colors"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Logout
+                    </button>
+                  </div>
+                )}
               </div>
             </motion.div>
           </>
