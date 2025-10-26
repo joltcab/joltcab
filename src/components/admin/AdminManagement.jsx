@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -150,6 +151,16 @@ function PasswordDialog({ isOpen, onClose, password }) {
   );
 }
 
+// Helper to create page URLs. This function is assumed to exist in a real application.
+// For this exercise, it provides a simple placeholder.
+const createPageUrl = (pageName) => {
+  if (pageName === "Home") {
+    return "/"; // Default home page path
+  }
+  // Fallback for other page names, though only "Home" is used in this context
+  return `/${pageName.toLowerCase().replace(/ /g, '-')}`;
+};
+
 export default function AdminManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -175,6 +186,18 @@ export default function AdminManagement() {
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 5000);
+  };
+
+  const handleLogout = async () => {
+    if (confirm("Are you sure you want to logout?")) {
+      try {
+        // Use base44 built-in logout - redirects to home after logout
+        await base44.auth.logout(createPageUrl("Home"));
+      } catch (error) {
+        console.error("Error logging out:", error);
+        showToast("Error logging out: " + error.message, "error");
+      }
+    }
   };
 
   const { data: admins = [], isLoading } = useQuery({
@@ -259,9 +282,9 @@ export default function AdminManagement() {
   const syncAdminMutation = useMutation({
     mutationFn: async ({ admin_email, make_super_admin }) => {
       console.log('🔄 Syncing admin:', admin_email);
-      const response = await base44.functions.invoke('syncAdminUser', { 
-        admin_email, 
-        make_super_admin 
+      const response = await base44.functions.invoke('syncAdminUser', {
+        admin_email,
+        make_super_admin
       });
       console.log('📦 Sync response:', response.data);
       if (!response.data?.success) {
@@ -288,10 +311,10 @@ export default function AdminManagement() {
       showToast("Please enter an email address", 'warning');
       return;
     }
-    
-    syncAdminMutation.mutate({ 
-      admin_email: syncEmail, 
-      make_super_admin: makeSuperAdmin 
+
+    syncAdminMutation.mutate({
+      admin_email: syncEmail,
+      make_super_admin: makeSuperAdmin
     });
   };
 
@@ -421,87 +444,60 @@ export default function AdminManagement() {
               <UserCog className="w-5 h-5" />
               Admin Management ({admins.length} total admins)
             </CardTitle>
-            
-            <div className="flex gap-2">
-              {/* Sync Admin Button */}
+
+            <div className="flex items-center gap-2"> {/* Changed from flex gap-2 to flex items-center gap-2 for better vertical alignment */}
+              {/* Sync Admin Dialog */}
               <Dialog open={isSyncDialogOpen} onOpenChange={setIsSyncDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="outline" className="border-blue-200 text-blue-600 hover:bg-blue-50">
-                    <Users className="w-4 h-4 mr-2" />
+                  <Button variant="outline" className="gap-2"> {/* Class changed */}
+                    <Users className="w-4 h-4" /> {/* mr-2 removed, gap is on button itself */}
                     Sync Admin
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Sync Admin User</DialogTitle>
+                    <DialogTitle>Sync Admin from User Entity</DialogTitle> {/* Title text changed */}
                   </DialogHeader>
                   <div className="space-y-4">
-                    <Alert className="bg-blue-50 border-blue-200">
-                      <AlertDescription className="text-blue-800 text-sm">
-                        💡 Use this to create an AdminUser record from an existing User with admin role.
-                      </AlertDescription>
-                    </Alert>
-
-                    <div>
+                    <p className="text-sm text-gray-600"> {/* Added paragraph */}
+                      If an admin exists in the User entity but not in AdminUser, you can sync them here.
+                    </p>
+                    <div className="space-y-2"> {/* Structure changed for email input */}
                       <Label>Admin Email</Label>
                       <Input
                         type="email"
+                        placeholder="admin@example.com"
                         value={syncEmail}
                         onChange={(e) => setSyncEmail(e.target.value)}
-                        placeholder="admin@example.com"
                       />
                     </div>
-
-                    <div className="flex items-center gap-3 p-4 bg-purple-50 rounded-lg">
+                    <div className="flex items-center gap-2"> {/* Structure changed for switch, removed purple background */}
                       <Switch
                         checked={makeSuperAdmin}
                         onCheckedChange={setMakeSuperAdmin}
                       />
-                      <div>
-                        <Label className="text-purple-900">Make Super Admin</Label>
-                        <p className="text-xs text-purple-700">Grant full access to all system resources</p>
-                      </div>
+                      <Label>Make Super Admin</Label>
                     </div>
-
-                    <Alert className="bg-yellow-50 border-yellow-200">
-                      <AlertDescription className="text-yellow-800 text-sm">
-                        ⚠️ A temporary password will be generated. Save it immediately!
-                      </AlertDescription>
-                    </Alert>
-
-                    <div className="flex justify-end gap-3">
-                      <Button 
-                        variant="outline" 
-                        onClick={() => {
-                          setIsSyncDialogOpen(false);
-                          setSyncEmail("");
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        onClick={handleSyncAdmin}
-                        disabled={syncAdminMutation.isPending}
-                        className="bg-blue-600 hover:bg-blue-700"
-                      >
-                        {syncAdminMutation.isPending ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            Syncing...
-                          </>
-                        ) : (
-                          <>
-                            <Users className="w-4 h-4 mr-2" />
-                            Sync Admin
-                          </>
-                        )}
-                      </Button>
-                    </div>
+                    {/* Removed Alert for temporary password from original as per outline */}
+                    <Button
+                      onClick={handleSyncAdmin}
+                      disabled={!syncEmail || syncAdminMutation.isPending} {/* Disabled condition changed */}
+                      className="w-full bg-[#15B46A] hover:bg-[#0F9456]" {/* Class changed */}
+                    >
+                      {syncAdminMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Syncing...
+                        </>
+                      ) : (
+                        "Sync Admin" // Text changed, icon removed when not pending
+                      )}
+                    </Button>
                   </div>
                 </DialogContent>
               </Dialog>
 
-              {/* Add Admin Button */}
+              {/* Add Admin Dialog */}
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
                   <Button onClick={() => handleOpenDialog()} className="bg-[#15B46A] hover:bg-[#0F9456]">
@@ -671,6 +667,16 @@ export default function AdminManagement() {
                   </form>
                 </DialogContent>
               </Dialog>
+
+              {/* Logout Button */}
+              <Button
+                variant="outline"
+                onClick={handleLogout}
+                className="gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+              >
+                <XCircle className="w-4 h-4" />
+                Logout
+              </Button>
             </div>
           </div>
 
