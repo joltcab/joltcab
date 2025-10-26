@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -120,8 +121,8 @@ export default function BlogPost() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-green-50">
-      {/* Header with back button */}
-      <div className="bg-white shadow-sm sticky top-0 z-10">
+      {/* Header with back button - SIN HEADER DUPLICADO */}
+      <div className="bg-white shadow-sm sticky top-20 z-10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <Button
             variant="ghost"

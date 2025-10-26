@@ -79,7 +79,7 @@ export default function Blog() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-green-50">
-      {/* Hero Section */}
+      {/* Hero Section - SIN HEADER DUPLICADO */}
       <section className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div

@@ -29,6 +29,11 @@
       "default": "default",
       "description": "Page template"
     },
+    "use_global_layout": {
+      "type": "boolean",
+      "default": true,
+      "description": "Use global Header/Footer (true) or custom layout (false)"
+    },
     "author_email": {
       "type": "string",
       "description": "Author email"

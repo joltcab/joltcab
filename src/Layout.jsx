@@ -1,33 +1,45 @@
 import React from "react";
+import Header from "./components/landing/Header";
+import Footer from "./components/landing/Footer";
 
 export default function Layout({ children, currentPageName }) {
-  // Lista de páginas públicas que no necesitan layout
-  const publicPages = [
-    "Home", 
-    "Test", 
+  // Páginas que NO deben tener layout (son full-custom o tienen su propio layout)
+  const noLayoutPages = [
+    "Home",  // Home tiene su propio Header/Footer integrado
+    "AdminPanel",  // Panel admin tiene su propio layout
+    "TrackRide",  // Tracking en tiempo real, vista limpia
+  ];
+  
+  // Páginas públicas de autenticación (sin layout, solo contenido)
+  const authPages = [
+    "PassengerAuth",
     "DriverRegister", 
     "CorporateRegister", 
     "HotelRegister", 
     "DispatcherRegister",
-    "Blog",
-    "BlogPost",
-    "Events",
-    "Event",
-    "Page"
+    "PartnerRegister",
+    "Register",
+    "TestAuth",
+    "CompleteVerification",
+    "VerificationPending"
   ];
-  
-  // Páginas de admin con su propio layout
-  const adminPages = ["AdminPanel"];
-  
-  // Si es página pública o admin, no aplicar layout
-  if (publicPages.includes(currentPageName) || adminPages.includes(currentPageName)) {
+
+  // Si es una página sin layout, mostrar solo contenido
+  if (noLayoutPages.includes(currentPageName) || authPages.includes(currentPageName)) {
     return <>{children}</>;
   }
 
-  // Para el resto, simplemente mostrar el contenido
+  // Para el resto de páginas: Header + Contenido + Footer
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f5f5f5', padding: '20px' }}>
-      {children}
+    <div className="min-h-screen flex flex-col bg-white">
+      <Header language="en" setLanguage={() => {}} />
+      
+      {/* Espaciado para el header fijo */}
+      <div className="pt-20">
+        {children}
+      </div>
+      
+      <Footer language="en" />
     </div>
   );
 }

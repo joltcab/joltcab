@@ -2,25 +2,24 @@ import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
 
 export default function Page() {
   const [slug, setSlug] = useState(null);
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    setSlug(urlParams.get('slug'));
+    const slugParam = urlParams.get('slug');
+    setSlug(slugParam);
   }, []);
 
   const { data: pages = [], isLoading } = useQuery({
-    queryKey: ['customPages', slug],
+    queryKey: ['customPages'],
     queryFn: () => base44.entities.CustomPage.filter({ status: 'published' }),
-    enabled: !!slug,
   });
 
-  const page = pages.find(p => p.slug === slug);
+  const page = pages.find(p => p.slug === slug || p.id === slug);
 
-  if (isLoading || !page) {
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
@@ -28,110 +27,52 @@ export default function Page() {
     );
   }
 
-  // Template-based rendering
-  const renderContent = () => {
-    switch (page.template) {
-      case 'full-width':
-        return (
-          <div className="max-w-full">
-            <div 
-              className="prose prose-lg max-w-none"
-              dangerouslySetInnerHTML={{ __html: page.content }}
-            />
-          </div>
-        );
-
-      case 'landing':
-        return (
-          <div className="max-w-7xl mx-auto">
-            {page.featured_image && (
-              <div className="mb-12">
-                <img
-                  src={page.featured_image}
-                  alt={page.title}
-                  className="w-full h-[400px] object-cover rounded-2xl shadow-2xl"
-                />
-              </div>
-            )}
-            <div 
-              className="prose prose-lg max-w-none"
-              dangerouslySetInnerHTML={{ __html: page.content }}
-            />
-          </div>
-        );
-
-      case 'contact':
-        return (
-          <div className="max-w-4xl mx-auto">
-            <div className="grid md:grid-cols-2 gap-8">
-              <div 
-                className="prose"
-                dangerouslySetInnerHTML={{ __html: page.content }}
-              />
-              <div className="bg-gray-50 p-8 rounded-2xl">
-                <h3 className="text-2xl font-bold mb-6">Get in Touch</h3>
-                <form className="space-y-4">
-                  <input
-                    type="text"
-                    placeholder="Your Name"
-                    className="w-full px-4 py-3 rounded-lg border"
-                  />
-                  <input
-                    type="email"
-                    placeholder="Your Email"
-                    className="w-full px-4 py-3 rounded-lg border"
-                  />
-                  <textarea
-                    placeholder="Your Message"
-                    rows={4}
-                    className="w-full px-4 py-3 rounded-lg border resize-none"
-                  />
-                  <button className="w-full bg-[#15B46A] hover:bg-[#0F9456] text-white py-3 rounded-lg font-semibold">
-                    Send Message
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-        );
-
-      default: // default template
-        return (
-          <div className="max-w-4xl mx-auto">
-            {page.featured_image && (
-              <div className="mb-8">
-                <img
-                  src={page.featured_image}
-                  alt={page.title}
-                  className="w-full h-[300px] object-cover rounded-2xl shadow-lg"
-                />
-              </div>
-            )}
-            <div 
-              className="prose prose-lg max-w-none"
-              dangerouslySetInnerHTML={{ __html: page.content }}
-            />
-          </div>
-        );
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-green-50">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="py-20 px-4 sm:px-6 lg:px-8"
-      >
-        <div className="mb-12 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            {page.title}
-          </h1>
+  if (!page) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">Page Not Found</h1>
+          <p className="text-gray-600">The page you're looking for doesn't exist.</p>
         </div>
+      </div>
+    );
+  }
 
-        {renderContent()}
-      </motion.div>
+  // Si use_global_layout es false, mostrar solo el contenido sin Header/Footer
+  // (el Layout.js ya los agregará automáticamente si use_global_layout es true)
+  
+  return (
+    <div className={page.template === 'full-width' ? 'w-full' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12'}>
+      {page.featured_image && (
+        <div className="mb-8">
+          <img
+            src={page.featured_image}
+            alt={page.title}
+            className="w-full h-64 md:h-96 object-cover rounded-2xl shadow-lg"
+          />
+        </div>
+      )}
+
+      <article>
+        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          {page.title}
+        </h1>
+
+        <div 
+          className="prose prose-lg max-w-none
+            prose-headings:text-gray-900 prose-headings:font-bold
+            prose-p:text-gray-700 prose-p:leading-relaxed
+            prose-a:text-[#15B46A] prose-a:no-underline hover:prose-a:underline
+            prose-strong:text-gray-900 prose-strong:font-bold
+            prose-ul:text-gray-700 prose-ol:text-gray-700
+            prose-li:marker:text-[#15B46A]
+            prose-img:rounded-xl prose-img:shadow-lg
+            prose-blockquote:border-l-4 prose-blockquote:border-[#15B46A] 
+            prose-blockquote:pl-6 prose-blockquote:italic
+          "
+          dangerouslySetInnerHTML={{ __html: page.content }}
+        />
+      </article>
     </div>
   );
 }
