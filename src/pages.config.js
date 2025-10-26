@@ -9,7 +9,6 @@ import Wallet from './pages/Wallet';
 import Support from './pages/Support';
 import CorporateRegister from './pages/CorporateRegister';
 import HotelRegister from './pages/HotelRegister';
-import DispatcherRegister from './pages/DispatcherRegister';
 import Profile from './pages/Profile';
 import CompleteVerification from './pages/CompleteVerification';
 import AdminPanel from './pages/AdminPanel';
@@ -74,7 +73,6 @@ export const PAGES = {
     "Support": Support,
     "CorporateRegister": CorporateRegister,
     "HotelRegister": HotelRegister,
-    "DispatcherRegister": DispatcherRegister,
     "Profile": Profile,
     "CompleteVerification": CompleteVerification,
     "AdminPanel": AdminPanel,

@@ -39,6 +39,8 @@ import CorporateManagement from "../components/admin/CorporateManagement";
 import HotelsManagement from "../components/admin/HotelsManagement";
 import MapView from "../components/admin/MapView";
 import AdminProfile from "../components/admin/AdminProfile";
+import RoleManagement from "../components/admin/RoleManagement"; // New import
+import AdminManagement from "../components/admin/AdminManagement"; // New import
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -182,6 +184,8 @@ export default function AdminPanel() {
     { id: 'content', label: 'Content', icon: FileText },
     { id: 'appearance', label: 'Appearance', icon: Palette },
     { id: 'integrations', label: 'Integrations', icon: Settings },
+    { id: 'roles', label: 'Roles & Permissions', icon: Users }, // New menu item
+    { id: 'admins', label: 'Admin Users', icon: User },         // New menu item
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
@@ -327,6 +331,10 @@ export default function AdminPanel() {
         return <AppearanceManager />;
       case 'integrations':
         return <IntegrationSettings />;
+      case 'roles': // New case
+        return <RoleManagement />;
+      case 'admins': // New case
+        return <AdminManagement />;
       case 'settings':
         return <BasicSettings />;
       default:
@@ -380,8 +388,8 @@ export default function AdminPanel() {
                         <button
                           onClick={() => setServiceTypesMenuOpen(!serviceTypesMenuOpen)}
                           className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white
-                            ${serviceTypesMenuOpen || item.submenuItems.some(sub => sub.id === activeSection) 
-                              ? 'bg-[#0F9456] dark:bg-gray-700' 
+                            ${serviceTypesMenuOpen || item.submenuItems.some(sub => sub.id === activeSection)
+                              ? 'bg-[#0F9456] dark:bg-gray-700'
                               : ''}
                           `}
                         >
