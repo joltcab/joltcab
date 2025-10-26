@@ -1,14 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
- * UPLOAD DOCUMENT - Upload driver documents y verificación automática con IA
- * 
- * Flujo:
- * 1. Usuario sube documento
- * 2. Se guarda en la base de datos
- * 3. Automáticamente se invoca verificación con IA
- * 4. Se extrae toda la información (fechas, números, nombres, etc.)
- * 5. Se notifica al usuario del resultado
+ * UPLOAD DOCUMENT - Upload driver documents con R2 y verificación automática con IA
  */
 
 Deno.serve(async (req) => {
@@ -48,8 +41,18 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Invalid document type' }, { status: 400 });
     }
 
-    // Upload file to storage
-    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    // Upload file to R2
+    const uploadFormData = new FormData();
+    uploadFormData.append('file', file);
+    uploadFormData.append('folder', 'documents');
+
+    const { data: uploadResult } = await base44.functions.invoke('r2Upload', uploadFormData);
+    
+    if (!uploadResult.success) {
+      throw new Error('Failed to upload file to R2');
+    }
+
+    const file_url = uploadResult.file_url;
 
     // Check if document already exists
     const existing = await base44.entities.Document.filter({
@@ -65,7 +68,7 @@ Deno.serve(async (req) => {
         file_url: file_url,
         status: 'pending',
         rejection_reason: null,
-        expiry_notification_sent: false // Reset notification flag
+        expiry_notification_sent: false
       });
     } else {
       // Create new document
@@ -79,14 +82,13 @@ Deno.serve(async (req) => {
 
     console.log(`✅ Document uploaded: ${document_type} for ${user_email}`);
 
-    // AUTO-VERIFICAR CON IA (para documentos que lo soporten)
+    // AUTO-VERIFICAR CON IA
     const aiVerifiableTypes = ['license_front', 'vehicle_registration', 'vehicle_insurance'];
     
     if (aiVerifiableTypes.includes(document_type)) {
       console.log(`🤖 Starting AI verification for ${document_type}...`);
       
       try {
-        // Invocar verificación con IA (usar service role)
         const { data: verificationResult } = await base44.asServiceRole.functions.invoke('verifyDocumentAI', {
           document_id: document.id
         });
@@ -116,7 +118,6 @@ Deno.serve(async (req) => {
       } catch (aiError) {
         console.error('⚠️ AI verification failed:', aiError);
         
-        // Si falla la IA, al menos devolver el documento subido
         return Response.json({
           success: true,
           document: {
@@ -130,7 +131,6 @@ Deno.serve(async (req) => {
         });
       }
     } else {
-      // Para selfies y fotos de perfil, no hacer AI verification automática
       return Response.json({
         success: true,
         document: {

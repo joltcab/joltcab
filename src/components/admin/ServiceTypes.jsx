@@ -173,7 +173,7 @@ export default function ServiceTypes() {
             const proceed = confirm(
               `⚠️ Image size is ${img.width}x${img.height}px.\n\n` +
               `Recommended size is ${expectedWidth}x${expectedHeight}px.\n\n` +
-              `The image will be resized automatically on the server. Continue?`
+              `The image will be resized automatically. Continue?`
             );
 
             if (!proceed) {
@@ -195,9 +195,20 @@ export default function ServiceTypes() {
         img.src = objectUrl;
       });
 
-      // Subir imagen
-      console.log(`☁️ Uploading ${type} to storage...`);
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      // Subir imagen a R2
+      console.log(`☁️ Uploading ${type} to R2...`);
+      
+      const uploadFormData = new FormData();
+      uploadFormData.append('file', file);
+      uploadFormData.append('folder', 'service-types');
+      
+      const { data } = await base44.functions.invoke('r2Upload', uploadFormData);
+      
+      if (!data.success) {
+        throw new Error('Failed to upload to R2');
+      }
+      
+      const file_url = data.file_url;
       console.log(`✅ [ServiceTypes] ${type} uploaded:`, file_url);
 
       setFormData(prev => ({

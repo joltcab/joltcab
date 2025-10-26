@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -38,8 +39,17 @@ export default function AdminProfile({ user, onUpdate }) {
     if (!file) return;
 
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
-      setFormData({ ...formData, profile_image: file_url });
+      const uploadFormData = new FormData(); // Renamed to avoid conflict with state formData
+      uploadFormData.append('file', file);
+      uploadFormData.append('folder', 'profiles');
+      
+      const { data } = await base44.functions.invoke('r2Upload', uploadFormData);
+      
+      if (!data.success) {
+        throw new Error('Failed to upload image');
+      }
+      
+      setFormData((prevFormData) => ({ ...prevFormData, profile_image: data.file_url }));
     } catch (error) {
       console.error("Error uploading image:", error);
       alert("Failed to upload image");
