@@ -4,23 +4,26 @@ import { LogOut } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
 
-export default function LogoutButton({ className = "", variant = "outline" }) {
+export default function LogoutButton({ variant = "ghost", size = "default", className = "" }) {
   const handleLogout = async () => {
-    try {
-      await base44.auth.logout();
-      window.location.href = createPageUrl("Home");
-    } catch (error) {
-      console.error("Error logging out:", error);
-      // Force redirect anyway
-      window.location.href = createPageUrl("Home");
+    if (confirm("Are you sure you want to logout?")) {
+      try {
+        await base44.auth.logout();
+      } catch (error) {
+        console.error("Error logging out:", error);
+      } finally {
+        // Always redirect to Home, even if logout fails
+        window.location.href = createPageUrl("Home");
+      }
     }
   };
 
   return (
     <Button
       variant={variant}
-      className={`flex items-center gap-2 ${className}`}
+      size={size}
       onClick={handleLogout}
+      className={`gap-2 text-red-600 hover:text-red-700 hover:bg-red-50 ${className}`}
     >
       <LogOut className="w-4 h-4" />
       Logout

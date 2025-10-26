@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -166,10 +167,14 @@ export default function AdminManagement() {
   const handleLogout = async () => {
     if (confirm("Are you sure you want to logout?")) {
       try {
-        await base44.auth.logout(createPageUrl("Home"));
+        await base44.auth.logout();
+        // Force redirect to Home page
+        window.location.href = createPageUrl("Home");
       } catch (error) {
         console.error("Error logging out:", error);
-        showToast("Error logging out", "error");
+        showToast("Error logging out: " + error.message, "error");
+        // Even if logout fails, redirect to home
+        window.location.href = createPageUrl("Home");
       }
     }
   };
@@ -421,18 +426,18 @@ export default function AdminManagement() {
               {/* Sync Dialog */}
               <Dialog open={isSyncDialogOpen} onOpenChange={setIsSyncDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="outline">
-                    <Users className="w-4 h-4 mr-2" />
+                  <Button variant="outline" className="gap-2">
+                    <Users className="w-4 h-4" />
                     Sync Admin
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Sync Admin from User</DialogTitle>
+                    <DialogTitle>Sync Admin from User Entity</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
                     <p className="text-sm text-gray-600">
-                      Sync an admin from User entity to AdminUser.
+                      If an admin exists in the User entity but not in AdminUser, you can sync them here.
                     </p>
                     <div>
                       <Label>Admin Email</Label>
@@ -635,11 +640,11 @@ export default function AdminManagement() {
                 </DialogContent>
               </Dialog>
 
-              {/* Logout */}
+              {/* Logout Button */}
               <Button
                 variant="outline"
                 onClick={handleLogout}
-                className="gap-2 text-red-600 hover:bg-red-50"
+                className="gap-2 text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
               >
                 <XCircle className="w-4 h-4" />
                 Logout

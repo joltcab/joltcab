@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -39,6 +40,15 @@ import MapView from "../components/admin/MapView";
 import AdminProfile from "../components/admin/AdminProfile";
 import RoleManagement from "../components/admin/RoleManagement";
 import AdminManagement from "../components/admin/AdminManagement";
+
+// Utility function to create page URLs
+const createPageUrl = (pageName) => {
+  if (pageName === "Home") {
+    return "/";
+  }
+  // This is a placeholder for other page names, adjust as needed
+  return `/${pageName.toLowerCase()}`;
+};
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
@@ -83,13 +93,13 @@ export default function AdminPanel() {
     try {
       const userData = await base44.auth.me();
       if (userData.role !== 'admin') {
-        window.location.href = '/';
+        window.location.href = createPageUrl("Home"); // Redirect non-admins to Home
         return;
       }
       setUser(userData);
     } catch (error) {
       console.error("Error loading user:", error);
-      window.location.href = '/';
+      window.location.href = createPageUrl("Home"); // Redirect on error to Home
     }
   };
 
@@ -146,9 +156,11 @@ export default function AdminPanel() {
   const handleLogout = async () => {
     try {
       await base44.auth.logout();
-      window.location.href = '/';
     } catch (error) {
       console.error("Error logging out:", error);
+    } finally {
+      // Always redirect to Home after logout attempt
+      window.location.href = createPageUrl("Home");
     }
   };
 
