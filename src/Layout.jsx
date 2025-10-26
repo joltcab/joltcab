@@ -7,7 +7,7 @@ import PWAInstaller from "./components/pwa/PWAInstaller";
 export default function Layout({ children, currentPageName }) {
   // Páginas que NO deben tener Header/Footer (tienen su propio layout completo)
   const fullCustomLayoutPages = [
-    "AdminPanel",  // Panel admin tiene su propio layout completo - NO HEADER
+    "AdminPanel",  // Panel admin tiene su propio layout completo - NO HEADER/FOOTER
   ];
   
   // Páginas de autenticación (sin Header/Footer)
@@ -56,7 +56,7 @@ export default function Layout({ children, currentPageName }) {
     "TrackRide",
   ];
 
-  // Admin Panel y otras páginas con layout completo = SIN HEADER/FOOTER
+  // Admin Panel = SOLO children, SIN NADA MÁS
   if (fullCustomLayoutPages.includes(currentPageName)) {
     return (
       <RealtimeProvider>
@@ -89,7 +89,6 @@ export default function Layout({ children, currentPageName }) {
   }
 
   // TODAS LAS DEMÁS PÁGINAS = Header + Footer
-  // (Home, Blog, BlogPost, Events, Event, Page, etc.)
   return (
     <RealtimeProvider>
       <div className="min-h-screen flex flex-col bg-white">
