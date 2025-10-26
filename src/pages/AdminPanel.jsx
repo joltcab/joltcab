@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -39,15 +38,15 @@ import CorporateManagement from "../components/admin/CorporateManagement";
 import HotelsManagement from "../components/admin/HotelsManagement";
 import MapView from "../components/admin/MapView";
 import AdminProfile from "../components/admin/AdminProfile";
-import RoleManagement from "../components/admin/RoleManagement"; // New import
-import AdminManagement from "../components/admin/AdminManagement"; // New import
+import RoleManagement from "../components/admin/RoleManagement";
+import AdminManagement from "../components/admin/AdminManagement";
 
 export default function AdminPanel() {
   const [user, setUser] = useState(null);
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
-  const [serviceTypesMenuOpen, setServiceTypesMenuOpen] = useState(false); // New state for submenu
+  const [serviceTypesMenuOpen, setServiceTypesMenuOpen] = useState(false);
   const [stats, setStats] = useState({
     todayRequests: 0,
     completedRequests: 0,
@@ -65,22 +64,19 @@ export default function AdminPanel() {
     loadUser();
     loadStats();
 
-    // Load dark mode preference
     const savedDarkMode = localStorage.getItem('adminDarkMode') === 'true';
     setDarkMode(savedDarkMode);
     if (savedDarkMode) {
       document.documentElement.classList.add('dark');
     }
 
-    // Check if the current activeSection is within the service types submenu
     const serviceSubmenuIds = ['services', 'countries', 'cities', 'association'];
     if (serviceSubmenuIds.includes(activeSection)) {
       setServiceTypesMenuOpen(true);
     } else {
-      setServiceTypesMenuOpen(false); // Close if another main section is active
+      setServiceTypesMenuOpen(false);
     }
-
-  }, [activeSection]); // Dependency array: run when activeSection changes or on mount
+  }, [activeSection]);
 
   const loadUser = async () => {
     try {
@@ -167,14 +163,14 @@ export default function AdminPanel() {
     { id: 'financials', label: 'Financials', icon: DollarSign },
     {
       id: 'service-types-menu',
-      label: 'Service & Pricing', // This label remains 'Service & Pricing' as per previous context
+      label: 'Service & Pricing',
       icon: Car,
       isSubmenu: true,
       submenuItems: [
         { id: 'services', label: 'Service Types' },
         { id: 'countries', label: 'Countries' },
         { id: 'cities', label: 'Cities' },
-        { id: 'association', label: 'Type-City Association' } // Changed label here
+        { id: 'association', label: 'Type-City Association' }
       ]
     },
     { id: 'promos', label: 'Promo Codes', icon: DollarSign },
@@ -184,8 +180,8 @@ export default function AdminPanel() {
     { id: 'content', label: 'Content', icon: FileText },
     { id: 'appearance', label: 'Appearance', icon: Palette },
     { id: 'integrations', label: 'Integrations', icon: Settings },
-    { id: 'roles', label: 'Roles & Permissions', icon: Users }, // New menu item
-    { id: 'admins', label: 'Admin Users', icon: User },         // New menu item
+    { id: 'roles', label: 'Roles & Permissions', icon: Users },
+    { id: 'admins', label: 'Admin Users', icon: User },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
@@ -196,7 +192,6 @@ export default function AdminPanel() {
           <div className="space-y-6">
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Dashboard Overview</h2>
 
-            {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0">
                 <CardContent className="p-6">
@@ -239,7 +234,6 @@ export default function AdminPanel() {
               </Card>
             </div>
 
-            {/* User Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card className="dark:bg-gray-800">
                 <CardContent className="p-6">
@@ -280,7 +274,6 @@ export default function AdminPanel() {
               </Card>
             </div>
 
-            {/* Revenue */}
             <Card className="dark:bg-gray-800">
               <CardContent className="p-6">
                 <div className="grid md:grid-cols-2 gap-6">
@@ -331,9 +324,9 @@ export default function AdminPanel() {
         return <AppearanceManager />;
       case 'integrations':
         return <IntegrationSettings />;
-      case 'roles': // New case
+      case 'roles':
         return <RoleManagement />;
-      case 'admins': // New case
+      case 'admins':
         return <AdminManagement />;
       case 'settings':
         return <BasicSettings />;
@@ -352,7 +345,6 @@ export default function AdminPanel() {
 
   return (
     <div className={`flex h-screen ${darkMode ? 'dark' : ''}`}>
-      {/* Sidebar */}
       <AnimatePresence>
         {sidebarOpen && (
           <motion.aside
@@ -361,7 +353,6 @@ export default function AdminPanel() {
             exit={{ x: -300 }}
             className="w-64 bg-gradient-to-b from-[#15B46A] to-[#0F9456] dark:from-gray-800 dark:to-gray-900 text-white flex flex-col shadow-2xl"
           >
-            {/* Logo */}
             <div className="p-6 border-b border-white/20 dark:border-gray-700">
               <div className="flex items-center gap-3">
                 <img
@@ -376,7 +367,6 @@ export default function AdminPanel() {
               </div>
             </div>
 
-            {/* Menu */}
             <nav className="flex-1 overflow-y-auto p-4">
               <div className="space-y-1">
                 {menuItems.map((item) => {
@@ -454,7 +444,6 @@ export default function AdminPanel() {
               </div>
             </nav>
 
-            {/* User Profile */}
             <div className="p-4 border-t border-white/20 dark:border-gray-700">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -495,9 +484,7 @@ export default function AdminPanel() {
         )}
       </AnimatePresence>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden bg-gray-100 dark:bg-gray-900">
-        {/* Header */}
         <header className="bg-white dark:bg-gray-800 shadow-sm p-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -520,7 +507,6 @@ export default function AdminPanel() {
           </div>
         </header>
 
-        {/* Content */}
         <main className="flex-1 overflow-y-auto p-6">
           {renderContent()}
         </main>
