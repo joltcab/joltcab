@@ -11,7 +11,6 @@ import {
   XCircle, 
   RefreshCw,
   Eye,
-  Edit,
   AlertCircle
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -21,7 +20,6 @@ import { Label } from "@/components/ui/label";
 
 export default function RoleManagement() {
   const [message, setMessage] = useState({ type: '', text: '' });
-  const [selectedRole, setSelectedRole] = useState(null);
   const [viewingRole, setViewingRole] = useState(null);
   const queryClient = useQueryClient();
 
@@ -78,13 +76,21 @@ export default function RoleManagement() {
   };
 
   const countPermissions = (permissions) => {
-    if (!permissions) return 0;
+    if (!permissions || typeof permissions !== 'object') return 0;
+    
     let count = 0;
-    Object.values(permissions).forEach(resource => {
-      Object.values(resource).forEach(action => {
-        if (action === true) count++;
+    try {
+      Object.values(permissions).forEach(resource => {
+        if (resource && typeof resource === 'object') {
+          Object.values(resource).forEach(action => {
+            if (action === true) count++;
+          });
+        }
       });
-    });
+    } catch (error) {
+      console.error('Error counting permissions:', error);
+      return 0;
+    }
     return count;
   };
 
@@ -169,12 +175,12 @@ export default function RoleManagement() {
 
       {/* Roles Grid */}
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {roles.sort((a, b) => b.level - a.level).map((role) => (
+        {roles.sort((a, b) => (b.level || 0) - (a.level || 0)).map((role) => (
           <Card key={role.id} className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <div className="flex items-center justify-between mb-2">
-                <Badge className={`${getRoleLevelColor(role.level)} border`}>
-                  Level {role.level}
+                <Badge className={`${getRoleLevelColor(role.level || 0)} border`}>
+                  Level {role.level || 0}
                 </Badge>
                 {role.name === 'super_admin' && (
                   <Badge className="bg-purple-600 text-white">
@@ -183,9 +189,9 @@ export default function RoleManagement() {
                   </Badge>
                 )}
               </div>
-              <CardTitle className="text-xl">{role.display_name}</CardTitle>
+              <CardTitle className="text-xl">{role.display_name || role.name}</CardTitle>
               <CardDescription className="line-clamp-2">
-                {role.description}
+                {role.description || 'No description'}
               </CardDescription>
             </CardHeader>
 
@@ -202,7 +208,7 @@ export default function RoleManagement() {
                   <Label htmlFor={`active-${role.id}`} className="text-sm">Active</Label>
                   <Switch
                     id={`active-${role.id}`}
-                    checked={role.is_active}
+                    checked={role.is_active !== false}
                     onCheckedChange={(checked) => {
                       updateRoleMutation.mutate({
                         id: role.id,
@@ -225,11 +231,11 @@ export default function RoleManagement() {
                   </DialogTrigger>
                   <DialogContent className="max-w-3xl max-h-[80vh]">
                     <DialogHeader>
-                      <DialogTitle>{role.display_name} - Permissions</DialogTitle>
+                      <DialogTitle>{role.display_name || role.name} - Permissions</DialogTitle>
                     </DialogHeader>
                     <ScrollArea className="h-[500px] pr-4">
                       <div className="space-y-4">
-                        {Object.entries(role.permissions || {}).map(([resource, actions]) => (
+                        {role.permissions && typeof role.permissions === 'object' && Object.entries(role.permissions).map(([resource, actions]) => (
                           <Card key={resource}>
                             <CardHeader className="py-3">
                               <CardTitle className="text-sm capitalize">
@@ -238,7 +244,7 @@ export default function RoleManagement() {
                             </CardHeader>
                             <CardContent className="py-3">
                               <div className="flex flex-wrap gap-2">
-                                {Object.entries(actions).map(([action, allowed]) => (
+                                {actions && typeof actions === 'object' && Object.entries(actions).map(([action, allowed]) => (
                                   <Badge
                                     key={action}
                                     variant={allowed ? "default" : "secondary"}
