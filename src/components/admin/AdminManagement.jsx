@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -27,7 +28,6 @@ import {
   CheckCircle, XCircle, Calendar, Loader2
 } from "lucide-react";
 import { motion } from "framer-motion";
-import crypto from "crypto-js";
 
 // URL Permissions Array (from original system)
 const URL_PERMISSIONS = [
@@ -84,21 +84,39 @@ export default function AdminManagement() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.asServiceRole.entities.AdminUser.create(data),
+    mutationFn: async (data) => {
+      const response = await base44.functions.invoke('createAdminUser', data);
+      if (!response.data?.success) {
+        throw new Error(response.data?.error || 'Failed to create admin');
+      }
+      return response.data;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
       handleCloseDialog();
       alert("Admin created successfully!");
     },
+    onError: (error) => {
+      alert(`Error creating admin: ${error.message}`);
+    }
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.asServiceRole.entities.AdminUser.update(id, data),
+    mutationFn: async ({ id, data }) => {
+      const response = await base44.functions.invoke('updateAdminUser', { id, ...data });
+      if (!response.data?.success) {
+        throw new Error(response.data?.error || 'Failed to update admin');
+      }
+      return response.data;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
       handleCloseDialog();
       alert("Admin updated successfully!");
     },
+    onError: (error) => {
+      alert(`Error updating admin: ${error.message}`);
+    }
   });
 
   const deleteMutation = useMutation({
@@ -107,6 +125,9 @@ export default function AdminManagement() {
       queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
       alert("Admin deleted successfully!");
     },
+    onError: (error) => {
+      alert(`Error deleting admin: ${error.message}`);
+    }
   });
 
   const handleOpenDialog = (admin = null) => {
@@ -115,6 +136,8 @@ export default function AdminManagement() {
       setFormData({
         username: admin.username,
         email: admin.email,
+        // Password field is intentionally left empty for security,
+        // user must re-enter if they wish to change it.
         password: "",
         first_name: admin.first_name || "",
         last_name: admin.last_name || "",
@@ -179,12 +202,9 @@ export default function AdminManagement() {
       url_array: selectedPermissions
     };
 
-    // Hash password if provided (MD5 for compatibility)
-    if (formData.password) {
-      submitData.password = crypto.MD5(formData.password).toString();
-    } else {
-      delete submitData.password;
-    }
+    // The backend function 'createAdminUser' or 'updateAdminUser' will handle password hashing
+    // if formData.password is provided. If formData.password is an empty string for an
+    // existing admin, the backend function is expected to ignore it and not update the password.
 
     if (editingAdmin) {
       updateMutation.mutate({ id: editingAdmin.id, data: submitData });
