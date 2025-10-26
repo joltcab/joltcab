@@ -19,7 +19,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// Import components
 import UserManagement from "../components/admin/UserManagement";
 import ServiceProviders from "../components/admin/ServiceProviders";
 import TripManagement from "../components/admin/TripManagement";
@@ -63,18 +62,20 @@ export default function AdminPanel() {
   useEffect(() => {
     loadUser();
     loadStats();
+  }, []);
 
+  useEffect(() => {
     const savedDarkMode = localStorage.getItem('adminDarkMode') === 'true';
     setDarkMode(savedDarkMode);
     if (savedDarkMode) {
       document.documentElement.classList.add('dark');
     }
+  }, []);
 
+  useEffect(() => {
     const serviceSubmenuIds = ['services', 'countries', 'cities', 'association'];
     if (serviceSubmenuIds.includes(activeSection)) {
       setServiceTypesMenuOpen(true);
-    } else {
-      setServiceTypesMenuOpen(false);
     }
   }, [activeSection]);
 
@@ -101,7 +102,6 @@ export default function AdminPanel() {
       ]);
 
       const today = new Date().toISOString().split('T')[0];
-
       const todayRides = rides.filter(r => r.created_date?.startsWith(today));
       const completed = rides.filter(r => r.status === 'completed');
       const scheduled = rides.filter(r => r.status === 'requested' && r.scheduled_date);
@@ -136,7 +136,6 @@ export default function AdminPanel() {
     const newDarkMode = !darkMode;
     setDarkMode(newDarkMode);
     localStorage.setItem('adminDarkMode', newDarkMode.toString());
-
     if (newDarkMode) {
       document.documentElement.classList.add('dark');
     } else {
@@ -331,7 +330,7 @@ export default function AdminPanel() {
       case 'settings':
         return <BasicSettings />;
       default:
-        return <div>Select a section</div>;
+        return <div className="text-gray-900 dark:text-white">Select a section</div>;
     }
   };
 
@@ -345,144 +344,127 @@ export default function AdminPanel() {
 
   return (
     <div className={`flex h-screen ${darkMode ? 'dark' : ''}`}>
-      <AnimatePresence>
-        {sidebarOpen && (
-          <motion.aside
-            initial={{ x: -300 }}
-            animate={{ x: 0 }}
-            exit={{ x: -300 }}
-            className="w-64 bg-gradient-to-b from-[#15B46A] to-[#0F9456] dark:from-gray-800 dark:to-gray-900 text-white flex flex-col shadow-2xl"
-          >
-            <div className="p-6 border-b border-white/20 dark:border-gray-700">
-              <div className="flex items-center gap-3">
-                <img
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
-                  alt="JoltCab"
-                  className="h-10 w-10 rounded-lg"
-                />
-                <div>
-                  <h1 className="text-xl font-bold">JoltCab</h1>
-                  <p className="text-xs text-white/70 dark:text-gray-400">Admin Panel</p>
-                </div>
+      {sidebarOpen && (
+        <aside className="w-64 bg-gradient-to-b from-[#15B46A] to-[#0F9456] dark:from-gray-800 dark:to-gray-900 text-white flex flex-col shadow-2xl">
+          <div className="p-6 border-b border-white/20 dark:border-gray-700">
+            <div className="flex items-center gap-3">
+              <img
+                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
+                alt="JoltCab"
+                className="h-10 w-10 rounded-lg"
+              />
+              <div>
+                <h1 className="text-xl font-bold">JoltCab</h1>
+                <p className="text-xs text-white/70 dark:text-gray-400">Admin Panel</p>
               </div>
             </div>
+          </div>
 
-            <nav className="flex-1 overflow-y-auto p-4">
-              <div className="space-y-1">
-                {menuItems.map((item) => {
-                  const Icon = item.icon;
+          <nav className="flex-1 overflow-y-auto p-4">
+            <div className="space-y-1">
+              {menuItems.map((item) => {
+                const Icon = item.icon;
 
-                  if (item.isSubmenu) {
-                    return (
-                      <div key={item.id}>
-                        <button
-                          onClick={() => setServiceTypesMenuOpen(!serviceTypesMenuOpen)}
-                          className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white
-                            ${serviceTypesMenuOpen || item.submenuItems.some(sub => sub.id === activeSection)
-                              ? 'bg-[#0F9456] dark:bg-gray-700'
-                              : ''}
-                          `}
-                        >
-                          <div className="flex items-center gap-3">
-                            <Icon className="w-5 h-5" />
-                            <span>{item.label}</span>
-                          </div>
-                          <svg
-                            className={`w-4 h-4 transition-transform ${serviceTypesMenuOpen ? 'rotate-180' : ''}`}
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                          </svg>
-                        </button>
-
-                        <AnimatePresence>
-                          {serviceTypesMenuOpen && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={{ opacity: 0, height: 0 }}
-                              transition={{ duration: 0.2 }}
-                              className="ml-4 mt-1 space-y-1 overflow-hidden"
-                            >
-                              {item.submenuItems.map((subItem) => (
-                                <button
-                                  key={subItem.id}
-                                  onClick={() => setActiveSection(subItem.id)}
-                                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-all text-sm ${
-                                    activeSection === subItem.id
-                                      ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
-                                      : 'text-white/70 dark:text-gray-400 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
-                                  }`}
-                                >
-                                  <span>• {subItem.label}</span>
-                                </button>
-                              ))}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    );
-                  }
-
+                if (item.isSubmenu) {
                   return (
-                    <button
-                      key={item.id}
-                      onClick={() => setActiveSection(item.id)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                        activeSection === item.id
-                          ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
-                          : 'text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
+                    <div key={item.id}>
+                      <button
+                        onClick={() => setServiceTypesMenuOpen(!serviceTypesMenuOpen)}
+                        className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white ${
+                          serviceTypesMenuOpen ? 'bg-[#0F9456] dark:bg-gray-700' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <Icon className="w-5 h-5" />
+                          <span>{item.label}</span>
+                        </div>
+                        <svg
+                          className={`w-4 h-4 transition-transform ${serviceTypesMenuOpen ? 'rotate-180' : ''}`}
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </button>
 
-            <div className="p-4 border-t border-white/20 dark:border-gray-700">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white/10 dark:hover:bg-gray-700 transition-colors">
-                    <Avatar className="w-10 h-10">
-                      <AvatarImage src={user?.profile_image} />
-                      <AvatarFallback className="bg-white/20 text-white">
-                        {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'A'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 text-left">
-                      <p className="text-sm font-semibold text-white">{user?.full_name || user?.email}</p>
-                      <p className="text-xs text-white/70 dark:text-gray-400">Administrator</p>
+                      {serviceTypesMenuOpen && (
+                        <div className="ml-4 mt-1 space-y-1">
+                          {item.submenuItems.map((subItem) => (
+                            <button
+                              key={subItem.id}
+                              onClick={() => setActiveSection(subItem.id)}
+                              className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-all text-sm ${
+                                activeSection === subItem.id
+                                  ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
+                                  : 'text-white/70 dark:text-gray-400 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
+                              }`}
+                            >
+                              <span>• {subItem.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem
-                    className="cursor-pointer"
-                    onClick={() => setActiveSection('profile')}
+                  );
+                }
+
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveSection(item.id)}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                      activeSection === item.id
+                        ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
+                        : 'text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
+                    }`}
                   >
-                    <User className="w-4 h-4 mr-2" />
-                    Profile Settings
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={toggleDarkMode} className="cursor-pointer">
-                    {darkMode ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
-                    {darkMode ? 'Light Mode' : 'Dark Mode'}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600">
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Logout
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    <Icon className="w-5 h-5" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
             </div>
-          </motion.aside>
-        )}
-      </AnimatePresence>
+          </nav>
+
+          <div className="p-4 border-t border-white/20 dark:border-gray-700">
+            <button 
+              onClick={() => setActiveSection('profile')}
+              className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white/10 dark:hover:bg-gray-700 transition-colors"
+            >
+              <Avatar className="w-10 h-10">
+                <AvatarImage src={user?.profile_image} />
+                <AvatarFallback className="bg-white/20 text-white">
+                  {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'A'}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 text-left">
+                <p className="text-sm font-semibold text-white">{user?.full_name || user?.email}</p>
+                <p className="text-xs text-white/70 dark:text-gray-400">Administrator</p>
+              </div>
+            </button>
+            
+            <div className="mt-2 flex gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={toggleDarkMode}
+                className="flex-1 text-white hover:bg-white/10"
+              >
+                {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                className="flex-1 text-white hover:bg-white/10"
+              >
+                <LogOut className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </aside>
+      )}
 
       <div className="flex-1 flex flex-col overflow-hidden bg-gray-100 dark:bg-gray-900">
         <header className="bg-white dark:bg-gray-800 shadow-sm p-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
