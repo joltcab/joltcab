@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -76,6 +77,11 @@ export default function AdminPanel() {
     // Load saved sidebar state
     const savedCollapsed = localStorage.getItem('adminSidebarCollapsed') === 'true';
     setSidebarCollapsed(savedCollapsed);
+
+    // En mobile, empezar con sidebar cerrado
+    if (window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -368,167 +374,209 @@ export default function AdminPanel() {
 
   return (
     <div className={`flex h-screen ${darkMode ? 'dark' : ''}`}>
+      
+      {/* OVERLAY para mobile cuando sidebar está abierto */}
       {sidebarOpen && (
-        <aside className={`${sidebarCollapsed ? 'w-20' : 'w-64'} bg-gradient-to-b from-[#15B46A] to-[#0F9456] dark:from-gray-800 dark:to-gray-900 text-white flex flex-col shadow-2xl transition-all duration-300`}>
-          {/* Header with Logo and Collapse Button */}
-          <div className="p-4 border-b border-white/20 dark:border-gray-700 flex items-center justify-between">
-            {!sidebarCollapsed && (
-              <div className="flex items-center gap-3">
+        <div 
+          className="fixed inset-0 bg-black/50 z-[9998] lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* SIDEBAR */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.aside
+            initial={{ x: -300 }}
+            animate={{ x: 0 }}
+            exit={{ x: -300 }}
+            transition={{ duration: 0.3 }}
+            className={`
+              ${sidebarCollapsed ? 'w-20' : 'w-64'} 
+              bg-gradient-to-b from-[#15B46A] to-[#0F9456] 
+              dark:from-gray-800 dark:to-gray-900 
+              text-white flex flex-col shadow-2xl 
+              transition-all duration-300
+              fixed lg:relative z-[9999] h-screen
+            `}
+          >
+            {/* Header with Logo and Collapse Button */}
+            <div className="p-4 border-b border-white/20 dark:border-gray-700 flex items-center justify-between">
+              {!sidebarCollapsed && (
+                <div className="flex items-center gap-3">
+                  <img
+                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
+                    alt="JoltCab"
+                    className="h-10 w-10 rounded-lg"
+                  />
+                  <div>
+                    <h1 className="text-xl font-bold">JoltCab</h1>
+                    <p className="text-xs text-white/70 dark:text-gray-400">Admin Panel</p>
+                  </div>
+                </div>
+              )}
+              
+              {sidebarCollapsed && (
                 <img
                   src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
                   alt="JoltCab"
-                  className="h-10 w-10 rounded-lg"
+                  className="h-10 w-10 rounded-lg mx-auto"
                 />
-                <div>
-                  <h1 className="text-xl font-bold">JoltCab</h1>
-                  <p className="text-xs text-white/70 dark:text-gray-400">Admin Panel</p>
-                </div>
-              </div>
-            )}
-            
-            {sidebarCollapsed && (
-              <img
-                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
-                alt="JoltCab"
-                className="h-10 w-10 rounded-lg mx-auto"
-              />
-            )}
-
-            <button
-              onClick={toggleSidebarCollapse}
-              className="p-2 hover:bg-white/10 dark:hover:bg-gray-700 rounded-lg transition-colors"
-              title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-            >
-              {sidebarCollapsed ? (
-                <ChevronRight className="w-5 h-5" />
-              ) : (
-                <ChevronLeft className="w-5 h-5" />
               )}
-            </button>
-          </div>
 
-          <nav className="flex-1 overflow-y-auto p-4">
-            <div className="space-y-1">
-              {menuItems.map((item) => {
-                const Icon = item.icon;
+              <button
+                onClick={toggleSidebarCollapse}
+                className="p-2 hover:bg-white/10 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+              >
+                {sidebarCollapsed ? (
+                  <ChevronRight className="w-5 h-5" />
+                ) : (
+                  <ChevronLeft className="w-5 h-5" />
+                )}
+              </button>
+            </div>
 
-                if (item.isSubmenu) {
-                  return (
-                    <div key={item.id}>
-                      <button
-                        onClick={() => setServiceTypesMenuOpen(!serviceTypesMenuOpen)}
-                        className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-between'} gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white ${
-                          serviceTypesMenuOpen ? 'bg-[#0F9456] dark:bg-gray-700' : ''
-                        }`}
-                        title={sidebarCollapsed ? item.label : ''}
-                      >
-                        <div className="flex items-center gap-3">
-                          <Icon className="w-5 h-5" />
-                          {!sidebarCollapsed && <span>{item.label}</span>}
-                        </div>
-                        {!sidebarCollapsed && (
-                          <svg
-                            className={`w-4 h-4 transition-transform ${serviceTypesMenuOpen ? 'rotate-180' : ''}`}
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                          </svg>
-                        )}
-                      </button>
+            <nav className="flex-1 overflow-y-auto p-4">
+              <div className="space-y-1">
+                {menuItems.map((item) => {
+                  const Icon = item.icon;
 
-                      {serviceTypesMenuOpen && !sidebarCollapsed && (
-                        <div className="ml-4 mt-1 space-y-1">
-                          {item.submenuItems.map((subItem) => (
-                            <button
-                              key={subItem.id}
-                              onClick={() => setActiveSection(subItem.id)}
-                              className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-all text-sm ${
-                                activeSection === subItem.id
-                                  ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
-                                  : 'text-white/70 dark:text-gray-400 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
-                              }`}
+                  if (item.isSubmenu) {
+                    return (
+                      <div key={item.id}>
+                        <button
+                          onClick={() => setServiceTypesMenuOpen(!serviceTypesMenuOpen)}
+                          className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-between'} gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white ${
+                            serviceTypesMenuOpen ? 'bg-[#0F9456] dark:bg-gray-700' : ''
+                          }`}
+                          title={sidebarCollapsed ? item.label : ''}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Icon className="w-5 h-5" />
+                            {!sidebarCollapsed && <span>{item.label}</span>}
+                          </div>
+                          {!sidebarCollapsed && (
+                            <svg
+                              className={`w-4 h-4 transition-transform ${serviceTypesMenuOpen ? 'rotate-180' : ''}`}
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
                             >
-                              <span>• {subItem.label}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            </svg>
+                          )}
+                        </button>
+
+                        {serviceTypesMenuOpen && !sidebarCollapsed && (
+                          <div className="ml-4 mt-1 space-y-1">
+                            {item.submenuItems.map((subItem) => (
+                              <button
+                                key={subItem.id}
+                                onClick={() => {
+                                  setActiveSection(subItem.id);
+                                  // Cerrar sidebar en mobile al seleccionar
+                                  if (window.innerWidth < 1024) {
+                                    setSidebarOpen(false);
+                                  }
+                                }}
+                                className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-all text-sm ${
+                                  activeSection === subItem.id
+                                    ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
+                                    : 'text-white/70 dark:text-gray-400 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
+                                }`}
+                              >
+                                <span>• {subItem.label}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setActiveSection(item.id);
+                        // Cerrar sidebar en mobile al seleccionar
+                        if (window.innerWidth < 1024) {
+                          setSidebarOpen(false);
+                        }
+                      }}
+                      className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'} px-4 py-3 rounded-lg transition-all ${
+                        activeSection === item.id
+                          ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
+                          : 'text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
+                      }`}
+                      title={sidebarCollapsed ? item.label : ''}
+                    >
+                      <Icon className="w-5 h-5" />
+                      {!sidebarCollapsed && <span>{item.label}</span>}
+                    </button>
                   );
-                }
+                })}
+              </div>
+            </nav>
 
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveSection(item.id)}
-                    className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'} px-4 py-3 rounded-lg transition-all ${
-                      activeSection === item.id
-                        ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
-                        : 'text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
-                    }`}
-                    title={sidebarCollapsed ? item.label : ''}
-                  >
-                    <Icon className="w-5 h-5" />
-                    {!sidebarCollapsed && <span>{item.label}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-
-          <div className="p-4 border-t border-white/20 dark:border-gray-700">
-            <button 
-              onClick={() => setActiveSection('profile')}
-              className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'} p-3 rounded-lg hover:bg-white/10 dark:hover:bg-gray-700 transition-colors`}
-              title={sidebarCollapsed ? user?.full_name || user?.email : ''}
-            >
-              <Avatar className="w-10 h-10">
-                <AvatarImage src={user?.profile_image} />
-                <AvatarFallback className="bg-white/20 text-white">
-                  {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'A'}
-                </AvatarFallback>
-              </Avatar>
-              {!sidebarCollapsed && (
-                <div className="flex-1 text-left">
-                  <p className="text-sm font-semibold text-white">{user?.full_name || user?.email}</p>
-                  <p className="text-xs text-white/70 dark:text-gray-400">Administrator</p>
-                </div>
-              )}
-            </button>
-            
-            <div className={`mt-2 flex ${sidebarCollapsed ? 'flex-col' : 'flex-row'} gap-2`}>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={toggleDarkMode}
-                className="flex-1 text-white hover:bg-white/10"
-                title={darkMode ? "Light Mode" : "Dark Mode"}
+            <div className="p-4 border-t border-white/20 dark:border-gray-700">
+              <button 
+                onClick={() => setActiveSection('profile')}
+                className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'} p-3 rounded-lg hover:bg-white/10 dark:hover:bg-gray-700 transition-colors`}
+                title={sidebarCollapsed ? user?.full_name || user?.email : ''}
               >
-                {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLogout}
-                className="flex-1 text-white hover:bg-white/10"
-                title="Logout"
-              >
-                <LogOut className="w-4 h-4" />
-              </Button>
+                <Avatar className="w-10 h-10">
+                  <AvatarImage src={user?.profile_image} />
+                  <AvatarFallback className="bg-white/20 text-white">
+                    {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'A'}
+                  </AvatarFallback>
+                </Avatar>
+                {!sidebarCollapsed && (
+                  <div className="flex-1 text-left">
+                    <p className="text-sm font-semibold text-white">{user?.full_name || user?.email}</p>
+                    <p className="text-xs text-white/70 dark:text-gray-400">Administrator</p>
+                  </div>
+                )}
+              </button>
+              
+              <div className={`mt-2 flex ${sidebarCollapsed ? 'flex-col' : 'flex-row'} gap-2`}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={toggleDarkMode}
+                  className="flex-1 text-white hover:bg-white/10"
+                  title={darkMode ? "Light Mode" : "Dark Mode"}
+                >
+                  {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="flex-1 text-white hover:bg-white/10"
+                  title="Logout"
+                >
+                  <LogOut className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
-          </div>
-        </aside>
-      )}
+          </motion.aside>
+        )}
+      </AnimatePresence>
 
+      {/* MAIN CONTENT */}
       <div className="flex-1 flex flex-col overflow-hidden bg-gray-100 dark:bg-gray-900">
         <header className="bg-white dark:bg-gray-800 shadow-sm p-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
-            {sidebarOpen ? <X className="w-6 h-6 text-gray-600 dark:text-gray-300" /> : <Menu className="w-6 h-6 text-gray-600 dark:text-gray-300" />}
+            {sidebarOpen ? (
+              <X className="w-6 h-6 text-gray-600 dark:text-gray-300" />
+            ) : (
+              <Menu className="w-6 h-6 text-gray-600 dark:text-gray-300" />
+            )}
           </button>
 
           <div className="flex items-center gap-4">
