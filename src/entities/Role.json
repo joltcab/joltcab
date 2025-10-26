@@ -1,0 +1,341 @@
+{
+  "name": "Role",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "enum": [
+        "super_admin",
+        "admin",
+        "operations_manager",
+        "finance_manager",
+        "support_manager",
+        "support_agent",
+        "analyst",
+        "moderator"
+      ],
+      "description": "Nombre del rol"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Nombre para mostrar"
+    },
+    "description": {
+      "type": "string",
+      "description": "Descripci\u00f3n del rol"
+    },
+    "level": {
+      "type": "number",
+      "description": "Nivel de permisos (20-100)"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Rol activo"
+    },
+    "permissions": {
+      "type": "object",
+      "description": "Mapa de permisos por recurso",
+      "properties": {
+        "dashboard": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            }
+          }
+        },
+        "users": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            },
+            "export": {
+              "type": "boolean"
+            }
+          }
+        },
+        "providers": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            },
+            "approve": {
+              "type": "boolean"
+            },
+            "export": {
+              "type": "boolean"
+            }
+          }
+        },
+        "trips": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            },
+            "export": {
+              "type": "boolean"
+            }
+          }
+        },
+        "payments": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            },
+            "export": {
+              "type": "boolean"
+            }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            }
+          }
+        },
+        "reports": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "export": {
+              "type": "boolean"
+            }
+          }
+        },
+        "notifications": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            }
+          }
+        },
+        "promo_codes": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            }
+          }
+        },
+        "reviews": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            }
+          }
+        },
+        "support_tickets": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            }
+          }
+        },
+        "tasks": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            }
+          }
+        },
+        "analytics": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "export": {
+              "type": "boolean"
+            }
+          }
+        },
+        "countries": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            }
+          }
+        },
+        "cities": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            }
+          }
+        },
+        "vehicles": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "read": {
+              "type": "boolean"
+            },
+            "update": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            }
+          }
+        },
+        "documents": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "approve": {
+              "type": "boolean"
+            },
+            "delete": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "name",
+    "display_name",
+    "level"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

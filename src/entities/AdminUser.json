@@ -12,7 +12,7 @@
     },
     "password": {
       "type": "string",
-      "description": "Hashed password (MD5)"
+      "description": "Hashed password"
     },
     "first_name": {
       "type": "string",
@@ -26,6 +26,25 @@
       "type": "string",
       "description": "Profile image URL"
     },
+    "admin_role": {
+      "type": "string",
+      "enum": [
+        "super_admin",
+        "admin",
+        "operations_manager",
+        "finance_manager",
+        "support_manager",
+        "support_agent",
+        "analyst",
+        "moderator"
+      ],
+      "default": "admin",
+      "description": "Admin role (RBAC system)"
+    },
+    "role_id": {
+      "type": "string",
+      "description": "Reference to Role entity ID"
+    },
     "type": {
       "type": "number",
       "enum": [
@@ -33,14 +52,18 @@
         1
       ],
       "default": 1,
-      "description": "Admin type: 0=Super Admin, 1=Regular Admin"
+      "description": "Admin type: 0=Super Admin, 1=Regular Admin (Legacy)"
+    },
+    "permissions_override": {
+      "type": "object",
+      "description": "Custom permissions that override role permissions"
     },
     "url_array": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Array of allowed URL slugs for permissions"
+      "description": "Array of allowed URL slugs (Legacy)"
     },
     "is_active": {
       "type": "boolean",
@@ -80,10 +103,39 @@
       "type": "string",
       "format": "date-time",
       "description": "Last login timestamp"
+    },
+    "allowed_resources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of resources this admin can access"
     }
   },
   "required": [
     "email",
     "username"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
 }
