@@ -65,6 +65,9 @@ const URL_PERMISSIONS = [
 export default function AdminManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSyncDialogOpen, setIsSyncDialogOpen] = useState(false);
+  const [syncEmail, setSyncEmail] = useState("");
+  const [makeSuperAdmin, setMakeSuperAdmin] = useState(true);
   const [editingAdmin, setEditingAdmin] = useState(null);
   const [selectedPermissions, setSelectedPermissions] = useState([]);
   const [upgrading, setUpgrading] = useState(false);
@@ -145,6 +148,28 @@ export default function AdminManagement() {
     },
     onError: (error) => {
       alert(`Error upgrading admin: ${error.message}`);
+    }
+  });
+
+  const syncAdminMutation = useMutation({
+    mutationFn: async ({ admin_email, make_super_admin }) => {
+      const response = await base44.functions.invoke('syncAdminUser', { 
+        admin_email, 
+        make_super_admin 
+      });
+      if (!response.data?.success) {
+        throw new Error(response.data?.error || 'Failed to sync admin user');
+      }
+      return response.data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
+      setIsSyncDialogOpen(false);
+      setSyncEmail("");
+      alert(`✓ AdminUser created successfully!\n\nTemporary Password: ${data.temp_password}\n\n⚠️ SAVE THIS PASSWORD - You won't see it again!`);
+    },
+    onError: (error) => {
+      alert(`Error syncing admin: ${error.message}`);
     }
   });
 
@@ -248,6 +273,20 @@ export default function AdminManagement() {
     }
   };
 
+  const handleSyncAdmin = () => {
+    if (!syncEmail) {
+      alert("Please enter an email address");
+      return;
+    }
+    
+    if (confirm(`Create AdminUser for "${syncEmail}"${makeSuperAdmin ? ' as Super Admin' : ''}?`)) {
+      syncAdminMutation.mutate({ 
+        admin_email: syncEmail, 
+        make_super_admin: makeSuperAdmin 
+      });
+    }
+  };
+
   const filteredAdmins = admins.filter(admin =>
     admin.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     admin.email?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -261,175 +300,257 @@ export default function AdminManagement() {
             <UserCog className="w-5 h-5" />
             Admin Management ({admins.length} total admins)
           </CardTitle>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button onClick={() => handleOpenDialog()} className="bg-[#15B46A] hover:bg-[#0F9456]">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Admin
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>
-                  {editingAdmin ? 'Edit Admin' : 'Add New Admin'}
-                </DialogTitle>
-              </DialogHeader>
-
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Basic Info */}
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <Label>Username *</Label>
-                    <Input
-                      value={formData.username}
-                      onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                      placeholder="admin_username"
-                      required
-                    />
-                  </div>
+          
+          <div className="flex gap-2">
+            {/* Sync Admin Button */}
+            <Dialog open={isSyncDialogOpen} onOpenChange={setIsSyncDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="border-blue-200 text-blue-600 hover:bg-blue-50">
+                  <Users className="w-4 h-4 mr-2" />
+                  Sync Admin
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Sync Admin User</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <Alert className="bg-blue-50 border-blue-200">
+                    <AlertDescription className="text-blue-800 text-sm">
+                      💡 Use this to create an AdminUser record from an existing User with admin role.
+                    </AlertDescription>
+                  </Alert>
 
                   <div>
-                    <Label>Email *</Label>
+                    <Label>Admin Email</Label>
                     <Input
                       type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      value={syncEmail}
+                      onChange={(e) => setSyncEmail(e.target.value)}
                       placeholder="admin@example.com"
-                      required
                     />
                   </div>
 
-                  <div>
-                    <Label>First Name</Label>
-                    <Input
-                      value={formData.first_name}
-                      onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                      placeholder="John"
+                  <div className="flex items-center gap-3 p-4 bg-purple-50 rounded-lg">
+                    <Switch
+                      checked={makeSuperAdmin}
+                      onCheckedChange={setMakeSuperAdmin}
                     />
+                    <div>
+                      <Label className="text-purple-900">Make Super Admin</Label>
+                      <p className="text-xs text-purple-700">Grant full access to all system resources</p>
+                    </div>
                   </div>
 
-                  <div>
-                    <Label>Last Name</Label>
-                    <Input
-                      value={formData.last_name}
-                      onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-                      placeholder="Doe"
-                    />
-                  </div>
+                  <Alert className="bg-yellow-50 border-yellow-200">
+                    <AlertDescription className="text-yellow-800 text-sm">
+                      ⚠️ A temporary password will be generated. Save it immediately!
+                    </AlertDescription>
+                  </Alert>
 
-                  <div>
-                    <Label>Password {!editingAdmin && '*'}</Label>
-                    <Input
-                      type="password"
-                      value={formData.password}
-                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      placeholder={editingAdmin ? "Leave empty to keep current" : "Enter password"}
-                      required={!editingAdmin}
-                    />
-                  </div>
-
-                  <div>
-                    <Label>Admin Type</Label>
-                    <Select
-                      value={String(formData.type)}
-                      onValueChange={(v) => setFormData({ ...formData, type: parseInt(v) })}
+                  <div className="flex justify-end gap-3">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => {
+                        setIsSyncDialogOpen(false);
+                        setSyncEmail("");
+                      }}
                     >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="0">Super Admin (Full Access)</SelectItem>
-                        <SelectItem value="1">Regular Admin (Permissions Based)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleSyncAdmin}
+                      disabled={syncAdminMutation.isPending}
+                      className="bg-blue-600 hover:bg-blue-700"
+                    >
+                      {syncAdminMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Syncing...
+                        </>
+                      ) : (
+                        <>
+                          <Users className="w-4 h-4 mr-2" />
+                          Sync Admin
+                        </>
+                      )}
+                    </Button>
                   </div>
                 </div>
+              </DialogContent>
+            </Dialog>
 
-                {/* Active Status */}
-                <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
-                  <Switch
-                    checked={formData.is_active}
-                    onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
-                  />
-                  <div>
-                    <Label>Account Active</Label>
-                    <p className="text-sm text-gray-500">
-                      {formData.is_active ? 'Admin can login' : 'Admin cannot login'}
-                    </p>
-                  </div>
-                </div>
+            {/* Add Admin Button */}
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button onClick={() => handleOpenDialog()} className="bg-[#15B46A] hover:bg-[#0F9456]">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Admin
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>
+                    {editingAdmin ? 'Edit Admin' : 'Add New Admin'}
+                  </DialogTitle>
+                </DialogHeader>
 
-                {/* Permissions */}
-                {formData.type === 1 && (
-                  <div className="space-y-3">
-                    <Label className="text-base font-semibold">Permissions</Label>
-                    <Alert>
-                      <Shield className="w-4 h-4" />
-                      <AlertDescription>
-                        Select which sections this admin can access. Super admins have full access.
-                      </AlertDescription>
-                    </Alert>
-
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-96 overflow-y-auto p-4 bg-gray-50 rounded-lg">
-                      {URL_PERMISSIONS.map(perm => (
-                        <div
-                          key={perm.value}
-                          onClick={() => togglePermission(perm.value)}
-                          className={`
-                            p-3 rounded-lg border-2 cursor-pointer transition-all
-                            ${selectedPermissions.includes(perm.value)
-                              ? 'border-[#15B46A] bg-green-50'
-                              : 'border-gray-200 hover:border-gray-300'
-                            }
-                          `}
-                        >
-                          <div className="flex items-start gap-2">
-                            <div className={`
-                              w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 mt-0.5
-                              ${selectedPermissions.includes(perm.value)
-                                ? 'border-[#15B46A] bg-[#15B46A]'
-                                : 'border-gray-300'
-                              }
-                            `}>
-                              {selectedPermissions.includes(perm.value) && (
-                                <CheckCircle className="w-3 h-3 text-white" />
-                              )}
-                            </div>
-                            <span className="text-sm font-medium">{perm.label}</span>
-                          </div>
-                        </div>
-                      ))}
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* Basic Info */}
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Username *</Label>
+                      <Input
+                        value={formData.username}
+                        onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                        placeholder="admin_username"
+                        required
+                      />
                     </div>
 
-                    <p className="text-sm text-gray-500">
-                      {selectedPermissions.length} permission(s) selected
-                    </p>
-                  </div>
-                )}
+                    <div>
+                      <Label>Email *</Label>
+                      <Input
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="admin@example.com"
+                        required
+                      />
+                    </div>
 
-                {/* Submit */}
-                <div className="flex justify-end gap-3 pt-4 border-t">
-                  <Button type="button" variant="outline" onClick={handleCloseDialog}>
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={createMutation.isPending || updateMutation.isPending}
-                    className="bg-[#15B46A] hover:bg-[#0F9456]"
-                  >
-                    {(createMutation.isPending || updateMutation.isPending) ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Saving...
-                      </>
-                    ) : (
-                      editingAdmin ? 'Update Admin' : 'Create Admin'
-                    )}
-                  </Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
+                    <div>
+                      <Label>First Name</Label>
+                      <Input
+                        value={formData.first_name}
+                        onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
+                        placeholder="John"
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Last Name</Label>
+                      <Input
+                        value={formData.last_name}
+                        onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
+                        placeholder="Doe"
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Password {!editingAdmin && '*'}</Label>
+                      <Input
+                        type="password"
+                        value={formData.password}
+                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                        placeholder={editingAdmin ? "Leave empty to keep current" : "Enter password"}
+                        required={!editingAdmin}
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Admin Type</Label>
+                      <Select
+                        value={String(formData.type)}
+                        onValueChange={(v) => setFormData({ ...formData, type: parseInt(v) })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="0">Super Admin (Full Access)</SelectItem>
+                          <SelectItem value="1">Regular Admin (Permissions Based)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {/* Active Status */}
+                  <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
+                    <Switch
+                      checked={formData.is_active}
+                      onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
+                    />
+                    <div>
+                      <Label>Account Active</Label>
+                      <p className="text-sm text-gray-500">
+                        {formData.is_active ? 'Admin can login' : 'Admin cannot login'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Permissions */}
+                  {formData.type === 1 && (
+                    <div className="space-y-3">
+                      <Label className="text-base font-semibold">Permissions</Label>
+                      <Alert>
+                        <Shield className="w-4 h-4" />
+                        <AlertDescription>
+                          Select which sections this admin can access. Super admins have full access.
+                        </AlertDescription>
+                      </Alert>
+
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-96 overflow-y-auto p-4 bg-gray-50 rounded-lg">
+                        {URL_PERMISSIONS.map(perm => (
+                          <div
+                            key={perm.value}
+                            onClick={() => togglePermission(perm.value)}
+                            className={`
+                              p-3 rounded-lg border-2 cursor-pointer transition-all
+                              ${selectedPermissions.includes(perm.value)
+                                ? 'border-[#15B46A] bg-green-50'
+                                : 'border-gray-200 hover:border-gray-300'
+                              }
+                            `}
+                          >
+                            <div className="flex items-start gap-2">
+                              <div className={`
+                                w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 mt-0.5
+                                ${selectedPermissions.includes(perm.value)
+                                  ? 'border-[#15B46A] bg-[#15B46A]'
+                                  : 'border-gray-300'
+                                }
+                              `}>
+                                {selectedPermissions.includes(perm.value) && (
+                                  <CheckCircle className="w-3 h-3 text-white" />
+                                )}
+                              </div>
+                              <span className="text-sm font-medium">{perm.label}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <p className="text-sm text-gray-500">
+                        {selectedPermissions.length} permission(s) selected
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Submit */}
+                  <div className="flex justify-end gap-3 pt-4 border-t">
+                    <Button type="button" variant="outline" onClick={handleCloseDialog}>
+                      Cancel
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={createMutation.isPending || updateMutation.isPending}
+                      className="bg-[#15B46A] hover:bg-[#0F9456]"
+                    >
+                      {(createMutation.isPending || updateMutation.isPending) ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        editingAdmin ? 'Update Admin' : 'Create Admin'
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         <div className="mt-4 relative">
