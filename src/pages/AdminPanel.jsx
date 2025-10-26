@@ -423,7 +423,7 @@ export default function AdminPanel() {
 
               <button
                 onClick={toggleSidebarCollapse}
-                className="p-2 hover:bg-white/10 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                className="p-2 hover:bg-white/10 dark:hover:bg-gray-700 rounded-lg transition-colors hidden lg:block"
                 title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
               >
                 {sidebarCollapsed ? (
