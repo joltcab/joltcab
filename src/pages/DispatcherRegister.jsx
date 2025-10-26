@@ -1,182 +1,290 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Radio, CheckCircle2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Radio, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { createPageUrl } from "@/utils";
 
 export default function DispatcherRegister() {
   const [formData, setFormData] = useState({
-    full_name: "",
+    first_name: "",
+    last_name: "",
     email: "",
+    password: "",
+    country: "",
     phone: "",
-    dispatcher_name: "",
-    city: "",
-    country: ""
   });
-
+  
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState("");
+  const [message, setMessage] = useState({ type: "", text: "" });
+
+  // Fetch countries
+  const { data: countries = [] } = useQuery({
+    queryKey: ['countries'],
+    queryFn: () => base44.entities.Country.list(),
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
+    setMessage({ type: "", text: "" });
+
+    // Validations
+    if (!formData.first_name || !formData.last_name) {
+      setMessage({ type: "error", text: "❌ First name and last name are required" });
+      setLoading(false);
+      return;
+    }
+
+    if (!formData.email || !formData.email.includes('@')) {
+      setMessage({ type: "error", text: "❌ Valid email is required" });
+      setLoading(false);
+      return;
+    }
+
+    if (!formData.password || formData.password.length < 6) {
+      setMessage({ type: "error", text: "❌ Password must be at least 6 characters" });
+      setLoading(false);
+      return;
+    }
+
+    if (!formData.country) {
+      setMessage({ type: "error", text: "❌ Please select a country" });
+      setLoading(false);
+      return;
+    }
+
+    if (!formData.phone) {
+      setMessage({ type: "error", text: "❌ Phone number is required" });
+      setLoading(false);
+      return;
+    }
 
     try {
-      // Create user account
-      const { data: createResult } = await base44.functions.invoke('registerDispatcher', formData);
+      console.log('📤 [DispatcherRegister] Submitting:', formData);
 
-      if (createResult.success) {
-        setSuccess(true);
+      const response = await base44.functions.invoke('registerDispatcher', {
+        full_name: `${formData.first_name} ${formData.last_name}`,
+        email: formData.email,
+        password: formData.password,
+        phone: formData.phone,
+        dispatcher_name: `${formData.first_name} ${formData.last_name}`,
+        country: formData.country,
+        city: '', // Opcional
+      });
+
+      console.log('✅ [DispatcherRegister] Response:', response);
+
+      if (response.data?.success) {
+        setMessage({ 
+          type: "success", 
+          text: "✓ Dispatcher registered successfully! Redirecting to login..." 
+        });
+
+        // Redirect after 2 seconds
         setTimeout(() => {
-          window.location.href = '/';
+          window.location.href = createPageUrl("Home");
         }, 2000);
       } else {
-        setError(createResult.error || 'Registration failed');
+        setMessage({ 
+          type: "error", 
+          text: `❌ ${response.data?.error || 'Registration failed'}` 
+        });
       }
-    } catch (err) {
-      setError(err.message || 'Registration failed');
+    } catch (error) {
+      console.error('❌ [DispatcherRegister] Error:', error);
+      setMessage({ 
+        type: "error", 
+        text: `❌ ${error.message || 'Registration failed'}` 
+      });
     } finally {
       setLoading(false);
     }
   };
 
-  if (success) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-[#15B46A] to-[#0F9456] flex items-center justify-center p-6">
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="bg-white rounded-3xl p-12 text-center max-w-md"
-        >
-          <CheckCircle2 className="w-20 h-20 text-green-500 mx-auto mb-6" />
-          <h2 className="text-3xl font-bold mb-4">Registration Successful!</h2>
-          <p className="text-gray-600 mb-4">
-            Your dispatcher account is pending approval.
-          </p>
-          <p className="text-sm text-gray-500">
-            You will be notified once your account is activated.
-          </p>
-        </motion.div>
-      </div>
-    );
-  }
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    setMessage({ type: "", text: "" }); // Clear message on input
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-2xl mx-auto"
-      >
-        <Card className="shadow-2xl">
-          <CardHeader className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white rounded-t-lg">
-            <CardTitle className="text-3xl font-bold flex items-center gap-3">
-              <Radio className="w-10 h-10" />
-              Dispatcher Registration
-            </CardTitle>
-            <p className="text-white/90 mt-2">
-              Register to start dispatching rides
-            </p>
-          </CardHeader>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 flex items-center justify-center p-4">
+      <Card className="w-full max-w-2xl shadow-2xl">
+        <CardHeader className="text-center space-y-2 bg-gradient-to-r from-gray-900 to-gray-700 text-white rounded-t-xl">
+          <div className="flex justify-center mb-4">
+            <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-lg">
+              <Radio className="w-12 h-12 text-gray-900" />
+            </div>
+          </div>
+          <CardTitle className="text-3xl font-bold">Add Dispatcher</CardTitle>
+          <CardDescription className="text-gray-200">
+            Register a new dispatcher account
+          </CardDescription>
+        </CardHeader>
 
-          <CardContent className="p-8">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {error && (
-                <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
-                  {error}
-                </div>
+        <CardContent className="p-8">
+          {/* Message Alert */}
+          {message.text && (
+            <Alert className={`mb-6 ${message.type === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+              {message.type === 'success' ? (
+                <CheckCircle2 className="h-5 w-5 text-green-600" />
+              ) : (
+                <AlertCircle className="h-5 w-5 text-red-600" />
               )}
+              <AlertDescription className={message.type === 'success' ? 'text-green-800' : 'text-red-800'}>
+                {message.text}
+              </AlertDescription>
+            </Alert>
+          )}
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <Label>Full Name *</Label>
-                  <Input
-                    required
-                    value={formData.full_name}
-                    onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                    placeholder="John Doe"
-                  />
-                </div>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* First Name */}
+            <div className="space-y-2">
+              <Label htmlFor="first_name" className="text-sm font-semibold text-gray-700">
+                First Name <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="first_name"
+                type="text"
+                value={formData.first_name}
+                onChange={(e) => handleInputChange('first_name', e.target.value)}
+                placeholder="Enter first name"
+                className="h-12"
+                required
+              />
+            </div>
 
-                <div>
-                  <Label>Email *</Label>
-                  <Input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="john@example.com"
-                  />
-                </div>
-              </div>
+            {/* Last Name */}
+            <div className="space-y-2">
+              <Label htmlFor="last_name" className="text-sm font-semibold text-gray-700">
+                Last Name <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="last_name"
+                type="text"
+                value={formData.last_name}
+                onChange={(e) => handleInputChange('last_name', e.target.value)}
+                placeholder="Enter last name"
+                className="h-12"
+                required
+              />
+            </div>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <Label>Phone *</Label>
-                  <Input
-                    required
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="+1 555-1234"
-                  />
-                </div>
+            {/* Email */}
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-sm font-semibold text-gray-700">
+                Email <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleInputChange('email', e.target.value)}
+                placeholder="Enter email address"
+                className="h-12"
+                required
+              />
+            </div>
 
-                <div>
-                  <Label>Dispatcher/Company Name *</Label>
-                  <Input
-                    required
-                    value={formData.dispatcher_name}
-                    onChange={(e) => setFormData({ ...formData, dispatcher_name: e.target.value })}
-                    placeholder="Dispatcher Inc"
-                  />
-                </div>
-              </div>
+            {/* Password */}
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-sm font-semibold text-gray-700">
+                Password <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                value={formData.password}
+                onChange={(e) => handleInputChange('password', e.target.value)}
+                placeholder="Minimum 6 characters"
+                className="h-12"
+                required
+                minLength={6}
+              />
+              <p className="text-xs text-gray-500">Minimum 6 characters required</p>
+            </div>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <Label>City *</Label>
-                  <Input
-                    required
-                    value={formData.city}
-                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    placeholder="Atlanta"
-                  />
-                </div>
+            {/* Country */}
+            <div className="space-y-2">
+              <Label htmlFor="country" className="text-sm font-semibold text-gray-700">
+                Country <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={formData.country}
+                onValueChange={(value) => handleInputChange('country', value)}
+                required
+              >
+                <SelectTrigger className="h-12">
+                  <SelectValue placeholder="Select country" />
+                </SelectTrigger>
+                <SelectContent>
+                  {countries.map((country) => (
+                    <SelectItem key={country.id} value={country.name}>
+                      {country.country_code} {country.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-                <div>
-                  <Label>Country *</Label>
-                  <Input
-                    required
-                    value={formData.country}
-                    onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                    placeholder="USA"
-                  />
-                </div>
-              </div>
+            {/* Phone */}
+            <div className="space-y-2">
+              <Label htmlFor="phone" className="text-sm font-semibold text-gray-700">
+                Phone Number <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="phone"
+                type="tel"
+                value={formData.phone}
+                onChange={(e) => {
+                  // Only allow numbers
+                  const value = e.target.value.replace(/\D/g, '');
+                  handleInputChange('phone', value);
+                }}
+                placeholder="Enter phone number"
+                className="h-12"
+                maxLength={15}
+                required
+              />
+            </div>
 
+            {/* Submit Button */}
+            <div className="pt-4">
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-12 bg-[#15B46A] hover:bg-[#0F9456] text-white text-lg"
+                className="w-full h-12 bg-gradient-to-r from-gray-900 to-gray-700 hover:from-gray-800 hover:to-gray-600 text-white font-semibold text-lg shadow-lg"
               >
                 {loading ? (
-                  <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     Registering...
-                  </>
+                  </div>
                 ) : (
-                  "Register as Dispatcher"
+                  "Submit"
                 )}
               </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </motion.div>
+            </div>
+
+            {/* Back to Home */}
+            <div className="text-center pt-4">
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => window.location.href = createPageUrl("Home")}
+                className="text-gray-600 hover:text-gray-900"
+              >
+                ← Back to Home
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
