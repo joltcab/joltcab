@@ -1,4 +1,3 @@
-
 import React from "react";
 import Header from "./components/landing/Header";
 import Footer from "./components/landing/Footer";
@@ -24,32 +23,23 @@ export default function Layout({ children, currentPageName }) {
     );
   }
   
-  // Páginas de autenticación (sin Header/Footer)
-  const authPages = [
+  // ========================================
+  // Páginas SIN Header/Footer
+  // ========================================
+  const noHeaderFooterPages = [
+    // Auth pages
     "PassengerAuth",
     "DriverRegister", 
     "CorporateRegister", 
     "HotelRegister", 
     "DispatcherRegister",
-    "DispatcherLogin", // Added DispatcherLogin
+    "DispatcherLogin",
     "PartnerRegister",
     "Register",
     "TestAuth",
-  ];
-
-  if (authPages.includes(currentPageName)) {
-    return (
-      <RealtimeProvider>
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-          {children}
-        </div>
-        <PWAInstaller />
-      </RealtimeProvider>
-    );
-  }
-
-  // Dashboards (tienen DashboardHeader, no el Header global)
-  const dashboardPages = [
+    "Admin",
+    
+    // Dashboard pages
     "UserDashboard",
     "DriverDashboard",
     "CorporateDashboard",
@@ -82,29 +72,57 @@ export default function Layout({ children, currentPageName }) {
     "TrackRide",
   ];
 
-  if (dashboardPages.includes(currentPageName)) {
+  if (noHeaderFooterPages.includes(currentPageName)) {
     return (
       <RealtimeProvider>
-        {children}
+        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+          {children}
+        </div>
         <PWAInstaller />
       </RealtimeProvider>
     );
   }
 
-  // TODAS LAS DEMÁS PÁGINAS = Header + Footer
-  console.log("🏠 Landing page - WITH Header/Footer");
+  // ========================================
+  // Páginas CON Header/Footer (Home, Blog, Events, etc.)
+  // ========================================
+  const publicPages = [
+    "Home",
+    "Blog",
+    "BlogPost",
+    "Events",
+    "Event",
+    "Page",
+  ];
+
+  if (publicPages.includes(currentPageName)) {
+    console.log("🏠 Public page - WITH Header/Footer");
+    return (
+      <RealtimeProvider>
+        <div className="min-h-screen flex flex-col bg-white">
+          <Header language="en" setLanguage={() => {}} />
+          
+          <div className="flex-1">
+            {children}
+          </div>
+          
+          <Footer language="en" />
+          <PWAInstaller />
+        </div>
+      </RealtimeProvider>
+    );
+  }
+
+  // ========================================
+  // DEFAULT: Sin Header/Footer para páginas no especificadas
+  // ========================================
+  console.log("⚠️ Unknown page - NO Header/Footer by default");
   return (
     <RealtimeProvider>
-      <div className="min-h-screen flex flex-col bg-white">
-        <Header language="en" setLanguage={() => {}} />
-        
-        <div className="flex-1">
-          {children}
-        </div>
-        
-        <Footer language="en" />
-        <PWAInstaller />
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+        {children}
       </div>
+      <PWAInstaller />
     </RealtimeProvider>
   );
 }
