@@ -28,13 +28,8 @@ export default function Admin() {
 
   const loadGoogleScript = () => {
     console.log('🔧 Loading Google Sign-In script...');
+    console.log('🔑 Client ID:', GOOGLE_CLIENT_ID);
     
-    if (GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_CLIENT_ID')) {
-      console.warn('⚠️ Google Client ID not configured');
-      setGoogleReady(false);
-      return;
-    }
-
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
@@ -249,29 +244,12 @@ export default function Admin() {
               </Alert>
             )}
 
-            {GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_CLIENT_ID') ? (
-              <Alert className="mb-6 bg-yellow-900/20 border-yellow-700">
-                <AlertDescription className="text-yellow-300 text-sm">
-                  ⚠️ <strong>Google Sign-In not configured</strong><br/>
-                  To enable Google login, add your Google Client ID in the Admin.jsx file (line 10).
-                  <br/><br/>
-                  <a 
-                    href="https://console.cloud.google.com/apis/credentials" 
-                    target="_blank" 
-                    className="text-blue-400 hover:underline"
-                  >
-                    Get Client ID from Google Cloud Console →
-                  </a>
-                </AlertDescription>
-              </Alert>
-            ) : (
-              <div className="mb-6">
-                <div id="googleSignInButton" className="flex justify-center"></div>
-                {!googleReady && (
-                  <p className="text-gray-400 text-xs text-center mt-2">Loading Google Sign-In...</p>
-                )}
-              </div>
-            )}
+            <div className="mb-6">
+              <div id="googleSignInButton" className="flex justify-center"></div>
+              {!googleReady && (
+                <p className="text-gray-400 text-xs text-center mt-2">Loading Google Sign-In...</p>
+              )}
+            </div>
 
             <div className="relative mb-6">
               <div className="absolute inset-0 flex items-center">
