@@ -63,6 +63,8 @@ import DispatcherLogin from './pages/DispatcherLogin';
 import Admin from './pages/Admin';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import UniversalLogin from './pages/UniversalLogin';
+import UniversalSignUp from './pages/UniversalSignUp';
 import Layout from './Layout.jsx';
 
 
@@ -132,6 +134,8 @@ export const PAGES = {
     "Admin": Admin,
     "ForgotPassword": ForgotPassword,
     "ResetPassword": ResetPassword,
+    "UniversalLogin": UniversalLogin,
+    "UniversalSignUp": UniversalSignUp,
 }
 
 export const pagesConfig = {

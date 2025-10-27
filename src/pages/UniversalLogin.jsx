@@ -1,0 +1,277 @@
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { createPageUrl } from "@/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { HelpCircle, Mail, Key, ShieldAlert, Info } from "lucide-react";
+
+export default function UniversalLogin() {
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [message, setMessage] = useState({ type: '', text: '' });
+  const [loginData, setLoginData] = useState({
+    email: "",
+    password: ""
+  });
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
+  const checkAuth = async () => {
+    try {
+      const user = await base44.auth.me();
+      if (user) {
+        redirectToDashboard(user.role);
+      }
+    } catch (error) {
+      // Not logged in
+    }
+  };
+
+  const redirectToDashboard = (role) => {
+    const dashboards = {
+      user: "UserDashboard",
+      driver: "DriverDashboard",
+      corporate: "CorporateDashboard",
+      hotel: "HotelDashboard",
+      dispatcher: "DispatcherDashboard",
+      partner: "PartnerDashboard"
+    };
+    window.location.href = createPageUrl(dashboards[role] || "UserDashboard");
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage({ type: '', text: '' });
+
+    try {
+      // Use base44's built-in auth
+      await base44.auth.redirectToLogin(window.location.origin + createPageUrl("UniversalLogin"));
+      
+    } catch (error) {
+      console.error('Login error:', error);
+      setMessage({ 
+        type: 'error', 
+        text: '❌ Login failed. Please try again.' 
+      });
+      setLoading(false);
+    }
+  };
+
+  const handleRecoveryOption = (option) => {
+    switch(option) {
+      case 'email':
+        window.location.href = createPageUrl("ForgotPassword");
+        break;
+      case 'passkey':
+        alert('Passkey authentication coming soon!');
+        break;
+      case 'recover':
+        window.location.href = createPageUrl("AccountRecovery");
+        break;
+      case 'tips':
+        alert('Recovery Tips:\n\n1. Check your email spam folder\n2. Try the email you used during registration\n3. Contact support: support@joltcab.com');
+        break;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md shadow-2xl">
+        <CardHeader className="text-center pb-6">
+          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center mb-4">
+            <LogIn className="w-8 h-8 text-white" />
+          </div>
+          <CardTitle className="text-3xl font-bold text-gray-900">
+            Welcome Back
+          </CardTitle>
+          <p className="text-gray-600 mt-2">Sign in to your JoltCab account</p>
+        </CardHeader>
+
+        <CardContent>
+          {message.text && (
+            <Alert className={`mb-6 ${
+              message.type === 'success' 
+                ? 'bg-green-50 border-green-200 text-green-800' 
+                : message.type === 'warning'
+                  ? 'bg-yellow-50 border-yellow-200 text-yellow-800'
+                  : 'bg-red-50 border-red-200 text-red-800'
+            }`}>
+              <AlertDescription>{message.text}</AlertDescription>
+            </Alert>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={loginData.email}
+                onChange={(e) => setLoginData({...loginData, email: e.target.value})}
+                placeholder="your@email.com"
+                required
+                disabled={loading}
+                className="text-lg py-6"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  value={loginData.password}
+                  onChange={(e) => setLoginData({...loginData, password: e.target.value})}
+                  placeholder="Enter your password"
+                  required
+                  disabled={loading}
+                  className="text-lg py-6 pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                >
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Forgot Password + More Options */}
+            <div className="flex items-center justify-between">
+              <a 
+                href={createPageUrl("ForgotPassword")}
+                className="text-sm text-[#15B46A] hover:text-[#0F9456] font-medium"
+              >
+                ¿Olvidó la contraseña?
+              </a>
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="sm" className="text-sm text-gray-600 hover:text-gray-900">
+                    <HelpCircle className="w-4 h-4 mr-1" />
+                    More options
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-72 p-0" align="end">
+                  <div className="p-4 border-b border-gray-200">
+                    <h3 className="font-semibold text-gray-900 mb-1">
+                      Choose another way to verify
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      Select an alternative method to access your account
+                    </p>
+                  </div>
+                  
+                  <div className="py-2">
+                    <button
+                      onClick={() => handleRecoveryOption('email')}
+                      className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
+                    >
+                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                        <Mail className="w-5 h-5 text-blue-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 text-sm">Email</p>
+                        <p className="text-xs text-gray-500">Reset via email link</p>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={() => handleRecoveryOption('passkey')}
+                      className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
+                    >
+                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <Key className="w-5 h-5 text-green-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 text-sm">Passkey</p>
+                        <p className="text-xs text-gray-500">Use your passkey</p>
+                      </div>
+                    </button>
+
+                    <div className="border-t border-gray-200 my-2"></div>
+
+                    <button
+                      onClick={() => handleRecoveryOption('recover')}
+                      className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
+                    >
+                      <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                        <ShieldAlert className="w-5 h-5 text-purple-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 text-sm">Recover your account</p>
+                        <p className="text-xs text-gray-500">Security questions & verification</p>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={() => handleRecoveryOption('tips')}
+                      className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
+                    >
+                      <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                        <Info className="w-5 h-5 text-orange-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 text-sm">More tips to recover</p>
+                        <p className="text-xs text-gray-500">Helpful recovery information</p>
+                      </div>
+                    </button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#0D7A48] text-white py-6 text-lg font-semibold"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                  Logging in...
+                </>
+              ) : (
+                <>
+                  <LogIn className="w-5 h-5 mr-2" />
+                  Sign In
+                </>
+              )}
+            </Button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-sm text-gray-600">
+              Don't have an account?{' '}
+              <a 
+                href={createPageUrl("UniversalSignUp")} 
+                className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
+              >
+                Sign Up
+              </a>
+            </p>
+          </div>
+
+          <div className="mt-4 text-center">
+            <a 
+              href={createPageUrl("Home")} 
+              className="text-sm text-gray-500 hover:text-gray-700"
+            >
+              ← Back to Home
+            </a>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

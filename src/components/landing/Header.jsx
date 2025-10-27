@@ -78,8 +78,6 @@ export default function Header({ language, setLanguage }) {
     }
   };
 
-  // Removed old loginOptions and signUpOptions arrays
-
   const defaultMenuItems = [
     { label: "Services", url: "#services" },
     { label: "How It Works", url: "#how-it-works" },
@@ -134,7 +132,7 @@ export default function Header({ language, setLanguage }) {
                   {/* Simple Login Button */}
                   <Button 
                     variant="ghost" 
-                    onClick={() => window.location.href = createPageUrl("Login")}
+                    onClick={() => window.location.href = createPageUrl("UniversalLogin")}
                     className="text-gray-700 hover:bg-gray-100"
                   >
                     Login
@@ -142,7 +140,7 @@ export default function Header({ language, setLanguage }) {
 
                   {/* Simple Sign Up Button */}
                   <Button 
-                    onClick={() => window.location.href = createPageUrl("SignUp")}
+                    onClick={() => window.location.href = createPageUrl("UniversalSignUp")}
                     className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg rounded-full px-4 xl:px-6"
                   >
                     Sign Up
@@ -256,7 +254,7 @@ export default function Header({ language, setLanguage }) {
                       <button
                         onClick={() => {
                           setMobileMenuOpen(false);
-                          window.location.href = createPageUrl("Login");
+                          window.location.href = createPageUrl("UniversalLogin");
                         }}
                         className="w-full border-2 border-[#15B46A] text-[#15B46A] py-3 px-4 rounded-lg font-semibold mb-3 hover:bg-[#15B46A] hover:text-white transition-colors"
                       >
@@ -267,7 +265,7 @@ export default function Header({ language, setLanguage }) {
                       <button
                         onClick={() => {
                           setMobileMenuOpen(false);
-                          window.location.href = createPageUrl("SignUp");
+                          window.location.href = createPageUrl("UniversalSignUp");
                         }}
                         className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white py-3 px-4 rounded-lg font-semibold hover:shadow-lg transition-all"
                       >
