@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -49,6 +50,27 @@ export default function DispatchersManagement() {
     mutationFn: async (data) => {
       console.log('💾 [Dispatcher] Saving:', data);
       
+      // Validación en frontend
+      if (!data.first_name || !data.last_name) {
+        throw new Error('First name and last name are required');
+      }
+
+      if (!data.email || !data.email.includes('@')) {
+        throw new Error('Valid email is required');
+      }
+
+      if (!editingDispatcher && (!data.password || data.password.length < 6)) {
+        throw new Error('Password must be at least 6 characters');
+      }
+
+      if (!data.country) {
+        throw new Error('Country is required');
+      }
+
+      if (!data.phone) {
+        throw new Error('Phone number is required');
+      }
+
       const response = await base44.functions.invoke('registerDispatcher', {
         full_name: `${data.first_name} ${data.last_name}`,
         email: data.email,
@@ -58,6 +80,8 @@ export default function DispatchersManagement() {
         country: data.country,
         city: '',
       });
+
+      console.log('📡 [Dispatcher] Response:', response.data);
 
       if (!response.data?.success) {
         throw new Error(response.data?.error || 'Failed to save dispatcher');
@@ -127,32 +151,10 @@ export default function DispatchersManagement() {
     e.preventDefault();
     setMessage({ type: '', text: '' });
 
-    // Validations
-    if (!formData.first_name || !formData.last_name) {
-      setMessage({ type: 'error', text: '❌ First name and last name are required' });
-      return;
-    }
-
-    if (!formData.email || !formData.email.includes('@')) {
-      setMessage({ type: 'error', text: '❌ Valid email is required' });
-      return;
-    }
-
-    if (!editingDispatcher && (!formData.password || formData.password.length < 6)) {
-      setMessage({ type: 'error', text: '❌ Password must be at least 6 characters' });
-      return;
-    }
-
-    if (!formData.country) {
-      setMessage({ type: 'error', text: '❌ Please select a country' });
-      return;
-    }
-
-    if (!formData.phone) {
-      setMessage({ type: 'error', text: '❌ Phone number is required' });
-      return;
-    }
-
+    // Client-side validations are now handled in the mutationFn itself.
+    // The previous validation logic here is effectively redundant or could be
+    // removed if the mutationFn is the single source of truth for validation.
+    // For consistency with the change request, the logic will reside in mutationFn.
     saveMutation.mutate(formData);
   };
 
