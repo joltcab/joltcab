@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Shield, Eye, EyeOff, Loader2 } from "lucide-react";
 
-const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
+const GOOGLE_CLIENT_ID = "35513520310-r5e8icrh7sskn90rldamn3javjfdjdf7.apps.googleusercontent.com";
 
 export default function Admin() {
   const [loading, setLoading] = useState(true);
