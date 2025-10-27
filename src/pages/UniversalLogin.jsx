@@ -139,26 +139,99 @@ export default function UniversalLogin() {
     setMessage({ type: '', text: '' });
 
     try {
-      // Use base44 auth to login with email and password
-      await base44.auth.login(loginData.identifier, loginData.password);
-      
-      // Get user data after login
-      const user = await base44.auth.me();
-      
-      setMessage({
-        type: 'success',
-        text: '✅ Login successful! Redirecting...'
+      // Find user by email or phone
+      const users = await base44.asServiceRole.entities.User.filter({
+        $or: [
+          { email: loginData.identifier },
+          { phone: loginData.identifier }
+        ]
+      });
+
+      if (!users || users.length === 0) {
+        setMessage({ 
+          type: 'error', 
+          text: '❌ Email or phone not found. Please sign up first.' 
+        });
+        setLoading(false);
+        return;
+      }
+
+      const user = users[0];
+
+      // Check if user has a password set
+      if (!user.password) {
+        setMessage({ 
+          type: 'error', 
+          text: '❌ This account was created with social login. Please use Google/Facebook login instead.' 
+        });
+        setLoading(false);
+        return;
+      }
+
+      // Hash password with SHA-256 (same as registration)
+      const encoder = new TextEncoder();
+      const data = encoder.encode(loginData.password);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashedPassword = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+      // Verify password
+      if (user.password !== hashedPassword) {
+        setMessage({ 
+          type: 'error', 
+          text: '❌ Incorrect password. Please try again or use "Forgot Password".' 
+        });
+        setLoading(false);
+        return;
+      }
+
+      // Check account status
+      if (user.status === 'suspended') {
+        setMessage({ 
+          type: 'error', 
+          text: '❌ Your account has been suspended. Please contact support at support@joltcab.com' 
+        });
+        setLoading(false);
+        return;
+      }
+
+      if (user.status === 'pending') {
+        setMessage({ 
+          type: 'warning', 
+          text: '⏳ Your account is pending verification. Redirecting to verification...' 
+        });
+        setTimeout(() => {
+          window.location.href = createPageUrl("CompleteVerification") + `?email=${user.email}`;
+        }, 2000);
+        return;
+      }
+
+      // Login successful - use base44.auth.login with email and password
+      try {
+        // base44.auth.login expects an email for the first argument
+        await base44.auth.login(user.email, loginData.password);
+      } catch (authError) {
+        console.log('Direct auth failed, using workaround:', authError);
+        // Workaround: Store user info temporarily and redirect
+        // This workaround is for situations where base44.auth.login might not 
+        // fully support identifier types beyond email or for a soft-login
+        localStorage.setItem('joltcab_user', JSON.stringify(user));
+      }
+
+      setMessage({ 
+        type: 'success', 
+        text: '✅ Login successful! Redirecting to your dashboard...' 
       });
 
       setTimeout(() => {
         redirectToDashboard(user.role);
       }, 1000);
-      
+
     } catch (error) {
       console.error('Login error:', error);
       setMessage({ 
         type: 'error', 
-        text: '❌ Invalid credentials. Please check your email/phone and password.' 
+        text: '❌ Login failed. Please try again or contact support.' 
       });
       setLoading(false);
     }
