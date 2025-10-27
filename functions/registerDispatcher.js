@@ -8,6 +8,9 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     
+    const body = await req.json();
+    console.log('📥 [registerDispatcher] RAW REQUEST BODY:', JSON.stringify(body));
+
     const {
       full_name,
       email,
@@ -16,26 +19,61 @@ Deno.serve(async (req) => {
       dispatcher_name,
       city,
       country
-    } = await req.json();
+    } = body;
 
-    console.log('📝 [registerDispatcher] Received data:', { 
+    console.log('📝 [registerDispatcher] Parsed data:', { 
       full_name, 
       email, 
-      phone, 
+      phone: phone ? 'PROVIDED' : 'MISSING',
+      password: password ? 'PROVIDED' : 'MISSING',
       dispatcher_name, 
       city, 
       country 
     });
 
-    // Validaciones
-    if (!full_name || !email || !phone || !dispatcher_name) {
+    // Validaciones detalladas
+    if (!full_name) {
+      console.error('❌ Missing full_name');
       return Response.json({ 
         success: false,
-        error: 'Missing required fields: full_name, email, phone, dispatcher_name' 
+        error: 'Full name is required' 
       }, { status: 400 });
     }
 
-    if (!password || password.length < 6) {
+    if (!email) {
+      console.error('❌ Missing email');
+      return Response.json({ 
+        success: false,
+        error: 'Email is required' 
+      }, { status: 400 });
+    }
+
+    if (!phone) {
+      console.error('❌ Missing phone');
+      return Response.json({ 
+        success: false,
+        error: 'Phone number is required' 
+      }, { status: 400 });
+    }
+
+    if (!dispatcher_name) {
+      console.error('❌ Missing dispatcher_name');
+      return Response.json({ 
+        success: false,
+        error: 'Dispatcher name is required' 
+      }, { status: 400 });
+    }
+
+    if (!password) {
+      console.error('❌ Missing password');
+      return Response.json({ 
+        success: false,
+        error: 'Password is required' 
+      }, { status: 400 });
+    }
+
+    if (password.length < 6) {
+      console.error('❌ Password too short');
       return Response.json({ 
         success: false,
         error: 'Password must be at least 6 characters' 
@@ -43,6 +81,7 @@ Deno.serve(async (req) => {
     }
 
     if (!country) {
+      console.error('❌ Missing country');
       return Response.json({ 
         success: false,
         error: 'Country is required' 
@@ -50,9 +89,11 @@ Deno.serve(async (req) => {
     }
 
     // Check if user exists
+    console.log('🔍 [registerDispatcher] Checking if user exists...');
     const existingUsers = await base44.asServiceRole.entities.User.filter({ email });
     
     if (existingUsers && existingUsers.length > 0) {
+      console.error('❌ Email already registered');
       return Response.json({ 
         success: false,
         error: 'Email already registered' 
@@ -60,43 +101,55 @@ Deno.serve(async (req) => {
     }
 
     // Create user account
-    console.log('👤 [registerDispatcher] Creating user...');
-    const newUser = await base44.asServiceRole.auth.createUser({
-      email: email,
-      password: password,
-      full_name: full_name,
-      phone: phone,
-      role: 'dispatcher',
-      city: city || '',
-      country: country,
-      status: 'pending'
-    });
-
-    console.log('✅ [registerDispatcher] User created:', newUser.email);
+    console.log('👤 [registerDispatcher] Creating user account...');
+    try {
+      const newUser = await base44.asServiceRole.auth.createUser({
+        email: email,
+        password: password,
+        full_name: full_name,
+        phone: phone,
+        role: 'dispatcher',
+        city: city || '',
+        country: country,
+        status: 'pending'
+      });
+      console.log('✅ [registerDispatcher] User created:', newUser.email);
+    } catch (userError) {
+      console.error('❌ [registerDispatcher] Error creating user:', userError);
+      throw new Error(`Failed to create user: ${userError.message}`);
+    }
 
     // Create dispatcher profile
     console.log('📋 [registerDispatcher] Creating dispatcher profile...');
-    await base44.asServiceRole.entities.DispatcherProfile.create({
-      user_email: email,
-      dispatcher_name: dispatcher_name,
-      coverage_cities: city ? [city] : [],
-      commission_rate: 5,
-      status: 'pending'
-    });
-
-    console.log('✅ [registerDispatcher] Dispatcher profile created');
+    try {
+      await base44.asServiceRole.entities.DispatcherProfile.create({
+        user_email: email,
+        dispatcher_name: dispatcher_name,
+        coverage_cities: city ? [city] : [],
+        commission_rate: 5,
+        status: 'pending'
+      });
+      console.log('✅ [registerDispatcher] Dispatcher profile created');
+    } catch (profileError) {
+      console.error('❌ [registerDispatcher] Error creating profile:', profileError);
+      throw new Error(`Failed to create dispatcher profile: ${profileError.message}`);
+    }
 
     // Create wallet
     console.log('💰 [registerDispatcher] Creating wallet...');
-    await base44.asServiceRole.entities.Wallet.create({
-      user_email: email,
-      balance: 0,
-      currency: 'USD'
-    });
+    try {
+      await base44.asServiceRole.entities.Wallet.create({
+        user_email: email,
+        balance: 0,
+        currency: 'USD'
+      });
+      console.log('✅ [registerDispatcher] Wallet created');
+    } catch (walletError) {
+      console.error('❌ [registerDispatcher] Error creating wallet:', walletError);
+      // No throw, wallet is not critical
+    }
 
-    console.log('✅ [registerDispatcher] Wallet created');
-
-    // Send welcome email (optional - don't fail if it doesn't work)
+    // Send welcome email (optional)
     try {
       await base44.asServiceRole.functions.invoke('sendEmail', {
         to: email,
@@ -122,7 +175,8 @@ Deno.serve(async (req) => {
     });
 
   } catch (error) {
-    console.error('❌ [registerDispatcher] Error:', error);
+    console.error('❌ [registerDispatcher] FATAL ERROR:', error);
+    console.error('❌ Stack:', error.stack);
     return Response.json({ 
       success: false,
       error: error.message || 'Registration failed' 
