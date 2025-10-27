@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -9,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Shield, Eye, EyeOff, Loader2 } from "lucide-react";
 
-const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"; // ⚠️ DEBE SER CONFIGURADO
+const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
 
 export default function Admin() {
   const [loading, setLoading] = useState(true);
@@ -30,14 +29,12 @@ export default function Admin() {
   const loadGoogleScript = () => {
     console.log('🔧 Loading Google Sign-In script...');
     
-    // Check if Client ID is configured
     if (GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_CLIENT_ID')) {
       console.warn('⚠️ Google Client ID not configured');
       setGoogleReady(false);
       return;
     }
 
-    // Load Google Identity Services
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
@@ -64,7 +61,6 @@ export default function Admin() {
 
         console.log('✅ Google initialized, rendering button...');
 
-        // Render the button
         const buttonDiv = document.getElementById("googleSignInButton");
         if (buttonDiv) {
           window.google.accounts.id.renderButton(
@@ -96,11 +92,9 @@ export default function Admin() {
     setMessage({ type: '', text: '' });
 
     try {
-      // Decode JWT to get user info
       const decoded = JSON.parse(atob(response.credential.split('.')[1]));
       console.log('👤 Decoded Google user:', decoded);
 
-      // Call admin social login function
       const result = await base44.functions.invoke('adminSocialLogin', {
         id_token: response.credential,
         login_by: 'google',
@@ -123,7 +117,6 @@ export default function Admin() {
 
       const adminData = result.data.admin;
 
-      // Check admin type
       if (adminData.type !== 0 && adminData.type !== 1) {
         setMessage({ 
           type: 'error', 
@@ -133,11 +126,9 @@ export default function Admin() {
         return;
       }
 
-      // Create a session token (store admin data in localStorage)
       localStorage.setItem('joltcab_admin', JSON.stringify(adminData));
       localStorage.setItem('joltcab_admin_token', response.credential);
 
-      // Success
       setMessage({ 
         type: 'success', 
         text: '✅ Login successful! Redirecting...' 
@@ -159,7 +150,6 @@ export default function Admin() {
 
   const checkAuth = async () => {
     try {
-      // Check if admin is logged in via Google (localStorage)
       const adminData = localStorage.getItem('joltcab_admin');
       if (adminData) {
         const admin = JSON.parse(adminData);
@@ -168,7 +158,6 @@ export default function Admin() {
         return;
       }
 
-      // Check if logged in as regular user with admin role
       const user = await base44.auth.me();
       
       if (user && user.role === 'admin') {
@@ -193,64 +182,29 @@ export default function Admin() {
     setMessage({ type: '', text: '' });
 
     try {
-      // Try admin login function first
-      const result = await base44.functions.invoke('adminLogin', {
-        username: loginData.email,
-        password: loginData.password
-      });
+      await base44.auth.login(loginData.email, loginData.password);
 
-      console.log('📡 Admin login response:', result.data);
-
-      if (!result.data?.success) {
+      const user = await base44.auth.me();
+      
+      if (user.role !== 'admin') {
+        await base44.auth.logout();
         setMessage({ 
           type: 'error', 
-          text: result.data?.error || '❌ Invalid credentials' 
+          text: '❌ Access denied. Admin privileges required.' 
         });
         setLoggingIn(false);
         return;
       }
 
-      const adminData = result.data.admin;
-
-      // Store admin session
-      localStorage.setItem('joltcab_admin', JSON.stringify(adminData));
-
-      // Success
-      setMessage({ 
-        type: 'success', 
-        text: '✅ Login successful! Redirecting...' 
-      });
-
-      setTimeout(() => {
-        window.location.href = createPageUrl("AdminPanel");
-      }, 1000);
+      window.location.href = createPageUrl("AdminPanel");
 
     } catch (error) {
       console.error("Admin login error:", error);
-      
-      // Fallback to base44 auth
-      try {
-        await base44.auth.login(loginData.email, loginData.password);
-        const user = await base44.auth.me();
-        
-        if (user.role !== 'admin') {
-          await base44.auth.logout();
-          setMessage({ 
-            type: 'error', 
-            text: '❌ Access denied. Admin privileges required.' 
-          });
-          setLoggingIn(false);
-          return;
-        }
-
-        window.location.href = createPageUrl("AdminPanel");
-      } catch (fallbackError) {
-        setMessage({ 
-          type: 'error', 
-          text: '❌ Invalid email or password' 
-        });
-        setLoggingIn(false);
-      }
+      setMessage({ 
+        type: 'error', 
+        text: '❌ Invalid email or password' 
+      });
+      setLoggingIn(false);
     }
   };
 
@@ -267,11 +221,9 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center p-4">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDE2YzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTItMTIgMTItMTItNS4zNzMtMTItMTJ6bS0yNCAwYzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTIgMTIgMTItMTItNS4zNzMtMTItMTJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-20"></div>
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDE2YzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTItMTIgMTItMTItNS4zNzMtMTItMTJ6bS0yNCAwYzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTItMTIgMTItMTItNS4zNzMtMTItMTJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-20"></div>
 
       <div className="w-full max-w-md relative z-10">
-        {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-red-600 to-red-800 rounded-full mb-4 shadow-2xl">
             <Shield className="w-10 h-10 text-white" />
@@ -288,7 +240,6 @@ export default function Admin() {
           </CardHeader>
 
           <CardContent>
-            {/* Message */}
             {message.text && (
               <Alert className={`mb-6 ${
                 message.type === 'success' ? 'bg-green-900/20 border-green-700 text-green-300' : 
@@ -298,12 +249,11 @@ export default function Admin() {
               </Alert>
             )}
 
-            {/* Google Sign In Button */}
             {GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_CLIENT_ID') ? (
               <Alert className="mb-6 bg-yellow-900/20 border-yellow-700">
                 <AlertDescription className="text-yellow-300 text-sm">
                   ⚠️ <strong>Google Sign-In not configured</strong><br/>
-                  To enable Google login, add your Google Client ID in the Admin.jsx file.
+                  To enable Google login, add your Google Client ID in the Admin.jsx file (line 10).
                   <br/><br/>
                   <a 
                     href="https://console.cloud.google.com/apis/credentials" 
@@ -323,7 +273,6 @@ export default function Admin() {
               </div>
             )}
 
-            {/* Divider */}
             <div className="relative mb-6">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-600"></div>
@@ -333,7 +282,6 @@ export default function Admin() {
               </div>
             </div>
 
-            {/* Email/Password Login */}
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-gray-300">Admin Email</Label>
