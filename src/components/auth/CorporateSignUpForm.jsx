@@ -73,30 +73,37 @@ export default function CorporateSignUpForm({ onSuccess }) {
     setLoading(true);
 
     try {
+      // Step 1: Register the user with base44.auth
       await base44.auth.register({
         email: formData.email.trim(),
         password: formData.password,
         full_name: formData.full_name.trim(),
       });
 
+      // Step 2: Login to get authenticated session
+      await base44.auth.login(formData.email.trim(), formData.password);
+
+      // Step 3: Update user with additional info (now authenticated)
       await base44.auth.updateMe({
         phone: formData.phone.trim(),
         role: "corporate",
         status: "pending",
       });
 
-      await base44.entities.CorporateProfile.create({
+      // Step 4: Create corporate profile using service role
+      await base44.asServiceRole.entities.CorporateProfile.create({
         user_email: formData.email.trim(),
         company_name: formData.company_name.trim(),
         contact_name: formData.contact_name.trim(),
         company_phone: formData.company_phone.trim(),
         tax_id: formData.tax_id.trim() || null,
         billing_address: formData.billing_address.trim() || null,
-        employee_count: formData.employee_count ? parseInt(formData.employee_count) : 0,
+        employee_count: formData.employee_count || "1-10",
         status: "pending",
       });
 
-      await base44.entities.VerificationData.create({
+      // Step 5: Create verification data
+      await base44.asServiceRole.entities.VerificationData.create({
         user_email: formData.email.trim(),
         email_verified: false,
         phone_verified: false,
@@ -104,23 +111,42 @@ export default function CorporateSignUpForm({ onSuccess }) {
         verification_status: "pending"
       });
 
+      // Step 6: Send notification (non-blocking)
       try {
         await base44.functions.invoke('sendNotification', {
           user_email: formData.email.trim(),
           type: 'info',
           title: '🎉 Welcome to JoltCab Corporate!',
-          message: 'Your corporate account has been created. Please complete verification.',
-          action_url: '/pages/CompleteVerification',
+          message: 'Your corporate account has been created. Our team will review your application and contact you soon.',
+          action_url: '/pages/CorporateDashboard',
           channels: ['email']
         });
       } catch (notifError) {
         console.log('Notification error (non-critical):', notifError);
       }
 
+      // Step 7: Notify admin (non-blocking)
+      try {
+        await base44.functions.invoke('notifyAdmin', {
+          subject: 'New Corporate Registration',
+          message: `New corporate account registered: ${formData.company_name}`,
+          type: 'new_registration',
+          data: {
+            'Company': formData.company_name,
+            'Contact': formData.contact_name,
+            'Email': formData.email,
+            'Phone': formData.company_phone,
+            'Employees': formData.employee_count || 'Not specified'
+          }
+        });
+      } catch (adminError) {
+        console.log('Admin notification error (non-critical):', adminError);
+      }
+
       setSuccess(true);
       
       setTimeout(() => {
-        window.location.href = createPageUrl("CompleteVerification");
+        window.location.href = createPageUrl("CorporateDashboard");
       }, 2000);
 
     } catch (err) {
@@ -152,7 +178,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
         </p>
         <div className="flex items-center justify-center gap-2 text-[#15B46A]">
           <Loader2 className="w-5 h-5 animate-spin" />
-          <span>Redirecting to verification...</span>
+          <span>Redirecting to your dashboard...</span>
         </div>
       </div>
     );
