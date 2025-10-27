@@ -56,39 +56,45 @@ export default function UniversalLogin() {
       console.log('🔐 Attempting login with:', loginData.identifier);
 
       // Call backend function to authenticate
-      const { data: authResult } = await base44.functions.invoke('authenticateUser', {
+      const response = await base44.functions.invoke('authenticateUser', {
         identifier: loginData.identifier,
         password: loginData.password
       });
 
-      console.log('📡 Auth result:', authResult);
+      console.log('📡 Full response:', response);
+      console.log('📡 Response data:', response.data);
+      
+      const authResult = response.data;
 
-      if (!authResult.success) {
+      if (!authResult || !authResult.success) {
+        const errorMsg = authResult?.error || 'Unknown error occurred';
+        console.error('❌ Login failed:', errorMsg);
+        
         // Handle specific errors
-        if (authResult.error === 'User not found') {
+        if (errorMsg === 'User not found') {
           setMessage({ 
             type: 'error', 
             text: '❌ Email or phone not found. Please sign up first.' 
           });
-        } else if (authResult.error === 'Social login account') {
+        } else if (errorMsg === 'Social login account') {
           setMessage({ 
             type: 'error', 
-            text: '❌ This account was created with social login.' 
+            text: '❌ This account was created with social login. Please use Google/Apple/Facebook to sign in.' 
           });
-        } else if (authResult.error === 'Invalid password') {
+        } else if (errorMsg === 'Invalid password') {
           setMessage({ 
             type: 'error', 
-            text: '❌ Incorrect password.' 
+            text: '❌ Incorrect password. Please try again or reset your password.' 
           });
-        } else if (authResult.status === 'suspended') {
+        } else if (authResult?.status === 'suspended') {
           setMessage({ 
             type: 'error', 
-            text: '❌ Your account has been suspended.' 
+            text: '❌ Your account has been suspended. Contact support for assistance.' 
           });
-        } else if (authResult.status === 'pending') {
+        } else if (authResult?.status === 'pending') {
           setMessage({ 
             type: 'warning', 
-            text: '⏳ Your account is pending verification.' 
+            text: '⏳ Your account is pending verification. Redirecting...' 
           });
           setTimeout(() => {
             window.location.href = createPageUrl("CompleteVerification") + `?email=${authResult.email}`;
@@ -97,7 +103,7 @@ export default function UniversalLogin() {
         } else {
           setMessage({ 
             type: 'error', 
-            text: `❌ ${authResult.error}` 
+            text: `❌ ${errorMsg}` 
           });
         }
         setLoading(false);
@@ -112,13 +118,17 @@ export default function UniversalLogin() {
         console.log('✅ base44.auth.login successful');
       } catch (authError) {
         console.error('⚠️ base44.auth.login failed:', authError);
-        // If base44.auth.login fails, store user in localStorage as fallback
-        localStorage.setItem('joltcab_user', JSON.stringify(authResult.user));
+        setMessage({ 
+          type: 'error', 
+          text: `❌ Login failed: ${authError.message}` 
+        });
+        setLoading(false);
+        return;
       }
 
       setMessage({ 
         type: 'success', 
-        text: '✅ Login successful!' 
+        text: '✅ Login successful! Redirecting...' 
       });
 
       setTimeout(() => {
@@ -129,7 +139,7 @@ export default function UniversalLogin() {
       console.error('❌ Login error:', error);
       setMessage({ 
         type: 'error', 
-        text: '❌ Login failed. Please try again.' 
+        text: `❌ Login failed: ${error.message || 'Please try again.'}` 
       });
       setLoading(false);
     }
