@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -98,15 +99,62 @@ export default function AdminPanel() {
 
   const loadUser = async () => {
     try {
+      console.log('🔍 Loading admin user...');
+      
+      // PRIMERO: Verificar si hay admin logueado con Google en localStorage
+      const adminData = localStorage.getItem('joltcab_admin');
+      if (adminData) {
+        const admin = JSON.parse(adminData);
+        console.log('✅ Admin logged in via Google:', admin.email);
+        
+        // Verificar que realmente es admin (type 0 o 1)
+        if (admin.type === 0 || admin.type === 1) {
+          setUser({
+            email: admin.email,
+            full_name: admin.first_name + ' ' + admin.last_name,
+            role: 'admin',
+            profile_image: admin.avatar
+          });
+          setLoading(false);
+          return;
+        }
+      }
+
+      // SEGUNDO: Verificar si hay usuario logueado con base44.auth
       const userData = await base44.auth.me();
+      console.log('👤 Base44 user:', userData);
+      
       if (userData.role !== 'admin') {
+        console.warn('❌ User is not admin, redirecting to Home');
         window.location.href = createPageUrl("Home");
         return;
       }
+      
       setUser(userData);
+      setLoading(false);
+      
     } catch (error) {
-      console.error("Error loading user:", error);
-      window.location.href = createPageUrl("Home");
+      console.error("❌ Error loading user:", error);
+      
+      // Verificar una última vez el localStorage antes de redirigir
+      const adminData = localStorage.getItem('joltcab_admin');
+      if (adminData) {
+        const admin = JSON.parse(adminData);
+        if (admin.type === 0 || admin.type === 1) {
+          setUser({
+            email: admin.email,
+            full_name: admin.first_name + ' ' + admin.last_name,
+            role: 'admin',
+            profile_image: admin.avatar
+          });
+          setLoading(false);
+          return;
+        }
+      }
+      
+      // No hay admin logueado de ninguna forma
+      console.warn('❌ No admin logged in, redirecting to Admin login');
+      window.location.href = createPageUrl("Admin");
     }
   };
 
@@ -145,7 +193,7 @@ export default function AdminPanel() {
     } catch (error) {
       console.error("Error loading stats:", error);
     } finally {
-      setLoading(false);
+      // setLoading(false); // This is handled by loadUser now to ensure user check is complete first
     }
   };
 
@@ -168,11 +216,20 @@ export default function AdminPanel() {
 
   const handleLogout = async () => {
     try {
+      // Limpiar localStorage (para Google login)
+      localStorage.removeItem('joltcab_admin');
+      localStorage.removeItem('joltcab_admin_token');
+      
+      // Logout de base44.auth también
       await base44.auth.logout();
+      
     } catch (error) {
       console.error("Error logging out:", error);
+      // Aún así limpiar localStorage
+      localStorage.removeItem('joltcab_admin');
+      localStorage.removeItem('joltcab_admin_token');
     } finally {
-      window.location.href = createPageUrl("Home");
+      window.location.href = createPageUrl("Admin");
     }
   };
 
