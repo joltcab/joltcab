@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Radio, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { HelpCircle, Mail, Key, ShieldAlert, Info } from "lucide-react";
 
 export default function DispatcherLogin() {
   // The activeTab state is no longer needed as the component will only display the login form.
@@ -128,6 +130,23 @@ export default function DispatcherLogin() {
         text: '❌ Invalid email or password' 
       });
       setLoading(false);
+    }
+  };
+
+  const handleRecoveryOption = (option) => {
+    switch(option) {
+      case 'email':
+        window.location.href = createPageUrl("ForgotPassword") + "?role=dispatcher";
+        break;
+      case 'passkey':
+        alert('Passkey authentication coming soon!');
+        break;
+      case 'recover':
+        window.location.href = createPageUrl("AccountRecovery") + "?role=dispatcher";
+        break;
+      case 'tips':
+        alert('Recovery Tips:\n\n1. Check your email spam folder\n2. Try the email you used during registration\n3. Contact support if needed: support@joltcab.com');
+        break;
     }
   };
 
@@ -280,14 +299,89 @@ export default function DispatcherLogin() {
               </div>
             </div>
 
-            {/* Forgot Password Link */}
-            <div className="text-right">
+            {/* Forgot Password + More Options */}
+            <div className="flex items-center justify-between">
               <a 
                 href={createPageUrl("ForgotPassword") + "?role=dispatcher"}
                 className="text-sm text-[#15B46A] hover:text-[#0F9456] font-medium"
               >
                 ¿Olvidó la contraseña?
               </a>
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="sm" className="text-sm text-gray-600 hover:text-gray-900">
+                    <HelpCircle className="w-4 h-4 mr-1" />
+                    More options
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-72 p-0" align="end">
+                  <div className="p-4 border-b border-gray-200">
+                    <h3 className="font-semibold text-gray-900 mb-1">
+                      Choose another way to verify
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      Select an alternative method to access your account
+                    </p>
+                  </div>
+                  
+                  <div className="py-2">
+                    <button
+                      onClick={() => handleRecoveryOption('email')}
+                      className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
+                    >
+                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                        <Mail className="w-5 h-5 text-blue-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 text-sm">Email</p>
+                        <p className="text-xs text-gray-500">Reset via email link</p>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={() => handleRecoveryOption('passkey')}
+                      className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
+                    >
+                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <Key className="w-5 h-5 text-green-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 text-sm">Passkey</p>
+                        <p className="text-xs text-gray-500">Use your passkey</p>
+                      </div>
+                    </button>
+
+                    <div className="border-t border-gray-200 my-2"></div>
+
+                    <button
+                      onClick={() => handleRecoveryOption('recover')}
+                      className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
+                    >
+                      <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                        <ShieldAlert className="w-5 h-5 text-purple-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 text-sm">Recover your account</p>
+                        <p className="text-xs text-gray-500">Security questions & verification</p>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={() => handleRecoveryOption('tips')}
+                      className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
+                    >
+                      <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                        <Info className="w-5 h-5 text-orange-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 text-sm">More tips to recover</p>
+                        <p className="text-xs text-gray-500">Helpful recovery information</p>
+                      </div>
+                    </button>
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
 
             <Button

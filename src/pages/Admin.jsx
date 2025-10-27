@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -6,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Shield, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Shield, Eye, EyeOff, Loader2, HelpCircle, Mail, Key, ShieldAlert, Info } from "lucide-react";
 
 const GOOGLE_CLIENT_ID = "35513520310-r5e8icrh7sskn90rldamn3javjfdjdf7.apps.googleusercontent.com";
 
@@ -155,6 +157,25 @@ export default function Admin() {
         text: '❌ Failed to login with Google. Please try again.' 
       });
       setLoggingIn(false);
+    }
+  };
+
+  const handleRecoveryOption = (option) => {
+    switch(option) {
+      case 'email':
+        window.location.href = createPageUrl("ForgotPassword") + "?role=admin";
+        break;
+      case 'passkey':
+        alert('Passkey authentication coming soon!');
+        break;
+      case 'recover':
+        window.location.href = createPageUrl("AccountRecovery") + "?role=admin";
+        break;
+      case 'tips':
+        alert('Recovery Tips:\n\n1. Check your email spam folder\n2. Try the email you registered with\n3. Contact tech support if needed: admin@joltcab.com');
+        break;
+      default:
+        break;
     }
   };
 
@@ -311,6 +332,95 @@ export default function Admin() {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+              </div>
+
+              {/* Forgot Password + More Options */}
+              <div className="flex items-center justify-between">
+                <a 
+                  href={createPageUrl("ForgotPassword") + "?role=admin"}
+                  className="text-sm text-red-400 hover:text-red-300 font-medium"
+                >
+                  ¿Olvidó la contraseña?
+                </a>
+
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="sm" className="text-sm text-gray-400 hover:text-white">
+                      <HelpCircle className="w-4 h-4 mr-1" />
+                      More options
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-72 p-0 bg-gray-800 border-gray-700" align="end">
+                    <div className="p-4 border-b border-gray-700">
+                      <h3 className="font-semibold text-white mb-1">
+                        Choose another way to verify
+                      </h3>
+                      <p className="text-xs text-gray-400">
+                        Select an alternative method to access your account
+                      </p>
+                    </div>
+                    
+                    <div className="py-2">
+                      <button
+                        type="button"
+                        onClick={() => handleRecoveryOption('email')}
+                        className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-700 transition-colors text-left"
+                      >
+                        <div className="w-10 h-10 bg-blue-900/50 rounded-full flex items-center justify-center">
+                          <Mail className="w-5 h-5 text-blue-400" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-white text-sm">Email</p>
+                          <p className="text-xs text-gray-400">Reset via email link</p>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRecoveryOption('passkey')}
+                        className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-700 transition-colors text-left"
+                      >
+                        <div className="w-10 h-10 bg-green-900/50 rounded-full flex items-center justify-center">
+                          <Key className="w-5 h-5 text-green-400" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-white text-sm">Passkey</p>
+                          <p className="text-xs text-gray-400">Use your passkey</p>
+                        </div>
+                      </button>
+
+                      <div className="border-t border-gray-700 my-2"></div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRecoveryOption('recover')}
+                        className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-700 transition-colors text-left"
+                      >
+                        <div className="w-10 h-10 bg-purple-900/50 rounded-full flex items-center justify-center">
+                          <ShieldAlert className="w-5 h-5 text-purple-400" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-white text-sm">Recover your account</p>
+                          <p className="text-xs text-gray-400">Security questions & verification</p>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRecoveryOption('tips')}
+                        className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-700 transition-colors text-left"
+                      >
+                        <div className="w-10 h-10 bg-orange-900/50 rounded-full flex items-center justify-center">
+                          <Info className="w-5 h-5 text-orange-400" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-white text-sm">More tips to recover</p>
+                          <p className="text-xs text-gray-400">Helpful recovery information</p>
+                        </div>
+                      </button>
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
 
               <Button
