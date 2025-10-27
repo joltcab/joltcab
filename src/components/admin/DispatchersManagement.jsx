@@ -81,10 +81,14 @@ export default function DispatchersManagement() {
         city: '',
       });
 
-      console.log('📡 [Dispatcher] Response:', response.data);
+      console.log('📡 [Dispatcher] Full Response:', response);
+      console.log('📡 [Dispatcher] Response Data:', response.data);
+      console.log('📡 [Dispatcher] Response Status:', response.status);
 
       if (!response.data?.success) {
-        throw new Error(response.data?.error || 'Failed to save dispatcher');
+        const errorMsg = response.data?.error || 'Failed to save dispatcher';
+        console.error('❌ [Dispatcher] Server Error:', errorMsg);
+        throw new Error(errorMsg);
       }
 
       return response.data;
@@ -103,8 +107,19 @@ export default function DispatchersManagement() {
       }, 2000);
     },
     onError: (error) => {
-      console.error('❌ [Dispatcher] Error:', error);
-      setMessage({ type: 'error', text: `❌ ${error.message}` });
+      console.error('❌ [Dispatcher] Full Error Object:', error);
+      console.error('❌ [Dispatcher] Error Message:', error.message);
+      console.error('❌ [Dispatcher] Error Response:', error.response);
+      
+      let errorMessage = error.message;
+      
+      // Si hay más información en el response
+      if (error.response?.data) {
+        console.error('❌ [Dispatcher] Error Response Data:', error.response.data);
+        errorMessage = error.response.data.error || error.response.data.message || errorMessage;
+      }
+      
+      setMessage({ type: 'error', text: `❌ ${errorMessage}` });
     },
   });
 
