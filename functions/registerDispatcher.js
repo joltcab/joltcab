@@ -100,18 +100,18 @@ Deno.serve(async (req) => {
       }, { status: 400 });
     }
 
-    // Create user account
+    // Create user account (MÉTODO CORRECTO)
     console.log('👤 [registerDispatcher] Creating user account...');
     try {
-      const newUser = await base44.asServiceRole.auth.createUser({
+      const newUser = await base44.asServiceRole.entities.User.create({
         email: email,
-        password: password,
         full_name: full_name,
         phone: phone,
         role: 'dispatcher',
         city: city || '',
         country: country,
-        status: 'pending'
+        status: 'pending',
+        is_verified: false
       });
       console.log('✅ [registerDispatcher] User created:', newUser.email);
     } catch (userError) {
