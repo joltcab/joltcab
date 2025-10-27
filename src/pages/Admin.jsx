@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Shield, Eye, EyeOff, Loader2 } from "lucide-react";
 
+const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"; // Admin debe configurar esto
+
 export default function Admin() {
   const [loading, setLoading] = useState(true);
   const [loggingIn, setLoggingIn] = useState(false);
@@ -20,28 +22,133 @@ export default function Admin() {
 
   useEffect(() => {
     checkAuth();
+    loadGoogleScript();
   }, []);
+
+  const loadGoogleScript = () => {
+    // Load Google Identity Services
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = initializeGoogleSignIn;
+    document.body.appendChild(script);
+  };
+
+  const initializeGoogleSignIn = () => {
+    if (window.google) {
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleResponse,
+      });
+
+      // Render the button
+      window.google.accounts.id.renderButton(
+        document.getElementById("googleSignInButton"),
+        { 
+          theme: "filled_black", 
+          size: "large",
+          width: "100%",
+          text: "signin_with",
+          shape: "rectangular"
+        }
+      );
+    }
+  };
+
+  const handleGoogleResponse = async (response) => {
+    console.log('🔐 Google credential received');
+    setLoggingIn(true);
+    setMessage({ type: '', text: '' });
+
+    try {
+      // Decode JWT to get user info
+      const decoded = JSON.parse(atob(response.credential.split('.')[1]));
+      console.log('👤 Decoded Google user:', decoded);
+
+      // Call admin social login function
+      const result = await base44.functions.invoke('adminSocialLogin', {
+        id_token: response.credential,
+        login_by: 'google',
+        email: decoded.email,
+        first_name: decoded.given_name || '',
+        last_name: decoded.family_name || '',
+        avatar: decoded.picture || ''
+      });
+
+      console.log('📡 Admin social login response:', result.data);
+
+      if (!result.data?.success) {
+        setMessage({ 
+          type: 'error', 
+          text: result.data?.error || '❌ Failed to login with Google' 
+        });
+        setLoggingIn(false);
+        return;
+      }
+
+      const adminData = result.data.admin;
+
+      // Check admin type
+      if (adminData.type !== 0 && adminData.type !== 1) {
+        setMessage({ 
+          type: 'error', 
+          text: '❌ This account is not registered as an administrator' 
+        });
+        setLoggingIn(false);
+        return;
+      }
+
+      // Create a session token (store admin data in localStorage)
+      localStorage.setItem('joltcab_admin', JSON.stringify(adminData));
+      localStorage.setItem('joltcab_admin_token', response.credential);
+
+      // Success
+      setMessage({ 
+        type: 'success', 
+        text: '✅ Login successful! Redirecting...' 
+      });
+
+      setTimeout(() => {
+        window.location.href = createPageUrl("AdminPanel");
+      }, 1000);
+
+    } catch (error) {
+      console.error('❌ Google login error:', error);
+      setMessage({ 
+        type: 'error', 
+        text: '❌ Failed to login with Google. Please try again.' 
+      });
+      setLoggingIn(false);
+    }
+  };
 
   const checkAuth = async () => {
     try {
+      // Check if admin is logged in via Google (localStorage)
+      const adminData = localStorage.getItem('joltcab_admin');
+      if (adminData) {
+        const admin = JSON.parse(adminData);
+        console.log('✅ Admin already logged in:', admin.email);
+        window.location.href = createPageUrl("AdminPanel");
+        return;
+      }
+
+      // Check if logged in as regular user with admin role
       const user = await base44.auth.me();
       
       if (user && user.role === 'admin') {
-        // Already logged in as admin - redirect to AdminPanel
         window.location.href = createPageUrl("AdminPanel");
       } else if (user) {
-        // Logged in but not admin
         setMessage({ 
           type: 'error', 
           text: '❌ Access denied. Admin privileges required.' 
         });
         setLoading(false);
       } else {
-        // Not logged in - show login form
         setLoading(false);
       }
     } catch (error) {
-      // Not authenticated - show login form
       setLoading(false);
     }
   };
@@ -52,32 +159,64 @@ export default function Admin() {
     setMessage({ type: '', text: '' });
 
     try {
-      // Login with base44
-      await base44.auth.login(loginData.email, loginData.password);
+      // Try admin login function first
+      const result = await base44.functions.invoke('adminLogin', {
+        username: loginData.email,
+        password: loginData.password
+      });
 
-      // Verify admin role
-      const user = await base44.auth.me();
-      
-      if (user.role !== 'admin') {
-        await base44.auth.logout();
+      console.log('📡 Admin login response:', result.data);
+
+      if (!result.data?.success) {
         setMessage({ 
           type: 'error', 
-          text: '❌ Access denied. Admin privileges required.' 
+          text: result.data?.error || '❌ Invalid credentials' 
         });
         setLoggingIn(false);
         return;
       }
 
-      // Success - redirect to admin panel
-      window.location.href = createPageUrl("AdminPanel");
+      const adminData = result.data.admin;
+
+      // Store admin session
+      localStorage.setItem('joltcab_admin', JSON.stringify(adminData));
+
+      // Success
+      setMessage({ 
+        type: 'success', 
+        text: '✅ Login successful! Redirecting...' 
+      });
+
+      setTimeout(() => {
+        window.location.href = createPageUrl("AdminPanel");
+      }, 1000);
 
     } catch (error) {
       console.error("Admin login error:", error);
-      setMessage({ 
-        type: 'error', 
-        text: '❌ Invalid email or password' 
-      });
-      setLoggingIn(false);
+      
+      // Fallback to base44 auth
+      try {
+        await base44.auth.login(loginData.email, loginData.password);
+        const user = await base44.auth.me();
+        
+        if (user.role !== 'admin') {
+          await base44.auth.logout();
+          setMessage({ 
+            type: 'error', 
+            text: '❌ Access denied. Admin privileges required.' 
+          });
+          setLoggingIn(false);
+          return;
+        }
+
+        window.location.href = createPageUrl("AdminPanel");
+      } catch (fallbackError) {
+        setMessage({ 
+          type: 'error', 
+          text: '❌ Invalid email or password' 
+        });
+        setLoggingIn(false);
+      }
     }
   };
 
@@ -124,6 +263,21 @@ export default function Admin() {
                 <AlertDescription>{message.text}</AlertDescription>
               </Alert>
             )}
+
+            {/* Google Sign In Button */}
+            <div className="mb-6">
+              <div id="googleSignInButton" className="flex justify-center"></div>
+            </div>
+
+            {/* Divider */}
+            <div className="relative mb-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-600"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-gray-800 text-gray-400">Or continue with email</span>
+              </div>
+            </div>
 
             {/* Email/Password Login */}
             <form onSubmit={handleLogin} className="space-y-4">
