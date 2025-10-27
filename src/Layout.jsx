@@ -5,11 +5,16 @@ import { RealtimeProvider } from "./components/realtime/RealtimeProvider";
 import PWAInstaller from "./components/pwa/PWAInstaller";
 
 export default function Layout({ children, currentPageName }) {
-  console.log("🔍 Current Page:", currentPageName);
+  console.log("🔍 LAYOUT - Current Page Name:", currentPageName);
 
-  // ⚠️ ADMIN PANEL - SIN NADA, SOLO EL CHILDREN
-  if (currentPageName === "AdminPanel") {
-    console.log("✅ AdminPanel detected - NO Header/Footer");
+  // ========================================
+  // ⚠️ ADMIN PANEL - ABSOLUTAMENTE SIN HEADER/FOOTER
+  // ========================================
+  if (currentPageName === "AdminPanel" || 
+      currentPageName === "adminpanel" || 
+      currentPageName === "admin-panel" ||
+      window.location.pathname.includes("adminpanel")) {
+    console.log("✅ ✅ ✅ ADMIN PANEL DETECTED - NO HEADER/FOOTER ✅ ✅ ✅");
     return (
       <RealtimeProvider>
         {children}
@@ -31,7 +36,6 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   if (authPages.includes(currentPageName)) {
-    console.log("🔐 Auth page - NO Header/Footer");
     return (
       <RealtimeProvider>
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -77,7 +81,6 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   if (dashboardPages.includes(currentPageName)) {
-    console.log("📊 Dashboard page - NO Header global");
     return (
       <RealtimeProvider>
         {children}
