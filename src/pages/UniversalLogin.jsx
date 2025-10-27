@@ -77,10 +77,13 @@ export default function UniversalLogin() {
     
     setChecking(true);
     try {
+      // Make email case-insensitive and trim whitespace
+      const searchIdentifier = identifier.includes('@') ? identifier.toLowerCase().trim() : identifier.trim();
+      
       const users = await base44.asServiceRole.entities.User.filter({
         $or: [
-          { email: identifier },
-          { phone: identifier }
+          { email: searchIdentifier },
+          { phone: identifier.trim() }
         ]
       });
 
@@ -144,13 +147,22 @@ export default function UniversalLogin() {
     setMessage({ type: '', text: '' });
 
     try {
+      console.log('🔐 Login attempt for:', loginData.identifier);
+      
+      // Make email case-insensitive and trim whitespace
+      const searchIdentifier = loginData.identifier.includes('@') 
+        ? loginData.identifier.toLowerCase().trim() 
+        : loginData.identifier.trim();
+      
       // Find user by email or phone
       const users = await base44.asServiceRole.entities.User.filter({
         $or: [
-          { email: loginData.identifier },
-          { phone: loginData.identifier }
+          { email: searchIdentifier },
+          { phone: loginData.identifier.trim() }
         ]
       });
+
+      console.log('👤 Users found:', users?.length);
 
       if (!users || users.length === 0) {
         setMessage({ 
@@ -162,9 +174,11 @@ export default function UniversalLogin() {
       }
 
       const user = users[0];
+      console.log('✅ User found:', user.email, 'Role:', user.role, 'Status:', user.status);
 
       // Check if user has a password set
       if (!user.password) {
+        console.log('⚠️ No password set for user');
         setMessage({ 
           type: 'error', 
           text: '❌ This account was created with social login. Please use Google/Facebook login instead.' 
@@ -180,8 +194,11 @@ export default function UniversalLogin() {
       const hashArray = Array.from(new Uint8Array(hashBuffer));
       const hashedPassword = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
+      console.log('🔑 Password hashed');
+
       // Verify password
       if (user.password !== hashedPassword) {
+        console.log('❌ Password mismatch');
         setMessage({ 
           type: 'error', 
           text: '❌ Incorrect password. Please try again or use "Forgot Password".' 
@@ -190,8 +207,11 @@ export default function UniversalLogin() {
         return;
       }
 
+      console.log('✅ Password verified');
+
       // Check account status
       if (user.status === 'suspended') {
+        console.log('⚠️ Account suspended');
         setMessage({ 
           type: 'error', 
           text: '❌ Your account has been suspended. Please contact support at support@joltcab.com' 
@@ -201,6 +221,7 @@ export default function UniversalLogin() {
       }
 
       if (user.status === 'pending') {
+        console.log('⏳ Account pending verification');
         setMessage({ 
           type: 'warning', 
           text: '⏳ Your account is pending verification. Redirecting to verification...' 
@@ -211,15 +232,15 @@ export default function UniversalLogin() {
         return;
       }
 
-      // Login successful - use base44.auth.login with email and password
+      console.log('🚀 Attempting base44.auth.login...');
+
+      // Login successful - try to use base44.auth.login
       try {
-        // base44.auth.login expects an email for the first argument
         await base44.auth.login(user.email, loginData.password);
+        console.log('✅ base44.auth.login successful');
       } catch (authError) {
-        console.log('Direct auth failed, using workaround:', authError);
-        // Workaround: Store user info temporarily and redirect
-        // This workaround is for situations where base44.auth.login might not 
-        // fully support identifier types beyond email or for a soft-login
+        console.log('⚠️ base44.auth.login failed, using workaround:', authError);
+        // Workaround: Store user info temporarily
         localStorage.setItem('joltcab_user', JSON.stringify(user));
       }
 
@@ -228,15 +249,23 @@ export default function UniversalLogin() {
         text: '✅ Login successful! Redirecting to your dashboard...' 
       });
 
+      console.log('🎉 Login complete, redirecting to dashboard...');
+
       setTimeout(() => {
         redirectToDashboard(user.role);
       }, 1000);
 
     } catch (error) {
-      console.error('Login error:', error);
+      console.error('❌ Login error:', error);
+      console.error('Error details:', {
+        message: error.message,
+        stack: error.stack,
+        response: error.response
+      });
+      
       setMessage({ 
         type: 'error', 
-        text: '❌ Login failed. Please try again or contact support.' 
+        text: `❌ Login failed: ${error.message}. Please try again or contact support.` 
       });
       setLoading(false);
     }
