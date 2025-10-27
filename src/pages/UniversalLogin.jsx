@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -134,32 +135,30 @@ export default function UniversalLogin() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    
-    if (!detectedRole) {
-      setMessage({
-        type: 'error',
-        text: '❌ Email or phone not found. Please check and try again.'
-      });
-      return;
-    }
-
     setLoading(true);
     setMessage({ type: '', text: '' });
 
     try {
-      // Use base44 auth to login
-      // Note: This uses base44's built-in authentication
-      // The actual login will happen through base44.auth
+      // Use base44 auth to login with email and password
+      await base44.auth.login(loginData.identifier, loginData.password);
       
-      // For now, we'll redirect to base44's login with the email pre-filled
-      const loginUrl = `/login?email=${encodeURIComponent(loginData.identifier)}&next=${encodeURIComponent(window.location.origin + createPageUrl("UniversalLogin"))}`;
-      window.location.href = loginUrl;
+      // Get user data after login
+      const user = await base44.auth.me();
+      
+      setMessage({
+        type: 'success',
+        text: '✅ Login successful! Redirecting...'
+      });
+
+      setTimeout(() => {
+        redirectToDashboard(user.role);
+      }, 1000);
       
     } catch (error) {
       console.error('Login error:', error);
       setMessage({ 
         type: 'error', 
-        text: '❌ Login failed. Please try again.' 
+        text: '❌ Invalid credentials. Please check your email/phone and password.' 
       });
       setLoading(false);
     }
@@ -267,14 +266,14 @@ export default function UniversalLogin() {
                   onChange={(e) => setLoginData({...loginData, password: e.target.value})}
                   placeholder="Enter your password"
                   required
-                  disabled={loading || !detectedRole}
+                  disabled={loading}
                   className="text-lg py-6 pr-11"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
-                  disabled={!detectedRole}
+                  disabled={loading}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -368,7 +367,7 @@ export default function UniversalLogin() {
 
             <Button
               type="submit"
-              disabled={loading || !detectedRole}
+              disabled={loading}
               className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#0D7A48] text-white py-6 text-lg font-semibold disabled:opacity-50"
             >
               {loading ? (
