@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Shield, Eye, EyeOff, Loader2 } from "lucide-react";
+import { GoogleLogin } from '@react-oauth/google';
 
 export default function Admin() {
   const [loading, setLoading] = useState(true);
@@ -81,6 +82,82 @@ export default function Admin() {
     }
   };
 
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setLoggingIn(true);
+    setMessage({ type: '', text: '' });
+
+    try {
+      console.log('🔐 Google credential received');
+      
+      // Decode JWT to get user info
+      const decoded = JSON.parse(atob(credentialResponse.credential.split('.')[1]));
+      console.log('👤 Decoded Google user:', decoded);
+
+      // Call admin social login function
+      const response = await base44.functions.invoke('adminSocialLogin', {
+        id_token: credentialResponse.credential,
+        login_by: 'google',
+        email: decoded.email,
+        first_name: decoded.given_name || '',
+        last_name: decoded.family_name || '',
+        avatar: decoded.picture || ''
+      });
+
+      console.log('📡 Admin social login response:', response.data);
+
+      if (!response.data?.success) {
+        setMessage({ 
+          type: 'error', 
+          text: response.data?.error || '❌ Failed to login with Google' 
+        });
+        setLoggingIn(false);
+        return;
+      }
+
+      // Now login with base44 auth using the email
+      await base44.auth.login(decoded.email, credentialResponse.credential);
+
+      // Verify admin role
+      const user = await base44.auth.me();
+      
+      if (user.role !== 'admin') {
+        await base44.auth.logout();
+        setMessage({ 
+          type: 'error', 
+          text: '❌ Access denied. Admin privileges required.' 
+        });
+        setLoggingIn(false);
+        return;
+      }
+
+      // Success
+      setMessage({ 
+        type: 'success', 
+        text: '✅ Login successful! Redirecting...' 
+      });
+
+      setTimeout(() => {
+        window.location.href = createPageUrl("AdminPanel");
+      }, 1000);
+
+    } catch (error) {
+      console.error('❌ Google login error:', error);
+      setMessage({ 
+        type: 'error', 
+        text: '❌ Failed to login with Google' 
+      });
+      setLoggingIn(false);
+    }
+  };
+
+  const handleGoogleError = () => {
+    console.error('❌ Google login failed');
+    setMessage({ 
+      type: 'error', 
+      text: '❌ Google login failed. Please try again.' 
+    });
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center">
@@ -125,6 +202,33 @@ export default function Admin() {
               </Alert>
             )}
 
+            {/* Google Login */}
+            <div className="mb-6">
+              <div className="flex justify-center">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  useOneTap
+                  theme="filled_black"
+                  size="large"
+                  text="signin_with"
+                  shape="rectangular"
+                  width="100%"
+                />
+              </div>
+            </div>
+
+            {/* Divider */}
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-600"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-4 bg-gray-800/50 text-gray-400">Or continue with email</span>
+              </div>
+            </div>
+
+            {/* Email/Password Login */}
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-gray-300">Admin Email</Label>
