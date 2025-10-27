@@ -1,3 +1,4 @@
+
 import React from "react";
 import Header from "./components/landing/Header";
 import Footer from "./components/landing/Footer";
@@ -30,6 +31,7 @@ export default function Layout({ children, currentPageName }) {
     "CorporateRegister", 
     "HotelRegister", 
     "DispatcherRegister",
+    "DispatcherLogin", // Added DispatcherLogin
     "PartnerRegister",
     "Register",
     "TestAuth",
