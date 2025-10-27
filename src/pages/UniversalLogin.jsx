@@ -50,9 +50,14 @@ export default function UniversalLogin() {
     window.location.href = createPageUrl(dashboards[role] || "UserDashboard");
   };
 
-  // Auto-detect role when user types email/phone
+  // Auto-detect role when user types email/phone (NO ERRORS, SOLO DETECCIÓN)
   const handleIdentifierChange = async (value) => {
     setLoginData({...loginData, identifier: value});
+    
+    // Clear any previous error messages when user starts typing
+    if (message.text) {
+      setMessage({ type: '', text: '' });
+    }
     
     if (value.length < 3) {
       setDetectedRole(null);
