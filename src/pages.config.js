@@ -60,6 +60,7 @@ import BusinessPlan from './pages/BusinessPlan';
 import TestAuth from './pages/TestAuth';
 import CarRental from './pages/CarRental';
 import DispatcherLogin from './pages/DispatcherLogin';
+import Admin from './pages/Admin';
 import Layout from './Layout.jsx';
 
 
@@ -126,6 +127,7 @@ export const PAGES = {
     "TestAuth": TestAuth,
     "CarRental": CarRental,
     "DispatcherLogin": DispatcherLogin,
+    "Admin": Admin,
 }
 
 export const pagesConfig = {
