@@ -61,6 +61,8 @@ import TestAuth from './pages/TestAuth';
 import CarRental from './pages/CarRental';
 import DispatcherLogin from './pages/DispatcherLogin';
 import Admin from './pages/Admin';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Layout from './Layout.jsx';
 
 
@@ -128,6 +130,8 @@ export const PAGES = {
     "CarRental": CarRental,
     "DispatcherLogin": DispatcherLogin,
     "Admin": Admin,
+    "ForgotPassword": ForgotPassword,
+    "ResetPassword": ResetPassword,
 }
 
 export const pagesConfig = {

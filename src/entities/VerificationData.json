@@ -63,6 +63,15 @@
       ],
       "default": "pending",
       "description": "Overall verification status"
+    },
+    "reset_token": {
+      "type": "string",
+      "description": "Password reset token"
+    },
+    "reset_token_expiry": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Reset token expiry time"
     }
   },
   "required": [
