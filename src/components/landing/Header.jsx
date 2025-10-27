@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Menu, ChevronDown, LogOut, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -77,19 +78,7 @@ export default function Header({ language, setLanguage }) {
     }
   };
 
-  const loginOptions = [
-    { label: "Passenger Login", route: "PassengerAuth" },
-    { label: "Driver Login", route: "DriverRegister" },
-    { label: "Corporate Login", route: "CorporateRegister" },
-    { label: "Hotel Login", route: "HotelRegister" },
-  ];
-
-  const signUpOptions = [
-    { label: "Sign Up as Passenger", route: "PassengerAuth" },
-    { label: "Sign Up as Driver", route: "DriverRegister" },
-    { label: "Sign Up as Corporate", route: "CorporateRegister" },
-    { label: "Sign Up as Hotel", route: "HotelRegister" },
-  ];
+  // Removed old loginOptions and signUpOptions arrays
 
   const defaultMenuItems = [
     { label: "Services", url: "#services" },
@@ -142,45 +131,22 @@ export default function Header({ language, setLanguage }) {
               
               {!user ? (
                 <>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="text-gray-700 hover:bg-gray-100">
-                        Login
-                        <ChevronDown className="ml-1 h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
-                      {loginOptions.map((option) => (
-                        <DropdownMenuItem
-                          key={option.route}
-                          onClick={() => window.location.href = createPageUrl(option.route)}
-                          className="cursor-pointer"
-                        >
-                          {option.label}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  {/* Simple Login Button */}
+                  <Button 
+                    variant="ghost" 
+                    onClick={() => window.location.href = createPageUrl("Login")}
+                    className="text-gray-700 hover:bg-gray-100"
+                  >
+                    Login
+                  </Button>
 
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg rounded-full px-4 xl:px-6">
-                        Sign Up
-                        <ChevronDown className="ml-1 h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
-                      {signUpOptions.map((option) => (
-                        <DropdownMenuItem
-                          key={option.route}
-                          onClick={() => window.location.href = createPageUrl(option.route)}
-                          className="cursor-pointer"
-                        >
-                          {option.label}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  {/* Simple Sign Up Button */}
+                  <Button 
+                    onClick={() => window.location.href = createPageUrl("SignUp")}
+                    className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg rounded-full px-4 xl:px-6"
+                  >
+                    Sign Up
+                  </Button>
                 </>
               ) : (
                 <DropdownMenu>
@@ -285,42 +251,28 @@ export default function Header({ language, setLanguage }) {
 
                 {!user ? (
                   <>
-                    {/* Login Options */}
+                    {/* Login Button */}
                     <div className="mt-6 pt-6 border-t">
-                      <p className="text-xs font-semibold text-gray-500 mb-3 uppercase px-4">Login As</p>
-                      <div className="space-y-2">
-                        {loginOptions.map((option) => (
-                          <button
-                            key={option.route}
-                            onClick={() => {
-                              setMobileMenuOpen(false);
-                              window.location.href = createPageUrl(option.route);
-                            }}
-                            className="w-full text-left text-gray-700 hover:bg-gray-50 py-3 px-4 rounded-lg transition-colors"
-                          >
-                            {option.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                      <button
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          window.location.href = createPageUrl("Login");
+                        }}
+                        className="w-full border-2 border-[#15B46A] text-[#15B46A] py-3 px-4 rounded-lg font-semibold mb-3 hover:bg-[#15B46A] hover:text-white transition-colors"
+                      >
+                        Login
+                      </button>
 
-                    {/* Sign Up Options */}
-                    <div className="mt-6 pt-6 border-t">
-                      <p className="text-xs font-semibold text-gray-500 mb-3 uppercase px-4">Sign Up As</p>
-                      <div className="space-y-2">
-                        {signUpOptions.map((option) => (
-                          <button
-                            key={option.route}
-                            onClick={() => {
-                              setMobileMenuOpen(false);
-                              window.location.href = createPageUrl(option.route);
-                            }}
-                            className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white py-3 px-4 rounded-lg font-semibold hover:shadow-lg transition-all"
-                          >
-                            {option.label}
-                          </button>
-                        ))}
-                      </div>
+                      {/* Sign Up Button */}
+                      <button
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          window.location.href = createPageUrl("SignUp");
+                        }}
+                        className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white py-3 px-4 rounded-lg font-semibold hover:shadow-lg transition-all"
+                      >
+                        Sign Up
+                      </button>
                     </div>
                   </>
                 ) : (
