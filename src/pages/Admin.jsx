@@ -36,7 +36,10 @@ export default function Admin() {
     script.defer = true;
     script.onload = () => {
       console.log('✅ Google script loaded');
-      initializeGoogleSignIn();
+      // Wait a bit for DOM to be ready
+      setTimeout(() => {
+        initializeGoogleSignIn();
+      }, 500);
     };
     script.onerror = () => {
       console.error('❌ Failed to load Google script');
@@ -44,40 +47,52 @@ export default function Admin() {
     document.body.appendChild(script);
   };
 
-  const initializeGoogleSignIn = () => {
-    console.log('🔧 Initializing Google Sign-In...');
+  const initializeGoogleSignIn = (retryCount = 0) => {
+    console.log('🔧 Initializing Google Sign-In... (attempt', retryCount + 1, ')');
     
-    if (window.google) {
-      try {
-        window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleGoogleResponse,
-        });
-
-        console.log('✅ Google initialized, rendering button...');
-
-        const buttonDiv = document.getElementById("googleSignInButton");
-        if (buttonDiv) {
-          window.google.accounts.id.renderButton(
-            buttonDiv,
-            { 
-              theme: "filled_black", 
-              size: "large",
-              width: "100%",
-              text: "signin_with",
-              shape: "rectangular"
-            }
-          );
-          setGoogleReady(true);
-          console.log('✅ Google Sign-In button rendered');
-        } else {
-          console.error('❌ googleSignInButton div not found');
-        }
-      } catch (error) {
-        console.error('❌ Error initializing Google Sign-In:', error);
-      }
-    } else {
+    if (!window.google) {
       console.error('❌ window.google not available');
+      if (retryCount < 5) {
+        setTimeout(() => initializeGoogleSignIn(retryCount + 1), 500);
+      }
+      return;
+    }
+
+    const buttonDiv = document.getElementById("googleSignInButton");
+    if (!buttonDiv) {
+      console.error('❌ googleSignInButton div not found');
+      if (retryCount < 5) {
+        setTimeout(() => initializeGoogleSignIn(retryCount + 1), 500);
+      }
+      return;
+    }
+
+    try {
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleResponse,
+      });
+
+      console.log('✅ Google initialized, rendering button...');
+
+      window.google.accounts.id.renderButton(
+        buttonDiv,
+        { 
+          theme: "filled_black", 
+          size: "large",
+          width: "100%",
+          text: "signin_with",
+          shape: "rectangular"
+        }
+      );
+      
+      setGoogleReady(true);
+      console.log('✅ Google Sign-In button rendered');
+    } catch (error) {
+      console.error('❌ Error initializing Google Sign-In:', error);
+      if (retryCount < 5) {
+        setTimeout(() => initializeGoogleSignIn(retryCount + 1), 500);
+      }
     }
   };
 
