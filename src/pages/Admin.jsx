@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -8,13 +9,14 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Shield, Eye, EyeOff, Loader2 } from "lucide-react";
 
-const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"; // Admin debe configurar esto
+const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"; // ⚠️ DEBE SER CONFIGURADO
 
 export default function Admin() {
   const [loading, setLoading] = useState(true);
   const [loggingIn, setLoggingIn] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [googleReady, setGoogleReady] = useState(false);
   const [loginData, setLoginData] = useState({
     email: "",
     password: ""
@@ -26,33 +28,65 @@ export default function Admin() {
   }, []);
 
   const loadGoogleScript = () => {
+    console.log('🔧 Loading Google Sign-In script...');
+    
+    // Check if Client ID is configured
+    if (GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_CLIENT_ID')) {
+      console.warn('⚠️ Google Client ID not configured');
+      setGoogleReady(false);
+      return;
+    }
+
     // Load Google Identity Services
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.defer = true;
-    script.onload = initializeGoogleSignIn;
+    script.onload = () => {
+      console.log('✅ Google script loaded');
+      initializeGoogleSignIn();
+    };
+    script.onerror = () => {
+      console.error('❌ Failed to load Google script');
+    };
     document.body.appendChild(script);
   };
 
   const initializeGoogleSignIn = () => {
+    console.log('🔧 Initializing Google Sign-In...');
+    
     if (window.google) {
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleResponse,
-      });
+      try {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleResponse,
+        });
 
-      // Render the button
-      window.google.accounts.id.renderButton(
-        document.getElementById("googleSignInButton"),
-        { 
-          theme: "filled_black", 
-          size: "large",
-          width: "100%",
-          text: "signin_with",
-          shape: "rectangular"
+        console.log('✅ Google initialized, rendering button...');
+
+        // Render the button
+        const buttonDiv = document.getElementById("googleSignInButton");
+        if (buttonDiv) {
+          window.google.accounts.id.renderButton(
+            buttonDiv,
+            { 
+              theme: "filled_black", 
+              size: "large",
+              width: "100%",
+              text: "signin_with",
+              shape: "rectangular"
+            }
+          );
+          setGoogleReady(true);
+          console.log('✅ Google Sign-In button rendered');
+        } else {
+          console.error('❌ googleSignInButton div not found');
         }
-      );
+      } catch (error) {
+        console.error('❌ Error initializing Google Sign-In:', error);
+      }
+    } else {
+      console.error('❌ window.google not available');
     }
   };
 
@@ -234,7 +268,7 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center p-4">
       {/* Background Pattern */}
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDE2YzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTItMTIgMTItMTItNS4zNzMtMTItMTJ6bS0yNCAwYzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTItMTIgMTItMTItNS4zNzMtMTItMTJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-20"></div>
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDE2YzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTItMTIgMTItMTItNS4zNzMtMTItMTJ6bS0yNCAwYzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTIgMTIgMTItMTItNS4zNzMtMTItMTJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-20"></div>
 
       <div className="w-full max-w-md relative z-10">
         {/* Logo */}
@@ -265,9 +299,29 @@ export default function Admin() {
             )}
 
             {/* Google Sign In Button */}
-            <div className="mb-6">
-              <div id="googleSignInButton" className="flex justify-center"></div>
-            </div>
+            {GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_CLIENT_ID') ? (
+              <Alert className="mb-6 bg-yellow-900/20 border-yellow-700">
+                <AlertDescription className="text-yellow-300 text-sm">
+                  ⚠️ <strong>Google Sign-In not configured</strong><br/>
+                  To enable Google login, add your Google Client ID in the Admin.jsx file.
+                  <br/><br/>
+                  <a 
+                    href="https://console.cloud.google.com/apis/credentials" 
+                    target="_blank" 
+                    className="text-blue-400 hover:underline"
+                  >
+                    Get Client ID from Google Cloud Console →
+                  </a>
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <div className="mb-6">
+                <div id="googleSignInButton" className="flex justify-center"></div>
+                {!googleReady && (
+                  <p className="text-gray-400 text-xs text-center mt-2">Loading Google Sign-In...</p>
+                )}
+              </div>
+            )}
 
             {/* Divider */}
             <div className="relative mb-6">
