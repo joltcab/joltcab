@@ -1,57 +1,72 @@
 import React from "react";
-import { Menu, X } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import LogoutButton from "./LogoutButton";
-import NotificationCenter from "../notifications/NotificationCenter";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { User, LogOut, Settings, Wallet, Bell } from "lucide-react";
+import { createPageUrl } from "@/utils";
 
-export default function DashboardHeader({ 
-  sidebarOpen, 
-  setSidebarOpen, 
-  title, 
-  user 
-}) {
+export default function DashboardHeader({ title, user }) {
+  const handleLogout = async () => {
+    await base44.auth.logout();
+    window.location.href = createPageUrl("Home");
+  };
+
   return (
-    <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-      <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
-        {/* Left side: Menu button + Title */}
+    <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-          >
-            {sidebarOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </Button>
-          
-          {title && (
-            <h1 className="text-xl font-bold text-gray-900 dark:text-white hidden sm:block">
-              {title}
-            </h1>
-          )}
+          <img
+            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+            alt="JoltCab"
+            className="h-10 w-10 rounded-lg"
+          />
+          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
         </div>
 
-        {/* Right side: Notifications + User info + Logout */}
         <div className="flex items-center gap-4">
-          {/* Notification Bell */}
-          <NotificationCenter />
+          <Button variant="ghost" size="icon">
+            <Bell className="w-5 h-5" />
+          </Button>
 
-          {/* User info */}
-          {user && (
-            <div className="hidden md:flex items-center gap-3">
-              <div className="text-right">
-                <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                  {user.full_name || user.email}
-                </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
-                  {user.role}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Logout button */}
-          <LogoutButton />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="flex items-center gap-2">
+                <Avatar className="w-8 h-8">
+                  <AvatarImage src={user?.profile_image} />
+                  <AvatarFallback className="bg-[#15B46A] text-white">
+                    {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'U'}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-sm font-medium">{user?.full_name || user?.email}</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem onClick={() => window.location.href = createPageUrl("Profile")}>
+                <User className="w-4 h-4 mr-2" />
+                Profile
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => window.location.href = createPageUrl("Wallet")}>
+                <Wallet className="w-4 h-4 mr-2" />
+                Wallet
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => window.location.href = createPageUrl("NotificationSettings")}>
+                <Settings className="w-4 h-4 mr-2" />
+                Settings
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+                <LogOut className="w-4 h-4 mr-2" />
+                Logout
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>

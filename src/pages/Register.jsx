@@ -7,6 +7,16 @@ import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 
 export default function Register() {
+  const handleGetStarted = () => {
+    // TODO: Después de que el usuario se registre, actualizar su rol
+    // Por ahora, solo redirigir al login de Base44
+    base44.auth.redirectToLogin(window.location.href);
+  };
+
+  const handleLogin = () => {
+    base44.auth.redirectToLogin(window.location.href);
+  };
+
   const userTypes = [
     {
       id: "user",
@@ -14,7 +24,6 @@ export default function Register() {
       description: "Book rides and travel with ease",
       icon: Users,
       color: "from-blue-500 to-blue-600",
-      route: "PassengerAuth"
     },
     {
       id: "driver",
@@ -22,7 +31,6 @@ export default function Register() {
       description: "Earn money driving with JoltCab",
       icon: Car,
       color: "from-green-500 to-green-600",
-      route: "DriverRegister"
     },
     {
       id: "corporate",
@@ -30,7 +38,6 @@ export default function Register() {
       description: "Manage company transportation",
       icon: Briefcase,
       color: "from-purple-500 to-purple-600",
-      route: "CorporateRegister"
     },
     {
       id: "hotel",
@@ -38,7 +45,6 @@ export default function Register() {
       description: "Provide rides for your guests",
       icon: Hotel,
       color: "from-orange-500 to-orange-600",
-      route: "HotelRegister"
     },
     {
       id: "dispatcher",
@@ -46,14 +52,8 @@ export default function Register() {
       description: "Dispatch and coordinate rides",
       icon: Radio,
       color: "from-red-500 to-red-600",
-      route: "DispatcherRegister"
     }
   ];
-
-  const handleLogin = () => {
-    // Usar el login integrado de Base44
-    base44.auth.redirectToLogin(window.location.pathname);
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 py-12 px-4">
@@ -101,7 +101,7 @@ export default function Register() {
                     </p>
                     <Button
                       className={`w-full bg-gradient-to-r ${type.color} hover:opacity-90 text-white font-semibold shadow-lg`}
-                      onClick={() => window.location.href = createPageUrl(type.route)}
+                      onClick={handleGetStarted}
                     >
                       Get Started
                       <ArrowRight className="w-4 h-4 ml-2" />
