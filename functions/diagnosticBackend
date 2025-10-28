@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
  * DIAGNOSTIC BACKEND - Verifica el estado de todas las funciones críticas
- * Solo accesible por admins
+ * Revisa tanto Environment Variables como Database Config
  */
 
 Deno.serve(async (req) => {
@@ -30,33 +30,74 @@ Deno.serve(async (req) => {
     };
 
     // ===================================
-    // TEST 1: Environment Variables
+    // TEST 1: API Keys Configuration
     // ===================================
-    const envTest = {
-      name: 'Environment Variables',
+    const apiKeysTest = {
+      name: 'API Keys Configuration',
       status: 'pass',
       details: []
     };
 
-    const requiredEnvVars = [
-      'BASE44_APP_ID',
-      'GOOGLE_MAPS_API_KEY',
-      'STRIPE_SECRET_KEY',
-      'TWILIO_ACCOUNT_SID',
-      'TWILIO_AUTH_TOKEN',
+    // Get configs from database
+    const configs = await base44.asServiceRole.entities.SystemConfiguration.list();
+    const configMap = {};
+    configs.forEach(c => configMap[c.config_key] = c.config_value);
+
+    const criticalKeys = [
+      { 
+        key: 'google_maps_api_key', 
+        name: 'Google Maps',
+        envVar: 'GOOGLE_MAPS_API_KEY',
+        required: true 
+      },
+      { 
+        key: 'stripe_secret_key', 
+        name: 'Stripe',
+        envVar: 'STRIPE_SECRET_KEY',
+        required: true 
+      },
+      { 
+        key: 'twilio_account_sid', 
+        name: 'Twilio Account SID',
+        envVar: 'TWILIO_ACCOUNT_SID',
+        required: true 
+      },
+      { 
+        key: 'twilio_auth_token', 
+        name: 'Twilio Auth Token',
+        envVar: 'TWILIO_AUTH_TOKEN',
+        required: true 
+      },
     ];
 
-    for (const envVar of requiredEnvVars) {
-      const exists = !!Deno.env.get(envVar);
-      envTest.details.push({
-        variable: envVar,
-        status: exists ? 'pass' : 'fail',
-        message: exists ? '✅ Set' : '❌ Missing'
+    for (const keyConfig of criticalKeys) {
+      const inEnv = !!Deno.env.get(keyConfig.envVar);
+      const inDB = !!configMap[keyConfig.key];
+      const configured = inEnv || inDB;
+
+      let message = '';
+      if (configured) {
+        message = inEnv ? '✅ Set (Environment Variable)' : '✅ Set (Database Config)';
+      } else {
+        message = '❌ Not configured';
+      }
+
+      apiKeysTest.details.push({
+        api: keyConfig.name,
+        status: configured ? 'pass' : 'fail',
+        message,
+        sources: {
+          environment: inEnv,
+          database: inDB
+        }
       });
-      if (!exists) envTest.status = 'fail';
+
+      if (!configured && keyConfig.required) {
+        apiKeysTest.status = 'fail';
+      }
     }
 
-    results.tests.push(envTest);
+    results.tests.push(apiKeysTest);
 
     // ===================================
     // TEST 2: Database Entities
@@ -80,16 +121,21 @@ Deno.serve(async (req) => {
       'PriceConfiguration',
       'AdminUser',
       'Notification',
-      'Role'
+      'Role',
+      'SystemConfiguration',
+      'EmailSettings',
+      'EmailTemplate',
+      'SMSTemplate'
     ];
 
     for (const entity of criticalEntities) {
       try {
-        await base44.asServiceRole.entities[entity].list('', 1);
+        const records = await base44.asServiceRole.entities[entity].list('', 1);
         entityTest.details.push({
           entity,
           status: 'pass',
-          message: '✅ Accessible'
+          message: '✅ Accessible',
+          records_count: records?.length || 0
         });
       } catch (error) {
         entityTest.details.push({
@@ -104,68 +150,7 @@ Deno.serve(async (req) => {
     results.tests.push(entityTest);
 
     // ===================================
-    // TEST 3: Critical Functions
-    // ===================================
-    const functionTest = {
-      name: 'Backend Functions',
-      status: 'pass',
-      details: []
-    };
-
-    const criticalFunctions = [
-      // Auth
-      { name: 'authenticateUser', test: { identifier: 'test@test.com', password: 'test' } },
-      { name: 'registerDriver', test: null },
-      
-      // Rides
-      { name: 'calculateFare', test: null },
-      { name: 'findNearbyDrivers', test: null },
-      { name: 'estimateTrip', test: null },
-      { name: 'cancelRide', test: null },
-      
-      // Payments
-      { name: 'processPayment', test: null },
-      { name: 'calculateEarnings', test: null },
-      
-      // Safety
-      { name: 'triggerEmergency', test: null },
-      { name: 'validateVehicleAge', test: { vehicle_year: '2020', country_code: 'US' } },
-      
-      // Documents
-      { name: 'verifyDocumentAI', test: null },
-      
-      // Notifications
-      { name: 'sendNotification', test: null },
-      { name: 'sendEmail', test: null },
-      { name: 'sendSMS', test: null },
-      
-      // Admin
-      { name: 'listAdminUsers', test: {} },
-      { name: 'seedRoles', test: {} },
-    ];
-
-    for (const func of criticalFunctions) {
-      try {
-        // Just check if function exists (don't actually invoke)
-        functionTest.details.push({
-          function: func.name,
-          status: 'pass',
-          message: '✅ Function exists'
-        });
-      } catch (error) {
-        functionTest.details.push({
-          function: func.name,
-          status: 'fail',
-          message: `❌ Error: ${error.message}`
-        });
-        functionTest.status = 'fail';
-      }
-    }
-
-    results.tests.push(functionTest);
-
-    // ===================================
-    // TEST 4: System Configuration
+    // TEST 3: System Configuration
     // ===================================
     const configTest = {
       name: 'System Configuration',
@@ -174,7 +159,6 @@ Deno.serve(async (req) => {
     };
 
     try {
-      const configs = await base44.asServiceRole.entities.SystemConfiguration.list();
       configTest.details.push({
         config: 'SystemConfiguration',
         status: 'pass',
@@ -189,19 +173,19 @@ Deno.serve(async (req) => {
       ];
 
       for (const key of criticalConfigs) {
-        const config = configs.find(c => c.config_key === key);
+        const config = configMap[key];
         if (!config) {
           configTest.details.push({
             config: key,
             status: 'warning',
-            message: '⚠️ Not configured'
+            message: '⚠️ Not configured (will use default)'
           });
-          configTest.status = 'warning';
+          if (configTest.status === 'pass') configTest.status = 'warning';
         } else {
           configTest.details.push({
             config: key,
             status: 'pass',
-            message: `✅ Value: ${config.config_value}`
+            message: `✅ Value: ${config}`
           });
         }
       }
@@ -217,7 +201,7 @@ Deno.serve(async (req) => {
     results.tests.push(configTest);
 
     // ===================================
-    // TEST 5: Roles & Permissions
+    // TEST 4: Roles & Permissions
     // ===================================
     const roleTest = {
       name: 'Roles & Permissions',
@@ -253,7 +237,7 @@ Deno.serve(async (req) => {
     results.tests.push(roleTest);
 
     // ===================================
-    // TEST 6: Service Types & Pricing
+    // TEST 5: Service Types & Pricing
     // ===================================
     const pricingTest = {
       name: 'Service Types & Pricing',
@@ -308,7 +292,7 @@ Deno.serve(async (req) => {
     results.tests.push(pricingTest);
 
     // ===================================
-    // TEST 7: Email & SMS Templates
+    // TEST 6: Email & SMS Templates
     // ===================================
     const templateTest = {
       name: 'Notification Templates',
@@ -326,19 +310,19 @@ Deno.serve(async (req) => {
       templateTest.details.push({
         template: 'Email Templates',
         status: emailTemplates.length > 0 ? 'pass' : 'warning',
-        message: emailTemplates.length > 0 ? `✅ ${emailTemplates.length} templates` : '⚠️ No email templates'
+        message: emailTemplates.length > 0 ? `✅ ${emailTemplates.length} templates` : '⚠️ No email templates (run seedEmailTemplates)'
       });
 
       templateTest.details.push({
         template: 'SMS Templates',
         status: smsTemplates.length > 0 ? 'pass' : 'warning',
-        message: smsTemplates.length > 0 ? `✅ ${smsTemplates.length} templates` : '⚠️ No SMS templates'
+        message: smsTemplates.length > 0 ? `✅ ${smsTemplates.length} templates` : '⚠️ No SMS templates (run seedSMSTemplates)'
       });
 
       templateTest.details.push({
         template: 'Email Settings',
         status: emailSettings.length > 0 ? 'pass' : 'warning',
-        message: emailSettings.length > 0 ? `✅ Configured` : '⚠️ Not configured'
+        message: emailSettings.length > 0 ? `✅ Configured` : '⚠️ Not configured (use Setup Wizard)'
       });
 
       if (emailTemplates.length === 0 || smsTemplates.length === 0) {
@@ -356,7 +340,7 @@ Deno.serve(async (req) => {
     results.tests.push(templateTest);
 
     // ===================================
-    // TEST 8: Admin Users
+    // TEST 7: Admin Users
     // ===================================
     const adminTest = {
       name: 'Admin Users',
