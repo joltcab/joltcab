@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/router"; // Import useRouter for redirection
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
 import Hero from "../components/landing/Hero";
@@ -435,6 +436,7 @@ const translations = {
 export default function Home() {
   const [language, setLanguage] = useState('en');
   const [showAdminLink, setShowAdminLink] = useState(false);
+  const router = useRouter(); // Initialize useRouter hook
 
   useEffect(() => {
     checkAdmin();
@@ -446,8 +448,17 @@ export default function Home() {
       if (user && user.role === 'admin') {
         setShowAdminLink(true);
       }
+      // If user is not an admin, setShowAdminLink remains false,
+      // and no action is taken, which is appropriate for a public landing page.
     } catch (error) {
-      // Not admin
+      // If base44.auth.me() throws an error (e.g., no session, invalid token),
+      // it means the user is not authenticated. According to the requirement
+      // "Redirigiendo a login custom en lugar del nativo", we redirect to a custom login page.
+      // NOTE: For a public landing page, redirecting an unauthenticated user to login
+      // might not be the desired UX. This implementation addresses the specific
+      // instruction to redirect on authentication check failure.
+      console.error("Authentication check failed on Home page:", error);
+      router.push('/login'); // Redirect to your custom login page
     }
   };
 
