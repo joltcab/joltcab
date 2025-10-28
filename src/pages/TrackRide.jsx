@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -6,15 +7,21 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   ArrowLeft, Phone, MessageCircle, Navigation, Clock, 
-  User, Car, MapPin, Loader2 
+  User, Car, MapPin, Loader2, Share2 
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { createPageUrl } from "@/utils";
 import GoogleMapLoader from "../components/maps/GoogleMapLoader";
 import LiveTrackingMap from "../components/tracking/LiveTrackingMap";
+import EmergencyButton from "../components/safety/EmergencyButton";
+import ShareTripDialog from "../components/safety/ShareTripDialog";
+import WazeIntegration from "../components/navigation/WazeIntegration";
+import TrafficAlerts from "../components/navigation/TrafficAlerts";
 
 export default function TrackRide() {
   const [user, setUser] = useState(null);
+  const [showShareDialog, setShowShareDialog] = useState(false);
+  const [routeData, setRouteData] = useState(null);
   const urlParams = new URLSearchParams(window.location.search);
   const rideId = urlParams.get('ride_id');
 
@@ -82,14 +89,23 @@ export default function TrackRide() {
           <div className="text-center">
             <h1 className="font-bold text-gray-900">Track Your Ride</h1>
             <p className="text-sm text-gray-600">
-              {ride.status === 'accepted' ? 'Driver on the way' : 
-               ride.status === 'in_progress' ? 'Trip in progress' : 
-               ride.status}
+              {ride?.status === 'accepted' ? 'Driver on the way' : 
+               ride?.status === 'in_progress' ? 'Trip in progress' : 
+               ride?.status}
             </p>
           </div>
-          <div className="w-10"></div> {/* Spacer */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowShareDialog(true)}
+          >
+            <Share2 className="w-5 h-5" />
+          </Button>
         </div>
       </div>
+
+      {/* Traffic Alerts */}
+      {routeData && <TrafficAlerts route={routeData} />}
 
       {/* Map */}
       <div className="relative">
@@ -98,9 +114,24 @@ export default function TrackRide() {
             ride={ride}
             driverLocation={driverLocation}
             driverProfile={driverProfile}
+            onRouteUpdate={setRouteData}
           />
         </GoogleMapLoader>
       </div>
+
+      {/* Emergency Button - Always visible during active trip */}
+      {ride && user && (ride.status === 'accepted' || ride.status === 'in_progress') && (
+        <EmergencyButton ride={ride} user={user} />
+      )}
+
+      {/* Share Trip Dialog */}
+      {ride && (
+        <ShareTripDialog
+          ride={ride}
+          open={showShareDialog}
+          onOpenChange={setShowShareDialog}
+        />
+      )}
 
       {/* Bottom Info Panel */}
       <div className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl p-6 max-h-[50vh] overflow-y-auto">
@@ -203,6 +234,14 @@ export default function TrackRide() {
               <p className="text-sm text-gray-600">fare</p>
             </div>
           </div>
+
+          {/* Waze Integration */}
+          {ride && (
+            <WazeIntegration
+              pickup={{ lat: ride.pickup_lat, lng: ride.pickup_lng }}
+              dropoff={{ lat: ride.dropoff_lat, lng: ride.dropoff_lng }}
+            />
+          )}
 
           {/* Share Location Button */}
           <Button

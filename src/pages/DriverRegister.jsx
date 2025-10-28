@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Car, Loader2, Camera, UploadCloud, CheckCircle2, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -173,6 +174,22 @@ export default function DriverRegister() {
           return;
         }
       }
+
+      // Validate vehicle age
+      console.log('🚗 Validating vehicle age...');
+      const { data: ageValidation } = await base44.functions.invoke('validateVehicleAge', {
+        vehicle_year: formData.vehicle_year,
+        country_code: formData.country
+      });
+
+      if (!ageValidation.valid) {
+        setError(`❌ ${ageValidation.error}. Este vehículo no cumple con los requisitos.`);
+        setLoading(false);
+        return;
+      }
+
+      console.log('✅ Vehicle age validated');
+
 
       console.log('📤 Submitting registration...');
 

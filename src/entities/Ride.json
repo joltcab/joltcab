@@ -74,7 +74,8 @@
         "accepted",
         "in_progress",
         "completed",
-        "cancelled"
+        "cancelled",
+        "emergency"
       ],
       "default": "requested",
       "description": "Ride status"
@@ -116,6 +117,20 @@
     "service_type_id": {
       "type": "string",
       "description": "Service type ID"
+    },
+    "emergency_activated": {
+      "type": "boolean",
+      "default": false,
+      "description": "Emergency SOS activated"
+    },
+    "emergency_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When emergency was activated"
+    },
+    "emergency_location": {
+      "type": "string",
+      "description": "JSON string with emergency location"
     }
   },
   "required": [

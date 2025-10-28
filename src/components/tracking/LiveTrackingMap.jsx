@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { useGoogleMaps } from "../maps/GoogleMapLoader";
 import { Car, Navigation, Clock, User, MapPin } from "lucide-react";
@@ -6,14 +7,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
 import { VEHICLE_ICON_URL, rotateMarkerIcon } from "../maps/VehicleIcons";
 
-export default function LiveTrackingMap({ ride, driverLocation, driverProfile }) {
+export default function LiveTrackingMap({ ride, driverLocation, driverProfile, onRouteUpdate }) {
   const { isLoaded } = useGoogleMaps();
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const driverMarkerRef = useRef(null);
   const pickupMarkerRef = useRef(null);
   const dropoffMarkerRef = useRef(null);
-  const routePolylineRef = useRef(null);
+  const routePolylineRef = useRef(null); // This is for the DRIVER'S current segment
+  const directionsRendererRef = useRef(null); // Added for rendering the full trip path
   const [eta, setEta] = useState(null);
   const [distance, setDistance] = useState(null);
   const [duration, setDuration] = useState(null);
@@ -43,6 +45,27 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
     });
 
     mapInstanceRef.current = map;
+
+    // Initialize DirectionsRenderer for the full trip path (pickup to dropoff)
+    // This will display the overall planned route.
+    directionsRendererRef.current = new window.google.maps.DirectionsRenderer({
+      map: map,
+      polylineOptions: {
+        strokeColor: "#A0A0A0", // Lighter, distinct color for the full planned route
+        strokeOpacity: 0.6,
+        strokeWeight: 4,
+        icons: [{
+            icon: {
+                path: 'M 0,-1 0,1', // This creates a dashed line effect
+                strokeOpacity: 1,
+                scale: 3
+            },
+            offset: '0',
+            repeat: '20px'
+        }],
+      },
+      suppressMarkers: true // We are managing pickup/dropoff markers ourselves
+    });
 
     // Add pickup marker with custom icon
     pickupMarkerRef.current = new window.google.maps.Marker({
@@ -108,22 +131,50 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
       if (pickupMarkerRef.current) pickupMarkerRef.current.setMap(null);
       if (dropoffMarkerRef.current) dropoffMarkerRef.current.setMap(null);
       if (driverMarkerRef.current) driverMarkerRef.current.setMap(null);
-      if (routePolylineRef.current) routePolylineRef.current.setMap(null);
+      if (routePolylineRef.current) routePolylineRef.current.setMap(null); // Cleans up driver's current segment
+      if (directionsRendererRef.current) directionsRendererRef.current.setMap(null); // Cleans up full trip route
     };
   }, [isLoaded, ride]);
 
+  // NEW useEffect for the full trip route calculation (pickup to dropoff)
+  // This calculates the entire ride path and displays it using DirectionsRenderer.
+  useEffect(() => {
+    if (!isLoaded || !window.google || !mapRef.current || !ride) return;
+    if (!directionsRendererRef.current) return; // Ensure renderer is initialized
+
+    const directionsService = new window.google.maps.DirectionsService();
+    const directionsRenderer = directionsRendererRef.current;
+
+    const request = {
+      origin: new window.google.maps.LatLng(ride.pickup_lat, ride.pickup_lng),
+      destination: new window.google.maps.LatLng(ride.dropoff_lat, ride.dropoff_lng),
+      travelMode: window.google.maps.TravelMode.DRIVING,
+      drivingOptions: {
+        departureTime: new Date(),
+        trafficModel: window.google.maps.TrafficModel.BEST_GUESS
+      },
+      provideRouteAlternatives: false // We only need the primary route for the overall trip display
+    };
+
+    directionsService.route(request, (result, status) => {
+      if (status === window.google.maps.DirectionsStatus.OK) {
+        directionsRenderer.setDirections(result);
+        
+        // Send route data to parent for traffic alerts or other processing
+        if (onRouteUpdate && result.routes[0]) {
+          onRouteUpdate(result.routes[0]);
+        }
+      } else {
+        console.error('Directions request for full trip failed due to ' + status);
+      }
+    });
+  }, [ride, onRouteUpdate, isLoaded]); // isLoaded ensures window.google is ready
+
+  // Existing useEffect for driver location updates and current segment routing
   useEffect(() => {
     if (!mapInstanceRef.current || !driverLocation || !window.google) return;
 
     const driverPos = { lat: driverLocation.lat, lng: driverLocation.lng };
-
-    // Crear icono del auto verde con rotación
-    const vehicleIcon = {
-      url: VEHICLE_ICON_URL,
-      scaledSize: new window.google.maps.Size(50, 50),
-      anchor: new window.google.maps.Point(25, 25),
-      // Google Maps no soporta rotación directa, usaremos CSS para rotar
-    };
 
     // Update or create driver marker
     if (driverMarkerRef.current) {
@@ -134,19 +185,26 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
       }
       
       // Update rotation if heading changed
-      if (driverLocation.heading) {
-        // Crear nuevo icono rotado usando canvas
-        const rotatedIcon = createRotatedIcon(VEHICLE_ICON_URL, driverLocation.heading);
-        driverMarkerRef.current.setIcon(rotatedIcon);
+      if (driverLocation.heading !== undefined && driverLocation.heading !== null) {
+        const rotatedIcon = rotateMarkerIcon(VEHICLE_ICON_URL, driverLocation.heading);
+        driverMarkerRef.current.setIcon({
+            url: rotatedIcon,
+            scaledSize: new window.google.maps.Size(50, 50),
+            anchor: new window.google.maps.Point(25, 25),
+        });
       }
     } else {
       driverMarkerRef.current = new window.google.maps.Marker({
         position: driverPos,
         map: mapInstanceRef.current,
-        icon: vehicleIcon,
+        icon: {
+            url: VEHICLE_ICON_URL,
+            scaledSize: new window.google.maps.Size(50, 50),
+            anchor: new window.google.maps.Point(25, 25),
+        },
         title: `Driver: ${ride.driver_email}`,
         zIndex: 1000,
-        optimized: false, // Importante para rotación
+        optimized: false, // Important for icon updates/canvas icons
       });
 
       // Add driver info window
@@ -168,7 +226,7 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
       });
     }
 
-    // Calculate route to appropriate destination
+    // Calculate route to appropriate destination (driver's immediate segment)
     const destination = ride.status === 'accepted' || ride.status === 'negotiating'
       ? { lat: ride.pickup_lat, lng: ride.pickup_lng }
       : { lat: ride.dropoff_lat, lng: ride.dropoff_lng };
@@ -186,37 +244,39 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
       },
       (result, status) => {
         if (status === "OK" && result.routes[0]) {
-          // Update route polyline
+          // Update route polyline for driver's current segment
           if (routePolylineRef.current) {
-            routePolylineRef.current.setMap(null);
+            routePolylineRef.current.setMap(null); // Clear previous polyline
           }
 
           routePolylineRef.current = new window.google.maps.Polyline({
             path: result.routes[0].overview_path,
             geodesic: true,
-            strokeColor: "#15B46A",
+            strokeColor: "#15B46A", // Distinct solid color for driver's active segment
             strokeOpacity: 0.8,
             strokeWeight: 5,
             map: mapInstanceRef.current,
           });
 
-          // Update ETA and distance
+          // Update ETA and distance for driver's current segment
           const leg = result.routes[0].legs[0];
           setEta(leg.duration.text);
           setDistance(leg.distance.text);
           setDuration(leg.duration.value); // in seconds
 
-          // Adjust map bounds to show driver and destination
+          // Adjust map bounds to show driver and immediate destination
           const bounds = new window.google.maps.LatLngBounds();
           bounds.extend(driverPos);
           bounds.extend(destination);
           mapInstanceRef.current.fitBounds(bounds, {
             padding: { top: 100, right: 50, bottom: 150, left: 50 }
           });
+        } else {
+            console.error('Driver segment directions request failed due to ' + status);
         }
       }
     );
-  }, [driverLocation, ride, driverProfile]);
+  }, [driverLocation, ride, driverProfile, isLoaded]); // isLoaded ensures window.google is ready
 
   // Smooth marker animation
   const animateMarker = (marker, from, to) => {
@@ -236,17 +296,6 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
     };
 
     animate();
-  };
-
-  // Función para rotar imagen del auto
-  const createRotatedIcon = (imageUrl, rotation) => {
-    // Por ahora retornamos el icono normal
-    // La rotación CSS se aplicará en el próximo update
-    return {
-      url: imageUrl,
-      scaledSize: new window.google.maps.Size(50, 50),
-      anchor: new window.google.maps.Point(25, 25),
-    };
   };
 
   if (!isLoaded) {
@@ -304,16 +353,20 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
                 </div>
 
                 {/* Progress Bar */}
-                {duration && (
+                {duration !== null && ride.duration_minutes !== undefined && ride.duration_minutes !== null && (
                   <div className="mt-3 pt-3 border-t">
                     <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
                       <span>Progress</span>
-                      <span>{Math.round((duration / 60) * 100) / 100} min remaining</span>
+                      <span>{eta ? `${eta} remaining` : `${Math.round(duration / 60)} min remaining`}</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <motion.div
                         initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(100, (1 - duration / (ride.duration_minutes * 60)) * 100)}%` }}
+                        // Calculate progress based on remaining duration of driver's current segment
+                        // relative to the total estimated ride duration.
+                        // `ride.duration_minutes` is expected total ride duration (pickup to dropoff).
+                        // `duration` is the remaining time for the driver's current segment.
+                        animate={{ width: `${Math.min(100, (1 - (duration / (ride.duration_minutes * 60 || 1))) * 100)}%` }}
                         className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] h-2 rounded-full"
                       />
                     </div>
@@ -321,7 +374,7 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
                 )}
 
                 {/* Driver Speed */}
-                {driverLocation.speed && (
+                {driverLocation.speed !== undefined && driverLocation.speed !== null && (
                   <div className="mt-3 pt-3 border-t flex items-center justify-between text-sm">
                     <span className="text-gray-600">Current Speed:</span>
                     <Badge variant="outline" className="font-semibold">
@@ -350,19 +403,36 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile })
             <img src={VEHICLE_ICON_URL} alt="car" className="w-4 h-4" />
             <span className="font-medium">Your Driver</span>
           </div>
+          <div className="flex items-center gap-2">
+            {/* Visual representation of dashed line for total trip, matching DirectionsRenderer style */}
+            <div style={{
+                width: '12px',
+                height: '0px',
+                borderTop: '2px dashed #A0A0A0',
+                marginRight: '8px'
+            }}></div>
+            <span className="font-medium">Total Trip</span>
+          </div>
         </div>
       </div>
 
       {/* Recenter Button */}
       <button
         onClick={() => {
-          if (mapInstanceRef.current && driverLocation) {
+          if (mapInstanceRef.current) {
             const bounds = new window.google.maps.LatLngBounds();
-            bounds.extend({ lat: driverLocation.lat, lng: driverLocation.lng });
-            const destination = ride.status === 'accepted'
-              ? { lat: ride.pickup_lat, lng: ride.pickup_lng }
-              : { lat: ride.dropoff_lat, lng: ride.dropoff_lng };
-            bounds.extend(destination);
+            if (driverLocation) {
+                // If driver location is available, center on driver and immediate destination
+                bounds.extend({ lat: driverLocation.lat, lng: driverLocation.lng });
+                const destination = ride.status === 'accepted' || ride.status === 'negotiating'
+                ? { lat: ride.pickup_lat, lng: ride.pickup_lng }
+                : { lat: ride.dropoff_lat, lng: ride.dropoff_lng };
+                bounds.extend(destination);
+            } else {
+                // Otherwise, center on the full trip (pickup to dropoff)
+                bounds.extend({ lat: ride.pickup_lat, lng: ride.pickup_lng });
+                bounds.extend({ lat: ride.dropoff_lat, lng: ride.dropoff_lng });
+            }
             mapInstanceRef.current.fitBounds(bounds, { padding: 100 });
           }
         }}
