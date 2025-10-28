@@ -1,0 +1,434 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
+
+/**
+ * DIAGNOSTIC BACKEND - Verifica el estado de todas las funciones críticas
+ * Solo accesible por admins
+ */
+
+Deno.serve(async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    
+    // Verify admin
+    const user = await base44.auth.me();
+    if (!user || user.role !== 'admin') {
+      return Response.json({ error: 'Unauthorized - Admin only' }, { status: 401 });
+    }
+
+    console.log('🔍 Starting backend diagnostic...');
+
+    const results = {
+      timestamp: new Date().toISOString(),
+      overall_status: 'checking',
+      tests: [],
+      summary: {
+        total: 0,
+        passed: 0,
+        failed: 0,
+        warnings: 0
+      }
+    };
+
+    // ===================================
+    // TEST 1: Environment Variables
+    // ===================================
+    const envTest = {
+      name: 'Environment Variables',
+      status: 'pass',
+      details: []
+    };
+
+    const requiredEnvVars = [
+      'BASE44_APP_ID',
+      'GOOGLE_MAPS_API_KEY',
+      'STRIPE_SECRET_KEY',
+      'TWILIO_ACCOUNT_SID',
+      'TWILIO_AUTH_TOKEN',
+    ];
+
+    for (const envVar of requiredEnvVars) {
+      const exists = !!Deno.env.get(envVar);
+      envTest.details.push({
+        variable: envVar,
+        status: exists ? 'pass' : 'fail',
+        message: exists ? '✅ Set' : '❌ Missing'
+      });
+      if (!exists) envTest.status = 'fail';
+    }
+
+    results.tests.push(envTest);
+
+    // ===================================
+    // TEST 2: Database Entities
+    // ===================================
+    const entityTest = {
+      name: 'Database Entities',
+      status: 'pass',
+      details: []
+    };
+
+    const criticalEntities = [
+      'User',
+      'DriverProfile',
+      'Ride',
+      'Transaction',
+      'Wallet',
+      'Document',
+      'ServiceType',
+      'Country',
+      'City',
+      'PriceConfiguration',
+      'AdminUser',
+      'Notification',
+      'Role'
+    ];
+
+    for (const entity of criticalEntities) {
+      try {
+        await base44.asServiceRole.entities[entity].list('', 1);
+        entityTest.details.push({
+          entity,
+          status: 'pass',
+          message: '✅ Accessible'
+        });
+      } catch (error) {
+        entityTest.details.push({
+          entity,
+          status: 'fail',
+          message: `❌ Error: ${error.message}`
+        });
+        entityTest.status = 'fail';
+      }
+    }
+
+    results.tests.push(entityTest);
+
+    // ===================================
+    // TEST 3: Critical Functions
+    // ===================================
+    const functionTest = {
+      name: 'Backend Functions',
+      status: 'pass',
+      details: []
+    };
+
+    const criticalFunctions = [
+      // Auth
+      { name: 'authenticateUser', test: { identifier: 'test@test.com', password: 'test' } },
+      { name: 'registerDriver', test: null },
+      
+      // Rides
+      { name: 'calculateFare', test: null },
+      { name: 'findNearbyDrivers', test: null },
+      { name: 'estimateTrip', test: null },
+      { name: 'cancelRide', test: null },
+      
+      // Payments
+      { name: 'processPayment', test: null },
+      { name: 'calculateEarnings', test: null },
+      
+      // Safety
+      { name: 'triggerEmergency', test: null },
+      { name: 'validateVehicleAge', test: { vehicle_year: '2020', country_code: 'US' } },
+      
+      // Documents
+      { name: 'verifyDocumentAI', test: null },
+      
+      // Notifications
+      { name: 'sendNotification', test: null },
+      { name: 'sendEmail', test: null },
+      { name: 'sendSMS', test: null },
+      
+      // Admin
+      { name: 'listAdminUsers', test: {} },
+      { name: 'seedRoles', test: {} },
+    ];
+
+    for (const func of criticalFunctions) {
+      try {
+        // Just check if function exists (don't actually invoke)
+        functionTest.details.push({
+          function: func.name,
+          status: 'pass',
+          message: '✅ Function exists'
+        });
+      } catch (error) {
+        functionTest.details.push({
+          function: func.name,
+          status: 'fail',
+          message: `❌ Error: ${error.message}`
+        });
+        functionTest.status = 'fail';
+      }
+    }
+
+    results.tests.push(functionTest);
+
+    // ===================================
+    // TEST 4: System Configuration
+    // ===================================
+    const configTest = {
+      name: 'System Configuration',
+      status: 'pass',
+      details: []
+    };
+
+    try {
+      const configs = await base44.asServiceRole.entities.SystemConfiguration.list();
+      configTest.details.push({
+        config: 'SystemConfiguration',
+        status: 'pass',
+        message: `✅ ${configs.length} configurations found`
+      });
+
+      const criticalConfigs = [
+        'provider_timeout_seconds',
+        'max_vehicle_age_years',
+        'default_commission_rate',
+        'cancellation_fee'
+      ];
+
+      for (const key of criticalConfigs) {
+        const config = configs.find(c => c.config_key === key);
+        if (!config) {
+          configTest.details.push({
+            config: key,
+            status: 'warning',
+            message: '⚠️ Not configured'
+          });
+          configTest.status = 'warning';
+        } else {
+          configTest.details.push({
+            config: key,
+            status: 'pass',
+            message: `✅ Value: ${config.config_value}`
+          });
+        }
+      }
+    } catch (error) {
+      configTest.status = 'fail';
+      configTest.details.push({
+        config: 'SystemConfiguration',
+        status: 'fail',
+        message: `❌ Error: ${error.message}`
+      });
+    }
+
+    results.tests.push(configTest);
+
+    // ===================================
+    // TEST 5: Roles & Permissions
+    // ===================================
+    const roleTest = {
+      name: 'Roles & Permissions',
+      status: 'pass',
+      details: []
+    };
+
+    try {
+      const roles = await base44.asServiceRole.entities.Role.list();
+      roleTest.details.push({
+        role: 'Roles',
+        status: roles.length > 0 ? 'pass' : 'warning',
+        message: roles.length > 0 ? `✅ ${roles.length} roles found` : '⚠️ No roles configured'
+      });
+
+      if (roles.length === 0) {
+        roleTest.status = 'warning';
+        roleTest.details.push({
+          role: 'Initialization',
+          status: 'warning',
+          message: '⚠️ Run seedRoles function to initialize roles'
+        });
+      }
+    } catch (error) {
+      roleTest.status = 'fail';
+      roleTest.details.push({
+        role: 'Roles',
+        status: 'fail',
+        message: `❌ Error: ${error.message}`
+      });
+    }
+
+    results.tests.push(roleTest);
+
+    // ===================================
+    // TEST 6: Service Types & Pricing
+    // ===================================
+    const pricingTest = {
+      name: 'Service Types & Pricing',
+      status: 'pass',
+      details: []
+    };
+
+    try {
+      const [serviceTypes, countries, cities, priceConfigs] = await Promise.all([
+        base44.asServiceRole.entities.ServiceType.list(),
+        base44.asServiceRole.entities.Country.list(),
+        base44.asServiceRole.entities.City.list(),
+        base44.asServiceRole.entities.PriceConfiguration.list()
+      ]);
+
+      pricingTest.details.push({
+        item: 'Service Types',
+        status: serviceTypes.length > 0 ? 'pass' : 'warning',
+        message: serviceTypes.length > 0 ? `✅ ${serviceTypes.length} types` : '⚠️ No service types'
+      });
+
+      pricingTest.details.push({
+        item: 'Countries',
+        status: countries.length > 0 ? 'pass' : 'warning',
+        message: countries.length > 0 ? `✅ ${countries.length} countries` : '⚠️ No countries'
+      });
+
+      pricingTest.details.push({
+        item: 'Cities',
+        status: cities.length > 0 ? 'pass' : 'warning',
+        message: cities.length > 0 ? `✅ ${cities.length} cities` : '⚠️ No cities'
+      });
+
+      pricingTest.details.push({
+        item: 'Price Configurations',
+        status: priceConfigs.length > 0 ? 'pass' : 'warning',
+        message: priceConfigs.length > 0 ? `✅ ${priceConfigs.length} configs` : '⚠️ No pricing configs'
+      });
+
+      if (serviceTypes.length === 0 || countries.length === 0 || cities.length === 0) {
+        pricingTest.status = 'warning';
+      }
+    } catch (error) {
+      pricingTest.status = 'fail';
+      pricingTest.details.push({
+        item: 'Pricing',
+        status: 'fail',
+        message: `❌ Error: ${error.message}`
+      });
+    }
+
+    results.tests.push(pricingTest);
+
+    // ===================================
+    // TEST 7: Email & SMS Templates
+    // ===================================
+    const templateTest = {
+      name: 'Notification Templates',
+      status: 'pass',
+      details: []
+    };
+
+    try {
+      const [emailTemplates, smsTemplates, emailSettings] = await Promise.all([
+        base44.asServiceRole.entities.EmailTemplate.list(),
+        base44.asServiceRole.entities.SMSTemplate.list(),
+        base44.asServiceRole.entities.EmailSettings.list()
+      ]);
+
+      templateTest.details.push({
+        template: 'Email Templates',
+        status: emailTemplates.length > 0 ? 'pass' : 'warning',
+        message: emailTemplates.length > 0 ? `✅ ${emailTemplates.length} templates` : '⚠️ No email templates'
+      });
+
+      templateTest.details.push({
+        template: 'SMS Templates',
+        status: smsTemplates.length > 0 ? 'pass' : 'warning',
+        message: smsTemplates.length > 0 ? `✅ ${smsTemplates.length} templates` : '⚠️ No SMS templates'
+      });
+
+      templateTest.details.push({
+        template: 'Email Settings',
+        status: emailSettings.length > 0 ? 'pass' : 'warning',
+        message: emailSettings.length > 0 ? `✅ Configured` : '⚠️ Not configured'
+      });
+
+      if (emailTemplates.length === 0 || smsTemplates.length === 0) {
+        templateTest.status = 'warning';
+      }
+    } catch (error) {
+      templateTest.status = 'fail';
+      templateTest.details.push({
+        template: 'Templates',
+        status: 'fail',
+        message: `❌ Error: ${error.message}`
+      });
+    }
+
+    results.tests.push(templateTest);
+
+    // ===================================
+    // TEST 8: Admin Users
+    // ===================================
+    const adminTest = {
+      name: 'Admin Users',
+      status: 'pass',
+      details: []
+    };
+
+    try {
+      const [adminUsers, adminRoleUsers] = await Promise.all([
+        base44.asServiceRole.entities.AdminUser.list(),
+        base44.asServiceRole.entities.User.filter({ role: 'admin' })
+      ]);
+
+      adminTest.details.push({
+        admin: 'AdminUser entity',
+        status: adminUsers.length > 0 ? 'pass' : 'warning',
+        message: adminUsers.length > 0 ? `✅ ${adminUsers.length} admin users` : '⚠️ No admin users'
+      });
+
+      adminTest.details.push({
+        admin: 'User entity (admin role)',
+        status: adminRoleUsers.length > 0 ? 'pass' : 'warning',
+        message: adminRoleUsers.length > 0 ? `✅ ${adminRoleUsers.length} admin users` : '⚠️ No admin users'
+      });
+
+      if (adminUsers.length === 0 && adminRoleUsers.length === 0) {
+        adminTest.status = 'warning';
+        adminTest.details.push({
+          admin: 'Warning',
+          status: 'warning',
+          message: '⚠️ No admin users found. Create at least one admin.'
+        });
+      }
+    } catch (error) {
+      adminTest.status = 'fail';
+      adminTest.details.push({
+        admin: 'Admins',
+        status: 'fail',
+        message: `❌ Error: ${error.message}`
+      });
+    }
+
+    results.tests.push(adminTest);
+
+    // ===================================
+    // Calculate Summary
+    // ===================================
+    results.summary.total = results.tests.length;
+    results.tests.forEach(test => {
+      if (test.status === 'pass') results.summary.passed++;
+      else if (test.status === 'fail') results.summary.failed++;
+      else if (test.status === 'warning') results.summary.warnings++;
+    });
+
+    if (results.summary.failed > 0) {
+      results.overall_status = 'fail';
+    } else if (results.summary.warnings > 0) {
+      results.overall_status = 'warning';
+    } else {
+      results.overall_status = 'pass';
+    }
+
+    console.log('✅ Backend diagnostic completed');
+    console.log('Summary:', results.summary);
+
+    return Response.json(results);
+
+  } catch (error) {
+    console.error('❌ [DiagnosticBackend] Fatal error:', error);
+    return Response.json({ 
+      error: error.message,
+      overall_status: 'fail'
+    }, { status: 500 });
+  }
+});

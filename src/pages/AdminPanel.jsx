@@ -42,6 +42,7 @@ import AdminProfile from "../components/admin/AdminProfile";
 import RoleManagement from "../components/admin/RoleManagement";
 import AdminManagement from "../components/admin/AdminManagement";
 import AdvancedAnalytics from "../components/admin/AdvancedAnalytics";
+import BackendDiagnostic from "../components/admin/BackendDiagnostic"; // New import
 
 const createPageUrl = (pageName) => {
   if (pageName === "Home") {
@@ -72,7 +73,6 @@ export default function AdminPanel() {
 
   useEffect(() => {
     loadUser();
-    loadStats();
     
     const savedCollapsed = localStorage.getItem('adminSidebarCollapsed') === 'true';
     setSidebarCollapsed(savedCollapsed);
@@ -109,12 +109,49 @@ export default function AdminPanel() {
         
         // Verificar que realmente es admin (type 0 o 1)
         if (admin.type === 0 || admin.type === 1) {
-          setUser({
-            email: admin.email,
-            full_name: admin.first_name + ' ' + admin.last_name,
-            role: 'admin',
-            profile_image: admin.avatar
-          });
+          // IMPORTANTE: Autenticar también en base44.auth
+          try {
+            // Intentar obtener el usuario de base44
+            const base44User = await base44.auth.me();
+            console.log('✅ base44.auth user already exists/authenticated:', base44User);
+            
+            setUser({
+              email: admin.email,
+              full_name: admin.first_name + ' ' + admin.last_name,
+              role: 'admin',
+              profile_image: admin.avatar
+            });
+          } catch (authError) {
+            // Si no está autenticado en base44, crear/sincronizar usuario admin
+            console.log('⚠️ Not authenticated in base44.auth, syncing admin user...', authError);
+            
+            try {
+              // Llamar función para sincronizar admin
+              await base44.functions.invoke('syncAdminUser', {
+                email: admin.email,
+                first_name: admin.first_name,
+                last_name: admin.last_name,
+                avatar: admin.avatar,
+                type: admin.type
+              });
+              
+              console.log('✅ Admin synced successfully with base44.auth.');
+              // After syncing, attempt to log in this admin user via base44.auth
+              // This might require a separate login call if syncAdminUser doesn't implicitly log them in.
+              // For now, we'll just set the user from local storage data for display.
+            } catch (syncError) {
+              console.error('❌ Error syncing admin:', syncError);
+            }
+            
+            // Establecer usuario de todas formas para la UI, ya que está logueado con Google
+            setUser({
+              email: admin.email,
+              full_name: admin.first_name + ' ' + admin.last_name,
+              role: 'admin',
+              profile_image: admin.avatar
+            });
+          }
+          
           setLoading(false);
           return;
         }
@@ -160,6 +197,12 @@ export default function AdminPanel() {
 
   const loadStats = async () => {
     try {
+      // Verificar que el usuario esté cargado primero
+      if (!user) {
+        console.log('⏳ User not loaded yet, skipping stats');
+        return;
+      }
+
       const [rides, users, drivers] = await Promise.all([
         base44.entities.Ride.list(),
         base44.entities.User.filter({ role: 'user' }),
@@ -192,10 +235,15 @@ export default function AdminPanel() {
       });
     } catch (error) {
       console.error("Error loading stats:", error);
-    } finally {
-      // setLoading(false); // This is handled by loadUser now to ensure user check is complete first
     }
   };
+
+  // Call loadStats when user is loaded
+  useEffect(() => {
+    if (user) {
+      loadStats();
+    }
+  }, [user]);
 
   const toggleDarkMode = () => {
     const newDarkMode = !darkMode;
@@ -235,6 +283,7 @@ export default function AdminPanel() {
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+    { id: 'diagnostic', label: 'Backend Diagnostic', icon: Settings }, // New menu item
     { id: 'analytics', label: 'Advanced Analytics', icon: TrendingUp },
     { id: 'profile', label: 'My Profile', icon: User },
     { id: 'users', label: 'Users', icon: Users },
@@ -371,6 +420,8 @@ export default function AdminPanel() {
             </Card>
           </div>
         );
+      case 'diagnostic': // New case for Backend Diagnostic
+        return <BackendDiagnostic />;
       case 'analytics':
         return <AdvancedAnalytics />;
       case 'profile':
