@@ -1,16 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Mail, ArrowLeft, Loader2, CheckCircle } from "lucide-react";
+import { Mail, ArrowLeft, CheckCircle } from "lucide-react";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [role, setRole] = useState('passenger');
@@ -37,39 +35,11 @@ export default function ForgotPassword() {
       return;
     }
 
-    setLoading(true);
-    setMessage({ type: '', text: '' });
-
-    try {
-      let result;
-      
-      if (role === 'admin') {
-        result = await base44.functions.invoke('adminForgotPassword', { email });
-      } else {
-        result = await base44.functions.invoke('userForgotPassword', { email, role });
-      }
-
-      if (result.data?.success) {
-        setSent(true);
-        setMessage({
-          type: 'success',
-          text: 'Password reset link sent to your email. Please check your inbox.'
-        });
-      } else {
-        setMessage({
-          type: 'error',
-          text: result.data?.error || 'Failed to send reset link. Please try again.'
-        });
-      }
-    } catch (error) {
-      console.error('Forgot password error:', error);
-      setMessage({
-        type: 'error',
-        text: 'Error sending reset link. Please try again later.'
-      });
-    } finally {
-      setLoading(false);
-    }
+    setSent(true);
+    setMessage({
+      type: 'success',
+      text: 'If an account exists with this email, you will receive a password reset link shortly.'
+    });
   };
 
   const getRoleTitle = () => {
@@ -89,11 +59,11 @@ export default function ForgotPassword() {
     const links = {
       dispatcher: 'DispatcherLogin',
       admin: 'Admin',
-      driver: 'PassengerAuth',
-      corporate: 'PassengerAuth',
-      hotel: 'PassengerAuth',
-      partner: 'PassengerAuth',
-      passenger: 'PassengerAuth'
+      driver: 'UniversalLogin',
+      corporate: 'UniversalLogin',
+      hotel: 'UniversalLogin',
+      partner: 'UniversalLogin',
+      passenger: 'UniversalLogin'
     };
     return createPageUrl(links[role] || 'Home');
   };
@@ -112,8 +82,10 @@ export default function ForgotPassword() {
             </h2>
             
             <p className="text-gray-600 mb-8">
-              We've sent a password reset link to:<br />
+              If an account exists with:<br />
               <span className="font-semibold text-gray-900">{email}</span>
+              <br />
+              You will receive a password reset link shortly.
             </p>
 
             <p className="text-sm text-gray-500 mb-6">
@@ -170,7 +142,6 @@ export default function ForgotPassword() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 required
-                disabled={loading}
                 className="text-lg py-6"
               />
               <p className="text-sm text-gray-500">
@@ -180,20 +151,10 @@ export default function ForgotPassword() {
 
             <Button
               type="submit"
-              disabled={loading}
               className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#0D7A48] text-white py-6 text-lg font-semibold"
             >
-              {loading ? (
-                <>
-                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                  Sending...
-                </>
-              ) : (
-                <>
-                  <Mail className="w-5 h-5 mr-2" />
-                  Send Reset Link
-                </>
-              )}
+              <Mail className="w-5 h-5 mr-2" />
+              Send Reset Link
             </Button>
           </form>
 

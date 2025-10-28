@@ -26,6 +26,7 @@ export default function PassengerAuth() {
   };
 
   const handleLogin = () => {
+    // Usar el sistema de login nativo de base44
     base44.auth.redirectToLogin(createPageUrl("UserDashboard"));
   };
 
@@ -47,10 +48,10 @@ export default function PassengerAuth() {
         <Button
           variant="ghost"
           className="mb-4"
-          onClick={() => window.location.href = createPageUrl("Register")}
+          onClick={() => window.location.href = createPageUrl("Home")}
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Options
+          Back to Home
         </Button>
 
         <div className="text-center mb-8">

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -7,9 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Eye, EyeOff, Loader2, LogIn, Mail, Phone, Lock } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { HelpCircle, Key, ShieldAlert, Info } from "lucide-react";
+import { Eye, EyeOff, Loader2, LogIn, Mail, Phone, Lock, ArrowLeft } from "lucide-react";
 
 export default function UniversalLogin() {
   const [loading, setLoading] = useState(false);
@@ -42,87 +39,53 @@ export default function UniversalLogin() {
       corporate: "CorporateDashboard",
       hotel: "HotelDashboard",
       dispatcher: "DispatcherDashboard",
-      partner: "PartnerDashboard"
+      partner: "PartnerDashboard",
+      admin: "AdminPanel"
     };
     window.location.href = createPageUrl(dashboards[role] || "UserDashboard");
   };
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    
+    if (!loginData.identifier || !loginData.password) {
+      setMessage({ type: 'error', text: 'Please fill in all fields' });
+      return;
+    }
+
     setLoading(true);
     setMessage({ type: '', text: '' });
 
     try {
-      console.log('🔐 Attempting login with:', loginData.identifier);
-
-      // Call backend function to authenticate
-      const response = await base44.functions.invoke('authenticateUser', {
-        identifier: loginData.identifier,
-        password: loginData.password
-      });
-
-      console.log('📡 Full response:', response);
-      console.log('📡 Response data:', response.data);
+      // Intentar login directo con base44
+      await base44.auth.login(loginData.identifier, loginData.password);
       
-      const authResult = response.data;
+      // Obtener usuario
+      const user = await base44.auth.me();
+      
+      if (!user) {
+        throw new Error('Could not get user info');
+      }
 
-      if (!authResult || !authResult.success) {
-        const errorMsg = authResult?.error || 'Unknown error occurred';
-        console.error('❌ Login failed:', errorMsg);
-        
-        // Handle specific errors
-        if (errorMsg === 'User not found') {
-          setMessage({ 
-            type: 'error', 
-            text: '❌ Email or phone not found. Please sign up first.' 
-          });
-        } else if (errorMsg === 'Social login account') {
-          setMessage({ 
-            type: 'error', 
-            text: '❌ This account was created with social login. Please use Google/Apple/Facebook to sign in.' 
-          });
-        } else if (errorMsg === 'Invalid password') {
-          setMessage({ 
-            type: 'error', 
-            text: '❌ Incorrect password. Please try again or reset your password.' 
-          });
-        } else if (authResult?.status === 'suspended') {
-          setMessage({ 
-            type: 'error', 
-            text: '❌ Your account has been suspended. Contact support for assistance.' 
-          });
-        } else if (authResult?.status === 'pending') {
-          setMessage({ 
-            type: 'warning', 
-            text: '⏳ Your account is pending verification. Redirecting...' 
-          });
-          setTimeout(() => {
-            window.location.href = createPageUrl("CompleteVerification") + `?email=${authResult.email}`;
-          }, 2000);
-          return;
-        } else {
-          setMessage({ 
-            type: 'error', 
-            text: `❌ ${errorMsg}` 
-          });
-        }
+      // Verificar estado de la cuenta
+      if (user.status === 'suspended') {
+        setMessage({ 
+          type: 'error', 
+          text: '❌ Your account has been suspended. Contact support for assistance.' 
+        });
+        await base44.auth.logout();
         setLoading(false);
         return;
       }
 
-      // Login successful - now use base44.auth.login
-      console.log('✅ Authentication successful, logging in to base44.auth...');
-      
-      try {
-        await base44.auth.login(authResult.user.email, loginData.password);
-        console.log('✅ base44.auth.login successful');
-      } catch (authError) {
-        console.error('⚠️ base44.auth.login failed:', authError);
+      if (user.status === 'pending') {
         setMessage({ 
-          type: 'error', 
-          text: `❌ Login failed: ${authError.message}` 
+          type: 'warning', 
+          text: '⏳ Your account is pending verification. Redirecting...' 
         });
-        setLoading(false);
+        setTimeout(() => {
+          window.location.href = createPageUrl("CompleteVerification");
+        }, 2000);
         return;
       }
 
@@ -132,33 +95,25 @@ export default function UniversalLogin() {
       });
 
       setTimeout(() => {
-        redirectToDashboard(authResult.user.role);
+        redirectToDashboard(user.role);
       }, 1000);
 
     } catch (error) {
       console.error('❌ Login error:', error);
+      
+      let errorMsg = 'Invalid email or password';
+      
+      if (error.message.includes('Invalid login credentials')) {
+        errorMsg = '❌ Invalid email or password. Please try again.';
+      } else if (error.message.includes('Email not confirmed')) {
+        errorMsg = '❌ Please verify your email before logging in.';
+      }
+      
       setMessage({ 
         type: 'error', 
-        text: `❌ Login failed: ${error.message || 'Please try again.'}` 
+        text: errorMsg
       });
       setLoading(false);
-    }
-  };
-
-  const handleRecoveryOption = (option) => {
-    switch(option) {
-      case 'email':
-        window.location.href = createPageUrl("ForgotPassword");
-        break;
-      case 'passkey':
-        alert('Passkey authentication coming soon!');
-        break;
-      case 'recover':
-        window.location.href = createPageUrl("AccountRecovery");
-        break;
-      case 'tips':
-        alert('Recovery Tips:\n\n1. Check your email spam folder\n2. Try the email you used during registration\n3. Contact support: support@joltcab.com');
-        break;
     }
   };
 
@@ -172,196 +127,127 @@ export default function UniversalLogin() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-2xl">
-        <CardHeader className="text-center pb-6">
-          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center mb-4">
-            <LogIn className="w-8 h-8 text-white" />
-          </div>
-          <CardTitle className="text-3xl font-bold text-gray-900">
-            Welcome Back
-          </CardTitle>
-          <p className="text-gray-600 mt-2">Sign in to your JoltCab account</p>
-        </CardHeader>
+      <div className="w-full max-w-md">
+        <Button
+          variant="ghost"
+          className="mb-4"
+          onClick={() => window.location.href = createPageUrl("Home")}
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Home
+        </Button>
 
-        <CardContent>
-          {message.text && (
-            <Alert className={`mb-6 ${
-              message.type === 'success' 
-                ? 'bg-green-50 border-green-200 text-green-800' 
-                : message.type === 'warning'
-                  ? 'bg-yellow-50 border-yellow-200 text-yellow-800'
-                  : 'bg-red-50 border-red-200 text-red-800'
-            }`}>
-              <AlertDescription>{message.text}</AlertDescription>
-            </Alert>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="identifier">Email or Phone Number</Label>
-              <div className="relative">
-                <IdentifierIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <Input
-                  id="identifier"
-                  type="text"
-                  value={loginData.identifier}
-                  onChange={(e) => setLoginData({...loginData, identifier: e.target.value})}
-                  placeholder="your@email.com or +1234567890"
-                  required
-                  disabled={loading}
-                  className="text-lg py-6 pl-11"
-                />
-              </div>
+        <Card className="shadow-2xl">
+          <CardHeader className="text-center pb-6">
+            <div className="mx-auto w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center mb-4">
+              <LogIn className="w-8 h-8 text-white" />
             </div>
+            <CardTitle className="text-3xl font-bold text-gray-900">
+              Welcome Back
+            </CardTitle>
+            <p className="text-gray-600 mt-2">Sign in to your JoltCab account</p>
+          </CardHeader>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  value={loginData.password}
-                  onChange={(e) => setLoginData({...loginData, password: e.target.value})}
-                  placeholder="Enter your password"
-                  required
-                  disabled={loading}
-                  className="text-lg py-6 pl-11 pr-11"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+          <CardContent>
+            {message.text && (
+              <Alert className={`mb-6 ${
+                message.type === 'success' 
+                  ? 'bg-green-50 border-green-200 text-green-800' 
+                  : message.type === 'warning'
+                    ? 'bg-yellow-50 border-yellow-200 text-yellow-800'
+                    : 'bg-red-50 border-red-200 text-red-800'
+              }`}>
+                <AlertDescription>{message.text}</AlertDescription>
+              </Alert>
+            )}
+
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="identifier">Email or Phone Number</Label>
+                <div className="relative">
+                  <IdentifierIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <Input
+                    id="identifier"
+                    type="text"
+                    value={loginData.identifier}
+                    onChange={(e) => setLoginData({...loginData, identifier: e.target.value})}
+                    placeholder="your@email.com or +1234567890"
+                    required
+                    disabled={loading}
+                    className="text-lg py-6 pl-11"
+                    autoComplete="username"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={loginData.password}
+                    onChange={(e) => setLoginData({...loginData, password: e.target.value})}
+                    placeholder="Enter your password"
+                    required
+                    disabled={loading}
+                    className="text-lg py-6 pl-11 pr-11"
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <a 
+                  href={createPageUrl("ForgotPassword")}
+                  className="text-sm text-[#15B46A] hover:text-[#0F9456] font-medium"
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                </button>
+                  Forgot password?
+                </a>
               </div>
-            </div>
 
-            <div className="flex items-center justify-between pt-2">
-              <a 
-                href={createPageUrl("ForgotPassword")}
-                className="text-sm text-[#15B46A] hover:text-[#0F9456] font-medium"
+              <Button 
+                type="submit" 
+                size="lg" 
+                className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg py-6 text-lg"
+                disabled={loading}
               >
-                ¿Olvidó la contraseña?
-              </a>
+                {loading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Signing in...
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="w-5 h-5 mr-2" />
+                    Sign In
+                  </>
+                )}
+              </Button>
+            </form>
 
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="sm" className="text-sm text-gray-600 hover:text-gray-900">
-                    <HelpCircle className="w-4 h-4 mr-1" />
-                    More options
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-72 p-0" align="end">
-                  <div className="p-4 border-b border-gray-200">
-                    <h3 className="font-semibold text-gray-900 mb-1">
-                      Choose another way to verify
-                    </h3>
-                    <p className="text-xs text-gray-500">
-                      Select an alternative method to access your account
-                    </p>
-                  </div>
-                  
-                  <div className="p-2">
-                    <button
-                      onClick={() => handleRecoveryOption('email')}
-                      className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left"
-                    >
-                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                        <Mail className="w-5 h-5 text-blue-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-900">Email</p>
-                        <p className="text-xs text-gray-500">Reset password via email</p>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => handleRecoveryOption('passkey')}
-                      className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left"
-                    >
-                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                        <Key className="w-5 h-5 text-green-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-900">Passkey</p>
-                        <p className="text-xs text-gray-500">Use biometric authentication</p>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => handleRecoveryOption('recover')}
-                      className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left"
-                    >
-                      <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
-                        <ShieldAlert className="w-5 h-5 text-orange-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-900">Recover your account</p>
-                        <p className="text-xs text-gray-500">Security questions & verification</p>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => handleRecoveryOption('tips')}
-                      className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left"
-                    >
-                      <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                        <Info className="w-5 h-5 text-purple-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-900">More tips</p>
-                        <p className="text-xs text-gray-500">Get help to recover access</p>
-                      </div>
-                    </button>
-                  </div>
-                </PopoverContent>
-              </Popover>
+            <div className="mt-6 text-center">
+              <p className="text-gray-600">
+                Don't have an account?{" "}
+                <a 
+                  href={createPageUrl("UniversalSignUp")} 
+                  className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
+                >
+                  Sign Up
+                </a>
+              </p>
             </div>
-
-            <Button 
-              type="submit" 
-              size="lg" 
-              className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg py-6 text-lg"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                  Signing in...
-                </>
-              ) : (
-                <>
-                  <LogIn className="w-5 h-5 mr-2" />
-                  Sign In
-                </>
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-gray-600">
-              Don't have an account?{" "}
-              <a 
-                href={createPageUrl("UniversalSignUp")} 
-                className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
-              >
-                Sign Up
-              </a>
-            </p>
-          </div>
-
-          <div className="mt-6 pt-6 border-t border-gray-200 text-center">
-            <a 
-              href={createPageUrl("Home")} 
-              className="text-sm text-gray-500 hover:text-gray-700"
-            >
-              ← Back to Home
-            </a>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

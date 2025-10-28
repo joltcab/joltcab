@@ -96,10 +96,10 @@ export default function DispatcherLogin() {
         <Button
           variant="ghost"
           className="mb-4 text-white hover:text-gray-300"
-          onClick={() => window.location.href = createPageUrl("Register")}
+          onClick={() => window.location.href = createPageUrl("Home")}
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Options
+          Back to Home
         </Button>
 
         <div className="text-center mb-8">
@@ -166,15 +166,6 @@ export default function DispatcherLogin() {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <a 
-                  href={createPageUrl("ForgotPassword") + "?role=dispatcher"}
-                  className="text-sm text-indigo-400 hover:text-indigo-300 font-medium"
-                >
-                  Forgot password?
-                </a>
               </div>
 
               <Button
