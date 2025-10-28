@@ -1,173 +1,367 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { User, Car, Building2, Users, ChevronDown } from "lucide-react";
-import PassengerSignUpForm from "../components/auth/PassengerSignUpForm";
-import DriverSignUpForm from "../components/auth/DriverSignUpForm";
-import CorporateSignUpForm from "../components/auth/CorporateSignUpForm";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { motion, AnimatePresence } from "framer-motion";
-
-const accountTypes = [
-  {
-    value: "passenger",
-    label: "Passenger / User",
-    icon: User,
-    color: "from-blue-500 to-blue-600",
-    description: "Book rides, track drivers, and manage your trips easily.",
-    benefits: ["🚗 Easy booking", "📍 Live tracking", "💳 Multiple payment options"]
-  },
-  {
-    value: "driver",
-    label: "Driver / Provider",
-    icon: Car,
-    color: "from-green-500 to-green-600",
-    description: "Drive and earn on your schedule with fair pricing.",
-    benefits: ["💰 Higher earnings", "⏰ Flexible schedule", "📊 Real-time dashboard"]
-  },
-  {
-    value: "partner",
-    label: "Partner / Fleet Owner",
-    icon: Users,
-    color: "from-orange-500 to-orange-600",
-    description: "Manage your fleet of drivers and vehicles.",
-    benefits: ["👥 Fleet management", "💼 Business tools", "📈 Analytics & reports"]
-  },
-  {
-    value: "corporate",
-    label: "Corporate / Business",
-    icon: Building2,
-    color: "from-purple-500 to-purple-600",
-    description: "Centralized billing and employee transportation.",
-    benefits: ["🏢 Centralized billing", "📊 Detailed reports", "👔 Dedicated support"]
-  }
-];
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Eye, EyeOff, Loader2, UserPlus, ArrowLeft, CheckCircle } from "lucide-react";
 
 export default function UniversalSignUp() {
-  const [selectedType, setSelectedType] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [message, setMessage] = useState({ type: '', text: '' });
+  const [success, setSuccess] = useState(false);
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+    confirmPassword: "",
+    full_name: "",
+    phone: "",
+    role: "user"
+  });
 
-  const currentType = accountTypes.find(t => t.value === selectedType);
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
+  const checkAuth = async () => {
+    try {
+      const user = await base44.auth.me();
+      if (user) {
+        const dashboards = {
+          user: "UserDashboard",
+          driver: "DriverDashboard",
+          corporate: "CorporateDashboard",
+          hotel: "HotelDashboard",
+          dispatcher: "DispatcherDashboard",
+          partner: "PartnerDashboard",
+          admin: "AdminPanel"
+        };
+        window.location.href = createPageUrl(dashboards[user.role] || "UserDashboard");
+      }
+    } catch (error) {
+      // Not logged in, continue
+    }
+  };
+
+  const handleSignUp = async (e) => {
+    e.preventDefault();
+    
+    // Validations
+    if (!formData.email || !formData.password || !formData.full_name || !formData.phone) {
+      setMessage({ type: 'error', text: 'Please fill in all required fields' });
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      setMessage({ type: 'error', text: 'Please enter a valid email address' });
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      setMessage({ type: 'error', text: 'Password must be at least 6 characters' });
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setMessage({ type: 'error', text: 'Passwords do not match' });
+      return;
+    }
+
+    setLoading(true);
+    setMessage({ type: '', text: '' });
+
+    try {
+      console.log('🚀 Starting registration for:', formData.email);
+
+      // 1. Registrar con base44.auth.register
+      await base44.auth.register(formData.email, formData.password);
+      
+      console.log('✅ Base44 registration successful');
+
+      // 2. Login automático después del registro
+      await base44.auth.login(formData.email, formData.password);
+      
+      console.log('✅ Auto-login successful');
+
+      // 3. Actualizar el perfil del usuario con los datos adicionales
+      await base44.auth.updateMe({
+        full_name: formData.full_name,
+        phone: formData.phone,
+        role: formData.role,
+        status: 'pending'
+      });
+
+      console.log('✅ User profile updated');
+
+      setSuccess(true);
+      setMessage({ 
+        type: 'success', 
+        text: '✅ Account created successfully! Redirecting...' 
+      });
+
+      // Redirigir después de 2 segundos
+      setTimeout(() => {
+        if (formData.role === 'user') {
+          window.location.href = createPageUrl("UserDashboard");
+        } else if (formData.role === 'driver') {
+          window.location.href = createPageUrl("CompleteVerification");
+        } else if (formData.role === 'dispatcher') {
+          window.location.href = createPageUrl("DispatcherDashboard");
+        } else if (formData.role === 'corporate') {
+          window.location.href = createPageUrl("CorporateDashboard");
+        } else if (formData.role === 'hotel') {
+          window.location.href = createPageUrl("HotelDashboard");
+        } else if (formData.role === 'partner') {
+          window.location.href = createPageUrl("PartnerDashboard");
+        } else {
+          window.location.href = createPageUrl("UserDashboard");
+        }
+      }, 2000);
+
+    } catch (error) {
+      console.error('❌ Registration error:', error);
+      
+      let errorMsg = 'Registration failed. Please try again.';
+      
+      if (error.message.includes('already registered') || error.message.includes('already exists')) {
+        errorMsg = '❌ This email is already registered. Try logging in instead.';
+      } else if (error.message.includes('Invalid email')) {
+        errorMsg = '❌ Invalid email format';
+      } else if (error.message.includes('Password')) {
+        errorMsg = '❌ Password must be at least 6 characters';
+      }
+      
+      setMessage({ 
+        type: 'error', 
+        text: errorMsg
+      });
+      setLoading(false);
+    }
+  };
+
+  if (success) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+        <Card className="w-full max-w-md shadow-2xl">
+          <CardContent className="pt-12 pb-8 text-center">
+            <div className="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
+              <CheckCircle className="w-10 h-10 text-green-600" />
+            </div>
+            
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+              Account Created Successfully!
+            </h2>
+            
+            <p className="text-gray-600 mb-8">
+              Your JoltCab account has been created.<br />
+              Redirecting to your dashboard...
+            </p>
+
+            <Loader2 className="w-8 h-8 animate-spin text-[#15B46A] mx-auto" />
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4 py-12">
-      <Card className="w-full max-w-2xl shadow-2xl">
-        <CardHeader className="text-center pb-6">
-          <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
-            Join JoltCab Today
-          </CardTitle>
-          <p className="text-gray-600">Choose your account type to get started</p>
-        </CardHeader>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <Button
+          variant="ghost"
+          className="mb-4"
+          onClick={() => window.location.href = createPageUrl("UniversalLogin")}
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Login
+        </Button>
 
-        <CardContent>
-          {/* Elegant Dropdown Selector */}
-          <div className="mb-8">
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
-              I want to sign up as:
-            </label>
-            
-            <Select value={selectedType} onValueChange={setSelectedType}>
-              <SelectTrigger className="w-full h-16 text-lg border-2 hover:border-[#15B46A] transition-colors">
-                <SelectValue placeholder="Select your account type..." />
-              </SelectTrigger>
-              <SelectContent className="w-full">
-                {accountTypes.map((type) => {
-                  const Icon = type.icon;
-                  return (
-                    <SelectItem 
-                      key={type.value} 
-                      value={type.value}
-                      className="py-4 cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${type.color} flex items-center justify-center flex-shrink-0`}>
-                          <Icon className="w-5 h-5 text-white" />
-                        </div>
-                        <div className="text-left">
-                          <p className="font-semibold text-gray-900">{type.label}</p>
-                          <p className="text-xs text-gray-500">{type.description}</p>
-                        </div>
-                      </div>
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
+        <Card className="shadow-2xl">
+          <CardHeader className="text-center pb-6">
+            <div className="mx-auto w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center mb-4">
+              <UserPlus className="w-8 h-8 text-white" />
+            </div>
+            <CardTitle className="text-3xl font-bold text-gray-900">
+              Create Account
+            </CardTitle>
+            <p className="text-gray-600 mt-2">Join JoltCab today</p>
+          </CardHeader>
 
-          {/* Benefits Preview */}
-          <AnimatePresence mode="wait">
-            {currentType && (
-              <motion.div
-                key={selectedType}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
-              >
-                <Alert className={`mb-6 bg-gradient-to-r ${currentType.color} text-white border-0`}>
-                  <AlertDescription>
-                    <div className="flex items-start gap-3">
-                      {React.createElement(currentType.icon, { className: "w-6 h-6 flex-shrink-0 mt-0.5" })}
-                      <div>
-                        <p className="font-semibold mb-2">{currentType.label} Benefits:</p>
-                        <ul className="space-y-1">
-                          {currentType.benefits.map((benefit, idx) => (
-                            <li key={idx} className="text-sm text-white/90">{benefit}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </AlertDescription>
-                </Alert>
-
-                {/* Form Content */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.2 }}
-                >
-                  {selectedType === "passenger" && <PassengerSignUpForm />}
-                  {selectedType === "driver" && <DriverSignUpForm />}
-                  {selectedType === "partner" && <CorporateSignUpForm isPartner={true} />}
-                  {selectedType === "corporate" && <CorporateSignUpForm />}
-                </motion.div>
-              </motion.div>
+          <CardContent>
+            {message.text && (
+              <Alert className={`mb-6 ${
+                message.type === 'success' 
+                  ? 'bg-green-50 border-green-200 text-green-800' 
+                  : 'bg-red-50 border-red-200 text-red-800'
+              }`}>
+                <AlertDescription>{message.text}</AlertDescription>
+              </Alert>
             )}
-          </AnimatePresence>
 
-          {/* Empty State */}
-          {!selectedType && (
-            <div className="py-12 text-center">
-              <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <ChevronDown className="w-12 h-12 text-gray-400 animate-bounce" />
+            <form onSubmit={handleSignUp} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="role">I want to sign up as</Label>
+                <Select
+                  value={formData.role}
+                  onValueChange={(value) => setFormData({...formData, role: value})}
+                  disabled={loading}
+                >
+                  <SelectTrigger className="text-lg py-6">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="user">👤 Passenger</SelectItem>
+                    <SelectItem value="driver">🚗 Driver</SelectItem>
+                    <SelectItem value="corporate">💼 Corporate</SelectItem>
+                    <SelectItem value="hotel">🏨 Hotel</SelectItem>
+                    <SelectItem value="dispatcher">📻 Dispatcher</SelectItem>
+                    <SelectItem value="partner">🤝 Partner (Fleet Owner)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-              <p className="text-gray-500 text-lg">Please select your account type above</p>
-            </div>
-          )}
 
-          {/* Footer Links */}
-          <div className="mt-8 pt-6 border-t border-gray-200">
-            <p className="text-sm text-gray-600 text-center">
-              Already have an account?{' '}
-              <a 
-                href={createPageUrl("UniversalLogin")} 
-                className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
+              <div className="space-y-2">
+                <Label htmlFor="full_name">Full Name *</Label>
+                <Input
+                  id="full_name"
+                  type="text"
+                  value={formData.full_name}
+                  onChange={(e) => setFormData({...formData, full_name: e.target.value})}
+                  placeholder="John Doe"
+                  required
+                  disabled={loading}
+                  className="text-lg py-6"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="email">Email *</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({...formData, email: e.target.value})}
+                  placeholder="your@email.com"
+                  required
+                  disabled={loading}
+                  className="text-lg py-6"
+                  autoComplete="username"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone Number *</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                  placeholder="+1234567890"
+                  required
+                  disabled={loading}
+                  className="text-lg py-6"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password">Password *</Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={formData.password}
+                    onChange={(e) => setFormData({...formData, password: e.target.value})}
+                    placeholder="Minimum 6 characters"
+                    required
+                    disabled={loading}
+                    className="text-lg py-6 pr-11"
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                    disabled={loading}
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">Confirm Password *</Label>
+                <div className="relative">
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={formData.confirmPassword}
+                    onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
+                    placeholder="Re-enter password"
+                    required
+                    disabled={loading}
+                    className="text-lg py-6 pr-11"
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                    disabled={loading}
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+              </div>
+
+              <Button 
+                type="submit" 
+                size="lg" 
+                className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold shadow-lg py-6 text-lg"
+                disabled={loading}
               >
-                Sign In
-              </a>
-            </p>
-            <div className="mt-3 text-center">
-              <a 
-                href={createPageUrl("Home")} 
-                className="text-sm text-gray-500 hover:text-gray-700"
-              >
-                ← Back to Home
-              </a>
+                {loading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Creating Account...
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="w-5 h-5 mr-2" />
+                    Create Account
+                  </>
+                )}
+              </Button>
+            </form>
+
+            <div className="mt-6 text-center">
+              <p className="text-gray-600">
+                Already have an account?{" "}
+                <a 
+                  href={createPageUrl("UniversalLogin")} 
+                  className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
+                >
+                  Sign In
+                </a>
+              </p>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+
+            <div className="mt-6 pt-6 border-t border-gray-200">
+              <p className="text-xs text-gray-500 text-center">
+                By creating an account, you agree to JoltCab's{" "}
+                <a href="#" className="text-[#15B46A] hover:underline">Terms of Service</a>
+                {" "}and{" "}
+                <a href="#" className="text-[#15B46A] hover:underline">Privacy Policy</a>
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
