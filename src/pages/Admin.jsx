@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -8,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Shield, Eye, EyeOff, Loader2, HelpCircle, Mail, Key, ShieldAlert, Info } from "lucide-react";
+import { Shield, Eye, EyeOff, Loader2, HelpCircle, Mail, Key, ShieldAlert, Info, ArrowLeft } from "lucide-react";
 
 const GOOGLE_CLIENT_ID = "35513520310-r5e8icrh7sskn90rldamn3javjfdjdf7.apps.googleusercontent.com";
 
@@ -29,31 +28,20 @@ export default function Admin() {
   }, []);
 
   const loadGoogleScript = () => {
-    console.log('🔧 Loading Google Sign-In script...');
-    console.log('🔑 Client ID:', GOOGLE_CLIENT_ID);
-    
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.defer = true;
     script.onload = () => {
-      console.log('✅ Google script loaded');
-      // Wait a bit for DOM to be ready
       setTimeout(() => {
         initializeGoogleSignIn();
       }, 500);
-    };
-    script.onerror = () => {
-      console.error('❌ Failed to load Google script');
     };
     document.body.appendChild(script);
   };
 
   const initializeGoogleSignIn = (retryCount = 0) => {
-    console.log('🔧 Initializing Google Sign-In... (attempt', retryCount + 1, ')');
-    
     if (!window.google) {
-      console.error('❌ window.google not available');
       if (retryCount < 5) {
         setTimeout(() => initializeGoogleSignIn(retryCount + 1), 500);
       }
@@ -62,7 +50,6 @@ export default function Admin() {
 
     const buttonDiv = document.getElementById("googleSignInButton");
     if (!buttonDiv) {
-      console.error('❌ googleSignInButton div not found');
       if (retryCount < 5) {
         setTimeout(() => initializeGoogleSignIn(retryCount + 1), 500);
       }
@@ -74,8 +61,6 @@ export default function Admin() {
         client_id: GOOGLE_CLIENT_ID,
         callback: handleGoogleResponse,
       });
-
-      console.log('✅ Google initialized, rendering button...');
 
       window.google.accounts.id.renderButton(
         buttonDiv,
@@ -89,9 +74,8 @@ export default function Admin() {
       );
       
       setGoogleReady(true);
-      console.log('✅ Google Sign-In button rendered');
     } catch (error) {
-      console.error('❌ Error initializing Google Sign-In:', error);
+      console.error('Error initializing Google Sign-In:', error);
       if (retryCount < 5) {
         setTimeout(() => initializeGoogleSignIn(retryCount + 1), 500);
       }
@@ -99,13 +83,11 @@ export default function Admin() {
   };
 
   const handleGoogleResponse = async (response) => {
-    console.log('🔐 Google credential received');
     setLoggingIn(true);
     setMessage({ type: '', text: '' });
 
     try {
       const decoded = JSON.parse(atob(response.credential.split('.')[1]));
-      console.log('👤 Decoded Google user:', decoded);
 
       const result = await base44.functions.invoke('adminSocialLogin', {
         id_token: response.credential,
@@ -116,12 +98,10 @@ export default function Admin() {
         avatar: decoded.picture || ''
       });
 
-      console.log('📡 Admin social login response:', result.data);
-
       if (!result.data?.success) {
         setMessage({ 
           type: 'error', 
-          text: result.data?.error || '❌ Failed to login with Google' 
+          text: result.data?.error || 'Failed to login with Google' 
         });
         setLoggingIn(false);
         return;
@@ -132,7 +112,7 @@ export default function Admin() {
       if (adminData.type !== 0 && adminData.type !== 1) {
         setMessage({ 
           type: 'error', 
-          text: '❌ This account is not registered as an administrator' 
+          text: 'This account is not registered as an administrator' 
         });
         setLoggingIn(false);
         return;
@@ -141,9 +121,15 @@ export default function Admin() {
       localStorage.setItem('joltcab_admin', JSON.stringify(adminData));
       localStorage.setItem('joltcab_admin_token', response.credential);
 
+      try {
+        await base44.auth.login(adminData.email, result.data.tempPassword);
+      } catch (authError) {
+        console.warn('Could not auto-login to base44.auth:', authError);
+      }
+
       setMessage({ 
         type: 'success', 
-        text: '✅ Login successful! Redirecting...' 
+        text: 'Login successful! Redirecting...' 
       });
 
       setTimeout(() => {
@@ -151,10 +137,10 @@ export default function Admin() {
       }, 1000);
 
     } catch (error) {
-      console.error('❌ Google login error:', error);
+      console.error('Google login error:', error);
       setMessage({ 
         type: 'error', 
-        text: '❌ Failed to login with Google. Please try again.' 
+        text: 'Failed to login with Google. Please try again.' 
       });
       setLoggingIn(false);
     }
@@ -183,8 +169,6 @@ export default function Admin() {
     try {
       const adminData = localStorage.getItem('joltcab_admin');
       if (adminData) {
-        const admin = JSON.parse(adminData);
-        console.log('✅ Admin already logged in:', admin.email);
         window.location.href = createPageUrl("AdminPanel");
         return;
       }
@@ -196,7 +180,7 @@ export default function Admin() {
       } else if (user) {
         setMessage({ 
           type: 'error', 
-          text: '❌ Access denied. Admin privileges required.' 
+          text: 'Access denied. Admin privileges required.' 
         });
         setLoading(false);
       } else {
@@ -209,19 +193,24 @@ export default function Admin() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    
+    if (!loginData.email || !loginData.password) {
+      setMessage({ type: 'error', text: 'Please fill in all fields' });
+      return;
+    }
+
     setLoggingIn(true);
     setMessage({ type: '', text: '' });
 
     try {
       await base44.auth.login(loginData.email, loginData.password);
-
       const user = await base44.auth.me();
       
       if (user.role !== 'admin') {
         await base44.auth.logout();
         setMessage({ 
           type: 'error', 
-          text: '❌ Access denied. Admin privileges required.' 
+          text: 'Access denied. Admin privileges required.' 
         });
         setLoggingIn(false);
         return;
@@ -233,7 +222,7 @@ export default function Admin() {
       console.error("Admin login error:", error);
       setMessage({ 
         type: 'error', 
-        text: '❌ Invalid email or password' 
+        text: 'Invalid email or password' 
       });
       setLoggingIn(false);
     }
@@ -252,9 +241,18 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDE2YzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTItMTIgMTItMTItNS4zNzMtMTItMTJ6bS0yNCAwYzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTItMTIgMTItMTItNS4zNzMtMTItMTJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-20"></div>
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDE2YzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTItMTIgMTItMTItNS4zNzMtMTItMTJ6bS0yNCAwYzAtNi42MjcgNS4zNzMtMTIgMTItMTJzMTIgNS4zNzMgMTIgMTItNS4zNzMgMTItMTIgMTJzMTItNS4zNzMtMTItMTJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-20"></div>
 
       <div className="w-full max-w-md relative z-10">
+        <Button
+          variant="ghost"
+          className="mb-4 text-white hover:text-gray-300"
+          onClick={() => window.location.href = createPageUrl("Home")}
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Home
+        </Button>
+
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-red-600 to-red-800 rounded-full mb-4 shadow-2xl">
             <Shield className="w-10 h-10 text-white" />
@@ -306,6 +304,7 @@ export default function Admin() {
                   onChange={(e) => setLoginData({...loginData, email: e.target.value})}
                   placeholder="admin@joltcab.com"
                   required
+                  disabled={loggingIn}
                   className="bg-gray-700 border-gray-600 text-white"
                   autoComplete="username"
                 />
@@ -321,6 +320,7 @@ export default function Admin() {
                     onChange={(e) => setLoginData({...loginData, password: e.target.value})}
                     placeholder="••••••••"
                     required
+                    disabled={loggingIn}
                     className="bg-gray-700 border-gray-600 text-white pr-10"
                     autoComplete="current-password"
                   />
@@ -328,24 +328,24 @@ export default function Admin() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                    disabled={loggingIn}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              {/* Forgot Password + More Options */}
               <div className="flex items-center justify-between">
                 <a 
                   href={createPageUrl("ForgotPassword") + "?role=admin"}
                   className="text-sm text-red-400 hover:text-red-300 font-medium"
                 >
-                  ¿Olvidó la contraseña?
+                  Forgot password?
                 </a>
 
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button variant="ghost" size="sm" className="text-sm text-gray-400 hover:text-white">
+                    <Button variant="ghost" size="sm" className="text-sm text-gray-400 hover:text-white" disabled={loggingIn}>
                       <HelpCircle className="w-4 h-4 mr-1" />
                       More options
                     </Button>
@@ -393,20 +393,6 @@ export default function Admin() {
 
                       <button
                         type="button"
-                        onClick={() => handleRecoveryOption('recover')}
-                        className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-700 transition-colors text-left"
-                      >
-                        <div className="w-10 h-10 bg-purple-900/50 rounded-full flex items-center justify-center">
-                          <ShieldAlert className="w-5 h-5 text-purple-400" />
-                        </div>
-                        <div>
-                          <p className="font-medium text-white text-sm">Recover your account</p>
-                          <p className="text-xs text-gray-400">Security questions & verification</p>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
                         onClick={() => handleRecoveryOption('tips')}
                         className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-700 transition-colors text-left"
                       >
@@ -414,7 +400,7 @@ export default function Admin() {
                           <Info className="w-5 h-5 text-orange-400" />
                         </div>
                         <div>
-                          <p className="font-medium text-white text-sm">More tips to recover</p>
+                          <p className="font-medium text-white text-sm">Recovery tips</p>
                           <p className="text-xs text-gray-400">Helpful recovery information</p>
                         </div>
                       </button>
@@ -441,15 +427,6 @@ export default function Admin() {
                 )}
               </Button>
             </form>
-
-            <div className="mt-6 text-center">
-              <a 
-                href={createPageUrl("Home")} 
-                className="text-sm text-gray-400 hover:text-white transition-colors"
-              >
-                ← Back to Home
-              </a>
-            </div>
           </CardContent>
         </Card>
 

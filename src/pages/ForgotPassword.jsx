@@ -13,10 +13,9 @@ export default function ForgotPassword() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
-  const [role, setRole] = useState('passenger'); // default
+  const [role, setRole] = useState('passenger');
 
   useEffect(() => {
-    // Get role from URL params
     const params = new URLSearchParams(window.location.search);
     const roleParam = params.get('role');
     if (roleParam) {
@@ -26,43 +25,47 @@ export default function ForgotPassword() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!email) {
+      setMessage({ type: 'error', text: 'Please enter your email address' });
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setMessage({ type: 'error', text: 'Please enter a valid email address' });
+      return;
+    }
+
     setLoading(true);
     setMessage({ type: '', text: '' });
 
     try {
-      // Determine which function to call based on role
       let result;
       
       if (role === 'admin') {
-        // Admin password reset (using existing adminForgotPassword function)
-        result = await base44.functions.invoke('adminForgotPassword', {
-          email
-        });
+        result = await base44.functions.invoke('adminForgotPassword', { email });
       } else {
-        // Regular user password reset (need to create this function)
-        result = await base44.functions.invoke('userForgotPassword', {
-          email,
-          role
-        });
+        result = await base44.functions.invoke('userForgotPassword', { email, role });
       }
 
       if (result.data?.success) {
         setSent(true);
         setMessage({
           type: 'success',
-          text: '✅ Password reset link sent to your email. Please check your inbox.'
+          text: 'Password reset link sent to your email. Please check your inbox.'
         });
       } else {
         setMessage({
           type: 'error',
-          text: result.data?.error || '❌ Failed to send reset link. Please try again.'
+          text: result.data?.error || 'Failed to send reset link. Please try again.'
         });
       }
     } catch (error) {
       console.error('Forgot password error:', error);
       setMessage({
         type: 'error',
-        text: '❌ Error sending reset link. Please try again later.'
+        text: 'Error sending reset link. Please try again later.'
       });
     } finally {
       setLoading(false);
@@ -139,7 +142,7 @@ export default function ForgotPassword() {
             <Mail className="w-8 h-8 text-white" />
           </div>
           <CardTitle className="text-3xl font-bold text-gray-900">
-            ¿Olvidó la Contraseña?
+            Forgot Password?
           </CardTitle>
           <p className="text-gray-600 mt-2">
             {getRoleTitle()} Password Recovery

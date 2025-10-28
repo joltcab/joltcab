@@ -6,50 +6,70 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Lock, Eye, EyeOff, Loader2, CheckCircle } from "lucide-react";
+import { Key, Eye, EyeOff, Loader2, CheckCircle } from "lucide-react";
 
 export default function ResetPassword() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [token, setToken] = useState("");
-  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("passenger");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tokenParam = params.get('token');
-    const emailParam = params.get('email');
+    const roleParam = params.get('role');
     
-    if (!tokenParam || !emailParam) {
-      setMessage({
-        type: 'error',
-        text: '❌ Invalid reset link. Please request a new password reset.'
+    if (!tokenParam) {
+      setMessage({ 
+        type: 'error', 
+        text: 'Invalid or missing reset token' 
       });
-    } else {
-      setToken(tokenParam);
-      setEmail(emailParam);
+      return;
+    }
+    
+    setToken(tokenParam);
+    if (roleParam) {
+      setRole(roleParam);
     }
   }, []);
+
+  const validatePassword = (pwd) => {
+    if (pwd.length < 8) {
+      return "Password must be at least 8 characters long";
+    }
+    if (!/[A-Z]/.test(pwd)) {
+      return "Password must contain at least one uppercase letter";
+    }
+    if (!/[a-z]/.test(pwd)) {
+      return "Password must contain at least one lowercase letter";
+    }
+    if (!/[0-9]/.test(pwd)) {
+      return "Password must contain at least one number";
+    }
+    return null;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (password.length < 6) {
-      setMessage({
-        type: 'error',
-        text: '❌ Password must be at least 6 characters long'
-      });
+    if (!password || !confirmPassword) {
+      setMessage({ type: 'error', text: 'Please fill in all fields' });
+      return;
+    }
+
+    const passwordError = validatePassword(password);
+    if (passwordError) {
+      setMessage({ type: 'error', text: passwordError });
       return;
     }
 
     if (password !== confirmPassword) {
-      setMessage({
-        type: 'error',
-        text: '❌ Passwords do not match'
-      });
+      setMessage({ type: 'error', text: 'Passwords do not match' });
       return;
     }
 
@@ -57,29 +77,51 @@ export default function ResetPassword() {
     setMessage({ type: '', text: '' });
 
     try {
-      const result = await base44.functions.invoke('userResetPassword', {
-        email,
-        token,
-        new_password: password
-      });
+      let result;
+      
+      if (role === 'admin') {
+        result = await base44.functions.invoke('adminResetPassword', {
+          token,
+          new_password: password
+        });
+      } else {
+        result = await base44.functions.invoke('userResetPassword', {
+          token,
+          new_password: password,
+          role
+        });
+      }
 
       if (result.data?.success) {
         setSuccess(true);
         setMessage({
           type: 'success',
-          text: '✅ Password updated successfully!'
+          text: 'Password reset successfully! Redirecting to login...'
         });
+        
+        setTimeout(() => {
+          const loginPages = {
+            admin: 'Admin',
+            dispatcher: 'DispatcherLogin',
+            passenger: 'PassengerAuth',
+            driver: 'PassengerAuth',
+            corporate: 'PassengerAuth',
+            hotel: 'PassengerAuth',
+            partner: 'PassengerAuth'
+          };
+          window.location.href = createPageUrl(loginPages[role] || 'PassengerAuth');
+        }, 2000);
       } else {
         setMessage({
           type: 'error',
-          text: result.data?.error || '❌ Failed to reset password'
+          text: result.data?.error || 'Failed to reset password. Please try again.'
         });
       }
     } catch (error) {
       console.error('Reset password error:', error);
       setMessage({
         type: 'error',
-        text: '❌ Error resetting password. Please try again.'
+        text: 'Error resetting password. Please try again or request a new reset link.'
       });
     } finally {
       setLoading(false);
@@ -96,19 +138,16 @@ export default function ResetPassword() {
             </div>
             
             <h2 className="text-2xl font-bold text-gray-900 mb-4">
-              Password Updated!
+              Password Reset Successfully!
             </h2>
             
             <p className="text-gray-600 mb-8">
-              Your password has been successfully reset.
+              Your password has been updated. You will be redirected to login...
             </p>
 
-            <Button
-              onClick={() => window.location.href = createPageUrl("PassengerAuth")}
-              className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456]"
-            >
-              Go to Login
-            </Button>
+            <div className="flex items-center justify-center">
+              <Loader2 className="w-6 h-6 text-[#15B46A] animate-spin" />
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -120,7 +159,7 @@ export default function ResetPassword() {
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center pb-6">
           <div className="mx-auto w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center mb-4">
-            <Lock className="w-8 h-8 text-white" />
+            <Key className="w-8 h-8 text-white" />
           </div>
           <CardTitle className="text-3xl font-bold text-gray-900">
             Reset Password
@@ -152,30 +191,45 @@ export default function ResetPassword() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter new password"
                   required
-                  disabled={loading || !token}
-                  className="pr-10"
+                  disabled={loading}
+                  className="text-lg py-6 pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  disabled={loading}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
+              <p className="text-xs text-gray-500">
+                Must be at least 8 characters with uppercase, lowercase, and numbers
+              </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Confirm new password"
-                required
-                disabled={loading || !token}
-              />
+              <Label htmlFor="confirmPassword">Confirm New Password</Label>
+              <div className="relative">
+                <Input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Confirm new password"
+                  required
+                  disabled={loading}
+                  className="text-lg py-6 pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  disabled={loading}
+                >
+                  {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
             </div>
 
             <Button
@@ -186,10 +240,13 @@ export default function ResetPassword() {
               {loading ? (
                 <>
                   <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                  Updating...
+                  Resetting Password...
                 </>
               ) : (
-                'Update Password'
+                <>
+                  <Key className="w-5 h-5 mr-2" />
+                  Reset Password
+                </>
               )}
             </Button>
           </form>
