@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -7,9 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Settings, Globe, Bell, Image, Save, Check, Loader2, Smartphone, Monitor } from "lucide-react";
+import { Settings, Globe, Bell, Image, Save, Check, Loader2, Smartphone, Monitor, Rocket } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import QuickSetupWizard from "./QuickSetupWizard";
+import SetupPrompt from "./SetupPrompt";
 
 export default function BasicSettings() {
   const [settings, setSettings] = useState({});
@@ -17,6 +20,7 @@ export default function BasicSettings() {
   const [selectedCityId, setSelectedCityId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [showSetupWizard, setShowSetupWizard] = useState(false);
   const queryClient = useQueryClient();
 
   // --- DATA FETCHING ---
@@ -182,35 +186,51 @@ export default function BasicSettings() {
     );
   }
 
+  if (showSetupWizard) {
+    return <QuickSetupWizard />;
+  }
+
   return (
     <div className="space-y-6">
+      <SetupPrompt onStartSetup={() => setShowSetupWizard(true)} />
+      
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold text-gray-900">Basic Settings</h2>
           <p className="text-gray-600 mt-1">Configure your app's basic settings</p>
         </div>
-        <Button 
-          onClick={handleSave} 
-          disabled={saving} 
-          className="bg-[#15B46A] hover:bg-[#0F9456]"
-        >
-          {saving ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Saving...
-            </>
-          ) : saved ? (
-            <>
-              <Check className="w-4 h-4 mr-2" />
-              Saved!
-            </>
-          ) : (
-            <>
-              <Save className="w-4 h-4 mr-2" />
-              Save Changes
-            </>
-          )}
-        </Button>
+        <div className="flex gap-2">
+          <Button 
+            onClick={() => setShowSetupWizard(true)}
+            variant="outline"
+            className="border-[#15B46A] text-[#15B46A] hover:bg-[#15B46A] hover:text-white"
+          >
+            <Rocket className="w-4 h-4 mr-2" />
+            Quick Setup
+          </Button>
+          <Button 
+            onClick={handleSave} 
+            disabled={saving} 
+            className="bg-[#15B46A] hover:bg-[#0F9456]"
+          >
+            {saving ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Saving...
+              </>
+            ) : saved ? (
+              <>
+                <Check className="w-4 h-4 mr-2" />
+                Saved!
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4 mr-2" />
+                Save Changes
+              </>
+            )}
+          </Button>
+        </div>
       </div>
 
       {saved && (
