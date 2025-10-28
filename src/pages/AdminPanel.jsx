@@ -48,6 +48,7 @@ const createPageUrl = (pageName) => {
   if (pageName === "Home") {
     return "/";
   }
+  // This will handle "MigrationHub" correctly to "/migrationhub"
   return `/${pageName.toLowerCase()}`;
 };
 
@@ -697,6 +698,28 @@ export default function AdminPanel() {
         </header>
 
         <main className="flex-1 overflow-y-auto p-6">
+          {/* Botón de Migración */}
+          <Card className="border-[#15B46A] bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 mb-6">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                    🚀 Guía de Migración a VPS
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400">
+                    Migra tu app a Hetzner, AWS, Google Cloud o Azure con guías completas
+                  </p>
+                </div>
+                <Button
+                  onClick={() => window.location.href = createPageUrl("MigrationHub")}
+                  className="bg-[#15B46A] hover:bg-[#0F9456] text-white"
+                >
+                  Ver Guías de Migración
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
           {renderContent()}
         </main>
       </div>
