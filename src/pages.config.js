@@ -65,6 +65,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import UniversalLogin from './pages/UniversalLogin';
 import UniversalSignUp from './pages/UniversalSignUp';
+import DeploymentGuide from './pages/DeploymentGuide';
 import Layout from './Layout.jsx';
 
 
@@ -136,6 +137,7 @@ export const PAGES = {
     "ResetPassword": ResetPassword,
     "UniversalLogin": UniversalLogin,
     "UniversalSignUp": UniversalSignUp,
+    "DeploymentGuide": DeploymentGuide,
 }
 
 export const pagesConfig = {
