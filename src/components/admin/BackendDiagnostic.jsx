@@ -18,12 +18,20 @@ import { motion, AnimatePresence } from "framer-motion";
 export default function BackendDiagnostic() {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState(null);
+  const [error, setError] = useState(null);
   const [expandedTests, setExpandedTests] = useState([]);
 
   const runDiagnostic = async () => {
     setLoading(true);
+    setError(null);
     try {
       const { data } = await base44.functions.invoke('diagnosticBackend');
+      
+      if (data.error) {
+        setError(data.error);
+        return;
+      }
+      
       setResults(data);
       
       // Auto-expand failed tests
@@ -35,7 +43,7 @@ export default function BackendDiagnostic() {
       
     } catch (error) {
       console.error('Diagnostic error:', error);
-      alert('Error running diagnostic: ' + error.message);
+      setError(error.message || 'Unknown error occurred');
     } finally {
       setLoading(false);
     }
@@ -93,6 +101,21 @@ export default function BackendDiagnostic() {
           )}
         </Button>
       </div>
+
+      {/* Error Display */}
+      {error && (
+        <Card className="border-red-500 bg-red-50">
+          <CardContent className="p-6">
+            <div className="flex items-start gap-3">
+              <XCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-semibold text-red-900 mb-2">Diagnostic Failed</h3>
+                <p className="text-red-700 text-sm whitespace-pre-wrap">{error}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Results */}
       {results && (
@@ -180,7 +203,7 @@ export default function BackendDiagnostic() {
                               {getStatusIcon(detail.status)}
                               <div className="flex-1">
                                 <p className="font-medium text-gray-900">
-                                  {detail.entity || detail.function || detail.config || detail.role || detail.admin || detail.template || detail.variable || detail.item}
+                                  {detail.entity || detail.function || detail.config || detail.role || detail.admin || detail.template || detail.variable || detail.item || detail.api}
                                 </p>
                                 <p className="text-sm text-gray-600 mt-1">
                                   {detail.message}
@@ -208,8 +231,8 @@ export default function BackendDiagnostic() {
                   {results.summary.failed > 0 && (
                     <>
                       <li>• Review and fix all <strong>FAILED</strong> tests immediately</li>
-                      <li>• Check environment variables in Dashboard → Settings</li>
-                      <li>• Verify all required entities exist</li>
+                      <li>• Check API keys in Admin Panel → Integration Settings</li>
+                      <li>• Verify all required services are configured</li>
                     </>
                   )}
                   {results.summary.warnings > 0 && (
@@ -218,7 +241,6 @@ export default function BackendDiagnostic() {
                       <li>• Run <code>seedRoles</code> to set up RBAC system</li>
                       <li>• Run <code>seedSystemConfig</code> for base configurations</li>
                       <li>• Run <code>seedEmailTemplates</code> and <code>seedSMSTemplates</code></li>
-                      <li>• Create at least one admin user</li>
                     </>
                   )}
                 </ul>
@@ -229,7 +251,7 @@ export default function BackendDiagnostic() {
       )}
 
       {/* Initial State */}
-      {!results && !loading && (
+      {!results && !loading && !error && (
         <Card className="p-12 text-center">
           <Search className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-gray-900 mb-2">
