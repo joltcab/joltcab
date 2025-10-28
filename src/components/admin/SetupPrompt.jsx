@@ -1,119 +1,145 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { base44 } from "@/api/base44Client";
-import { AlertCircle, Rocket, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import QuickSetupWizard from "./QuickSetupWizard";
+import { Rocket, Loader2, CheckCircle, Settings } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 
-export default function SetupPrompt() {
-  const [configStatus, setConfigStatus] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [showWizard, setShowWizard] = useState(false);
+export default function SetupPrompt({ onStartSetup }) {
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    checkConfig();
-  }, []);
-
-  const checkConfig = async () => {
+  const fixMissingConfigs = async () => {
     setLoading(true);
+    setError('');
+    
     try {
-      const response = await base44.functions.invoke('verifyConfigStatus', {});
-      console.log('📊 Config Status:', response.data);
-      setConfigStatus(response.data);
-    } catch (error) {
-      console.error('Error checking config:', error);
+      const missingConfigs = [
+        {
+          config_key: 'max_vehicle_age_years',
+          config_value: '15',
+          config_category: 'operational',
+          data_type: 'number',
+          is_public: false,
+          description: 'Maximum vehicle age allowed (years)'
+        },
+        {
+          config_key: 'default_commission_rate',
+          config_value: '15',
+          config_category: 'pricing',
+          data_type: 'number',
+          is_public: false,
+          description: 'Platform commission percentage'
+        },
+        {
+          config_key: 'cancellation_fee',
+          config_value: '5',
+          config_category: 'pricing',
+          data_type: 'number',
+          is_public: true,
+          description: 'Cancellation fee amount (USD)'
+        }
+      ];
+
+      for (const config of missingConfigs) {
+        // Check if exists
+        const existing = await base44.entities.SystemConfiguration.filter({
+          config_key: config.config_key
+        });
+
+        if (existing.length === 0) {
+          // Create it
+          await base44.entities.SystemConfiguration.create(config);
+          console.log(`✅ Created: ${config.config_key}`);
+        } else {
+          console.log(`⚠️ Already exists: ${config.config_key}`);
+        }
+      }
+
+      setSuccess(true);
+      setTimeout(() => {
+        window.location.reload();
+      }, 2000);
+
+    } catch (err) {
+      console.error('❌ Error fixing configs:', err);
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  if (loading) {
-    return (
-      <Card className="mb-6 border-blue-200 bg-blue-50">
-        <CardContent className="p-6 flex items-center gap-3">
-          <RefreshCw className="w-5 h-5 animate-spin text-blue-600" />
-          <p className="text-blue-900">Verificando configuración...</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (!configStatus) return null;
-
-  const criticalApis = configStatus.database_configs?.critical_apis || {};
-  const missingApis = Object.entries(criticalApis).filter(([key, status]) => !status.exists);
-  const configuredApis = Object.entries(criticalApis).filter(([key, status]) => status.exists);
-
-  // Si todo está configurado, no mostrar nada
-  if (missingApis.length === 0) {
-    return null;
-  }
-
-  if (showWizard) {
-    return <QuickSetupWizard onComplete={() => {
-      setShowWizard(false);
-      checkConfig();
-    }} />;
-  }
-
   return (
-    <Card className="mb-6 border-orange-200 bg-orange-50">
+    <Card className="mb-6 border-[#15B46A] bg-gradient-to-br from-[#15B46A]/5 to-white">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-orange-900">
-          <AlertCircle className="w-6 h-6" />
-          Configuración Incompleta
+        <CardTitle className="flex items-center gap-2 text-[#15B46A]">
+          <Rocket className="w-6 h-6" />
+          Quick Setup Required
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Alert className="bg-white border-orange-200">
-          <AlertDescription>
-            <div className="space-y-2">
-              <p className="font-semibold text-orange-900">
-                APIs Configuradas: {configuredApis.length}/{Object.keys(criticalApis).length}
-              </p>
-              
-              {configuredApis.length > 0 && (
-                <div className="mt-2">
-                  <p className="text-sm text-green-700 font-medium">✅ Configuradas:</p>
-                  <ul className="text-sm text-green-600 ml-4 mt-1">
-                    {configuredApis.map(([key]) => (
-                      <li key={key}>• {key}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+        <p className="text-gray-600">
+          Welcome to JoltCab! It looks like this is your first time setting up the system.
+          Let's configure everything you need to get started.
+        </p>
 
-              {missingApis.length > 0 && (
-                <div className="mt-2">
-                  <p className="text-sm text-orange-700 font-medium">❌ Faltantes:</p>
-                  <ul className="text-sm text-orange-600 ml-4 mt-1">
-                    {missingApis.map(([key]) => (
-                      <li key={key}>• {key}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </AlertDescription>
-        </Alert>
+        {error && (
+          <Alert className="bg-red-50 border-red-200">
+            <AlertDescription className="text-red-800">{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {success && (
+          <Alert className="bg-green-50 border-green-200">
+            <CheckCircle className="w-4 h-4 text-green-600" />
+            <AlertDescription className="text-green-800">
+              ✅ Configurations fixed! Reloading...
+            </AlertDescription>
+          </Alert>
+        )}
 
         <div className="flex gap-3">
-          <Button 
-            onClick={() => setShowWizard(true)}
-            className="bg-[#15B46A] hover:bg-[#0F9456] flex items-center gap-2"
+          <Button
+            onClick={fixMissingConfigs}
+            disabled={loading || success}
+            className="bg-orange-500 hover:bg-orange-600"
           >
-            <Rocket className="w-4 h-4" />
-            Abrir Setup Wizard
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Fixing...
+              </>
+            ) : success ? (
+              <>
+                <CheckCircle className="w-4 h-4 mr-2" />
+                Fixed!
+              </>
+            ) : (
+              <>
+                <Settings className="w-4 h-4 mr-2" />
+                Fix Missing Configs
+              </>
+            )}
           </Button>
-          <Button 
+
+          <Button
+            onClick={onStartSetup}
             variant="outline"
-            onClick={checkConfig}
-            className="flex items-center gap-2"
+            className="border-[#15B46A] text-[#15B46A] hover:bg-[#15B46A] hover:text-white"
           >
-            <RefreshCw className="w-4 h-4" />
-            Refrescar
+            <Rocket className="w-4 h-4 mr-2" />
+            Start Full Setup Wizard
           </Button>
+        </div>
+
+        <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+          <h4 className="font-semibold text-blue-900 mb-2">What will be configured:</h4>
+          <ul className="text-sm text-blue-800 space-y-1">
+            <li>✓ Maximum vehicle age (15 years)</li>
+            <li>✓ Default commission rate (15%)</li>
+            <li>✓ Cancellation fee ($5)</li>
+          </ul>
         </div>
       </CardContent>
     </Card>
