@@ -8,7 +8,7 @@ import {
   Menu, X, BarChart3, FileText, Palette,
   Globe, Bell, Briefcase, Hotel, Radio,
   Moon, Sun, LogOut, User, TrendingUp,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, Download // Added Download icon
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -49,6 +49,7 @@ const createPageUrl = (pageName) => {
     return "/";
   }
   // This will handle "MigrationHub" correctly to "/migrationhub"
+  // And "RepositoryReadme" to "/repositoryreadme"
   return `/${pageName.toLowerCase()}`;
 };
 
@@ -478,251 +479,291 @@ export default function AdminPanel() {
     );
   }
 
+  // --- Start of new/modified return structure based on outline ---
   return (
-    <div className={`flex h-screen ${darkMode ? 'dark' : ''}`}>
-      
-      {/* OVERLAY para mobile cuando sidebar está abierto */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-[9998] lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+      {/* Header */}
+      <div className="bg-white dark:bg-gray-800 border-b sticky top-0 z-40 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            {/* Left side of new header: Sidebar toggle, Logo, Title */}
+            <div className="flex items-center gap-4">
+              {/* Re-integrate sidebar toggle button here, visible on mobile */}
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors lg:hidden"
+                title={sidebarOpen ? "Close Sidebar" : "Open Sidebar"}
+              >
+                {sidebarOpen ? (
+                  <X className="w-6 h-6 text-gray-600 dark:text-gray-300" />
+                ) : (
+                  <Menu className="w-6 h-6 text-gray-600 dark:text-gray-300" />
+                )}
+              </button>
+              <img
+                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+                alt="JoltCab"
+                className="h-12 w-12 rounded-xl shadow-md"
+              />
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Admin Panel</h1>
+                <p className="text-sm text-gray-600 dark:text-gray-400">JoltCab Management System</p>
+              </div>
+            </div>
+            
+            {/* Right side of new header: Download, Dark Mode, Bell, User Info/Logout */}
+            <div className="flex items-center gap-3">
+              {/* NUEVO: Botón para acceder a Repository Readme */}
+              <Button
+                variant="outline"
+                onClick={() => window.location.href = createPageUrl("RepositoryReadme")}
+                className="border-2 border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download Repository
+              </Button>
 
-      {/* SIDEBAR */}
-      <AnimatePresence>
+              {/* Re-integrate existing Dark Mode Toggle and Notification Bell (hidden on small screens to save space) */}
+              <button
+                onClick={toggleDarkMode}
+                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors hidden md:block"
+                title={darkMode ? "Light Mode" : "Dark Mode"}
+              >
+                {darkMode ? <Sun className="w-5 h-5 text-gray-600 dark:text-gray-300" /> : <Moon className="w-5 h-5 text-gray-600 dark:text-gray-300" />}
+              </button>
+              <button 
+                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg relative hidden md:block"
+                title="Notifications"
+              >
+                <Bell className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+              </button>
+
+              {/* OUTLINE'S USER INFO BLOCK (modified to use 'user' state) */}
+              {user && (
+                <div className="flex items-center gap-3 px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                  <div className="text-right hidden sm:block">
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white">{user.full_name}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">{user.admin_role || user.role}</p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleLogout}
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900"
+                    title="Logout"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ORIGINAL LAYOUT CONTENT - ADAPTED TO SIT BELOW THE NEW HEADER */}
+      <div className={`flex h-[calc(100vh-80px)] ${darkMode ? 'dark' : ''}`}> {/* Adjusted height: new header is py-4 (~32px) + logo/text height. Assuming total ~80px */}
+        
+        {/* OVERLAY para mobile cuando sidebar está abierto */}
         {sidebarOpen && (
-          <motion.aside
-            initial={{ x: -300 }}
-            animate={{ x: 0 }}
-            exit={{ x: -300 }}
-            transition={{ duration: 0.3 }}
-            className={`
-              ${sidebarCollapsed ? 'w-20' : 'w-64'} 
-              bg-gradient-to-b from-[#15B46A] to-[#0F9456] 
-              dark:from-gray-800 dark:to-gray-900 
-              text-white flex flex-col shadow-2xl 
-              transition-all duration-300
-              fixed lg:relative z-[9999] h-screen
-            `}
-          >
-            {/* Header with Logo and Collapse Button */}
-            <div className="p-4 border-b border-white/20 dark:border-gray-700 flex items-center justify-between">
-              {!sidebarCollapsed && (
-                <div className="flex items-center gap-3">
+          <div 
+            className="fixed inset-0 bg-black/50 z-[9998] lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        {/* SIDEBAR */}
+        <AnimatePresence>
+          {sidebarOpen && (
+            <motion.aside
+              initial={{ x: -300 }}
+              animate={{ x: 0 }}
+              exit={{ x: -300 }}
+              transition={{ duration: 0.3 }}
+              className={`
+                ${sidebarCollapsed ? 'w-20' : 'w-64'} 
+                bg-gradient-to-b from-[#15B46A] to-[#0F9456] 
+                dark:from-gray-800 dark:to-gray-900 
+                text-white flex flex-col shadow-2xl 
+                transition-all duration-300
+                fixed lg:relative z-[9999] h-full /* h-full to fit parent flex item, sidebar will still overlap new header on mobile due to z-index */
+              `}
+            >
+              {/* Header with Logo and Collapse Button */}
+              <div className="p-4 border-b border-white/20 dark:border-gray-700 flex items-center justify-between">
+                {!sidebarCollapsed && (
+                  <div className="flex items-center gap-3">
+                    <img
+                      src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
+                      alt="JoltCab"
+                      className="h-10 w-10 rounded-lg"
+                    />
+                    <div>
+                      <h1 className="text-xl font-bold">JoltCab</h1>
+                      <p className="text-xs text-white/70 dark:text-gray-400">Admin Panel</p>
+                    </div>
+                  </div>
+                )}
+                
+                {sidebarCollapsed && (
                   <img
                     src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
                     alt="JoltCab"
-                    className="h-10 w-10 rounded-lg"
+                    className="h-10 w-10 rounded-lg mx-auto"
                   />
-                  <div>
-                    <h1 className="text-xl font-bold">JoltCab</h1>
-                    <p className="text-xs text-white/70 dark:text-gray-400">Admin Panel</p>
-                  </div>
-                </div>
-              )}
-              
-              {sidebarCollapsed && (
-                <img
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
-                  alt="JoltCab"
-                  className="h-10 w-10 rounded-lg mx-auto"
-                />
-              )}
-
-              <button
-                onClick={toggleSidebarCollapse}
-                className="p-2 hover:bg-white/10 dark:hover:bg-gray-700 rounded-lg transition-colors hidden lg:block"
-                title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-              >
-                {sidebarCollapsed ? (
-                  <ChevronRight className="w-5 h-5" />
-                ) : (
-                  <ChevronLeft className="w-5 h-5" />
                 )}
-              </button>
-            </div>
 
-            <nav className="flex-1 overflow-y-auto p-4">
-              <div className="space-y-1">
-                {menuItems.map((item) => {
-                  const Icon = item.icon;
+                <button
+                  onClick={toggleSidebarCollapse}
+                  className="p-2 hover:bg-white/10 dark:hover:bg-gray-700 rounded-lg transition-colors hidden lg:block"
+                  title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+                >
+                  {sidebarCollapsed ? (
+                    <ChevronRight className="w-5 h-5" />
+                  ) : (
+                    <ChevronLeft className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
 
-                  if (item.isSubmenu) {
-                    return (
-                      <div key={item.id}>
-                        <button
-                          onClick={() => setServiceTypesMenuOpen(!serviceTypesMenuOpen)}
-                          className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-between'} gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white ${
-                            serviceTypesMenuOpen ? 'bg-[#0F9456] dark:bg-gray-700' : ''
-                          }`}
-                          title={sidebarCollapsed ? item.label : ''}
-                        >
-                          <div className="flex items-center gap-3">
-                            <Icon className="w-5 h-5" />
-                            {!sidebarCollapsed && <span>{item.label}</span>}
-                          </div>
-                          {!sidebarCollapsed && (
-                            <svg
-                              className={`w-4 h-4 transition-transform ${serviceTypesMenuOpen ? 'rotate-180' : ''}`}
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                            </svg>
-                          )}
-                        </button>
+              <nav className="flex-1 overflow-y-auto p-4">
+                <div className="space-y-1">
+                  {menuItems.map((item) => {
+                    const Icon = item.icon;
 
-                        {serviceTypesMenuOpen && !sidebarCollapsed && (
-                          <div className="ml-4 mt-1 space-y-1">
-                            {item.submenuItems.map((subItem) => (
-                              <button
-                                key={subItem.id}
-                                onClick={() => {
-                                  setActiveSection(subItem.id);
-                                  if (window.innerWidth < 1024) {
-                                    setSidebarOpen(false);
-                                  }
-                                }}
-                                className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-all text-sm ${
-                                  activeSection === subItem.id
-                                    ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
-                                    : 'text-white/70 dark:text-gray-400 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
-                                }`}
+                    if (item.isSubmenu) {
+                      return (
+                        <div key={item.id}>
+                          <button
+                            onClick={() => setServiceTypesMenuOpen(!serviceTypesMenuOpen)}
+                            className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-between'} gap-3 px-4 py-3 rounded-lg transition-all text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white ${
+                              serviceTypesMenuOpen ? 'bg-[#0F9456] dark:bg-gray-700' : ''
+                            }`}
+                            title={sidebarCollapsed ? item.label : ''}
+                          >
+                            <div className="flex items-center gap-3">
+                              <Icon className="w-5 h-5" />
+                              {!sidebarCollapsed && <span>{item.label}</span>}
+                            </div>
+                            {!sidebarCollapsed && (
+                              <svg
+                                className={`w-4 h-4 transition-transform ${serviceTypesMenuOpen ? 'rotate-180' : ''}`}
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
                               >
-                                <span>• {subItem.label}</span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                              </svg>
+                            )}
+                          </button>
+
+                          {serviceTypesMenuOpen && !sidebarCollapsed && (
+                            <div className="ml-4 mt-1 space-y-1">
+                              {item.submenuItems.map((subItem) => (
+                                <button
+                                  key={subItem.id}
+                                  onClick={() => {
+                                    setActiveSection(subItem.id);
+                                    if (window.innerWidth < 1024) {
+                                      setSidebarOpen(false);
+                                    }
+                                  }}
+                                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-all text-sm ${
+                                    activeSection === subItem.id
+                                      ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
+                                      : 'text-white/70 dark:text-gray-400 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
+                                  }`}
+                                >
+                                  <span>• {subItem.label}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          setActiveSection(item.id);
+                          if (window.innerWidth < 1024) {
+                            setSidebarOpen(false);
+                          }
+                        }}
+                        className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'} px-4 py-3 rounded-lg transition-all ${
+                          activeSection === item.id
+                            ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
+                            : 'text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
+                        }`}
+                        title={sidebarCollapsed ? item.label : ''}
+                      >
+                        <Icon className="w-5 h-5" />
+                        {!sidebarCollapsed && <span>{item.label}</span>}
+                      </button>
                     );
-                  }
-
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        setActiveSection(item.id);
-                        if (window.innerWidth < 1024) {
-                          setSidebarOpen(false);
-                        }
-                      }}
-                      className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'} px-4 py-3 rounded-lg transition-all ${
-                        activeSection === item.id
-                          ? 'bg-white text-[#15B46A] dark:bg-gray-700 dark:text-white shadow-lg font-semibold'
-                          : 'text-white/80 dark:text-gray-300 hover:bg-white/10 dark:hover:bg-gray-700 hover:text-white'
-                      }`}
-                      title={sidebarCollapsed ? item.label : ''}
-                    >
-                      <Icon className="w-5 h-5" />
-                      {!sidebarCollapsed && <span>{item.label}</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
-
-            <div className="p-4 border-t border-white/20 dark:border-gray-700">
-              <button 
-                onClick={() => setActiveSection('profile')}
-                className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'} p-3 rounded-lg hover:bg-white/10 dark:hover:bg-gray-700 transition-colors`}
-                title={sidebarCollapsed ? user?.full_name || user?.email : ''}
-              >
-                <Avatar className="w-10 h-10">
-                  <AvatarImage src={user?.profile_image} />
-                  <AvatarFallback className="bg-white/20 text-white">
-                    {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'A'}
-                  </AvatarFallback>
-                </Avatar>
-                {!sidebarCollapsed && (
-                  <div className="flex-1 text-left">
-                    <p className="text-sm font-semibold text-white">{user?.full_name || user?.email}</p>
-                    <p className="text-xs text-white/70 dark:text-gray-400">Administrator</p>
-                  </div>
-                )}
-              </button>
-              
-              <div className={`mt-2 flex ${sidebarCollapsed ? 'flex-col' : 'flex-row'} gap-2`}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={toggleDarkMode}
-                  className="flex-1 text-white hover:bg-white/10"
-                  title={darkMode ? "Light Mode" : "Dark Mode"}
-                >
-                  {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleLogout}
-                  className="flex-1 text-white hover:bg-white/10"
-                  title="Logout"
-                >
-                  <LogOut className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-          </motion.aside>
-        )}
-      </AnimatePresence>
-
-      {/* MAIN CONTENT */}
-      <div className="flex-1 flex flex-col overflow-hidden bg-gray-100 dark:bg-gray-900">
-        <header className="bg-white dark:bg-gray-800 shadow-sm p-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-          >
-            {sidebarOpen ? (
-              <X className="w-6 h-6 text-gray-600 dark:text-gray-300" />
-            ) : (
-              <Menu className="w-6 h-6 text-gray-600 dark:text-gray-300" />
-            )}
-          </button>
-
-          <div className="flex items-center gap-4">
-            <button
-              onClick={toggleDarkMode}
-              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-            >
-              {darkMode ? <Sun className="w-5 h-5 text-gray-600 dark:text-gray-300" /> : <Moon className="w-5 h-5 text-gray-600 dark:text-gray-300" />}
-            </button>
-            <button className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg relative">
-              <Bell className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
-          </div>
-        </header>
-
-        <main className="flex-1 overflow-y-auto p-6">
-          {/* Botón de Migración */}
-          <Card className="border-[#15B46A] bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 mb-6">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between flex-wrap gap-4">
-                <div>
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                    🚀 Guía de Migración a VPS
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    Migra tu app a Hetzner, AWS, Google Cloud o Azure con guías completas
-                  </p>
+                  })}
                 </div>
-                <Button
-                  onClick={() => window.location.href = createPageUrl("MigrationHub")}
-                  className="bg-[#15B46A] hover:bg-[#0F9456] text-white"
-                >
-                  Ver Guías de Migración
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              </nav>
 
-          {renderContent()}
-        </main>
+              <div className="p-4 border-t border-white/20 dark:border-gray-700">
+                <button 
+                  onClick={() => setActiveSection('profile')}
+                  className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'} p-3 rounded-lg hover:bg-white/10 dark:hover:bg-gray-700 transition-colors`}
+                  title={sidebarCollapsed ? user?.full_name || user?.email : ''}
+                >
+                  <Avatar className="w-10 h-10">
+                    <AvatarImage src={user?.profile_image} />
+                    <AvatarFallback className="bg-white/20 text-white">
+                      {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'A'}
+                    </AvatarFallback>
+                  </Avatar>
+                  {!sidebarCollapsed && (
+                    <div className="flex-1 text-left">
+                      <p className="text-sm font-semibold text-white">{user?.full_name || user?.email}</p>
+                      <p className="text-xs text-white/70 dark:text-gray-400">Administrator</p>
+                    </div>
+                  )}
+                </button>
+                {/* Removed dark mode and logout buttons from sidebar footer as they are now in the main header */}
+              </div>
+            </motion.aside>
+          )}
+        </AnimatePresence>
+
+        {/* MAIN CONTENT */}
+        <div className="flex-1 flex flex-col overflow-hidden bg-gray-100 dark:bg-gray-900">
+          {/* The old header was removed as per the outline, and its elements re-integrated into the new top header */}
+          <main className="flex-1 overflow-y-auto p-6">
+            {/* Botón de Migración */}
+            <Card className="border-[#15B46A] bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 mb-6">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between flex-wrap gap-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                      🚀 Guía de Migración a VPS
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400">
+                      Migra tu app a Hetzner, AWS, Google Cloud o Azure con guías completas
+                    </p>
+                  </div>
+                  <Button
+                    onClick={() => window.location.href = createPageUrl("MigrationHub")}
+                    className="bg-[#15B46A] hover:bg-[#0F9456] text-white"
+                  >
+                    Ver Guías de Migración
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {renderContent()}
+          </main>
+        </div>
       </div>
     </div>
   );
+  // --- End of new/modified return structure ---
 }
