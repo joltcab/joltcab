@@ -8,9 +8,6 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Eye, EyeOff, Loader2, LogIn, ArrowRight } from "lucide-react";
 
-// App ID fijo para esta aplicación
-const APP_ID = "68f7eae9d9887c2ac98e6d49";
-
 export default function UniversalLogin() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -62,39 +59,22 @@ export default function UniversalLogin() {
     try {
       console.log('🔐 Attempting login for:', formData.email);
 
-      // Usar Supabase directamente (que es lo que Base44 usa por detrás)
-      const response = await fetch(`${window.location.origin}/api/apps/${APP_ID}/auth/signin`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password
-        })
-      });
-
-      const data = await response.json();
+      // Usar el método nativo de Base44
+      await base44.auth.login(formData.email, formData.password);
       
-      if (!response.ok) {
-        throw new Error(data.error || data.message || 'Login failed');
-      }
+      console.log('✅ Login successful');
 
-      console.log('✅ Login successful:', data);
-
-      // Guardar token si lo recibimos
-      if (data.access_token) {
-        localStorage.setItem('supabase.auth.token', JSON.stringify(data));
-      }
-
+      // Verificar el usuario y su rol
+      const user = await base44.auth.me();
+      
       setMessage({ 
         type: 'success', 
         text: '✅ Login successful! Redirecting...' 
       });
 
-      // Recargar para que Base44 reconozca la sesión
+      // Redirigir al dashboard correspondiente
       setTimeout(() => {
-        window.location.reload();
+        redirectToDashboard(user.role);
       }, 1000);
 
     } catch (error) {
@@ -102,7 +82,9 @@ export default function UniversalLogin() {
       
       let errorMsg = 'Invalid credentials. Please try again.';
       
-      if (error.message.includes('Invalid login credentials')) {
+      if (error.message.includes('Invalid login credentials') || 
+          error.message.includes('invalid') || 
+          error.message.includes('wrong')) {
         errorMsg = '❌ Invalid email or password';
       } else if (error.message.includes('Email not confirmed')) {
         errorMsg = '❌ Please verify your email first';

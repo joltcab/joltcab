@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -12,9 +11,6 @@ import {
   ArrowLeft, Loader2, Eye, EyeOff, CheckCircle, Handshake 
 } from "lucide-react";
 import { motion } from "framer-motion";
-
-// App ID fijo para esta aplicación
-const APP_ID = "68f7eae9d9887c2ac98e6d49";
 
 export default function Register() {
   const [selectedRole, setSelectedRole] = useState(null);
@@ -89,32 +85,14 @@ export default function Register() {
     try {
       console.log('🚀 Starting registration for:', formData.email, 'Role:', selectedRole);
 
-      // Usar API de Supabase directamente
-      const response = await fetch(`${window.location.origin}/api/apps/${APP_ID}/auth/signup`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-          options: {
-            data: {
-              full_name: formData.full_name,
-              phone: formData.phone,
-              role: selectedRole
-            }
-          }
-        })
+      // Usar el método nativo de Base44 para registro
+      await base44.auth.signUp(formData.email, formData.password, {
+        full_name: formData.full_name,
+        phone: formData.phone,
+        role: selectedRole
       });
 
-      const data = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(data.error || data.message || 'Registration failed');
-      }
-
-      console.log('✅ Registration successful:', data);
+      console.log('✅ Registration successful');
 
       setSuccess(true);
       setMessage({ 
@@ -131,10 +109,15 @@ export default function Register() {
       
       let errorMsg = 'Registration failed. Please try again.';
       
-      if (error.message.includes('already registered') || error.message.includes('already exists') || error.message.includes('User already registered')) {
+      if (error.message.includes('already registered') || 
+          error.message.includes('already exists') || 
+          error.message.includes('User already registered') ||
+          error.message.includes('duplicate')) {
         errorMsg = '❌ This email is already registered. Try logging in instead.';
       } else if (error.message.includes('Invalid email')) {
         errorMsg = '❌ Invalid email format';
+      } else if (error.message.includes('Password')) {
+        errorMsg = '❌ Password must be at least 6 characters';
       } else {
         errorMsg = `❌ ${error.message}`;
       }
