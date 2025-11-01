@@ -30,18 +30,31 @@ export default function UserDashboard() {
     }
   };
 
-  const handleLogout = async () => {
-    console.log("🚪 Logout button clicked");
+  const handleLogout = () => {
+    console.log("🚪 LOGOUT CLICKED - Starting logout process");
+    
+    // Limpiar cualquier token o sesión
     try {
-      console.log("🔄 Calling base44.auth.logout()...");
-      await base44.auth.logout();
-      console.log("✅ Logout successful");
-    } catch (error) {
-      console.error("❌ Logout error:", error);
-    } finally {
-      console.log("🏠 Redirecting to Home...");
-      window.location.href = createPageUrl("Home");
+      localStorage.clear();
+      sessionStorage.clear();
+      console.log("✅ Storage cleared");
+    } catch (e) {
+      console.log("⚠️ Could not clear storage:", e);
     }
+    
+    // Intentar logout de Base44
+    base44.auth.logout()
+      .then(() => {
+        console.log("✅ Base44 logout successful");
+      })
+      .catch((error) => {
+        console.log("⚠️ Base44 logout error (continuing anyway):", error);
+      })
+      .finally(() => {
+        console.log("🏠 Redirecting to Home...");
+        // Forzar redirección
+        window.location.href = "/";
+      });
   };
 
   const stats = [
@@ -72,20 +85,28 @@ export default function UserDashboard() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Logout Button - Super Prominente */}
-        <div className="mb-6 flex flex-col sm:flex-row gap-4 justify-between items-center bg-red-50 border-2 border-red-200 rounded-lg p-4">
-          <div>
-            <p className="text-lg font-semibold text-gray-900">👋 {user.full_name || user.email}</p>
-            <p className="text-sm text-gray-600 capitalize">{user.role} Account</p>
+        {/* LOGOUT BUTTON - SUPER VISIBLE */}
+        <div className="mb-6">
+          <div className="bg-gradient-to-r from-red-50 to-red-100 border-2 border-red-300 rounded-xl p-6 shadow-lg">
+            <div className="flex flex-col sm:flex-row gap-4 justify-between items-center">
+              <div className="text-center sm:text-left">
+                <p className="text-xl font-bold text-gray-900">
+                  👋 Hello, {user.full_name || user.email}!
+                </p>
+                <p className="text-sm text-gray-600 mt-1 capitalize">
+                  {user.role} Account • Logged In
+                </p>
+              </div>
+              
+              <button
+                onClick={handleLogout}
+                className="px-8 py-4 bg-red-600 hover:bg-red-700 text-white font-bold text-lg rounded-lg shadow-xl hover:shadow-2xl transition-all transform hover:scale-105 flex items-center gap-3"
+              >
+                <LogOut className="w-6 h-6" />
+                <span>SIGN OUT NOW</span>
+              </button>
+            </div>
           </div>
-          <Button
-            onClick={handleLogout}
-            size="lg"
-            className="bg-red-600 hover:bg-red-700 text-white font-bold shadow-lg border-2 border-red-700"
-          >
-            <LogOut className="w-5 h-5 mr-2" />
-            SIGN OUT
-          </Button>
         </div>
 
         {/* Welcome Section */}
@@ -142,7 +163,7 @@ export default function UserDashboard() {
         </div>
 
         {/* Quick Links Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("RideHistory")}>
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
@@ -230,15 +251,13 @@ export default function UserDashboard() {
 
         {/* Botón de logout adicional al final */}
         <div className="mt-8 flex justify-center">
-          <Button
+          <button
             onClick={handleLogout}
-            size="lg"
-            variant="outline"
-            className="border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold"
+            className="px-10 py-4 border-4 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-bold text-lg rounded-lg transition-all transform hover:scale-105 flex items-center gap-3"
           >
-            <LogOut className="w-5 h-5 mr-2" />
-            Sign Out from Account
-          </Button>
+            <LogOut className="w-5 h-5" />
+            <span>Sign Out from Account</span>
+          </button>
         </div>
       </div>
 

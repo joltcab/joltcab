@@ -2,7 +2,6 @@ import React from "react";
 import { Menu, X, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { base44 } from "@/api/base44Client";
-import { createPageUrl } from "@/utils";
 import NotificationCenter from "../notifications/NotificationCenter";
 
 export default function DashboardHeader({ 
@@ -11,14 +10,25 @@ export default function DashboardHeader({
   title, 
   user 
 }) {
-  const handleLogout = async () => {
+  const handleLogout = () => {
+    console.log("🚪 HEADER LOGOUT CLICKED");
+    
+    // Limpiar storage
     try {
-      await base44.auth.logout();
-    } catch (error) {
-      console.error("Logout error:", error);
-    } finally {
-      window.location.href = createPageUrl("Home");
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch (e) {
+      console.log("⚠️ Storage clear error:", e);
     }
+    
+    // Intentar logout de Base44
+    base44.auth.logout()
+      .then(() => console.log("✅ Base44 logout done"))
+      .catch((e) => console.log("⚠️ Base44 logout error:", e))
+      .finally(() => {
+        console.log("🏠 Forcing redirect to home");
+        window.location.href = "/";
+      });
   };
 
   return (
@@ -64,15 +74,14 @@ export default function DashboardHeader({
           )}
 
           {/* SIGN OUT Button - PROMINENTE */}
-          <Button
+          <button
             onClick={handleLogout}
-            className="bg-red-600 hover:bg-red-700 text-white font-semibold shadow-lg"
-            size="default"
+            className="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 transition-all hover:scale-105"
           >
-            <LogOut className="w-4 h-4 mr-2" />
+            <LogOut className="w-4 h-4" />
             <span className="hidden sm:inline">Sign Out</span>
             <span className="sm:hidden">Out</span>
-          </Button>
+          </button>
         </div>
       </div>
     </header>
