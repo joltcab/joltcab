@@ -10,7 +10,7 @@ import {
   Users, Car, Briefcase, Hotel, Radio, ArrowRight, 
   ArrowLeft, Loader2, Eye, EyeOff, CheckCircle, Handshake 
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 export default function Register() {
   const [selectedRole, setSelectedRole] = useState(null);
@@ -85,16 +85,57 @@ export default function Register() {
     try {
       console.log('🚀 Starting registration for:', formData.email, 'Role:', selectedRole);
 
-      // Mostrar mensaje temporal
-      setMessage({ 
-        type: 'error', 
-        text: '⚠️ Registration is currently being configured. Please contact admin to create your account.' 
+      // Usar API de Supabase directamente
+      const response = await fetch(`${window.location.origin}/api/apps/${base44.config.appId}/auth/signup`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+          options: {
+            data: {
+              full_name: formData.full_name,
+              phone: formData.phone,
+              role: selectedRole
+            }
+          }
+        })
       });
-      setLoading(false);
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.error || data.message || 'Registration failed');
+      }
+
+      console.log('✅ Registration successful:', data);
+
+      setSuccess(true);
+      setMessage({ 
+        type: 'success', 
+        text: '✅ Account created successfully! Please check your email to verify your account.' 
+      });
+
+      setTimeout(() => {
+        window.location.href = createPageUrl("UniversalLogin");
+      }, 3000);
 
     } catch (error) {
       console.error('❌ Registration error:', error);
-      setMessage({ type: 'error', text: `❌ ${error.message}` });
+      
+      let errorMsg = 'Registration failed. Please try again.';
+      
+      if (error.message.includes('already registered') || error.message.includes('already exists') || error.message.includes('User already registered')) {
+        errorMsg = '❌ This email is already registered. Try logging in instead.';
+      } else if (error.message.includes('Invalid email')) {
+        errorMsg = '❌ Invalid email format';
+      } else {
+        errorMsg = `❌ ${error.message}`;
+      }
+      
+      setMessage({ type: 'error', text: errorMsg });
       setLoading(false);
     }
   };
@@ -176,7 +217,7 @@ export default function Register() {
             </h2>
             
             <p className="text-gray-600 mb-8">
-              Redirecting to login...
+              {message.text}
             </p>
 
             <Loader2 className="w-8 h-8 animate-spin text-[#15B46A] mx-auto" />
@@ -300,7 +341,7 @@ export default function Register() {
           </CardHeader>
 
           <CardContent>
-            {message.text && (
+            {message.text && !success && (
               <Alert className={`mb-6 ${
                 message.type === 'success' 
                   ? 'bg-green-50 border-green-200 text-green-800' 

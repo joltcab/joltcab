@@ -13,7 +13,7 @@ export default function UniversalLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [formData, setFormData] = useState({
-    identifier: "",
+    email: "",
     password: ""
   });
 
@@ -48,7 +48,7 @@ export default function UniversalLogin() {
   const handleLogin = async (e) => {
     e.preventDefault();
     
-    if (!formData.identifier || !formData.password) {
+    if (!formData.email || !formData.password) {
       setMessage({ type: 'error', text: 'Please fill in all fields' });
       return;
     }
@@ -57,20 +57,59 @@ export default function UniversalLogin() {
     setMessage({ type: '', text: '' });
 
     try {
-      console.log('🔐 Attempting login for:', formData.identifier);
+      console.log('🔐 Attempting login for:', formData.email);
 
-      // Redirigir temporalmente al admin login que sí funciona
-      // O simplemente mostrar mensaje de que el login está en desarrollo
-      
-      setMessage({ 
-        type: 'error', 
-        text: '⚠️ Login system is currently being configured. Please contact admin for access.' 
+      // Usar Supabase directamente (que es lo que Base44 usa por detrás)
+      const response = await fetch(`${window.location.origin}/api/apps/${base44.config.appId}/auth/signin`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password
+        })
       });
-      setLoading(false);
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.error || data.message || 'Login failed');
+      }
+
+      console.log('✅ Login successful:', data);
+
+      // Guardar token si lo recibimos
+      if (data.access_token) {
+        localStorage.setItem('supabase.auth.token', JSON.stringify(data));
+      }
+
+      setMessage({ 
+        type: 'success', 
+        text: '✅ Login successful! Redirecting...' 
+      });
+
+      // Recargar para que Base44 reconozca la sesión
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
 
     } catch (error) {
       console.error('❌ Login error:', error);
-      setMessage({ type: 'error', text: `❌ ${error.message}` });
+      
+      let errorMsg = 'Invalid credentials. Please try again.';
+      
+      if (error.message.includes('Invalid login credentials')) {
+        errorMsg = '❌ Invalid email or password';
+      } else if (error.message.includes('Email not confirmed')) {
+        errorMsg = '❌ Please verify your email first';
+      } else if (error.message.includes('not found')) {
+        errorMsg = '❌ Account not found. Please sign up first.';
+      } else {
+        errorMsg = `❌ ${error.message}`;
+      }
+      
+      setMessage({ type: 'error', text: errorMsg });
       setLoading(false);
     }
   };
@@ -104,13 +143,13 @@ export default function UniversalLogin() {
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="identifier">Email or Phone Number</Label>
+                <Label htmlFor="email">Email</Label>
                 <Input
-                  id="identifier"
-                  type="text"
-                  value={formData.identifier}
-                  onChange={(e) => setFormData({...formData, identifier: e.target.value})}
-                  placeholder="your@email.com or +1234567890"
+                  id="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({...formData, email: e.target.value})}
+                  placeholder="your@email.com"
                   required
                   disabled={loading}
                   className="text-lg py-6"
