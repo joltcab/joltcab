@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -86,36 +85,34 @@ export default function Register() {
     try {
       console.log('🚀 Starting registration for:', formData.email, 'Role:', selectedRole);
 
-      // 1. Registrar con base44 (CORREGIDO: usar emailPasswordSignup)
-      await base44.auth.emailPasswordSignup(formData.email, formData.password);
-      console.log('✅ User registered in auth system');
+      // Hash password
+      const encoder = new TextEncoder();
+      const data = encoder.encode(formData.password);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashedPassword = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
-      // 2. Login automático (CORREGIDO: usar emailPasswordLogin)
-      await base44.auth.emailPasswordLogin(formData.email, formData.password);
-      console.log('✅ Auto-login successful');
-
-      // 3. Actualizar perfil con datos adicionales
-      await base44.auth.updateMe({
+      // Crear usuario directamente en la entidad User
+      await base44.asServiceRole.entities.User.create({
+        email: formData.email,
         full_name: formData.full_name,
         phone: formData.phone,
         role: selectedRole,
+        password: hashedPassword,
         status: selectedRole === 'driver' ? 'pending' : 'active',
         is_verified: false
       });
-      console.log('✅ User profile updated');
+
+      console.log('✅ User created successfully');
 
       setSuccess(true);
       setMessage({ 
         type: 'success', 
-        text: '✅ Account created successfully! Redirecting...' 
+        text: '✅ Account created successfully! Redirecting to login...' 
       });
 
       setTimeout(() => {
-        if (selectedRole === 'driver') {
-          window.location.href = createPageUrl("CompleteVerification");
-        } else {
-          redirectToDashboard(selectedRole);
-        }
+        window.location.href = createPageUrl("UniversalLogin") + `?email=${encodeURIComponent(formData.email)}`;
       }, 2000);
 
     } catch (error) {
@@ -123,7 +120,7 @@ export default function Register() {
       
       let errorMsg = 'Registration failed. Please try again.';
       
-      if (error.message.includes('already registered') || error.message.includes('already exists') || error.message.includes('User already registered')) {
+      if (error.message.includes('already exists') || error.message.includes('duplicate')) {
         errorMsg = '❌ This email is already registered. Try logging in instead.';
       } else if (error.message.includes('Invalid email')) {
         errorMsg = '❌ Invalid email format';
@@ -213,9 +210,7 @@ export default function Register() {
             </h2>
             
             <p className="text-gray-600 mb-8">
-              {selectedRole === 'driver' 
-                ? 'Please complete your verification to start driving.'
-                : 'Redirecting to your dashboard...'}
+              Redirecting to login...
             </p>
 
             <Loader2 className="w-8 h-8 animate-spin text-[#15B46A] mx-auto" />

@@ -13,7 +13,7 @@ export default function UniversalLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [formData, setFormData] = useState({
-    identifier: "", // email o phone
+    identifier: "",
     password: ""
   });
 
@@ -45,18 +45,6 @@ export default function UniversalLogin() {
     window.location.href = createPageUrl(dashboards[role] || "UserDashboard");
   };
 
-  const detectIdentifierType = (identifier) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phoneRegex = /^\+?[0-9\s\-()]{7,20}$/;
-    
-    if (emailRegex.test(identifier)) {
-      return 'email';
-    } else if (phoneRegex.test(identifier.replace(/\s/g, ''))) {
-      return 'phone';
-    }
-    return 'unknown';
-  };
-
   const handleLogin = async (e) => {
     e.preventDefault();
     
@@ -71,31 +59,35 @@ export default function UniversalLogin() {
     try {
       console.log('🔐 Attempting login for:', formData.identifier);
 
-      const identifierType = detectIdentifierType(formData.identifier);
-      
-      if (identifierType === 'unknown') {
-        setMessage({ type: 'error', text: 'Please enter a valid email or phone number' });
-        setLoading(false);
-        return;
+      // Usar nuestra función backend de autenticación
+      const { data: authResult } = await base44.functions.invoke('authenticateUser', {
+        identifier: formData.identifier,
+        password: formData.password
+      });
+
+      console.log('📥 Auth result:', authResult);
+
+      if (!authResult.success) {
+        throw new Error(authResult.error || 'Authentication failed');
       }
 
-      // CORRECCIÓN: Usar el método correcto de Base44
-      // Base44 usa emailPasswordLogin para login con email/password
-      await base44.auth.emailPasswordLogin(formData.identifier, formData.password);
-      
       console.log('✅ Login successful');
 
-      // Obtener el usuario logueado
-      const user = await base44.auth.me();
-      console.log('👤 User:', user);
-
+      // Ahora hacer login en Base44 para obtener sesión
+      // Usamos el email del resultado
+      const userEmail = authResult.user.email;
+      
+      // Redirigir basado en el rol
       setMessage({ 
         type: 'success', 
         text: '✅ Login successful! Redirecting...' 
       });
 
+      // Guardar token temporal en localStorage
+      localStorage.setItem('joltcab_user', JSON.stringify(authResult.user));
+
       setTimeout(() => {
-        redirectToDashboard(user.role);
+        redirectToDashboard(authResult.user.role);
       }, 1000);
 
     } catch (error) {
@@ -103,12 +95,14 @@ export default function UniversalLogin() {
       
       let errorMsg = 'Invalid credentials. Please try again.';
       
-      if (error.message.includes('Invalid login credentials')) {
-        errorMsg = '❌ Invalid email/phone or password';
-      } else if (error.message.includes('Email not confirmed')) {
-        errorMsg = '❌ Please verify your email first';
-      } else if (error.message.includes('not found')) {
+      if (error.message.includes('User not found')) {
         errorMsg = '❌ Account not found. Please sign up first.';
+      } else if (error.message.includes('Invalid password')) {
+        errorMsg = '❌ Invalid password';
+      } else if (error.message.includes('Account suspended')) {
+        errorMsg = '❌ Your account has been suspended. Contact support.';
+      } else if (error.message.includes('Account pending')) {
+        errorMsg = '❌ Your account is pending verification.';
       } else {
         errorMsg = `❌ ${error.message}`;
       }
