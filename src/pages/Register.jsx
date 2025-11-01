@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -83,13 +84,17 @@ export default function Register() {
     setMessage({ type: '', text: '' });
 
     try {
-      // Registrar con base44
-      await base44.auth.register(formData.email, formData.password);
-      
-      // Login automático
-      await base44.auth.login(formData.email, formData.password);
-      
-      // Actualizar perfil con rol y datos adicionales
+      console.log('🚀 Starting registration for:', formData.email, 'Role:', selectedRole);
+
+      // 1. Registrar con base44 (CORREGIDO: usar emailPasswordSignup)
+      await base44.auth.emailPasswordSignup(formData.email, formData.password);
+      console.log('✅ User registered in auth system');
+
+      // 2. Login automático (CORREGIDO: usar emailPasswordLogin)
+      await base44.auth.emailPasswordLogin(formData.email, formData.password);
+      console.log('✅ Auto-login successful');
+
+      // 3. Actualizar perfil con datos adicionales
       await base44.auth.updateMe({
         full_name: formData.full_name,
         phone: formData.phone,
@@ -97,6 +102,7 @@ export default function Register() {
         status: selectedRole === 'driver' ? 'pending' : 'active',
         is_verified: false
       });
+      console.log('✅ User profile updated');
 
       setSuccess(true);
       setMessage({ 
@@ -113,14 +119,16 @@ export default function Register() {
       }, 2000);
 
     } catch (error) {
-      console.error('Registration error:', error);
+      console.error('❌ Registration error:', error);
       
       let errorMsg = 'Registration failed. Please try again.';
       
-      if (error.message.includes('already registered') || error.message.includes('already exists')) {
+      if (error.message.includes('already registered') || error.message.includes('already exists') || error.message.includes('User already registered')) {
         errorMsg = '❌ This email is already registered. Try logging in instead.';
       } else if (error.message.includes('Invalid email')) {
         errorMsg = '❌ Invalid email format';
+      } else {
+        errorMsg = `❌ ${error.message}`;
       }
       
       setMessage({ type: 'error', text: errorMsg });
@@ -227,7 +235,7 @@ export default function Register() {
             className="text-center mb-12"
           >
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
               alt="JoltCab"
               className="h-20 w-20 mx-auto rounded-2xl shadow-lg mb-6"
             />
