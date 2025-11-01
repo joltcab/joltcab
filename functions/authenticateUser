@@ -14,7 +14,16 @@ Deno.serve(async (req) => {
       }, { status: 400 });
     }
 
-    // Search for user
+    // Hash password
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const hashedPassword = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+    console.log('🔐 Password hashed');
+
+    // Search for user by email or phone
     const searchIdentifier = identifier.includes('@') 
       ? identifier.toLowerCase().trim() 
       : identifier.trim();
@@ -43,21 +52,13 @@ Deno.serve(async (req) => {
 
     // Check if user has a password
     if (!user.password) {
-      console.log('❌ No password set (social login account)');
+      console.log('❌ No password set');
       return Response.json({ 
         success: false, 
-        error: 'Social login account' 
+        error: 'No password set. Please use social login.' 
       }, { status: 400 });
     }
 
-    // Hash the provided password
-    const encoder = new TextEncoder();
-    const data = encoder.encode(password);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const hashedPassword = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-    console.log('🔐 Password hash generated');
     console.log('🔑 Stored hash:', user.password?.substring(0, 10) + '...');
     console.log('🔑 Provided hash:', hashedPassword.substring(0, 10) + '...');
 
@@ -98,8 +99,10 @@ Deno.serve(async (req) => {
     return Response.json({ 
       success: true,
       user: {
+        id: user.id,
         email: user.email,
         full_name: user.full_name,
+        phone: user.phone,
         role: user.role,
         status: user.status
       }
