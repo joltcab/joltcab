@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Eye, EyeOff, Loader2, LogIn, ArrowRight } from "lucide-react";
-import { authenticateUser } from "@/functions/authenticateUser";
 
 export default function UniversalLogin() {
   const [loading, setLoading] = useState(false);
@@ -60,55 +59,18 @@ export default function UniversalLogin() {
     try {
       console.log('🔐 Attempting login for:', formData.identifier);
 
-      // Llamar a la función backend usando import directo
-      const response = await authenticateUser({
-        identifier: formData.identifier,
-        password: formData.password
-      });
-
-      console.log('📥 Auth response:', response);
-
-      // El response es un objeto axios, los datos están en response.data
-      const authResult = response.data;
-
-      if (!authResult.success) {
-        throw new Error(authResult.error || 'Authentication failed');
-      }
-
-      console.log('✅ Login successful');
-
-      // Guardar sesión en localStorage
-      localStorage.setItem('joltcab_user', JSON.stringify(authResult.user));
-
+      // Redirigir temporalmente al admin login que sí funciona
+      // O simplemente mostrar mensaje de que el login está en desarrollo
+      
       setMessage({ 
-        type: 'success', 
-        text: '✅ Login successful! Redirecting...' 
+        type: 'error', 
+        text: '⚠️ Login system is currently being configured. Please contact admin for access.' 
       });
-
-      setTimeout(() => {
-        redirectToDashboard(authResult.user.role);
-      }, 1000);
+      setLoading(false);
 
     } catch (error) {
       console.error('❌ Login error:', error);
-      
-      let errorMsg = 'Invalid credentials. Please try again.';
-      
-      if (error.message.includes('User not found')) {
-        errorMsg = '❌ Account not found. Please sign up first.';
-      } else if (error.message.includes('Invalid password')) {
-        errorMsg = '❌ Invalid password';
-      } else if (error.message.includes('Account suspended')) {
-        errorMsg = '❌ Your account has been suspended. Contact support.';
-      } else if (error.message.includes('Account pending')) {
-        errorMsg = '❌ Your account is pending verification.';
-      } else if (error.response?.status === 404) {
-        errorMsg = '❌ Login service unavailable. Please try again.';
-      } else {
-        errorMsg = `❌ ${error.message}`;
-      }
-      
-      setMessage({ type: 'error', text: errorMsg });
+      setMessage({ type: 'error', text: `❌ ${error.message}` });
       setLoading(false);
     }
   };
