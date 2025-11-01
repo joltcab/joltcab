@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { authenticateUser } from "@/functions/authenticateUser";
+import { registerUser } from "@/functions/registerUser";
 
 export default function Register() {
   const [selectedRole, setSelectedRole] = useState(null);
@@ -95,23 +96,20 @@ export default function Register() {
       const hashedPassword = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
       // Crear usuario a través de la función backend
-      const response = await fetch('/api/users/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: formData.email,
-          full_name: formData.full_name,
-          phone: formData.phone,
-          role: selectedRole,
-          password: hashedPassword,
-          status: selectedRole === 'driver' ? 'pending' : 'active',
-          is_verified: false
-        })
+      const response = await registerUser({
+        email: formData.email,
+        full_name: formData.full_name,
+        phone: formData.phone,
+        role: selectedRole,
+        password: hashedPassword,
+        status: selectedRole === 'driver' ? 'pending' : 'active',
+        is_verified: false
       });
 
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Registration failed');
+      console.log('✅ Registration response:', response);
+
+      if (response.data && !response.data.success) {
+        throw new Error(response.data.error || 'Registration failed');
       }
 
       console.log('✅ User created successfully');
@@ -131,7 +129,7 @@ export default function Register() {
 
       let errorMsg = 'Registration failed. Please try again.';
 
-      if (error.message.includes('already exists') || error.message.includes('duplicate')) {
+      if (error.message.includes('already registered') || error.message.includes('already exists')) {
         errorMsg = '❌ This email is already registered. Try logging in instead.';
       } else if (error.message.includes('Invalid email')) {
         errorMsg = '❌ Invalid email format';
