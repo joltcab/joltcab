@@ -1,21 +1,12 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Users, DollarSign, TrendingUp, Calendar, FileText, Plus, Download, LogOut } from "lucide-react";
-import { motion } from "framer-motion";
+import { createPageUrl } from "@/utils";
 import DashboardHeader from "../components/shared/DashboardHeader";
 import AIChat from "../components/AIChat";
-
-// Placeholder for createPageUrl. In a real application, this would typically
-// be a utility function for routing (e.g., using Next.js useRouter or React Router's history).
-const createPageUrl = (pageName) => {
-  if (pageName === "Home") return "/";
-  // Assuming pageName might be "UniversalLogin" or similar
-  return `/${pageName.toLowerCase()}`;
-};
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { DollarSign, Users, Calendar, TrendingUp, Briefcase, MapPin, LogOut } from "lucide-react";
 
 export default function CorporateDashboard() {
   const [user, setUser] = useState(null);
@@ -30,7 +21,6 @@ export default function CorporateDashboard() {
       setUser(userData);
     } catch (error) {
       console.error("Error loading user");
-      // Redirect to login page if user loading fails (e.g., not authenticated)
       window.location.href = createPageUrl("UniversalLogin");
     }
   };
@@ -41,7 +31,6 @@ export default function CorporateDashboard() {
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
-      // Redirect to home page after logout
       window.location.href = createPageUrl("Home");
     }
   };
@@ -76,115 +65,78 @@ export default function CorporateDashboard() {
           </Button>
         </div>
 
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-3xl p-8 text-white shadow-xl"
-        >
-          <h1 className="text-3xl font-bold mb-2">Corporate Dashboard 💼</h1>
-          <p className="text-white/90">Manage your team's transportation efficiently</p>
-        </motion.div>
-
-        {/* Quick Actions */}
-        <div className="grid md:grid-cols-3 gap-4">
-          <Button size="lg" className="h-20 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl shadow-lg">
-            <Plus className="w-5 h-5 mr-2" />
-            Book for Team
-          </Button>
-          <Button size="lg" variant="outline" className="h-20 border-2 border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white rounded-2xl">
-            <Users className="w-5 h-5 mr-2" />
-            Manage Members
-          </Button>
-          <Button size="lg" variant="outline" className="h-20 border-2 border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white rounded-2xl">
-            <FileText className="w-5 h-5 mr-2" />
-            Monthly Report
-          </Button>
+        <div>
+          <h2 className="text-3xl font-bold text-gray-900">Corporate Dashboard</h2>
+          <p className="text-gray-600 mt-1">Manage your team's transportation</p>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <motion.div key={index} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.1 }}>
-                <Card className="hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className={`w-12 h-12 ${stat.color} rounded-xl flex items-center justify-center mb-4`}>
+              <Card key={index}>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className={`${stat.color} p-3 rounded-xl`}>
                       <Icon className="w-6 h-6 text-white" />
                     </div>
-                    <div className="flex items-end justify-between">
-                      <div>
-                        <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-                        <p className="text-sm text-gray-600">{stat.label}</p>
-                      </div>
-                      {stat.change && <span className="text-sm font-medium text-green-600">{stat.change}</span>}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                    {stat.change && (
+                      <span className="text-sm font-semibold text-green-600">
+                        {stat.change}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</p>
+                  <p className="text-sm text-gray-600">{stat.label}</p>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
 
-        {/* Company Info */}
-        {corporateProfile?.[0] && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-blue-600" />
-                Company Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Company Name</p>
-                  <p className="text-lg font-semibold text-gray-900">{corporateProfile[0].company_name}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("RideHistory")}>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-blue-100 p-4 rounded-xl">
+                  <MapPin className="w-6 h-6 text-blue-600" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 mb-1">Contact Person</p>
-                  <p className="text-lg font-semibold text-gray-900">{corporateProfile[0].contact_name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Status</p>
-                  <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                    corporateProfile[0].status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                  }`}>
-                    {corporateProfile[0].status}
-                  </span>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Employees</p>
-                  <p className="text-lg font-semibold text-gray-900">{corporateProfile[0].employee_count} members</p>
+                  <h3 className="font-semibold text-gray-900">Ride History</h3>
+                  <p className="text-sm text-gray-600">View all bookings</p>
                 </div>
               </div>
             </CardContent>
           </Card>
-        )}
 
-        {/* Recent Bookings */}
-        <Card>
-          <CardHeader>
-            <div className="flex justify-between items-center">
-              <CardTitle className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-blue-600" />
-                Recent Bookings
-              </CardTitle>
-              <Button variant="outline" size="sm">
-                <Download className="w-4 h-4 mr-2" />
-                Export
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-12">
-              <Briefcase className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500 mb-4">No bookings yet</p>
-              <Button className="bg-blue-600 hover:bg-blue-700">Create First Booking</Button>
-            </div>
-          </CardContent>
-        </Card>
+          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("Profile")}>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-purple-100 p-4 rounded-xl">
+                  <Briefcase className="w-6 h-6 text-purple-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Company Profile</h3>
+                  <p className="text-sm text-gray-600">Manage details</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("Support")}>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-green-100 p-4 rounded-xl">
+                  <Users className="w-6 h-6 text-green-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Support</h3>
+                  <p className="text-sm text-gray-600">Get assistance</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       <AIChat role="corporate" />
