@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQueryClient } from "@tanstack/react-query";
 import { createPageUrl } from "@/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,11 +31,15 @@ export default function UserDashboard() {
   };
 
   const handleLogout = async () => {
+    console.log("🚪 Logout button clicked");
     try {
+      console.log("🔄 Calling base44.auth.logout()...");
       await base44.auth.logout();
+      console.log("✅ Logout successful");
     } catch (error) {
-      console.error("Logout error:", error);
+      console.error("❌ Logout error:", error);
     } finally {
+      console.log("🏠 Redirecting to Home...");
       window.location.href = createPageUrl("Home");
     }
   };
@@ -69,22 +72,26 @@ export default function UserDashboard() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Logout Button - Extra Visible */}
-        <div className="mb-6 flex justify-end">
+        {/* Logout Button - Super Prominente */}
+        <div className="mb-6 flex flex-col sm:flex-row gap-4 justify-between items-center bg-red-50 border-2 border-red-200 rounded-lg p-4">
+          <div>
+            <p className="text-lg font-semibold text-gray-900">👋 {user.full_name || user.email}</p>
+            <p className="text-sm text-gray-600 capitalize">{user.role} Account</p>
+          </div>
           <Button
             onClick={handleLogout}
-            variant="outline"
-            className="border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold"
+            size="lg"
+            className="bg-red-600 hover:bg-red-700 text-white font-bold shadow-lg border-2 border-red-700"
           >
-            <LogOut className="w-4 h-4 mr-2" />
-            Sign Out
+            <LogOut className="w-5 h-5 mr-2" />
+            SIGN OUT
           </Button>
         </div>
 
         {/* Welcome Section */}
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-900 mb-2">
-            Welcome back, {user.full_name || user.email}! 👋
+            Welcome back! 👋
           </h2>
           <p className="text-gray-600">Ready for your next ride?</p>
         </div>
@@ -219,6 +226,19 @@ export default function UserDashboard() {
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Botón de logout adicional al final */}
+        <div className="mt-8 flex justify-center">
+          <Button
+            onClick={handleLogout}
+            size="lg"
+            variant="outline"
+            className="border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold"
+          >
+            <LogOut className="w-5 h-5 mr-2" />
+            Sign Out from Account
+          </Button>
         </div>
       </div>
 
