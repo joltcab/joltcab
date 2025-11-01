@@ -33,12 +33,10 @@ export default function Header({ language, setLanguage }) {
   };
 
   const handleSignIn = () => {
-    // Redirigir a NUESTRO login custom
     window.location.href = createPageUrl("UniversalLogin");
   };
 
   const handleSignUp = () => {
-    // Redirigir a NUESTRO registro custom
     window.location.href = createPageUrl("Register");
   };
 
@@ -73,9 +71,7 @@ export default function Header({ language, setLanguage }) {
   ];
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      isScrolled ? 'bg-white/95 backdrop-blur-md shadow-lg' : 'bg-transparent'
-    }`}>
+    <header className="fixed top-0 left-0 right-0 z-50 bg-black shadow-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
@@ -85,9 +81,7 @@ export default function Header({ language, setLanguage }) {
               alt="JoltCab"
               className="h-12 w-12 rounded-xl shadow-lg group-hover:scale-110 transition-transform"
             />
-            <span className={`text-2xl font-bold transition-colors ${
-              isScrolled ? 'text-gray-900' : 'text-white'
-            }`}>
+            <span className="text-2xl font-bold text-white">
               JoltCab
             </span>
           </a>
@@ -102,9 +96,7 @@ export default function Header({ language, setLanguage }) {
                     onMouseLeave={() => setShowServicesMenu(false)}
                   >
                     <button
-                      className={`flex items-center gap-1 font-medium transition-colors ${
-                        isScrolled ? 'text-gray-700 hover:text-[#15B46A]' : 'text-white hover:text-[#15B46A]'
-                      }`}
+                      className="flex items-center gap-1 font-medium text-white/90 hover:text-[#15B46A] transition-colors"
                     >
                       {item.label}
                       <ChevronDown className="w-4 h-4" />
@@ -133,9 +125,7 @@ export default function Header({ language, setLanguage }) {
                 ) : (
                   <a
                     href={item.href}
-                    className={`font-medium transition-colors ${
-                      isScrolled ? 'text-gray-700 hover:text-[#15B46A]' : 'text-white hover:text-[#15B46A]'
-                    }`}
+                    className="font-medium text-white/90 hover:text-[#15B46A] transition-colors"
                   >
                     {item.label}
                   </a>
@@ -158,9 +148,7 @@ export default function Header({ language, setLanguage }) {
                 <Button
                   variant="ghost"
                   onClick={handleSignIn}
-                  className={`rounded-full px-6 ${
-                    isScrolled ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/10'
-                  }`}
+                  className="text-white hover:bg-white/10 rounded-full px-6"
                 >
                   Sign In
                 </Button>
@@ -177,12 +165,12 @@ export default function Header({ language, setLanguage }) {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            className="lg:hidden p-2 hover:bg-white/10 rounded-lg transition-colors"
           >
             {isOpen ? (
-              <X className={isScrolled ? 'text-gray-900' : 'text-white'} />
+              <X className="text-white w-6 h-6" />
             ) : (
-              <Menu className={isScrolled ? 'text-gray-900' : 'text-white'} />
+              <Menu className="text-white w-6 h-6" />
             )}
           </button>
         </div>
@@ -195,21 +183,21 @@ export default function Header({ language, setLanguage }) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-white border-t border-gray-200"
+            className="lg:hidden bg-black border-t border-gray-800"
           >
             <div className="px-4 py-4 space-y-3">
               {navItems.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
-                  className="block py-2 text-gray-700 hover:text-[#15B46A] font-medium"
+                  className="block py-2 text-white/90 hover:text-[#15B46A] font-medium"
                   onClick={() => setIsOpen(false)}
                 >
                   {item.label}
                 </a>
               ))}
               
-              <div className="pt-4 border-t border-gray-200 space-y-2">
+              <div className="pt-4 border-t border-gray-800 space-y-2">
                 {user ? (
                   <Button
                     onClick={handleDashboard}
@@ -222,7 +210,7 @@ export default function Header({ language, setLanguage }) {
                     <Button
                       variant="outline"
                       onClick={handleSignIn}
-                      className="w-full"
+                      className="w-full border-white/20 text-white hover:bg-white/10"
                     >
                       Sign In
                     </Button>
