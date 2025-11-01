@@ -1,12 +1,25 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Hotel, Users, DollarSign, TrendingUp, Star, Calendar, Plus } from "lucide-react";
+import { Hotel, Users, DollarSign, TrendingUp, Star, Calendar, Plus, LogOut } from "lucide-react"; // Added LogOut
 import { motion } from "framer-motion";
 import DashboardHeader from "../components/shared/DashboardHeader";
 import AIChat from "../components/AIChat";
+
+// Placeholder for createPageUrl - in a real app, this would typically come from a router utility
+const createPageUrl = (pageName) => {
+  switch (pageName) {
+    case "UniversalLogin":
+      return "/login"; // Or the actual path to your login page
+    case "Home":
+      return "/"; // Or the actual path to your home page
+    default:
+      return `/${pageName.toLowerCase()}`;
+  }
+};
 
 export default function HotelDashboard() {
   const [user, setUser] = useState(null);
@@ -21,6 +34,17 @@ export default function HotelDashboard() {
       setUser(userData);
     } catch (error) {
       console.error("Error loading user");
+      window.location.href = createPageUrl("UniversalLogin");
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await base44.auth.logout();
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      window.location.href = createPageUrl("Home");
     }
   };
 
@@ -31,10 +55,10 @@ export default function HotelDashboard() {
   });
 
   const stats = [
-    { icon: DollarSign, label: "Commission Earned", value: "$3,240", change: "+15%", color: "bg-green-500" },
-    { icon: Users, label: "Guest Bookings", value: "156", change: "+12%", color: "bg-blue-500" },
-    { icon: TrendingUp, label: "This Month", value: "42", change: "+8%", color: "bg-purple-500" },
-    { icon: Star, label: "Hotel Rating", value: hotelProfile?.[0]?.star_rating || 0, change: "", color: "bg-yellow-500" }
+    { icon: DollarSign, label: "Monthly Commission", value: "$8,240", change: "+15%", color: "bg-green-500" },
+    { icon: Users, label: "Guest Bookings", value: "186", change: "+22%", color: "bg-blue-500" },
+    { icon: Hotel, label: "This Month", value: "42", change: "", color: "bg-purple-500" },
+    { icon: TrendingUp, label: "Rating", value: "4.8", change: "", color: "bg-orange-500" }
   ];
 
   return (
@@ -42,6 +66,18 @@ export default function HotelDashboard() {
       <DashboardHeader title="Hotel Dashboard" user={user} />
       
       <div className="space-y-8 p-6">
+        {/* Logout Button - Extra Visible */}
+        <div className="flex justify-end">
+          <Button
+            onClick={handleLogout}
+            variant="outline"
+            className="border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
+        </div>
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

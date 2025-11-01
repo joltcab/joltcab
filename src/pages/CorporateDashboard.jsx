@@ -1,12 +1,21 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Users, DollarSign, TrendingUp, Calendar, FileText, Plus, Download } from "lucide-react";
+import { Briefcase, Users, DollarSign, TrendingUp, Calendar, FileText, Plus, Download, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
 import DashboardHeader from "../components/shared/DashboardHeader";
 import AIChat from "../components/AIChat";
+
+// Placeholder for createPageUrl. In a real application, this would typically
+// be a utility function for routing (e.g., using Next.js useRouter or React Router's history).
+const createPageUrl = (pageName) => {
+  if (pageName === "Home") return "/";
+  // Assuming pageName might be "UniversalLogin" or similar
+  return `/${pageName.toLowerCase()}`;
+};
 
 export default function CorporateDashboard() {
   const [user, setUser] = useState(null);
@@ -21,6 +30,19 @@ export default function CorporateDashboard() {
       setUser(userData);
     } catch (error) {
       console.error("Error loading user");
+      // Redirect to login page if user loading fails (e.g., not authenticated)
+      window.location.href = createPageUrl("UniversalLogin");
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await base44.auth.logout();
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      // Redirect to home page after logout
+      window.location.href = createPageUrl("Home");
     }
   };
 
@@ -42,6 +64,18 @@ export default function CorporateDashboard() {
       <DashboardHeader title="Corporate Dashboard" user={user} />
       
       <div className="space-y-8 p-6">
+        {/* Logout Button - Extra Visible */}
+        <div className="flex justify-end">
+          <Button
+            onClick={handleLogout}
+            variant="outline"
+            className="border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
+        </div>
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

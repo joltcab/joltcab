@@ -1,15 +1,26 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+// Removed useQuery as per outline
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Radio, MapPin, DollarSign, TrendingUp, Calendar, Plus } from "lucide-react";
+import { Radio, MapPin, DollarSign, TrendingUp, Calendar, Plus, LogOut, Car } from "lucide-react"; // Added LogOut, Car
 import { motion } from "framer-motion";
 import DashboardHeader from "../components/shared/DashboardHeader";
 import AIChat from "../components/AIChat";
 
+// Assuming createPageUrl is a utility function available globally or imported from a common source.
+// If it's not, you'd need to define or import it. For this example, a simple placeholder.
+const createPageUrl = (pageName) => {
+  if (pageName === "UniversalLogin") return "/universal-login";
+  if (pageName === "Home") return "/";
+  return "#"; // Default fallback
+};
+
+
 export default function DispatcherDashboard() {
   const [user, setUser] = useState(null);
+  const [dispatcherProfile, setDispatcherProfile] = useState(null); // Changed from useQuery to useState
 
   useEffect(() => {
     loadUser();
@@ -19,22 +30,34 @@ export default function DispatcherDashboard() {
     try {
       const userData = await base44.auth.me();
       setUser(userData);
+      
+      // Fetch dispatcher profile directly
+      const profiles = await base44.entities.DispatcherProfile.filter({ user_email: userData.email });
+      if (profiles && profiles.length > 0) {
+        setDispatcherProfile(profiles[0]);
+      }
     } catch (error) {
-      console.error("Error loading user");
+      console.error("Error loading user:", error);
+      // Redirect to login page if user data cannot be loaded (e.g., not authenticated)
+      window.location.href = createPageUrl("UniversalLogin");
     }
   };
 
-  const { data: dispatcherProfile } = useQuery({
-    queryKey: ["dispatcherProfile"],
-    queryFn: () => base44.entities.DispatcherProfile.filter({ user_email: user?.email }),
-    enabled: !!user,
-  });
+  const handleLogout = async () => {
+    try {
+      await base44.auth.logout();
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      window.location.href = createPageUrl("Home");
+    }
+  };
 
   const stats = [
-    { icon: DollarSign, label: "Today's Revenue", value: "$2,850", change: "+18%", color: "bg-green-500" },
-    { icon: MapPin, label: "Dispatched Rides", value: "47", change: "+12%", color: "bg-blue-500" },
-    { icon: TrendingUp, label: "Active Drivers", value: "12", change: "", color: "bg-purple-500" },
-    { icon: Calendar, label: "This Month", value: "654", change: "+15%", color: "bg-orange-500" }
+    { icon: MapPin, label: "Active Rides", value: "12", color: "bg-blue-500" },
+    { icon: Car, label: "Available Drivers", value: "28", color: "bg-green-500" },
+    { icon: DollarSign, label: "Today's Revenue", value: "$2,450", color: "bg-purple-500" },
+    { icon: TrendingUp, label: "Completed", value: "145", color: "bg-orange-500" }
   ];
 
   return (
@@ -42,6 +65,18 @@ export default function DispatcherDashboard() {
       <DashboardHeader title="Dispatcher Dashboard" user={user} />
       
       <div className="space-y-8 p-6">
+        {/* Logout Button - Extra Visible */}
+        <div className="flex justify-end">
+          <Button
+            onClick={handleLogout}
+            variant="outline"
+            className="border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
+        </div>
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -80,7 +115,7 @@ export default function DispatcherDashboard() {
                         <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
                         <p className="text-sm text-gray-600">{stat.label}</p>
                       </div>
-                      {stat.change && <span className="text-sm font-medium text-green-600">{stat.change}</span>}
+                      {/* Removed stat.change as it's no longer in the new stats array */}
                     </div>
                   </CardContent>
                 </Card>
@@ -90,7 +125,7 @@ export default function DispatcherDashboard() {
         </div>
 
         {/* Dispatcher Info */}
-        {dispatcherProfile?.[0] && (
+        {dispatcherProfile && ( // Changed from dispatcherProfile?.[0] to dispatcherProfile
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -102,23 +137,23 @@ export default function DispatcherDashboard() {
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Dispatcher Name</p>
-                  <p className="text-lg font-semibold text-gray-900">{dispatcherProfile[0].dispatcher_name}</p>
+                  <p className="text-lg font-semibold text-gray-900">{dispatcherProfile.dispatcher_name}</p> {/* Changed from dispatcherProfile[0] */}
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Status</p>
                   <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                    dispatcherProfile[0].status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                    dispatcherProfile.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
                   }`}>
-                    {dispatcherProfile[0].status}
+                    {dispatcherProfile.status}
                   </span>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Total Dispatched</p>
-                  <p className="text-lg font-semibold text-gray-900">{dispatcherProfile[0].total_dispatched} rides</p>
+                  <p className="text-lg font-semibold text-gray-900">{dispatcherProfile.total_dispatched} rides</p> {/* Changed from dispatcherProfile[0] */}
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Commission Rate</p>
-                  <p className="text-lg font-semibold text-gray-900">{dispatcherProfile[0].commission_rate}%</p>
+                  <p className="text-lg font-semibold text-gray-900">{dispatcherProfile.commission_rate}%</p> {/* Changed from dispatcherProfile[0] */}
                 </div>
               </div>
             </CardContent>

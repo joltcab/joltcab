@@ -1,50 +1,69 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Car, DollarSign, Star, TrendingUp, Clock, CheckCircle } from "lucide-react";
+import { Car, DollarSign, Star, TrendingUp, Clock, CheckCircle, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
 import DashboardHeader from "../components/shared/DashboardHeader";
 import OnlineToggle from "../components/tracking/OnlineToggle";
 import ActiveRideTracker from "../components/driver/ActiveRideTracker";
 import AIChat from "../components/AIChat";
+import { createPageUrl } from "@/utils/navigation"; // Assuming this utility exists
 
 export default function DriverDashboard() {
   const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [driverProfile, setDriverProfile] = useState(null); // New state for driver profile
+  const [sidebarOpen, setSidebarOpen] = useState(false); // New state for sidebar
+  const [isLoadingUser, setIsLoadingUser] = useState(true); // Renamed and kept for initial user loading UI
+  const queryClient = useQueryClient(); // New hook
 
   useEffect(() => {
     loadUser();
   }, []);
 
   const loadUser = async () => {
+    setIsLoadingUser(true); // Start loading user data
     try {
       const userData = await base44.auth.me();
       setUser(userData);
-      setIsLoading(false);
+      
+      // Fetch driver profile immediately after user data
+      if (userData?.email) {
+        const profiles = await base44.entities.DriverProfile.filter({ user_email: userData.email });
+        if (profiles && profiles.length > 0) {
+          setDriverProfile(profiles[0]);
+        }
+      }
     } catch (error) {
       console.error("Error loading user:", error);
-      setIsLoading(false);
+      // Redirect to login page if user data cannot be loaded
+      window.location.href = createPageUrl("UniversalLogin");
+    } finally {
+      setIsLoadingUser(false); // Stop loading user data
     }
   };
 
-  const { data: driverProfile } = useQuery({
-    queryKey: ["driverProfile", user?.email],
-    queryFn: async () => {
-      const profiles = await base44.entities.DriverProfile.filter({ user_email: user?.email });
-      return profiles[0] || null;
-    },
-    enabled: !!user,
-  });
+  const handleLogout = async () => {
+    try {
+      await base44.auth.logout();
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      window.location.href = createPageUrl("Home"); // Redirect to home after logout
+    }
+  };
 
+  // Fetch driver's rides using react-query
   const { data: rides = [] } = useQuery({
     queryKey: ["driverRides", user?.email],
     queryFn: () => base44.entities.Ride.filter({ driver_email: user?.email }, "-created_date", 10),
-    enabled: !!user,
+    enabled: !!user, // Only fetch rides if user data is available
   });
 
-  if (isLoading) {
+  // Display a loading spinner while user data is being fetched
+  if (isLoadingUser) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
@@ -55,6 +74,7 @@ export default function DriverDashboard() {
     );
   }
 
+  // Display an error message if user data failed to load and no redirect occurred
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -77,15 +97,32 @@ export default function DriverDashboard() {
   const stats = [
     { icon: DollarSign, label: "Today's Earnings", value: `$${todayEarnings.toFixed(2)}`, color: "bg-green-500" },
     { icon: Car, label: "Total Trips", value: completedRides.length, color: "bg-blue-500" },
-    { icon: Star, label: "Rating", value: driverProfile?.rating?.toFixed(1) || "5.0", color: "bg-yellow-500" },
+    { icon: Star, label: "Rating", value: driverProfile?.rating?.toFixed(1) || "5.0", color: "bg-yellow-500" }, // Use state driverProfile
     { icon: CheckCircle, label: "Today's Trips", value: todayRides.length, color: "bg-purple-500" }
   ];
 
   return (
     <>
-      <DashboardHeader title="Driver Dashboard" user={user} />
+      <DashboardHeader 
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+        title="Driver Dashboard"
+        user={user}
+      />
       
       <div className="space-y-8 p-6">
+        {/* Logout Button - Extra Visible */}
+        <div className="flex justify-end">
+          <Button
+            onClick={handleLogout}
+            variant="outline"
+            className="border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
+        </div>
+
         {/* Welcome Header with Online Toggle */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -171,7 +208,7 @@ export default function DriverDashboard() {
         </Card>
       </div>
 
-      <AIChat userRole="driver" />
+      <AIChat role="driver" /> {/* Changed prop name from userRole to role */}
     </>
   );
 }

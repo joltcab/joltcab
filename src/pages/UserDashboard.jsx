@@ -1,21 +1,23 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { 
-  MapPin, Calendar, Clock, ChevronRight, Receipt, 
-  Tag, User, Car, Package, Repeat, UtensilsCrossed, 
-  ShoppingCart, Plus, Shield, Award, Gift
+import {
+  MapPin, Calendar, Clock, ChevronRight, Receipt,
+  Tag, User, Car, Package, Repeat, UtensilsCrossed,
+  ShoppingCart, Plus, Shield, Award, Gift, LogOut
 } from "lucide-react";
 import { createPageUrl } from "@/utils";
 import RideBookingDialog from "../components/booking/RideBookingDialog";
+import DashboardHeader from "../components/DashboardHeader";
 
 export default function UserDashboard() {
   const [user, setUser] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showBookingDialog, setShowBookingDialog] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     loadUser();
@@ -25,10 +27,19 @@ export default function UserDashboard() {
     try {
       const userData = await base44.auth.me();
       setUser(userData);
-      setIsLoading(false);
     } catch (error) {
       console.error("Error loading user:", error);
-      setIsLoading(false);
+      window.location.href = createPageUrl("UniversalLogin");
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await base44.auth.logout();
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      window.location.href = createPageUrl("Home");
     }
   };
 
@@ -54,7 +65,7 @@ export default function UserDashboard() {
     { icon: User, label: "Account", href: createPageUrl("Profile") },
   ];
 
-  if (isLoading || !user) {
+  if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="w-12 h-12 border-4 border-black border-t-transparent rounded-full animate-spin"></div>
@@ -64,37 +75,27 @@ export default function UserDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Secondary Black Menu - Sticky */}
-      <div className="bg-black text-white sticky top-0 z-40 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-6">
-              {quickActions.map((action) => {
-                const Icon = action.icon;
-                return (
-                  <a
-                    key={action.label}
-                    href={action.href}
-                    className="flex items-center gap-2 text-sm font-medium hover:text-gray-300 transition-colors"
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span className="hidden sm:inline">{action.label}</span>
-                  </a>
-                );
-              })}
-            </div>
-            <Button
-              onClick={() => setShowBookingDialog(true)}
-              className="bg-white text-black hover:bg-gray-100 rounded-full px-6"
-            >
-              Request a ride
-            </Button>
-          </div>
-        </div>
-      </div>
+      <DashboardHeader
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+        title="Passenger Dashboard"
+        user={user}
+      />
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Logout Button - Extra Visible */}
+        <div className="mb-6 flex justify-end">
+          <Button
+            onClick={handleLogout}
+            variant="outline"
+            className="border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
+        </div>
+
         {/* Welcome Section */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -117,7 +118,7 @@ export default function UserDashboard() {
                       className="flex-1 border-0 border-b border-gray-300 rounded-none focus-visible:ring-0 text-lg"
                     />
                   </div>
-                  
+
                   <div className="flex items-center gap-3">
                     <div className="w-3 h-3 bg-black rounded-sm"></div>
                     <Input
@@ -137,7 +138,7 @@ export default function UserDashboard() {
                     </div>
                   </div>
 
-                  <Button 
+                  <Button
                     onClick={() => setShowBookingDialog(true)}
                     className="w-full bg-black hover:bg-gray-800 text-white h-12 text-lg rounded-lg mt-4"
                   >
@@ -185,12 +186,12 @@ export default function UserDashboard() {
                             <div>
                               <p className="font-semibold text-gray-900">{ride.dropoff_location}</p>
                               <p className="text-sm text-gray-600">
-                                {new Date(ride.created_date).toLocaleDateString('en-US', { 
-                                  month: 'short', 
+                                {new Date(ride.created_date).toLocaleDateString('en-US', {
+                                  month: 'short',
                                   day: 'numeric'
-                                })} • {new Date(ride.created_date).toLocaleTimeString('en-US', { 
-                                  hour: 'numeric', 
-                                  minute: '2-digit' 
+                                })} • {new Date(ride.created_date).toLocaleTimeString('en-US', {
+                                  hour: 'numeric',
+                                  minute: '2-digit'
                                 })}
                               </p>
                             </div>
@@ -209,7 +210,7 @@ export default function UserDashboard() {
                   <CardContent className="p-12 text-center">
                     <Car className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                     <p className="text-gray-600 mb-4">No trips yet</p>
-                    <Button 
+                    <Button
                       onClick={() => setShowBookingDialog(true)}
                       className="bg-black hover:bg-gray-800 text-white"
                     >
@@ -306,14 +307,14 @@ export default function UserDashboard() {
                 <h3 className="font-bold text-lg text-gray-900 mb-4">It's easier in the apps</h3>
                 <div className="space-y-3">
                   <a href="#" className="block">
-                    <img 
+                    <img
                       src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Download_on_the_App_Store_Badge.svg/320px-Download_on_the_App_Store_Badge.svg.png"
                       alt="Download on App Store"
                       className="h-10"
                     />
                   </a>
                   <a href="#" className="block">
-                    <img 
+                    <img
                       src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Google_Play_Store_badge_EN.svg/320px-Google_Play_Store_badge_EN.svg.png"
                       alt="Get it on Google Play"
                       className="h-10"
