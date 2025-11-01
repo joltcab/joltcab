@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -85,14 +86,34 @@ export default function Register() {
     try {
       console.log('🚀 Starting registration for:', formData.email, 'Role:', selectedRole);
 
-      // Usar el método nativo de Base44 para registro
-      await base44.auth.signUp(formData.email, formData.password, {
-        full_name: formData.full_name,
-        phone: formData.phone,
-        role: selectedRole
+      // Usar fetch directo al endpoint de Supabase
+      const supabaseUrl = 'https://qtrypzzcjebvfcihiynt.supabase.co';
+      const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0cnlwenpjamVidmZjaWhpeW50Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjUzODY3NTIsImV4cCI6MjA0MDk2Mjc1Mn0.HhcEoC-rFFFN5p3H_LiR0bwz_o2-qVm_K6HBG6LrLio';
+
+      const response = await fetch(`${supabaseUrl}/auth/v1/signup`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': supabaseKey,
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+          data: {
+            full_name: formData.full_name,
+            phone: formData.phone,
+            role: selectedRole
+          }
+        })
       });
 
-      console.log('✅ Registration successful');
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.error_description || data.msg || 'Registration failed');
+      }
+
+      console.log('✅ Registration successful:', data);
 
       setSuccess(true);
       setMessage({ 

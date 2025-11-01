@@ -59,22 +59,48 @@ export default function UniversalLogin() {
     try {
       console.log('🔐 Attempting login for:', formData.email);
 
-      // Usar el método nativo de Base44
-      await base44.auth.login(formData.email, formData.password);
-      
-      console.log('✅ Login successful');
+      // Usar fetch directo al endpoint de Supabase
+      const supabaseUrl = 'https://qtrypzzcjebvfcihiynt.supabase.co';
+      const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0cnlwenpjamVidmZjaWhpeW50Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjUzODY3NTIsImV4cCI6MjA0MDk2Mjc1Mn0.HhcEoC-rFFFN5p3H_LiR0bwz_o2-qVm_K6HBG6LrLio';
 
-      // Verificar el usuario y su rol
-      const user = await base44.auth.me();
+      const response = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': supabaseKey,
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password
+        })
+      });
+
+      const data = await response.json();
       
+      if (!response.ok) {
+        throw new Error(data.error_description || data.msg || 'Login failed');
+      }
+
+      console.log('✅ Login successful:', data);
+
+      // Guardar token en localStorage
+      localStorage.setItem('supabase.auth.token', JSON.stringify({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_in: data.expires_in,
+        expires_at: Date.now() + (data.expires_in * 1000),
+        token_type: data.token_type,
+        user: data.user
+      }));
+
       setMessage({ 
         type: 'success', 
         text: '✅ Login successful! Redirecting...' 
       });
 
-      // Redirigir al dashboard correspondiente
+      // Recargar para que Base44 reconozca la sesión
       setTimeout(() => {
-        redirectToDashboard(user.role);
+        window.location.reload();
       }, 1000);
 
     } catch (error) {
