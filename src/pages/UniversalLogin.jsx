@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Eye, EyeOff, Loader2, LogIn, ArrowRight } from "lucide-react";
+import { authenticateUser } from "@/functions/authenticateUser";
 
 export default function UniversalLogin() {
   const [loading, setLoading] = useState(false);
@@ -59,68 +60,25 @@ export default function UniversalLogin() {
     try {
       console.log('🔐 Attempting login for:', formData.identifier);
 
-      // Hash password
-      const encoder = new TextEncoder();
-      const data = encoder.encode(formData.password);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      const hashedPassword = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-      // Search for user by email or phone
-      const searchIdentifier = formData.identifier.includes('@') 
-        ? formData.identifier.toLowerCase().trim() 
-        : formData.identifier.trim();
-      
-      console.log('🔍 Searching for user:', searchIdentifier);
-      
-      const users = await base44.asServiceRole.entities.User.filter({
-        $or: [
-          { email: searchIdentifier },
-          { phone: formData.identifier.trim() }
-        ]
+      // Llamar a la función backend usando import directo
+      const response = await authenticateUser({
+        identifier: formData.identifier,
+        password: formData.password
       });
 
-      console.log('📊 Users found:', users?.length || 0);
+      console.log('📥 Auth response:', response);
 
-      if (!users || users.length === 0) {
-        throw new Error('User not found');
-      }
+      // El response es un objeto axios, los datos están en response.data
+      const authResult = response.data;
 
-      const user = users[0];
-      console.log('👤 User found:', user.email, 'Role:', user.role);
-
-      // Check if user has a password
-      if (!user.password) {
-        throw new Error('No password set. Please use social login.');
-      }
-
-      // Verify password
-      if (user.password !== hashedPassword) {
-        throw new Error('Invalid password');
-      }
-
-      console.log('✅ Password verified');
-
-      // Check account status
-      if (user.status === 'suspended') {
-        throw new Error('Account suspended');
-      }
-
-      if (user.status === 'pending') {
-        throw new Error('Account pending verification');
+      if (!authResult.success) {
+        throw new Error(authResult.error || 'Authentication failed');
       }
 
       console.log('✅ Login successful');
 
-      // Guardar usuario en localStorage como sesión temporal
-      localStorage.setItem('joltcab_user', JSON.stringify({
-        id: user.id,
-        email: user.email,
-        full_name: user.full_name,
-        phone: user.phone,
-        role: user.role,
-        status: user.status
-      }));
+      // Guardar sesión en localStorage
+      localStorage.setItem('joltcab_user', JSON.stringify(authResult.user));
 
       setMessage({ 
         type: 'success', 
@@ -128,7 +86,7 @@ export default function UniversalLogin() {
       });
 
       setTimeout(() => {
-        redirectToDashboard(user.role);
+        redirectToDashboard(authResult.user.role);
       }, 1000);
 
     } catch (error) {
@@ -144,8 +102,8 @@ export default function UniversalLogin() {
         errorMsg = '❌ Your account has been suspended. Contact support.';
       } else if (error.message.includes('Account pending')) {
         errorMsg = '❌ Your account is pending verification.';
-      } else if (error.message.includes('No password set')) {
-        errorMsg = '❌ Please use social login for this account.';
+      } else if (error.response?.status === 404) {
+        errorMsg = '❌ Login service unavailable. Please try again.';
       } else {
         errorMsg = `❌ ${error.message}`;
       }

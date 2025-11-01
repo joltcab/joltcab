@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -6,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { 
-  Users, Car, Briefcase, Hotel, Radio, ArrowRight, 
-  ArrowLeft, Loader2, Eye, EyeOff, CheckCircle, Handshake 
+import {
+  Users, Car, Briefcase, Hotel, Radio, ArrowRight,
+  ArrowLeft, Loader2, Eye, EyeOff, CheckCircle, Handshake
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { authenticateUser } from "@/functions/authenticateUser";
 
 export default function Register() {
   const [selectedRole, setSelectedRole] = useState(null);
@@ -57,7 +59,7 @@ export default function Register() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    
+
     if (!formData.email || !formData.password || !formData.full_name || !formData.phone) {
       setMessage({ type: 'error', text: 'Please fill in all required fields' });
       return;
@@ -92,23 +94,32 @@ export default function Register() {
       const hashArray = Array.from(new Uint8Array(hashBuffer));
       const hashedPassword = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
-      // Crear usuario directamente en la entidad User
-      await base44.asServiceRole.entities.User.create({
-        email: formData.email,
-        full_name: formData.full_name,
-        phone: formData.phone,
-        role: selectedRole,
-        password: hashedPassword,
-        status: selectedRole === 'driver' ? 'pending' : 'active',
-        is_verified: false
+      // Crear usuario a través de la función backend
+      const response = await fetch('/api/users/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: formData.email,
+          full_name: formData.full_name,
+          phone: formData.phone,
+          role: selectedRole,
+          password: hashedPassword,
+          status: selectedRole === 'driver' ? 'pending' : 'active',
+          is_verified: false
+        })
       });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Registration failed');
+      }
 
       console.log('✅ User created successfully');
 
       setSuccess(true);
-      setMessage({ 
-        type: 'success', 
-        text: '✅ Account created successfully! Redirecting to login...' 
+      setMessage({
+        type: 'success',
+        text: '✅ Account created successfully! Redirecting to login...'
       });
 
       setTimeout(() => {
@@ -117,9 +128,9 @@ export default function Register() {
 
     } catch (error) {
       console.error('❌ Registration error:', error);
-      
+
       let errorMsg = 'Registration failed. Please try again.';
-      
+
       if (error.message.includes('already exists') || error.message.includes('duplicate')) {
         errorMsg = '❌ This email is already registered. Try logging in instead.';
       } else if (error.message.includes('Invalid email')) {
@@ -127,7 +138,7 @@ export default function Register() {
       } else {
         errorMsg = `❌ ${error.message}`;
       }
-      
+
       setMessage({ type: 'error', text: errorMsg });
       setLoading(false);
     }
@@ -204,11 +215,11 @@ export default function Register() {
             <div className="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
               <CheckCircle className="w-10 h-10 text-green-600" />
             </div>
-            
+
             <h2 className="text-2xl font-bold text-gray-900 mb-4">
               Account Created Successfully!
             </h2>
-            
+
             <p className="text-gray-600 mb-8">
               Redirecting to login...
             </p>
@@ -252,7 +263,7 @@ export default function Register() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <Card 
+                  <Card
                     className={`cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 border-2 ${type.borderColor} ${type.bgColor}`}
                     onClick={() => setSelectedRole(type.id)}
                   >
@@ -260,11 +271,11 @@ export default function Register() {
                       <div className={`w-16 h-16 bg-gradient-to-br ${type.color} rounded-2xl flex items-center justify-center mb-4 shadow-lg`}>
                         <Icon className="w-8 h-8 text-white" />
                       </div>
-                      
+
                       <h3 className="text-2xl font-bold text-gray-900 mb-2">
                         {type.title}
                       </h3>
-                      
+
                       <p className="text-gray-600 mb-4">
                         {type.description}
                       </p>
@@ -277,8 +288,8 @@ export default function Register() {
                           </li>
                         ))}
                       </ul>
-                      
-                      <Button 
+
+                      <Button
                         className={`w-full bg-gradient-to-r ${type.color} text-white hover:opacity-90`}
                       >
                         Get Started
@@ -294,8 +305,8 @@ export default function Register() {
           <div className="text-center">
             <p className="text-gray-600 mb-4">
               Already have an account?{" "}
-              <a 
-                href={createPageUrl("UniversalLogin")} 
+              <a
+                href={createPageUrl("UniversalLogin")}
                 className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
               >
                 Sign In
@@ -336,8 +347,8 @@ export default function Register() {
           <CardContent>
             {message.text && (
               <Alert className={`mb-6 ${
-                message.type === 'success' 
-                  ? 'bg-green-50 border-green-200 text-green-800' 
+                message.type === 'success'
+                  ? 'bg-green-50 border-green-200 text-green-800'
                   : 'bg-red-50 border-red-200 text-red-800'
               }`}>
                 <AlertDescription>{message.text}</AlertDescription>
@@ -438,9 +449,9 @@ export default function Register() {
                 </div>
               </div>
 
-              <Button 
-                type="submit" 
-                size="lg" 
+              <Button
+                type="submit"
+                size="lg"
                 className={`w-full bg-gradient-to-r ${currentType.color} text-white font-semibold shadow-lg py-6 text-lg`}
                 disabled={loading}
               >
@@ -461,8 +472,8 @@ export default function Register() {
             <div className="mt-6 text-center">
               <p className="text-gray-600">
                 Already have an account?{" "}
-                <a 
-                  href={createPageUrl("UniversalLogin")} 
+                <a
+                  href={createPageUrl("UniversalLogin")}
                   className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
                 >
                   Sign In
