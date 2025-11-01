@@ -19,8 +19,12 @@ export function RealtimeProvider({ children }) {
 
   const connect = useCallback(async () => {
     try {
+      // Verificar si el usuario está autenticado primero
       const user = await base44.auth.me();
-      if (!user) return;
+      if (!user) {
+        console.log('❌ No authenticated user, skipping WebSocket connection');
+        return;
+      }
 
       // Create WebSocket connection
       const wsUrl = `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/api/realtime`;
@@ -77,7 +81,8 @@ export function RealtimeProvider({ children }) {
 
       setWs(websocket);
     } catch (error) {
-      console.error("Error connecting to WebSocket:", error);
+      // Usuario no autenticado, no conectar WebSocket
+      console.log("No authenticated user, skipping WebSocket connection");
     }
   }, [reconnectAttempts]);
 

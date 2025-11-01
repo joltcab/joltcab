@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -446,7 +447,8 @@ export default function Home() {
         setShowAdminLink(true);
       }
     } catch (error) {
-      // Not admin, no problem
+      // Not admin or not logged in, no problem
+      console.log('Not logged in or not admin');
     }
   };
 

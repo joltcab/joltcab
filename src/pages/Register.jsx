@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -11,6 +12,9 @@ import {
   ArrowLeft, Loader2, Eye, EyeOff, CheckCircle, Handshake 
 } from "lucide-react";
 import { motion } from "framer-motion";
+
+// App ID fijo para esta aplicación
+const APP_ID = "68f7eae9d9887c2ac98e6d49";
 
 export default function Register() {
   const [selectedRole, setSelectedRole] = useState(null);
@@ -86,7 +90,7 @@ export default function Register() {
       console.log('🚀 Starting registration for:', formData.email, 'Role:', selectedRole);
 
       // Usar API de Supabase directamente
-      const response = await fetch(`${window.location.origin}/api/apps/${base44.config.appId}/auth/signup`, {
+      const response = await fetch(`${window.location.origin}/api/apps/${APP_ID}/auth/signup`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

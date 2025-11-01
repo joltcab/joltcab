@@ -8,6 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Eye, EyeOff, Loader2, LogIn, ArrowRight } from "lucide-react";
 
+// App ID fijo para esta aplicación
+const APP_ID = "68f7eae9d9887c2ac98e6d49";
+
 export default function UniversalLogin() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -60,7 +63,7 @@ export default function UniversalLogin() {
       console.log('🔐 Attempting login for:', formData.email);
 
       // Usar Supabase directamente (que es lo que Base44 usa por detrás)
-      const response = await fetch(`${window.location.origin}/api/apps/${base44.config.appId}/auth/signin`, {
+      const response = await fetch(`${window.location.origin}/api/apps/${APP_ID}/auth/signin`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
