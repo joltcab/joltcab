@@ -7,8 +7,7 @@ import ActiveRideTracker from "../components/driver/ActiveRideTracker";
 import OnlineToggle from "../components/tracking/OnlineToggle";
 import AIChat from "../components/AIChat";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Car, DollarSign, TrendingUp, MapPin, Clock, LogOut } from "lucide-react";
+import { Car, DollarSign, TrendingUp, Clock } from "lucide-react";
 
 export default function DriverDashboard() {
   const [user, setUser] = useState(null);
@@ -32,16 +31,6 @@ export default function DriverDashboard() {
     } catch (error) {
       console.error("Error loading user:", error);
       window.location.href = createPageUrl("UniversalLogin");
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      await base44.auth.logout();
-    } catch (error) {
-      console.error("Logout error:", error);
-    } finally {
-      window.location.href = createPageUrl("Home");
     }
   };
 
@@ -84,18 +73,6 @@ export default function DriverDashboard() {
       />
 
       <div className="space-y-8 p-6">
-        {/* Logout Button - Extra Visible */}
-        <div className="flex justify-end">
-          <Button
-            onClick={handleLogout}
-            variant="outline"
-            className="border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold"
-          >
-            <LogOut className="w-4 h-4 mr-2" />
-            Sign Out
-          </Button>
-        </div>
-
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-3xl font-bold text-gray-900">Welcome, {user.full_name || user.email}!</h2>

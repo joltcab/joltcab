@@ -54,14 +54,14 @@ export default function DashboardHeader({
           )}
         </div>
 
-        {/* Right side: Notifications + User info + SIGN OUT */}
+        {/* Right side: Notifications + User info + Sign Out */}
         <div className="flex items-center gap-3">
           {/* Notification Bell */}
           <NotificationCenter />
 
           {/* User info */}
           {user && (
-            <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-gray-50 dark:bg-gray-700 rounded-lg">
+            <div className="hidden md:flex items-center gap-3 px-3 py-2 bg-gray-50 dark:bg-gray-700 rounded-lg">
               <div className="text-right">
                 <p className="text-sm font-semibold text-gray-900 dark:text-white">
                   {user.full_name || user.email}
@@ -73,15 +73,16 @@ export default function DashboardHeader({
             </div>
           )}
 
-          {/* SIGN OUT Button - PROMINENTE */}
-          <button
+          {/* Sign Out Button */}
+          <Button
             onClick={handleLogout}
-            className="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 transition-all hover:scale-105"
+            variant="outline"
+            size="sm"
+            className="border-red-500 text-red-600 hover:bg-red-500 hover:text-white"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4 mr-2" />
             <span className="hidden sm:inline">Sign Out</span>
-            <span className="sm:hidden">Out</span>
-          </button>
+          </Button>
         </div>
       </div>
     </header>

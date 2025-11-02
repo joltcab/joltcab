@@ -8,7 +8,7 @@ import AIChat from "../components/AIChat";
 import RideBookingDialog from "../components/booking/RideBookingDialog";
 import {
   MapPin, Clock, DollarSign, TrendingUp, 
-  Calendar, User, CreditCard, Bell, LogOut
+  Calendar, User, CreditCard, Bell
 } from "lucide-react";
 
 export default function UserDashboard() {
@@ -28,33 +28,6 @@ export default function UserDashboard() {
       console.error("Error loading user:", error);
       window.location.href = createPageUrl("UniversalLogin");
     }
-  };
-
-  const handleLogout = () => {
-    console.log("🚪 LOGOUT CLICKED - Starting logout process");
-    
-    // Limpiar cualquier token o sesión
-    try {
-      localStorage.clear();
-      sessionStorage.clear();
-      console.log("✅ Storage cleared");
-    } catch (e) {
-      console.log("⚠️ Could not clear storage:", e);
-    }
-    
-    // Intentar logout de Base44
-    base44.auth.logout()
-      .then(() => {
-        console.log("✅ Base44 logout successful");
-      })
-      .catch((error) => {
-        console.log("⚠️ Base44 logout error (continuing anyway):", error);
-      })
-      .finally(() => {
-        console.log("🏠 Redirecting to Home...");
-        // Forzar redirección
-        window.location.href = "/";
-      });
   };
 
   const stats = [
@@ -77,9 +50,6 @@ export default function UserDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* ========================================= */}
-      {/* HEADER CON BOTÓN DE SIGN OUT INTEGRADO */}
-      {/* ========================================= */}
       <DashboardHeader 
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
@@ -88,41 +58,12 @@ export default function UserDashboard() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
-        {/* ========================================= */}
-        {/* 🚨 BOTÓN DE LOGOUT #1 - ARRIBA - MEGA VISIBLE 🚨 */}
-        {/* ========================================= */}
-        <div 
-          className="mb-8 bg-gradient-to-r from-red-100 via-red-50 to-red-100 border-4 border-red-500 rounded-2xl p-8 shadow-2xl"
-          style={{ animation: "pulse 2s infinite" }}
-        >
-          <div className="flex flex-col sm:flex-row gap-6 justify-between items-center">
-            <div className="text-center sm:text-left">
-              <p className="text-2xl font-black text-gray-900 mb-2">
-                👋 Welcome, {user.full_name || user.email}!
-              </p>
-              <p className="text-base text-gray-700 font-semibold capitalize">
-                🟢 {user.role} Account • Currently Logged In
-              </p>
-            </div>
-            
-            <button
-              onClick={handleLogout}
-              className="px-10 py-5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-black text-xl rounded-xl shadow-2xl hover:shadow-3xl transition-all transform hover:scale-110 flex items-center gap-4 border-2 border-red-900"
-              style={{ minWidth: "200px" }}
-            >
-              <LogOut className="w-8 h-8" />
-              <span>SIGN OUT</span>
-            </button>
-          </div>
-        </div>
-
         {/* Welcome Section */}
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-900 mb-2">
-            Ready for your next ride? 🚕
+            Welcome back, {user.full_name || user.email}! 👋
           </h2>
-          <p className="text-gray-600">Let's get you moving</p>
+          <p className="text-gray-600">Ready for your next ride?</p>
         </div>
 
         {/* Quick Action - Book Ride */}
@@ -171,7 +112,7 @@ export default function UserDashboard() {
         </div>
 
         {/* Quick Links Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("RideHistory")}>
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
@@ -256,21 +197,6 @@ export default function UserDashboard() {
             </CardContent>
           </Card>
         </div>
-
-        {/* ========================================= */}
-        {/* 🚨 BOTÓN DE LOGOUT #2 - ABAJO - EXTRA GRANDE 🚨 */}
-        {/* ========================================= */}
-        <div className="mt-12 mb-8 flex justify-center">
-          <button
-            onClick={handleLogout}
-            className="px-16 py-6 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-black text-2xl rounded-2xl shadow-2xl hover:shadow-3xl transition-all transform hover:scale-110 flex items-center gap-4 border-4 border-red-900"
-          >
-            <LogOut className="w-8 h-8" />
-            <span>SIGN OUT FROM ACCOUNT</span>
-            <LogOut className="w-8 h-8" />
-          </button>
-        </div>
-
       </div>
 
       <AIChat role="user" />
