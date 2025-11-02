@@ -77,6 +77,9 @@ export default function UserDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* ========================================= */}
+      {/* HEADER CON BOTÓN DE SIGN OUT INTEGRADO */}
+      {/* ========================================= */}
       <DashboardHeader 
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
@@ -85,36 +88,41 @@ export default function UserDashboard() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* LOGOUT BUTTON - SUPER VISIBLE */}
-        <div className="mb-6">
-          <div className="bg-gradient-to-r from-red-50 to-red-100 border-2 border-red-300 rounded-xl p-6 shadow-lg">
-            <div className="flex flex-col sm:flex-row gap-4 justify-between items-center">
-              <div className="text-center sm:text-left">
-                <p className="text-xl font-bold text-gray-900">
-                  👋 Hello, {user.full_name || user.email}!
-                </p>
-                <p className="text-sm text-gray-600 mt-1 capitalize">
-                  {user.role} Account • Logged In
-                </p>
-              </div>
-              
-              <button
-                onClick={handleLogout}
-                className="px-8 py-4 bg-red-600 hover:bg-red-700 text-white font-bold text-lg rounded-lg shadow-xl hover:shadow-2xl transition-all transform hover:scale-105 flex items-center gap-3"
-              >
-                <LogOut className="w-6 h-6" />
-                <span>SIGN OUT NOW</span>
-              </button>
+        
+        {/* ========================================= */}
+        {/* 🚨 BOTÓN DE LOGOUT #1 - ARRIBA - MEGA VISIBLE 🚨 */}
+        {/* ========================================= */}
+        <div 
+          className="mb-8 bg-gradient-to-r from-red-100 via-red-50 to-red-100 border-4 border-red-500 rounded-2xl p-8 shadow-2xl"
+          style={{ animation: "pulse 2s infinite" }}
+        >
+          <div className="flex flex-col sm:flex-row gap-6 justify-between items-center">
+            <div className="text-center sm:text-left">
+              <p className="text-2xl font-black text-gray-900 mb-2">
+                👋 Welcome, {user.full_name || user.email}!
+              </p>
+              <p className="text-base text-gray-700 font-semibold capitalize">
+                🟢 {user.role} Account • Currently Logged In
+              </p>
             </div>
+            
+            <button
+              onClick={handleLogout}
+              className="px-10 py-5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-black text-xl rounded-xl shadow-2xl hover:shadow-3xl transition-all transform hover:scale-110 flex items-center gap-4 border-2 border-red-900"
+              style={{ minWidth: "200px" }}
+            >
+              <LogOut className="w-8 h-8" />
+              <span>SIGN OUT</span>
+            </button>
           </div>
         </div>
 
         {/* Welcome Section */}
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-900 mb-2">
-            Welcome back! 👋
+            Ready for your next ride? 🚕
           </h2>
-          <p className="text-gray-600">Ready for your next ride?</p>
+          <p className="text-gray-600">Let's get you moving</p>
         </div>
 
         {/* Quick Action - Book Ride */}
@@ -249,16 +257,20 @@ export default function UserDashboard() {
           </Card>
         </div>
 
-        {/* Botón de logout adicional al final */}
-        <div className="mt-8 flex justify-center">
+        {/* ========================================= */}
+        {/* 🚨 BOTÓN DE LOGOUT #2 - ABAJO - EXTRA GRANDE 🚨 */}
+        {/* ========================================= */}
+        <div className="mt-12 mb-8 flex justify-center">
           <button
             onClick={handleLogout}
-            className="px-10 py-4 border-4 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-bold text-lg rounded-lg transition-all transform hover:scale-105 flex items-center gap-3"
+            className="px-16 py-6 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-black text-2xl rounded-2xl shadow-2xl hover:shadow-3xl transition-all transform hover:scale-110 flex items-center gap-4 border-4 border-red-900"
           >
-            <LogOut className="w-5 h-5" />
-            <span>Sign Out from Account</span>
+            <LogOut className="w-8 h-8" />
+            <span>SIGN OUT FROM ACCOUNT</span>
+            <LogOut className="w-8 h-8" />
           </button>
         </div>
+
       </div>
 
       <AIChat role="user" />
