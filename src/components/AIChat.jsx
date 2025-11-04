@@ -4,14 +4,18 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { MessageCircle, Send, Bot, User, X } from "lucide-react";
+import { MessageCircle, Send, Bot, User, X, Volume2, VolumeX, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function AIChat({ role }) {
   const [user, setUser] = useState(null);
   const [message, setMessage] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+  const [playingAudio, setPlayingAudio] = useState({});
+  const [loadingAudio, setLoadingAudio] = useState({});
+  const [audioUrls, setAudioUrls] = useState({});
   const messagesEndRef = useRef(null);
+  const audioRef = useRef(null);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -53,15 +57,26 @@ export default function AIChat({ role }) {
         sender: "user",
       });
 
-      // TODO: Later connect to POST /api/chat/send
-      // For now, simulate AI response
-      const aiResponse = generateAIResponse(content, role);
+      // Call AI Support Chatbot function
+      const { data } = await base44.functions.invoke('aiSupportChatbot', {
+        message: content,
+        conversation_history: messages.slice(-10).map(m => ({
+          sender: m.sender,
+          content: m.content
+        }))
+      });
+
+      const aiResponse = data?.response || generateAIResponse(content, role);
+
+      // Save AI response
       await base44.entities.ChatMessage.create({
         user_email: user.email,
         role,
         content: aiResponse,
         sender: "assistant",
       });
+
+      return aiResponse;
     },
     onSuccess: () => {
       queryClient.invalidateQueries(["chatMessages"]);
@@ -135,6 +150,80 @@ export default function AIChat({ role }) {
     }
   };
 
+  const handlePlayAudio = async (messageId, messageContent) => {
+    try {
+      // Si ya tenemos el audio URL, reproducirlo directamente
+      if (audioUrls[messageId]) {
+        playAudioFromUrl(messageId, audioUrls[messageId]);
+        return;
+      }
+
+      // Generar el audio
+      setLoadingAudio({ ...loadingAudio, [messageId]: true });
+
+      const { data } = await base44.functions.invoke('textToSpeech', {
+        text: messageContent
+      });
+
+      if (data?.success && data?.audio_url) {
+        // Guardar URL para uso futuro
+        setAudioUrls({ ...audioUrls, [messageId]: data.audio_url });
+        playAudioFromUrl(messageId, data.audio_url);
+      } else {
+        console.error('Failed to generate audio:', data);
+        alert('Failed to generate audio. Please try again.');
+      }
+    } catch (error) {
+      console.error('Audio generation error:', error);
+      alert('Error generating audio. Please check your connection.');
+    } finally {
+      setLoadingAudio({ ...loadingAudio, [messageId]: false });
+    }
+  };
+
+  const playAudioFromUrl = (messageId, audioUrl) => {
+    // Detener audio anterior si existe
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+
+    // Crear nuevo audio
+    const audio = new Audio(audioUrl);
+    audioRef.current = audio;
+
+    // Actualizar estado
+    setPlayingAudio({ ...playingAudio, [messageId]: true });
+
+    // Reproducir
+    audio.play().catch(err => {
+      console.error('Audio playback error:', err);
+      setPlayingAudio({ ...playingAudio, [messageId]: false });
+    });
+
+    // Cuando termina
+    audio.onended = () => {
+      setPlayingAudio({ ...playingAudio, [messageId]: false });
+      audioRef.current = null;
+    };
+
+    // Si hay error
+    audio.onerror = () => {
+      console.error('Audio loading error');
+      setPlayingAudio({ ...playingAudio, [messageId]: false });
+      audioRef.current = null;
+      alert('Failed to play audio.');
+    };
+  };
+
+  const handleStopAudio = (messageId) => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setPlayingAudio({ ...playingAudio, [messageId]: false });
+  };
+
   return (
     <>
       {/* Chat Toggle Button */}
@@ -162,7 +251,7 @@ export default function AIChat({ role }) {
               <CardHeader className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white">
                 <CardTitle className="flex items-center gap-2">
                   <Bot className="w-5 h-5" />
-                  JoltCab AI Assistant
+                  JoltCab AI Assistant 🎙️
                 </CardTitle>
                 <p className="text-xs text-white/80 capitalize">{role} Support</p>
               </CardHeader>
@@ -173,6 +262,7 @@ export default function AIChat({ role }) {
                     <Bot className="w-12 h-12 mx-auto mb-4 text-[#15B46A]" />
                     <p className="text-sm">Start a conversation!</p>
                     <p className="text-xs mt-2">Ask me anything about JoltCab</p>
+                    <p className="text-xs mt-1">🎙️ Click the speaker to hear my responses</p>
                   </div>
                 ) : (
                   <>
@@ -192,12 +282,45 @@ export default function AIChat({ role }) {
                             <Bot className="w-5 h-5 text-gray-700" />
                           )}
                         </div>
-                        <div className={`max-w-[70%] rounded-2xl p-3 ${
-                          msg.sender === "user"
-                            ? "bg-[#15B46A] text-white rounded-tr-none"
-                            : "bg-gray-100 text-gray-900 rounded-tl-none"
-                        }`}>
-                          <p className="text-sm leading-relaxed">{msg.content}</p>
+                        <div className="flex-1">
+                          <div className={`max-w-[85%] rounded-2xl p-3 ${
+                            msg.sender === "user"
+                              ? "bg-[#15B46A] text-white rounded-tr-none ml-auto"
+                              : "bg-gray-100 text-gray-900 rounded-tl-none"
+                          }`}>
+                            <p className="text-sm leading-relaxed">{msg.content}</p>
+                          </div>
+                          
+                          {/* Audio Control for Assistant Messages */}
+                          {msg.sender === "assistant" && (
+                            <div className="mt-2 flex items-center gap-2">
+                              {loadingAudio[msg.id] ? (
+                                <button
+                                  disabled
+                                  className="flex items-center gap-1 text-xs text-gray-400 px-2 py-1 rounded bg-gray-100"
+                                >
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                  <span>Generating...</span>
+                                </button>
+                              ) : playingAudio[msg.id] ? (
+                                <button
+                                  onClick={() => handleStopAudio(msg.id)}
+                                  className="flex items-center gap-1 text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded bg-red-50 hover:bg-red-100 transition-colors"
+                                >
+                                  <VolumeX className="w-3 h-3" />
+                                  <span>Stop</span>
+                                </button>
+                              ) : (
+                                <button
+                                  onClick={() => handlePlayAudio(msg.id, msg.content)}
+                                  className="flex items-center gap-1 text-xs text-[#15B46A] hover:text-[#0F9456] px-2 py-1 rounded bg-green-50 hover:bg-green-100 transition-colors"
+                                >
+                                  <Volume2 className="w-3 h-3" />
+                                  <span>Play</span>
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </motion.div>
                     ))}
