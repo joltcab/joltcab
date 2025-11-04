@@ -40,27 +40,52 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     
-    // Verificar usuario autenticado (opcional para algunos usos)
-    const user = await base44.auth.me().catch(() => null);
+    // Verificar usuario autenticado (opcional para algunos usos públicos)
+    let user;
+    try {
+      user = await base44.auth.me();
+    } catch (authError) {
+      console.log('⚠️ Usuario no autenticado, continuando como público');
+    }
 
-    const { text, voice = "default", use_case = "general" } = await req.json();
+    // Parse request body
+    let requestBody;
+    try {
+      requestBody = await req.json();
+    } catch (parseError) {
+      console.error('❌ Error parsing request:', parseError);
+      return Response.json({ 
+        error: 'Invalid request body',
+        details: 'Request must be valid JSON'
+      }, { status: 400 });
+    }
 
+    const { text, voice = "default", use_case = "general" } = requestBody;
+
+    // Validaciones
     if (!text || text.trim().length === 0) {
-      return Response.json({ error: 'Text is required' }, { status: 400 });
+      return Response.json({ 
+        error: 'Text is required',
+        details: 'The text parameter cannot be empty'
+      }, { status: 400 });
     }
 
     if (!ELEVENLABS_API_KEY) {
-      console.error('❌ ELEVENLABS_API_KEY not set');
+      console.error('❌ ELEVENLABS_API_KEY not configured');
       return Response.json({ 
-        error: 'ElevenLabs API key not configured. Please set ELEVENLABS_API_KEY in environment variables.' 
+        error: 'ElevenLabs API key not configured',
+        details: 'Please set ELEVENLABS_API_KEY in environment variables'
       }, { status: 500 });
     }
 
     // Seleccionar voice_id basado en el parámetro
     const voice_id = VOICES[voice] || VOICES.default;
 
-    console.log(`🎙️ Generating speech for ${use_case}:`, text.substring(0, 50) + '...');
-    console.log(`🔊 Using voice: ${voice} (${voice_id})`);
+    console.log(`🎙️ Generating speech:`);
+    console.log(`   Text: "${text.substring(0, 50)}${text.length > 50 ? '...' : ''}"`);
+    console.log(`   Voice: ${voice} (${voice_id})`);
+    console.log(`   Use case: ${use_case}`);
+    console.log(`   API Key: ${ELEVENLABS_API_KEY.substring(0, 10)}...`);
 
     // ========================================
     // CONFIGURACIÓN DE VOZ SEGÚN EL USO
@@ -99,8 +124,9 @@ Deno.serve(async (req) => {
     // Llamar a ElevenLabs API
     const elevenLabsUrl = `https://api.elevenlabs.io/v1/text-to-speech/${voice_id}`;
     
-    console.log('📡 Calling ElevenLabs API...');
-    const response = await fetch(elevenLabsUrl, {
+    console.log(`🔗 Calling ElevenLabs API: ${elevenLabsUrl}`);
+
+    const elevenLabsResponse = await fetch(elevenLabsUrl, {
       method: 'POST',
       headers: {
         'Accept': 'audio/mpeg',
@@ -114,30 +140,41 @@ Deno.serve(async (req) => {
       })
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ ElevenLabs API error:', response.status, errorText);
+    console.log(`📡 ElevenLabs Response Status: ${elevenLabsResponse.status}`);
+
+    if (!elevenLabsResponse.ok) {
+      const errorText = await elevenLabsResponse.text();
+      console.error('❌ ElevenLabs API error:', errorText);
+      
+      // Parsear el error si es JSON
+      let errorDetails = errorText;
+      try {
+        const errorJson = JSON.parse(errorText);
+        errorDetails = errorJson.detail?.message || errorJson.message || errorText;
+      } catch (e) {
+        // Si no es JSON, usar el texto tal cual
+      }
+
       return Response.json({ 
-        error: 'Failed to generate speech from ElevenLabs', 
-        details: errorText,
-        status: response.status
-      }, { status: response.status });
+        error: 'Failed to generate speech',
+        details: errorDetails,
+        status: elevenLabsResponse.status,
+        voice_id: voice_id,
+        api_key_preview: `${ELEVENLABS_API_KEY.substring(0, 10)}...`
+      }, { status: elevenLabsResponse.status });
     }
 
-    console.log('✅ Audio received from ElevenLabs');
-
     // Obtener el audio como ArrayBuffer
-    const audioBuffer = await response.arrayBuffer();
-    console.log(`📦 Audio size: ${audioBuffer.byteLength} bytes`);
+    const audioBuffer = await elevenLabsResponse.arrayBuffer();
+    console.log(`✅ Audio generated: ${audioBuffer.byteLength} bytes`);
     
-    // Crear un Blob para subirlo
+    // Subir el audio a storage (R2)
     const audioBlob = new Blob([audioBuffer], { type: 'audio/mpeg' });
     const fileName = `tts-${use_case}-${Date.now()}-${Math.random().toString(36).substring(7)}.mp3`;
     
-    console.log('⬆️ Uploading audio to storage...');
-    
-    // Subir usando la integración de Core.UploadFile
-    // Convertir Blob a File de manera compatible con Deno
+    console.log(`📤 Uploading to R2: ${fileName}`);
+
+    // Convertir Blob a File para subirlo
     const audioFile = new File([audioBlob], fileName, { type: 'audio/mpeg' });
     
     const uploadResult = await base44.integrations.Core.UploadFile({
@@ -154,15 +191,17 @@ Deno.serve(async (req) => {
       voice_name: voice,
       use_case: use_case,
       text_length: text.length,
+      file_size_bytes: audioBuffer.byteLength,
       user_email: user?.email || "anonymous"
     });
 
   } catch (error) {
-    console.error('❌ Text-to-speech error:', error);
-    console.error('Error stack:', error.stack);
+    console.error('❌ Text-to-speech fatal error:', error);
+    console.error('Stack trace:', error.stack);
     return Response.json({ 
       error: error.message || 'Failed to generate speech',
-      details: error.stack
+      details: error.stack,
+      timestamp: new Date().toISOString()
     }, { status: 500 });
   }
 });
