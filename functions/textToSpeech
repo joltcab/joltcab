@@ -50,8 +50,9 @@ Deno.serve(async (req) => {
     }
 
     if (!ELEVENLABS_API_KEY) {
+      console.error('❌ ELEVENLABS_API_KEY not set');
       return Response.json({ 
-        error: 'ElevenLabs API key not configured' 
+        error: 'ElevenLabs API key not configured. Please set ELEVENLABS_API_KEY in environment variables.' 
       }, { status: 500 });
     }
 
@@ -98,6 +99,7 @@ Deno.serve(async (req) => {
     // Llamar a ElevenLabs API
     const elevenLabsUrl = `https://api.elevenlabs.io/v1/text-to-speech/${voice_id}`;
     
+    console.log('📡 Calling ElevenLabs API...');
     const response = await fetch(elevenLabsUrl, {
       method: 'POST',
       headers: {
@@ -114,28 +116,35 @@ Deno.serve(async (req) => {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('❌ ElevenLabs API error:', errorText);
+      console.error('❌ ElevenLabs API error:', response.status, errorText);
       return Response.json({ 
-        error: 'Failed to generate speech', 
-        details: errorText 
+        error: 'Failed to generate speech from ElevenLabs', 
+        details: errorText,
+        status: response.status
       }, { status: response.status });
     }
 
+    console.log('✅ Audio received from ElevenLabs');
+
     // Obtener el audio como ArrayBuffer
     const audioBuffer = await response.arrayBuffer();
+    console.log(`📦 Audio size: ${audioBuffer.byteLength} bytes`);
     
-    // Subir el audio a storage (R2)
+    // Crear un Blob para subirlo
     const audioBlob = new Blob([audioBuffer], { type: 'audio/mpeg' });
     const fileName = `tts-${use_case}-${Date.now()}-${Math.random().toString(36).substring(7)}.mp3`;
     
-    // Convertir Blob a File para subirlo
+    console.log('⬆️ Uploading audio to storage...');
+    
+    // Subir usando la integración de Core.UploadFile
+    // Convertir Blob a File de manera compatible con Deno
     const audioFile = new File([audioBlob], fileName, { type: 'audio/mpeg' });
     
     const uploadResult = await base44.integrations.Core.UploadFile({
       file: audioFile
     });
 
-    console.log('✅ Audio generated and uploaded:', uploadResult.file_url);
+    console.log('✅ Audio uploaded successfully:', uploadResult.file_url);
 
     return Response.json({
       success: true,
@@ -150,8 +159,10 @@ Deno.serve(async (req) => {
 
   } catch (error) {
     console.error('❌ Text-to-speech error:', error);
+    console.error('Error stack:', error.stack);
     return Response.json({ 
-      error: error.message || 'Failed to generate speech' 
+      error: error.message || 'Failed to generate speech',
+      details: error.stack
     }, { status: 500 });
   }
 });
