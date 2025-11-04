@@ -285,9 +285,10 @@ export default function AdminPanel() {
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
-    { id: 'diagnostic', label: 'Backend Diagnostic', icon: Settings }, // New menu item
+    { id: 'diagnostic', label: 'Backend Diagnostic', icon: Settings },
     { id: 'analytics', label: 'Advanced Analytics', icon: TrendingUp },
     { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'dj-studio', label: '🎙️ DJ Studio', icon: Radio }, // NUEVO: DJ Studio
     { id: 'users', label: 'Users', icon: Users },
     { id: 'drivers', label: 'Drivers', icon: Car },
     { id: 'trips', label: 'Trips', icon: MapPin },
@@ -428,6 +429,23 @@ export default function AdminPanel() {
         return <AdvancedAnalytics />;
       case 'profile':
         return <AdminProfile user={user} onUpdate={loadUser} />;
+      case 'dj-studio': // NUEVO CASO
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center gap-3 mb-6">
+              <Radio className="w-8 h-8 text-purple-600" />
+              <div>
+                <h2 className="text-3xl font-bold text-gray-900 dark:text-white">DJ IA Studio</h2>
+                <p className="text-gray-600 dark:text-gray-400">Create professional voice announcements</p>
+              </div>
+            </div>
+            <iframe
+              src={createPageUrl("DJStudio")}
+              className="w-full h-[800px] rounded-xl border-2 border-gray-200 dark:border-gray-700"
+              title="DJ Studio"
+            />
+          </div>
+        );
       case 'users':
         return <UserManagement />;
       case 'drivers':
@@ -501,7 +519,7 @@ export default function AdminPanel() {
                 )}
               </button>
               <img
-                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
+                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
                 alt="JoltCab"
                 className="h-12 w-12 rounded-xl shadow-md"
               />
