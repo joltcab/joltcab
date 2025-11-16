@@ -67,7 +67,8 @@ import UniversalLogin from './pages/UniversalLogin';
 import UniversalSignUp from './pages/UniversalSignUp';
 import MigrationHub from './pages/MigrationHub';
 import RepositoryReadme from './pages/RepositoryReadme';
-import Layout from './Layout.jsx';
+import UserProfile from './pages/UserProfile';
+import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
@@ -140,10 +141,11 @@ export const PAGES = {
     "UniversalSignUp": UniversalSignUp,
     "MigrationHub": MigrationHub,
     "RepositoryReadme": RepositoryReadme,
+    "UserProfile": UserProfile,
 }
 
 export const pagesConfig = {
     mainPage: "Home",
     Pages: PAGES,
-    Layout: Layout,
+    Layout: __Layout,
 };
