@@ -68,6 +68,9 @@ import UniversalSignUp from './pages/UniversalSignUp';
 import MigrationHub from './pages/MigrationHub';
 import RepositoryReadme from './pages/RepositoryReadme';
 import UserProfile from './pages/UserProfile';
+import SocialFeed from './pages/SocialFeed';
+import Messages from './pages/Messages';
+import Connections from './pages/Connections';
 import __Layout from './Layout.jsx';
 
 
@@ -142,6 +145,9 @@ export const PAGES = {
     "MigrationHub": MigrationHub,
     "RepositoryReadme": RepositoryReadme,
     "UserProfile": UserProfile,
+    "SocialFeed": SocialFeed,
+    "Messages": Messages,
+    "Connections": Connections,
 }
 
 export const pagesConfig = {
