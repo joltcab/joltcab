@@ -1,0 +1,120 @@
+{
+  "name": "City",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "City name"
+    },
+    "full_name": {
+      "type": "string",
+      "description": "Full city name"
+    },
+    "country_id": {
+      "type": "string",
+      "description": "Country ID reference"
+    },
+    "city_code": {
+      "type": "string",
+      "description": "City code (e.g., GA for Georgia)"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "City center latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "City center longitude"
+    },
+    "city_radius": {
+      "type": "number",
+      "default": 50,
+      "description": "City service radius (km)"
+    },
+    "city_boundaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "City polygon boundaries"
+    },
+    "is_use_city_boundary": {
+      "type": "boolean",
+      "default": false,
+      "description": "Use polygon boundary instead of radius"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "km",
+        "miles"
+      ],
+      "default": "km",
+      "description": "Distance unit"
+    },
+    "business_status": {
+      "type": "boolean",
+      "default": true,
+      "description": "Business in city ON/OFF"
+    },
+    "timezone": {
+      "type": "string",
+      "description": "City timezone"
+    },
+    "destination_cities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Allowed destination cities for inter-city trips"
+    },
+    "is_payment_mode_cash": {
+      "type": "boolean",
+      "default": true,
+      "description": "Cash payment enabled"
+    },
+    "is_payment_mode_card": {
+      "type": "boolean",
+      "default": true,
+      "description": "Card payment enabled"
+    },
+    "payment_gateway": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "stripe",
+          "paypal"
+        ]
+      },
+      "description": "Enabled payment gateways"
+    },
+    "airport_business": {
+      "type": "boolean",
+      "default": false,
+      "description": "Airport service enabled"
+    },
+    "zone_business": {
+      "type": "boolean",
+      "default": false,
+      "description": "Zone pricing enabled"
+    },
+    "city_business": {
+      "type": "boolean",
+      "default": false,
+      "description": "Inter-city trips enabled"
+    }
+  },
+  "required": [
+    "name",
+    "country_id"
+  ]
+}

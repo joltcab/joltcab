@@ -1,0 +1,45 @@
+{
+  "name": "Category",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Category name"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-friendly slug"
+    },
+    "description": {
+      "type": "string",
+      "description": "Category description"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "blog",
+        "event",
+        "both"
+      ],
+      "default": "blog",
+      "description": "Category type"
+    },
+    "parent_id": {
+      "type": "string",
+      "description": "Parent category ID"
+    },
+    "color": {
+      "type": "string",
+      "default": "#15B46A",
+      "description": "Category color"
+    },
+    "icon": {
+      "type": "string",
+      "description": "Category icon emoji or URL"
+    }
+  },
+  "required": [
+    "name",
+    "type"
+  ]
+}

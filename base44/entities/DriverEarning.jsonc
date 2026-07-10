@@ -1,0 +1,90 @@
+{
+  "name": "DriverEarning",
+  "type": "object",
+  "properties": {
+    "driver_email": {
+      "type": "string",
+      "description": "Email del conductor"
+    },
+    "ride_id": {
+      "type": "string",
+      "description": "ID del viaje"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de la ganancia"
+    },
+    "gross_amount": {
+      "type": "number",
+      "description": "Monto bruto (precio del viaje)"
+    },
+    "commission_percentage": {
+      "type": "number",
+      "default": 15,
+      "description": "Porcentaje de comisi\u00f3n de la plataforma"
+    },
+    "commission_amount": {
+      "type": "number",
+      "description": "Monto de comisi\u00f3n"
+    },
+    "net_amount": {
+      "type": "number",
+      "description": "Monto neto para el conductor"
+    },
+    "tips": {
+      "type": "number",
+      "default": 0,
+      "description": "Propinas"
+    },
+    "bonus": {
+      "type": "number",
+      "default": 0,
+      "description": "Bonos (ej: completar X viajes)"
+    },
+    "deductions": {
+      "type": "number",
+      "default": 0,
+      "description": "Deducciones (ej: da\u00f1os, multas)"
+    },
+    "total_earnings": {
+      "type": "number",
+      "description": "Ganancia total = net + tips + bonus - deductions"
+    },
+    "payment_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "paid",
+        "on_hold"
+      ],
+      "default": "pending",
+      "description": "Estado del pago"
+    },
+    "paid_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se pag\u00f3"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "stripe",
+        "bank_transfer",
+        "wallet"
+      ],
+      "description": "M\u00e9todo de pago usado"
+    },
+    "payment_reference": {
+      "type": "string",
+      "description": "Referencia del pago (transaction ID)"
+    }
+  },
+  "required": [
+    "driver_email",
+    "ride_id",
+    "date",
+    "gross_amount",
+    "net_amount"
+  ]
+}

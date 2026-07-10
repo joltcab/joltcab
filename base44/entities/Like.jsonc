@@ -1,0 +1,27 @@
+{
+  "name": "Like",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email del usuario"
+    },
+    "target_type": {
+      "type": "string",
+      "enum": [
+        "post",
+        "comment"
+      ],
+      "description": "Tipo de objetivo"
+    },
+    "target_id": {
+      "type": "string",
+      "description": "ID del post o comentario"
+    }
+  },
+  "required": [
+    "user_email",
+    "target_type",
+    "target_id"
+  ]
+}

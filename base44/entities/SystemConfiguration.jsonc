@@ -1,0 +1,82 @@
+{
+  "name": "SystemConfiguration",
+  "type": "object",
+  "properties": {
+    "config_key": {
+      "type": "string",
+      "description": "Unique configuration key (e.g., provider_timeout_seconds)"
+    },
+    "config_value": {
+      "type": "string",
+      "description": "Configuration value (stored as string, parse as needed)"
+    },
+    "config_category": {
+      "type": "string",
+      "enum": [
+        "operational",
+        "payment",
+        "app_info",
+        "contact",
+        "pricing",
+        "referral",
+        "business",
+        "general"
+      ],
+      "description": "Configuration category for organization"
+    },
+    "data_type": {
+      "type": "string",
+      "enum": [
+        "string",
+        "number",
+        "boolean",
+        "json"
+      ],
+      "default": "string",
+      "description": "Data type for proper parsing"
+    },
+    "is_public": {
+      "type": "boolean",
+      "default": false,
+      "description": "If true, can be accessed without admin role"
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of what this config does"
+    }
+  },
+  "required": [
+    "config_key",
+    "config_value",
+    "config_category"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "is_public": true
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

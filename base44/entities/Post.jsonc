@@ -1,0 +1,51 @@
+{
+  "name": "Post",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email del usuario que publica"
+    },
+    "content": {
+      "type": "string",
+      "description": "Contenido del post"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "URL de imagen adjunta"
+    },
+    "ride_id": {
+      "type": "string",
+      "description": "ID del viaje compartido (opcional)"
+    },
+    "likes_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Contador de likes"
+    },
+    "comments_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Contador de comentarios"
+    },
+    "shares_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Contador de compartidos"
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "public",
+        "friends",
+        "private"
+      ],
+      "default": "public",
+      "description": "Visibilidad del post"
+    }
+  },
+  "required": [
+    "user_email",
+    "content"
+  ]
+}

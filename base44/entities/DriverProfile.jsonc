@@ -1,0 +1,137 @@
+{
+  "name": "DriverProfile",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Driver's email (links to User entity)"
+    },
+    "vehicle_make": {
+      "type": "string",
+      "description": "Vehicle make"
+    },
+    "vehicle_model": {
+      "type": "string",
+      "description": "Vehicle model"
+    },
+    "vehicle_year": {
+      "type": "string",
+      "description": "Vehicle year"
+    },
+    "vehicle_color": {
+      "type": "string",
+      "description": "Vehicle color"
+    },
+    "vehicle_plate": {
+      "type": "string",
+      "description": "License plate number"
+    },
+    "vehicle_vin": {
+      "type": "string",
+      "description": "Vehicle VIN"
+    },
+    "vehicle_seats": {
+      "type": "number",
+      "description": "Number of seats"
+    },
+    "service_type_id": {
+      "type": "string",
+      "description": "Service Type ID (links to ServiceType entity)"
+    },
+    "service_type_name": {
+      "type": "string",
+      "description": "Cached service type name for quick access"
+    },
+    "background_check_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Background check status"
+    },
+    "is_online": {
+      "type": "boolean",
+      "default": false,
+      "description": "Driver online status"
+    },
+    "current_lat": {
+      "type": "number",
+      "description": "Current latitude"
+    },
+    "current_lng": {
+      "type": "number",
+      "description": "Current longitude"
+    },
+    "last_location_update": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last location update timestamp"
+    },
+    "rating": {
+      "type": "number",
+      "default": 5,
+      "description": "Driver rating (1-5)"
+    },
+    "total_trips": {
+      "type": "number",
+      "default": 0,
+      "description": "Total completed trips"
+    },
+    "bank_account_holder": {
+      "type": "string",
+      "description": "Bank account holder name"
+    },
+    "bank_routing_number": {
+      "type": "string",
+      "description": "Bank routing number"
+    },
+    "bank_account_number": {
+      "type": "string",
+      "description": "Bank account number (last 4 digits for display)"
+    }
+  },
+  "required": [
+    "user_email",
+    "vehicle_make",
+    "vehicle_model"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "driver"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

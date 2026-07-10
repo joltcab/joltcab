@@ -1,0 +1,38 @@
+{
+  "name": "ChatMessage",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "User email"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "user",
+        "driver",
+        "corporate",
+        "hotel",
+        "dispatcher"
+      ],
+      "description": "User role context"
+    },
+    "content": {
+      "type": "string",
+      "description": "Message content"
+    },
+    "sender": {
+      "type": "string",
+      "enum": [
+        "user",
+        "assistant"
+      ],
+      "description": "Who sent the message"
+    }
+  },
+  "required": [
+    "user_email",
+    "content",
+    "sender"
+  ]
+}

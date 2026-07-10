@@ -1,0 +1,72 @@
+{
+  "name": "DispatcherProfile",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Dispatcher email (links to User entity)"
+    },
+    "dispatcher_name": {
+      "type": "string",
+      "description": "Dispatcher name or company name"
+    },
+    "coverage_cities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Cities covered by this dispatcher"
+    },
+    "total_dispatched": {
+      "type": "number",
+      "default": 0,
+      "description": "Total rides dispatched"
+    },
+    "commission_rate": {
+      "type": "number",
+      "default": 5,
+      "description": "Commission percentage per dispatched ride"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "suspended"
+      ],
+      "default": "pending",
+      "description": "Account status"
+    },
+    "bank_name": {
+      "type": "string",
+      "description": "Bank name"
+    },
+    "bank_branch": {
+      "type": "string",
+      "description": "Bank branch"
+    },
+    "bank_account_number": {
+      "type": "string",
+      "description": "Bank account number"
+    },
+    "bank_account_holder_name": {
+      "type": "string",
+      "description": "Account holder name"
+    },
+    "bank_beneficiary_address": {
+      "type": "string",
+      "description": "Beneficiary address"
+    },
+    "bank_unique_code": {
+      "type": "string",
+      "description": "Bank unique code (IBAN, etc.)"
+    },
+    "bank_swift_code": {
+      "type": "string",
+      "description": "SWIFT/BIC code"
+    }
+  },
+  "required": [
+    "dispatcher_name"
+  ]
+}

@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { 
   Smartphone, Copy, CheckCircle, Download, Code, 
-  FileCode, Image, Settings, Zap
+  FileCode, Image, Settings, Zap, Apple
 } from "lucide-react";
 import { motion } from "framer-motion";
 

@@ -1,0 +1,23 @@
+{
+  "name": "Follow",
+  "type": "object",
+  "properties": {
+    "follower_email": {
+      "type": "string",
+      "description": "Email del seguidor"
+    },
+    "following_email": {
+      "type": "string",
+      "description": "Email del usuario seguido"
+    },
+    "is_favorite": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marcado como favorito"
+    }
+  },
+  "required": [
+    "follower_email",
+    "following_email"
+  ]
+}

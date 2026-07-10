@@ -1,0 +1,182 @@
+{
+  "name": "PriceConfiguration",
+  "type": "object",
+  "properties": {
+    "service_type_id": {
+      "type": "string",
+      "description": "Service Type ID"
+    },
+    "country_id": {
+      "type": "string",
+      "description": "Country ID"
+    },
+    "city_id": {
+      "type": "string",
+      "description": "City ID"
+    },
+    "max_space": {
+      "type": "number",
+      "default": 4,
+      "description": "Maximum passengers"
+    },
+    "provider_profit": {
+      "type": "number",
+      "default": 85,
+      "description": "Provider profit percentage"
+    },
+    "min_fare": {
+      "type": "number",
+      "default": 1.75,
+      "description": "Minimum fare"
+    },
+    "distance_for_base_price": {
+      "type": "number",
+      "default": 0,
+      "description": "Distance included in base price (km)"
+    },
+    "base_price": {
+      "type": "number",
+      "default": 6,
+      "description": "Base price"
+    },
+    "price_per_unit_distance": {
+      "type": "number",
+      "default": 1.75,
+      "description": "Price per km/mile"
+    },
+    "price_per_unit_time": {
+      "type": "number",
+      "default": 0.25,
+      "description": "Price per minute"
+    },
+    "waiting_time_start_after_minute": {
+      "type": "number",
+      "default": 5,
+      "description": "Waiting time starts after (minutes)"
+    },
+    "price_for_waiting_time": {
+      "type": "number",
+      "default": 0.005,
+      "description": "Price per minute waiting"
+    },
+    "car_rental_business": {
+      "type": "boolean",
+      "default": false,
+      "description": "Car rental enabled"
+    },
+    "cancellation_fee": {
+      "type": "number",
+      "default": 4.5,
+      "description": "Cancellation fee"
+    },
+    "tax": {
+      "type": "number",
+      "default": 0,
+      "description": "Tax percentage"
+    },
+    "user_miscellaneous_fee": {
+      "type": "number",
+      "default": 0,
+      "description": "User miscellaneous fee"
+    },
+    "user_tax": {
+      "type": "number",
+      "default": 0,
+      "description": "User tax percentage"
+    },
+    "provider_miscellaneous_fee": {
+      "type": "number",
+      "default": 0,
+      "description": "Provider miscellaneous fee"
+    },
+    "provider_tax": {
+      "type": "number",
+      "default": 0,
+      "description": "Provider tax percentage"
+    },
+    "is_zone": {
+      "type": "boolean",
+      "default": false,
+      "description": "Zone pricing enabled"
+    },
+    "is_surge_hours": {
+      "type": "boolean",
+      "default": false,
+      "description": "Surge hours enabled"
+    },
+    "surge_multiplier": {
+      "type": "number",
+      "default": 1,
+      "description": "Default surge multiplier"
+    },
+    "surge_times": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "enum": [
+              "Sun",
+              "Mon",
+              "Tue",
+              "Wed",
+              "Thu",
+              "Fri",
+              "Sat"
+            ]
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "multiplier": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Surge time configurations"
+    },
+    "rich_area_surge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "zone_id": {
+            "type": "string"
+          },
+          "surge_multiplier": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Surge by zone (rich areas)"
+    },
+    "distance_unit": {
+      "type": "string",
+      "enum": [
+        "km",
+        "miles"
+      ],
+      "default": "km",
+      "description": "Distance unit for calculations"
+    },
+    "ai_pricing_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable AI dynamic pricing"
+    },
+    "business_status": {
+      "type": "boolean",
+      "default": true,
+      "description": "Price configuration active"
+    }
+  },
+  "required": [
+    "service_type_id",
+    "country_id",
+    "city_id"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "name": "ScheduledRide",
+  "type": "object",
+  "properties": {
+    "ride_id": {
+      "type": "string",
+      "description": "ID del viaje asociado"
+    },
+    "passenger_email": {
+      "type": "string",
+      "description": "Email del pasajero"
+    },
+    "scheduled_datetime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fecha y hora programada del viaje"
+    },
+    "advance_notification_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Si se envi\u00f3 notificaci\u00f3n anticipada al conductor"
+    },
+    "driver_assigned": {
+      "type": "boolean",
+      "default": false,
+      "description": "Si ya se asign\u00f3 conductor"
+    },
+    "driver_email": {
+      "type": "string",
+      "description": "Conductor asignado"
+    },
+    "assignment_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se asign\u00f3 el conductor"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "driver_assigned",
+        "active",
+        "completed",
+        "cancelled"
+      ],
+      "default": "pending",
+      "description": "Estado del viaje programado"
+    },
+    "reminder_sent_passenger": {
+      "type": "boolean",
+      "default": false,
+      "description": "Recordatorio enviado al pasajero"
+    },
+    "reminder_sent_driver": {
+      "type": "boolean",
+      "default": false,
+      "description": "Recordatorio enviado al conductor"
+    },
+    "auto_assign_window_minutes": {
+      "type": "number",
+      "default": 30,
+      "description": "Cu\u00e1ntos minutos antes asignar conductor autom\u00e1ticamente"
+    }
+  },
+  "required": [
+    "ride_id",
+    "passenger_email",
+    "scheduled_datetime"
+  ]
+}

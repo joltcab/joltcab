@@ -1,0 +1,32 @@
+{
+  "name": "Message",
+  "type": "object",
+  "properties": {
+    "sender_email": {
+      "type": "string",
+      "description": "Email del remitente"
+    },
+    "receiver_email": {
+      "type": "string",
+      "description": "Email del destinatario"
+    },
+    "content": {
+      "type": "string",
+      "description": "Contenido del mensaje"
+    },
+    "is_read": {
+      "type": "boolean",
+      "default": false,
+      "description": "Mensaje le\u00eddo"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "URL de imagen adjunta"
+    }
+  },
+  "required": [
+    "sender_email",
+    "receiver_email",
+    "content"
+  ]
+}

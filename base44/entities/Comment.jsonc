@@ -1,0 +1,32 @@
+{
+  "name": "Comment",
+  "type": "object",
+  "properties": {
+    "post_id": {
+      "type": "string",
+      "description": "ID del post"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Email del usuario que comenta"
+    },
+    "content": {
+      "type": "string",
+      "description": "Contenido del comentario"
+    },
+    "parent_comment_id": {
+      "type": "string",
+      "description": "ID del comentario padre (para respuestas)"
+    },
+    "likes_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Contador de likes"
+    }
+  },
+  "required": [
+    "post_id",
+    "user_email",
+    "content"
+  ]
+}

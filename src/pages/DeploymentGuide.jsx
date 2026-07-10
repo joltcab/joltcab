@@ -1557,36 +1557,36 @@ nano .env  # Agrega tus API keys`}
                 className="flex-1"
                 onClick={() => {
                   // Download all as text instructions
-                  const allFiles = \`
+                  const allFiles = `
 # JoltCab Backend - Todos los archivos
 
 ## server.js
-\${serverJs}
+${serverJs}
 
 ## routes/auth.js
-\${authRoutes}
+${authRoutes}
 
 ## routes/rides.js
-\${rideRoutes}
+${rideRoutes}
 
 ## routes/payments.js
-\${paymentRoutes}
+${paymentRoutes}
 
 ## middleware/auth.js
-\${authMiddleware}
+${authMiddleware}
 
 ## package.json
-\${packageJson}
+${packageJson}
 
 ## Dockerfile
-\${dockerfile}
+${dockerfile}
 
 ## .env.example
-\${envExample}
+${envExample}
 
 ## README.md
-\${readme}
-\`;
+${readme}
+`;
                   downloadFile('joltcab-backend-all-files.txt', allFiles);
                 }}
               >

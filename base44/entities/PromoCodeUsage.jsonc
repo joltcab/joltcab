@@ -1,0 +1,20 @@
+{
+  "name": "PromoCodeUsage",
+  "type": "object",
+  "properties": {
+    "promo_code_id": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "ride_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "promo_code_id",
+    "user_email",
+    "ride_id"
+  ]
+}

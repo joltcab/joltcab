@@ -1,0 +1,54 @@
+{
+  "name": "ServiceType",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Service type name (e.g., JoltCab X, JoltCab XL)"
+    },
+    "service_type": {
+      "type": "string",
+      "enum": [
+        "Normal",
+        "Business"
+      ],
+      "default": "Normal",
+      "description": "Type category"
+    },
+    "business_status": {
+      "type": "boolean",
+      "default": true,
+      "description": "Business ON/OFF"
+    },
+    "default_selected": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is this the default service type"
+    },
+    "description": {
+      "type": "string",
+      "description": "Service description"
+    },
+    "icon_url": {
+      "type": "string",
+      "description": "Service icon URL"
+    },
+    "map_pin_url": {
+      "type": "string",
+      "description": "Map pin icon URL"
+    },
+    "max_space": {
+      "type": "number",
+      "default": 4,
+      "description": "Maximum passengers"
+    },
+    "priority": {
+      "type": "number",
+      "default": 1,
+      "description": "Display order priority"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

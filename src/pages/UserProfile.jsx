@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,19 +21,52 @@ import {
   TrendingUp,
   Clock,
   Shield,
+  UserPlus,
+  UserCheck,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { createPageUrl } from "@/utils";
+import ProfileTimeline from "@/components/social/ProfileTimeline";
 
 export default function UserProfile() {
   const [currentUser, setCurrentUser] = useState(null);
   const [profileEmail, setProfileEmail] = useState("");
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     loadCurrentUser();
     getProfileEmail();
   }, []);
+
+  // Check if current user follows this profile
+  const { data: followData } = useQuery({
+    queryKey: ["followStatus", currentUser?.email, profileEmail],
+    queryFn: async () => {
+      const follows = await base44.entities.Follow.filter({
+        follower_email: currentUser.email,
+        following_email: profileEmail,
+      });
+      return follows[0] || null;
+    },
+    enabled: !!currentUser?.email && !!profileEmail,
+  });
+
+  const followMutation = useMutation({
+    mutationFn: async () => {
+      if (followData) {
+        await base44.entities.Follow.delete(followData.id);
+      } else {
+        await base44.entities.Follow.create({
+          follower_email: currentUser.email,
+          following_email: profileEmail,
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(["followStatus", currentUser?.email, profileEmail]);
+    },
+  });
 
   const loadCurrentUser = async () => {
     try {
@@ -212,10 +245,35 @@ export default function UserProfile() {
             </div>
 
             {currentUser && currentUser.email !== user.email && (
-              <Button className="bg-[#15B46A] hover:bg-[#0F9456]">
-                <MessageCircle className="w-4 h-4 mr-2" />
-                Send Message
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant={followData ? "outline" : "default"}
+                  className={followData ? "" : "bg-[#15B46A] hover:bg-[#0F9456]"}
+                  onClick={() => followMutation.mutate()}
+                  disabled={followMutation.isPending}
+                >
+                  {followData ? (
+                    <>
+                      <UserCheck className="w-4 h-4 mr-2" />
+                      Following
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-4 h-4 mr-2" />
+                      Follow
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    (window.location.href = createPageUrl("Messages"))
+                  }
+                >
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  Message
+                </Button>
+              </div>
             )}
           </div>
 
@@ -404,12 +462,17 @@ export default function UserProfile() {
                       </>
                     )}
                   </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+                  </CardContent>
+                  </Card>
+                  )}
+                  </div>
+                  </div>
+
+                  {/* Timeline / Wall - Facebook Style */}
+                  <div className="px-8">
+                  <ProfileTimeline profileUser={user} currentUser={currentUser} />
+                  </div>
+                  </div>
+                  </div>
+                  );
+                  }

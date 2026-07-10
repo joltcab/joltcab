@@ -1,0 +1,39 @@
+{
+  "name": "Badge",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email del usuario"
+    },
+    "badge_type": {
+      "type": "string",
+      "enum": [
+        "first_ride",
+        "frequent_rider",
+        "top_driver",
+        "verified",
+        "5_star",
+        "100_rides",
+        "500_rides",
+        "early_adopter",
+        "referrer"
+      ],
+      "description": "Tipo de insignia"
+    },
+    "earned_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fecha de obtenci\u00f3n"
+    },
+    "is_displayed": {
+      "type": "boolean",
+      "default": true,
+      "description": "Mostrar en perfil"
+    }
+  },
+  "required": [
+    "user_email",
+    "badge_type"
+  ]
+}

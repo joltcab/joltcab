@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/table";
 import {
   Users, Gift, TrendingUp, DollarSign, Search,
-  CheckCircle, UserPlus, Award
+  CheckCircle, UserPlus, Award, Clock
 } from "lucide-react";
 import { motion } from "framer-motion";
 

@@ -1,0 +1,84 @@
+{
+  "name": "EmailSettings",
+  "type": "object",
+  "properties": {
+    "config_key": {
+      "type": "string",
+      "enum": [
+        "smtp"
+      ],
+      "default": "smtp",
+      "description": "Configuration key"
+    },
+    "smtp_host": {
+      "type": "string",
+      "description": "SMTP Host (smtp.gmail.com, smtp.office365.com, etc.)"
+    },
+    "smtp_port": {
+      "type": "number",
+      "default": 587,
+      "description": "SMTP Port"
+    },
+    "smtp_user": {
+      "type": "string",
+      "description": "SMTP Username / Email"
+    },
+    "smtp_password_encrypted": {
+      "type": "string",
+      "description": "Encrypted SMTP Password"
+    },
+    "sender_email": {
+      "type": "string",
+      "description": "From Email (notifications@joltcab.com)"
+    },
+    "sender_name": {
+      "type": "string",
+      "default": "JoltCab",
+      "description": "From Name"
+    },
+    "reply_to_email": {
+      "type": "string",
+      "description": "Reply-To Email (support@joltcab.com)"
+    },
+    "admin_notification_email": {
+      "type": "string",
+      "description": "Admin email for system notifications"
+    },
+    "use_ssl": {
+      "type": "boolean",
+      "default": false,
+      "description": "Use SSL instead of TLS"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Email system enabled"
+    },
+    "test_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Test mode (print to console)"
+    },
+    "daily_limit": {
+      "type": "number",
+      "default": 1000,
+      "description": "Daily email limit"
+    },
+    "emails_sent_today": {
+      "type": "number",
+      "default": 0,
+      "description": "Counter for today"
+    },
+    "last_reset_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Last counter reset date"
+    }
+  },
+  "required": [
+    "smtp_host",
+    "smtp_port",
+    "smtp_user",
+    "sender_email"
+  ]
+}
