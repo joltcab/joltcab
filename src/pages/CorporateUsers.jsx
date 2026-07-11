@@ -6,6 +6,7 @@ import AIChat from "@/components/AIChat";
 import UserFilterBar from "@/components/corporate/UserFilterBar";
 import UserTable from "@/components/corporate/UserTable";
 import AddWalletDialog from "@/components/corporate/AddWalletDialog";
+import CorporateSidebar from "@/components/corporate/CorporateSidebar";
 import { useToast } from "@/components/ui/use-toast";
 import moment from "moment";
 import { Loader2, Users } from "lucide-react";
@@ -24,6 +25,7 @@ export default function CorporateUsers() {
   const [appliedFilters, setAppliedFilters] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
   const [walletDialog, setWalletDialog] = useState({ open: false, user: null });
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => { loadUser(); }, []);
@@ -134,10 +136,13 @@ export default function CorporateUsers() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <DashboardHeader title="Corporate Users" user={user} />
+    <div className="min-h-screen bg-background flex flex-col">
+      <DashboardHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} title="Corporate Users" user={user} />
 
-      <div className="p-6 space-y-4">
+      <div className="flex-1 flex">
+        <CorporateSidebar user={user} sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+
+        <div className="flex-1 p-6 space-y-4">
         <div>
           <h2 className="text-3xl font-extrabold text-foreground flex items-center gap-2">
             <Users className="w-7 h-7 text-brand" /> Corporate Users
@@ -169,6 +174,8 @@ export default function CorporateUsers() {
             onAddWallet={(u) => setWalletDialog({ open: true, user: u })}
           />
         )}
+      </div>
+
       </div>
 
       <AddWalletDialog

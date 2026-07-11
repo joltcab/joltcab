@@ -5,6 +5,7 @@ import DashboardHeader from "@/components/shared/DashboardHeader";
 import AIChat from "@/components/AIChat";
 import FutureTripFilterBar from "@/components/corporate/FutureTripFilterBar";
 import FutureTripTable from "@/components/corporate/FutureTripTable";
+import CorporateSidebar from "@/components/corporate/CorporateSidebar";
 import { useToast } from "@/components/ui/use-toast";
 import moment from "moment";
 import { Loader2, CalendarClock } from "lucide-react";
@@ -24,6 +25,7 @@ export default function CorporateFutureRequests() {
   const [endDate, setEndDate] = useState("");
   const [appliedFilters, setAppliedFilters] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => { loadUser(); }, []);
@@ -124,10 +126,13 @@ export default function CorporateFutureRequests() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <DashboardHeader title="Future Requests" user={user} />
+    <div className="min-h-screen bg-background flex flex-col">
+      <DashboardHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} title="Future Requests" user={user} />
 
-      <div className="p-6 space-y-4">
+      <div className="flex-1 flex">
+        <CorporateSidebar user={user} sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+
+        <div className="p-6 space-y-4">
         <div>
           <h2 className="text-3xl font-extrabold text-foreground flex items-center gap-2">
             <CalendarClock className="w-7 h-7 text-brand" /> Future Requests
@@ -160,6 +165,8 @@ export default function CorporateFutureRequests() {
             onCancel={handleCancel}
           />
         )}
+      </div>
+
       </div>
 
       <AIChat role="corporate" />

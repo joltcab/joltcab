@@ -15,6 +15,7 @@ import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import RoadsideAssistance from './pages/RoadsideAssistance';
 import CorporateUsers from './pages/CorporateUsers';
 import CorporateFutureRequests from './pages/CorporateFutureRequests';
+import CorporatePayments from './pages/CorporatePayments';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -60,6 +61,7 @@ const AuthenticatedApp = () => {
         <Route path="/RoadsideAssistance" element={<RoadsideAssistance />} />
         <Route path="/CorporateUsers" element={<CorporateUsers />} />
         <Route path="/CorporateFutureRequests" element={<CorporateFutureRequests />} />
+        <Route path="/CorporatePayments" element={<CorporatePayments />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>
