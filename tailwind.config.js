@@ -9,6 +9,12 @@ module.exports = {
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
   		},
+  		fontFamily: {
+  			heading: ['"Hanken Grotesk"', 'sans-serif'],
+  			body: ['"Hanken Grotesk"', 'sans-serif'],
+  			display: ['"Hanken Grotesk"', 'sans-serif'],
+  			sans: ['"Hanken Grotesk"', 'sans-serif'],
+  		},
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
@@ -39,6 +45,11 @@ module.exports = {
   			destructive: {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
+  			},
+  			brand: {
+  				DEFAULT: 'hsl(var(--brand))',
+  				foreground: 'hsl(var(--brand-foreground))',
+  				dark: 'hsl(var(--brand-dark))'
   			},
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',

@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, Calendar, Users, Wallet } from "lucide-react";
@@ -20,7 +19,7 @@ export default function DriverSection({ t }) {
             className="relative order-2 lg:order-1"
           >
             <div className="relative">
-              <div className="w-full h-[500px] bg-gradient-to-br from-purple-50 to-[#15B46A]/10 rounded-3xl flex items-center justify-center shadow-2xl">
+              <div className="w-full h-[500px] bg-gradient-to-br from-purple-50 to-brand/10 rounded-3xl flex items-center justify-center shadow-2xl">
                 <span className="text-9xl">🚗</span>
               </div>
               
@@ -30,7 +29,7 @@ export default function DriverSection({ t }) {
                 className="absolute bottom-10 -right-10 bg-white p-5 rounded-2xl shadow-xl"
               >
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-[#15B46A]">+45%</p>
+                  <p className="text-3xl font-bold text-brand-dark">+45%</p>
                   <p className="text-sm text-gray-600">More earnings</p>
                 </div>
               </motion.div>

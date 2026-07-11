@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -130,7 +129,7 @@ const translations = {
     hotel: {
       badge: "🏨 For Hotels",
       title: "Enhance Guest Experience",
-      subtitle: "Provide reliable transportation for your guests with JoltCab partnership.",
+      subtitle: "Provide reliable transportation for your guests with SubeUp partnership.",
       benefits: [
         {
           title: "Seamless Integration",

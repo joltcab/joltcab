@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { createPageUrl } from "@/utils";
+import SubeUpLogo from "@/components/brand/SubeUpLogo";
 
 export default function Header({ language, setLanguage }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -55,8 +56,8 @@ export default function Header({ language, setLanguage }) {
 
   const navItems = [
     { label: "How it Works", href: "#how-it-works" },
-    { 
-      label: "Services", 
+    {
+      label: "Services",
       href: "#services",
       hasDropdown: true,
       dropdownItems: [
@@ -71,19 +72,14 @@ export default function Header({ language, setLanguage }) {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-black shadow-lg">
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "bg-white/95 backdrop-blur-md shadow-md" : "bg-white"}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
           <a href={createPageUrl("Home")} className="flex items-center gap-3 group">
-            <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-              alt="JoltCab"
-              className="h-12 w-12 rounded-xl shadow-lg group-hover:scale-110 transition-transform"
-            />
-            <span className="text-2xl font-bold text-white">
-              JoltCab
-            </span>
+            <div className="group-hover:scale-105 transition-transform">
+              <SubeUpLogo size="md" variant="light" />
+            </div>
           </a>
 
           {/* Desktop Navigation */}
@@ -96,7 +92,7 @@ export default function Header({ language, setLanguage }) {
                     onMouseLeave={() => setShowServicesMenu(false)}
                   >
                     <button
-                      className="flex items-center gap-1 font-medium text-white/90 hover:text-[#15B46A] transition-colors"
+                      className="flex items-center gap-1 font-semibold text-gray-700 hover:text-brand transition-colors"
                     >
                       {item.label}
                       <ChevronDown className="w-4 h-4" />
@@ -107,13 +103,13 @@ export default function Header({ language, setLanguage }) {
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: 10 }}
-                          className="absolute top-full left-0 mt-2 w-56 bg-white rounded-xl shadow-xl py-2"
+                          className="absolute top-full left-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2"
                         >
                           {item.dropdownItems.map((dropItem) => (
                             <a
                               key={dropItem.label}
                               href={dropItem.href}
-                              className="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:text-[#15B46A] transition-colors"
+                              className="block px-4 py-2 text-gray-700 hover:bg-brand/10 hover:text-brand transition-colors"
                             >
                               {dropItem.label}
                             </a>
@@ -125,7 +121,7 @@ export default function Header({ language, setLanguage }) {
                 ) : (
                   <a
                     href={item.href}
-                    className="font-medium text-white/90 hover:text-[#15B46A] transition-colors"
+                    className="font-semibold text-gray-700 hover:text-brand transition-colors"
                   >
                     {item.label}
                   </a>
@@ -135,11 +131,11 @@ export default function Header({ language, setLanguage }) {
           </nav>
 
           {/* Auth Buttons */}
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-3">
             {user ? (
               <Button
                 onClick={handleDashboard}
-                className="bg-[#15B46A] hover:bg-[#0F9456] text-white rounded-full px-6"
+                className="bg-brand hover:bg-brand-dark text-gray-900 font-bold rounded-full px-6 shadow-md shadow-brand/30"
               >
                 Go to Dashboard
               </Button>
@@ -148,13 +144,13 @@ export default function Header({ language, setLanguage }) {
                 <Button
                   variant="ghost"
                   onClick={handleSignIn}
-                  className="text-white hover:bg-white/10 rounded-full px-6"
+                  className="text-gray-700 hover:bg-gray-100 rounded-full px-6 font-semibold"
                 >
                   Sign In
                 </Button>
                 <Button
                   onClick={handleSignUp}
-                  className="bg-[#15B46A] hover:bg-[#0F9456] text-white rounded-full px-6 shadow-lg"
+                  className="bg-brand hover:bg-brand-dark text-gray-900 font-bold rounded-full px-6 shadow-md shadow-brand/30"
                 >
                   Sign Up
                 </Button>
@@ -165,12 +161,12 @@ export default function Header({ language, setLanguage }) {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="lg:hidden p-2 hover:bg-white/10 rounded-lg transition-colors"
+            className="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             {isOpen ? (
-              <X className="text-white w-6 h-6" />
+              <X className="text-gray-900 w-6 h-6" />
             ) : (
-              <Menu className="text-white w-6 h-6" />
+              <Menu className="text-gray-900 w-6 h-6" />
             )}
           </button>
         </div>
@@ -183,25 +179,25 @@ export default function Header({ language, setLanguage }) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-black border-t border-gray-800"
+            className="lg:hidden bg-white border-t border-gray-100"
           >
             <div className="px-4 py-4 space-y-3">
               {navItems.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
-                  className="block py-2 text-white/90 hover:text-[#15B46A] font-medium"
+                  className="block py-2 text-gray-700 hover:text-brand font-semibold"
                   onClick={() => setIsOpen(false)}
                 >
                   {item.label}
                 </a>
               ))}
-              
-              <div className="pt-4 border-t border-gray-800 space-y-2">
+
+              <div className="pt-4 border-t border-gray-100 space-y-2">
                 {user ? (
                   <Button
                     onClick={handleDashboard}
-                    className="w-full bg-[#15B46A] hover:bg-[#0F9456] text-white"
+                    className="w-full bg-brand hover:bg-brand-dark text-gray-900 font-bold"
                   >
                     Go to Dashboard
                   </Button>
@@ -210,13 +206,13 @@ export default function Header({ language, setLanguage }) {
                     <Button
                       variant="outline"
                       onClick={handleSignIn}
-                      className="w-full border-white/20 text-white hover:bg-white/10"
+                      className="w-full border-gray-300 text-gray-700 hover:bg-gray-100"
                     >
                       Sign In
                     </Button>
                     <Button
                       onClick={handleSignUp}
-                      className="w-full bg-[#15B46A] hover:bg-[#0F9456] text-white"
+                      className="w-full bg-brand hover:bg-brand-dark text-gray-900 font-bold"
                     >
                       Sign Up
                     </Button>

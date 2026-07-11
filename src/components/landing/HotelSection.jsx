@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Hotel, Users, Star, Zap } from "lucide-react";
@@ -20,7 +19,7 @@ export default function HotelSection({ t }) {
             className="relative order-2 lg:order-1"
           >
             <div className="relative">
-              <div className="w-full h-[500px] bg-gradient-to-br from-orange-50 to-[#15B46A]/10 rounded-3xl flex items-center justify-center shadow-2xl">
+              <div className="w-full h-[500px] bg-gradient-to-br from-orange-50 to-brand/10 rounded-3xl flex items-center justify-center shadow-2xl">
                 <span className="text-9xl">🏨</span>
               </div>
               

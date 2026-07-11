@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 
 export default function HowItWorks({ t }) {
   const stepIcons = [Smartphone, DollarSign, Shield];
-  const stepColors = ["bg-blue-500", "bg-[#15B46A]", "bg-purple-500"];
+  const stepColors = ["bg-brand", "bg-brand-dark", "bg-yellow-600"];
 
   return (
     <section className="py-20 lg:py-32 bg-white">
@@ -44,7 +44,7 @@ export default function HowItWorks({ t }) {
 
                   {/* Icon */}
                   <div className={`w-20 h-20 ${stepColors[index]} rounded-full flex items-center justify-center mb-6 mx-auto shadow-lg`}>
-                    <Icon className="w-10 h-10 text-white" />
+                    <Icon className="w-10 h-10 text-gray-900" />
                   </div>
 
                   {/* Content */}
@@ -59,7 +59,7 @@ export default function HowItWorks({ t }) {
                 {/* Connecting arrow */}
                 {index < t.steps.length - 1 && (
                   <div className="hidden md:block absolute top-1/2 -right-6 transform -translate-y-1/2">
-                    <div className="w-12 h-0.5 bg-gradient-to-r from-[#15B46A] to-transparent"></div>
+                    <div className="w-12 h-0.5 bg-gradient-to-r from-brand to-transparent"></div>
                   </div>
                 )}
               </motion.div>

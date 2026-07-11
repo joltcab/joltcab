@@ -12,7 +12,7 @@ export default function WhatsAppSection({ t }) {
   ];
 
   return (
-    <section className="py-20 lg:py-32 bg-gradient-to-br from-[#15B46A] to-[#0F9456] relative overflow-hidden">
+    <section className="py-20 lg:py-32 bg-gradient-to-br from-brand to-brand-dark relative overflow-hidden">
       <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
 
@@ -51,7 +51,7 @@ export default function WhatsAppSection({ t }) {
                   className="flex items-start gap-3"
                 >
                   <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                    <Check className="w-4 h-4 text-[#15B46A]" />
+                    <Check className="w-4 h-4 text-brand-dark" />
                   </div>
                   <div>
                     <p className="text-lg font-semibold text-white">{feature.title}</p>
@@ -63,8 +63,8 @@ export default function WhatsAppSection({ t }) {
 
             <Button
               size="lg"
-              className="rounded-full bg-white text-[#15B46A] hover:bg-gray-100 px-10 py-6 text-lg shadow-2xl"
-              onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
+              className="rounded-full bg-white text-gray-900 hover:bg-gray-100 px-10 py-6 text-lg shadow-2xl"
+              onClick={() => window.open("https://wa.me/14707484747?text=Hello%20SubeUp,%20I%20need%20a%20ride", "_blank")}
             >
               <MessageCircle className="w-5 h-5 mr-2" />
               {t.cta || "Start on WhatsApp"}
@@ -95,7 +95,7 @@ export default function WhatsAppSection({ t }) {
                         <p className="text-xs text-gray-500 mt-1">10:23 AM</p>
                       </div>
                       
-                      <div className="bg-[#15B46A] text-white rounded-2xl rounded-tr-sm p-4 shadow-md max-w-[80%] ml-auto">
+                      <div className="bg-brand text-gray-900 rounded-2xl rounded-tr-sm p-4 shadow-md max-w-[80%] ml-auto">
                         <p className="text-sm">
                           Perfect! I can take you for $12. Is that okay?
                         </p>
@@ -118,7 +118,7 @@ export default function WhatsAppSection({ t }) {
                           className="flex-1 bg-transparent outline-none text-sm"
                           disabled
                         />
-                        <MessageCircle className="w-5 h-5 text-[#15B46A]" />
+                        <MessageCircle className="w-5 h-5 text-brand-dark" />
                       </div>
                     </div>
                   </div>

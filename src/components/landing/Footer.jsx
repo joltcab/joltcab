@@ -1,6 +1,7 @@
 import React from "react";
 import { Facebook, Instagram, Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
 import { useAppearanceSettings } from "../appearance/useAppearanceSettings";
+import SubeUpLogo from "@/components/brand/SubeUpLogo";
 
 export default function Footer({ language }) {
   const { footer } = useAppearanceSettings();
@@ -50,13 +51,8 @@ export default function Footer({ language }) {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           {/* Logo & Description */}
           <div className="lg:col-span-1">
-            <div className="flex items-center gap-3 mb-4">
-              <img
-                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-                alt="JoltCab"
-                className="h-12 w-12 rounded-xl"
-              />
-              <span className="text-2xl font-bold">JoltCab</span>
+            <div className="mb-4">
+              <SubeUpLogo size="md" variant="dark" />
             </div>
             <p className="text-gray-400 leading-relaxed">
               The ride-hailing platform where you negotiate your fare.
@@ -70,7 +66,7 @@ export default function Footer({ language }) {
               <ul className="space-y-3">
                 {footer.contact_info?.email && (
                   <li className="flex items-center gap-2 text-gray-400">
-                    <Mail className="w-4 h-4 text-[#15B46A]" />
+                    <Mail className="w-4 h-4 text-brand" />
                     <a href={`mailto:${footer.contact_info.email}`} className="hover:text-white transition-colors">
                       {footer.contact_info.email}
                     </a>
@@ -78,7 +74,7 @@ export default function Footer({ language }) {
                 )}
                 {footer.contact_info?.phone && (
                   <li className="flex items-center gap-2 text-gray-400">
-                    <Phone className="w-4 h-4 text-[#15B46A]" />
+                    <Phone className="w-4 h-4 text-brand" />
                     <a href={`tel:${footer.contact_info.phone}`} className="hover:text-white transition-colors">
                       {footer.contact_info.phone}
                     </a>
@@ -86,7 +82,7 @@ export default function Footer({ language }) {
                 )}
                 {footer.contact_info?.address && (
                   <li className="flex items-start gap-2 text-gray-400">
-                    <MapPin className="w-4 h-4 text-[#15B46A] mt-1" />
+                    <MapPin className="w-4 h-4 text-brand mt-1" />
                     <span>{footer.contact_info.address}</span>
                   </li>
                 )}
@@ -154,7 +150,7 @@ export default function Footer({ language }) {
                   href={footer.social_links.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
+                  className="w-10 h-10 bg-gray-800 hover:bg-brand rounded-full flex items-center justify-center transition-colors"
                 >
                   <Facebook className="w-5 h-5" />
                 </a>
@@ -164,7 +160,7 @@ export default function Footer({ language }) {
                   href={footer.social_links.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
+                  className="w-10 h-10 bg-gray-800 hover:bg-brand rounded-full flex items-center justify-center transition-colors"
                 >
                   <Instagram className="w-5 h-5" />
                 </a>
@@ -174,7 +170,7 @@ export default function Footer({ language }) {
                   href={footer.social_links.twitter}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
+                  className="w-10 h-10 bg-gray-800 hover:bg-brand rounded-full flex items-center justify-center transition-colors"
                 >
                   <Twitter className="w-5 h-5" />
                 </a>
@@ -184,7 +180,7 @@ export default function Footer({ language }) {
                   href={footer.social_links.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 bg-gray-800 hover:bg-[#15B46A] rounded-full flex items-center justify-center transition-colors"
+                  className="w-10 h-10 bg-gray-800 hover:bg-brand rounded-full flex items-center justify-center transition-colors"
                 >
                   <Linkedin className="w-5 h-5" />
                 </a>

@@ -28,7 +28,7 @@ export default function CoverageMap({ t }) {
           transition={{ duration: 0.6 }}
           className="relative mb-12"
         >
-          <div className="w-full h-[400px] lg:h-[500px] bg-gradient-to-br from-[#15B46A]/10 to-blue-50 rounded-3xl flex items-center justify-center shadow-2xl overflow-hidden relative">
+          <div className="w-full h-[400px] lg:h-[500px] bg-gradient-to-br from-brand/10 to-blue-50 rounded-3xl flex items-center justify-center shadow-2xl overflow-hidden relative">
             <div className="text-9xl opacity-20">🗺️</div>
             
             <motion.div
@@ -36,8 +36,8 @@ export default function CoverageMap({ t }) {
               transition={{ duration: 2, repeat: Infinity }}
               className="absolute top-20 left-1/4"
             >
-              <div className="w-12 h-12 bg-[#15B46A] rounded-full flex items-center justify-center shadow-lg">
-                <MapPin className="w-6 h-6 text-white" />
+              <div className="w-12 h-12 bg-brand rounded-full flex items-center justify-center shadow-lg">
+                <MapPin className="w-6 h-6 text-gray-900" />
               </div>
             </motion.div>
 
@@ -46,8 +46,8 @@ export default function CoverageMap({ t }) {
               transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
               className="absolute top-40 right-1/3"
             >
-              <div className="w-12 h-12 bg-[#15B46A] rounded-full flex items-center justify-center shadow-lg">
-                <MapPin className="w-6 h-6 text-white" />
+              <div className="w-12 h-12 bg-brand rounded-full flex items-center justify-center shadow-lg">
+                <MapPin className="w-6 h-6 text-gray-900" />
               </div>
             </motion.div>
 
@@ -56,8 +56,8 @@ export default function CoverageMap({ t }) {
               transition={{ duration: 2, repeat: Infinity, delay: 1 }}
               className="absolute bottom-32 left-1/2"
             >
-              <div className="w-12 h-12 bg-[#15B46A] rounded-full flex items-center justify-center shadow-lg">
-                <MapPin className="w-6 h-6 text-white" />
+              <div className="w-12 h-12 bg-brand rounded-full flex items-center justify-center shadow-lg">
+                <MapPin className="w-6 h-6 text-gray-900" />
               </div>
             </motion.div>
 
@@ -75,7 +75,7 @@ export default function CoverageMap({ t }) {
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className="bg-white p-4 rounded-2xl shadow-md hover:shadow-lg transition-all text-center"
             >
-              <MapPin className="w-6 h-6 text-[#15B46A] mx-auto mb-2" />
+              <MapPin className="w-6 h-6 text-brand-dark mx-auto mb-2" />
               <p className="font-semibold text-gray-900 text-sm">{city.name}</p>
               {city.rides && (
                 <p className="text-xs text-gray-500 mt-1">{city.rides}</p>

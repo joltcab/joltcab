@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { DollarSign, Clock, Shield, Star, Download, MessageCircle } from "lucide-react";
@@ -19,7 +18,7 @@ export default function PassengerSection({ t }) {
             transition={{ duration: 0.6 }}
           >
             <div className="inline-block mb-4">
-              <span className="bg-[#15B46A]/10 text-[#15B46A] px-4 py-2 rounded-full text-sm font-semibold">
+              <span className="bg-brand/15 text-brand-dark px-4 py-2 rounded-full text-sm font-semibold">
                 {t.badge}
               </span>
             </div>
@@ -42,8 +41,8 @@ export default function PassengerSection({ t }) {
                     transition={{ duration: 0.5, delay: index * 0.1 }}
                     className="flex items-start gap-4"
                   >
-                    <div className="w-12 h-12 bg-[#15B46A]/10 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-6 h-6 text-[#15B46A]" />
+                    <div className="w-12 h-12 bg-brand/15 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-6 h-6 text-brand-dark" />
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900 mb-1">
@@ -59,8 +58,8 @@ export default function PassengerSection({ t }) {
             <div className="flex flex-col sm:flex-row gap-4">
               <Button
                 size="lg"
-                className="rounded-full bg-[#15B46A] hover:bg-[#0F9456] text-white px-8 shadow-lg"
-                onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
+                className="rounded-full bg-brand hover:bg-brand-dark text-gray-900 px-8 shadow-lg"
+                onClick={() => window.open("https://wa.me/14707484747?text=Hello%20SubeUp,%20I%20need%20a%20ride", "_blank")}
               >
                 <MessageCircle className="w-5 h-5 mr-2" />
                 {t.cta.whatsapp}
@@ -86,7 +85,7 @@ export default function PassengerSection({ t }) {
             className="relative"
           >
             <div className="relative">
-              <div className="w-full h-[500px] bg-gradient-to-br from-[#15B46A]/10 to-blue-50 rounded-3xl flex items-center justify-center shadow-2xl">
+              <div className="w-full h-[500px] bg-gradient-to-br from-brand/10 to-blue-50 rounded-3xl flex items-center justify-center shadow-2xl">
                 <span className="text-9xl">📱</span>
               </div>
               
@@ -96,7 +95,7 @@ export default function PassengerSection({ t }) {
                 className="absolute top-10 -left-10 bg-white p-5 rounded-2xl shadow-xl"
               >
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-[#15B46A]">$12.50</p>
+                  <p className="text-3xl font-bold text-brand-dark">$12.50</p>
                   <p className="text-sm text-gray-600">Your price</p>
                 </div>
               </motion.div>

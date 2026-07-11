@@ -1,14 +1,15 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { MessageCircle, Download, ArrowRight } from "lucide-react";
+import { MessageCircle, Download, ArrowRight, ShieldCheck, Tag, Clock } from "lucide-react";
 import { motion } from "framer-motion";
+import SubeUpLogo from "@/components/brand/SubeUpLogo";
 
 export default function Hero({ t }) {
   return (
-    <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 overflow-hidden bg-gradient-to-br from-gray-50 via-white to-green-50">
+    <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 overflow-hidden bg-gradient-to-br from-white via-white to-brand/5">
       {/* Decorative elements */}
-      <div className="absolute top-20 right-0 w-96 h-96 bg-[#15B46A]/5 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#15B46A]/5 rounded-full blur-3xl"></div>
+      <div className="absolute top-20 right-0 w-96 h-96 bg-brand/10 rounded-full blur-3xl"></div>
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand/5 rounded-full blur-3xl"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -25,7 +26,7 @@ export default function Hero({ t }) {
               transition={{ delay: 0.2, duration: 0.6 }}
               className="inline-block mb-6"
             >
-              <span className="bg-[#15B46A]/10 text-[#15B46A] px-6 py-2 rounded-full text-sm font-semibold">
+              <span className="bg-brand/15 text-gray-900 px-6 py-2 rounded-full text-sm font-bold border border-brand/30">
                 {t.badge}
               </span>
             </motion.div>
@@ -34,10 +35,13 @@ export default function Hero({ t }) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.6 }}
-              className="text-5xl lg:text-6xl xl:text-7xl font-bold text-gray-900 mb-6 leading-tight"
+              className="text-5xl lg:text-6xl xl:text-7xl font-extrabold text-gray-900 mb-6 leading-[1.05]"
             >
               {t.title}{" "}
-              <span className="text-[#15B46A]">{t.titleHighlight}</span>
+              <span className="relative inline-block">
+                <span className="relative z-10">{t.titleHighlight}</span>
+                <span className="absolute bottom-1 left-0 w-full h-4 bg-brand/60 -z-0 rounded-sm"></span>
+              </span>
             </motion.h1>
 
             <motion.p
@@ -47,7 +51,7 @@ export default function Hero({ t }) {
               className="text-xl lg:text-2xl text-gray-600 mb-10 leading-relaxed"
             >
               {t.subtitle}{" "}
-              <span className="font-semibold text-gray-900">{t.subtitleHighlight}</span>
+              <span className="font-bold text-gray-900">{t.subtitleHighlight}</span>
             </motion.p>
 
             <motion.div
@@ -58,8 +62,8 @@ export default function Hero({ t }) {
             >
               <Button
                 size="lg"
-                className="rounded-full bg-[#15B46A] hover:bg-[#0F9456] text-white px-8 py-6 text-lg shadow-xl shadow-green-500/30 hover:shadow-2xl hover:shadow-green-500/40 transition-all"
-                onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
+                className="rounded-full bg-brand hover:bg-brand-dark text-gray-900 font-bold px-8 py-6 text-lg shadow-xl shadow-brand/30 hover:shadow-2xl hover:shadow-brand/40 transition-all"
+                onClick={() => window.open("https://wa.me/14707484747?text=Hello%20SubeUp,%20I%20need%20a%20ride", "_blank")}
               >
                 <MessageCircle className="w-5 h-5 mr-2" />
                 {t.cta.whatsapp}
@@ -69,7 +73,7 @@ export default function Hero({ t }) {
               <Button
                 size="lg"
                 variant="outline"
-                className="rounded-full border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white px-8 py-6 text-lg transition-all"
+                className="rounded-full border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white px-8 py-6 text-lg transition-all font-bold"
                 onClick={() => window.open("#", "_blank")}
               >
                 <Download className="w-5 h-5 mr-2" />
@@ -104,18 +108,18 @@ export default function Hero({ t }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.7, duration: 0.6 }}
-              className="mt-10 flex items-center gap-8 justify-center lg:justify-start text-sm text-gray-600"
+              className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 justify-center lg:justify-start text-sm font-semibold text-gray-700"
             >
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#15B46A] rounded-full"></div>
+                <ShieldCheck className="w-4 h-4 text-brand" />
                 <span>{t.features.safe}</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#15B46A] rounded-full"></div>
+                <Tag className="w-4 h-4 text-brand" />
                 <span>{t.features.fair}</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-[#15B46A] rounded-full"></div>
+                <Clock className="w-4 h-4 text-brand" />
                 <span>{t.features.available}</span>
               </div>
             </motion.div>
@@ -130,14 +134,14 @@ export default function Hero({ t }) {
           >
             <div className="relative">
               {/* Main illustration placeholder */}
-              <div className="w-full h-[600px] bg-gradient-to-br from-[#15B46A]/20 to-[#15B46A]/5 rounded-3xl flex items-center justify-center relative overflow-hidden shadow-2xl">
+              <div className="w-full h-[600px] bg-gradient-to-br from-brand/20 to-brand/5 rounded-3xl flex items-center justify-center relative overflow-hidden shadow-2xl ring-1 ring-brand/10">
                 <div className="absolute top-10 right-10 w-32 h-32 bg-white/60 rounded-full blur-xl"></div>
-                <div className="absolute bottom-10 left-10 w-40 h-40 bg-[#15B46A]/20 rounded-full blur-2xl"></div>
-                
-                {/* Taxi illustration */}
+                <div className="absolute bottom-10 left-10 w-40 h-40 bg-brand/20 rounded-full blur-2xl"></div>
+
+                {/* Brand mark */}
                 <div className="relative z-10">
-                  <div className="w-64 h-64 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center shadow-2xl">
-                    <span className="text-8xl">🚖</span>
+                  <div className="w-64 h-64 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center shadow-2xl ring-8 ring-white/50">
+                    <SubeUpLogo size="xl" showWordmark={false} />
                   </div>
                 </div>
               </div>
@@ -146,14 +150,14 @@ export default function Hero({ t }) {
               <motion.div
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 3, repeat: Infinity }}
-                className="absolute top-10 -left-10 bg-white p-4 rounded-2xl shadow-xl"
+                className="absolute top-10 -left-10 bg-white p-4 rounded-2xl shadow-xl border border-gray-100"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-[#15B46A]/10 rounded-full flex items-center justify-center">
+                  <div className="w-12 h-12 bg-brand/15 rounded-full flex items-center justify-center">
                     <span className="text-2xl">💰</span>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">Your Price</p>
+                    <p className="text-sm font-bold text-gray-900">Your Price</p>
                     <p className="text-xs text-gray-600">Negotiate the fare</p>
                   </div>
                 </div>
@@ -162,14 +166,14 @@ export default function Hero({ t }) {
               <motion.div
                 animate={{ y: [0, 10, 0] }}
                 transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}
-                className="absolute bottom-10 -right-10 bg-white p-4 rounded-2xl shadow-xl"
+                className="absolute bottom-10 -right-10 bg-white p-4 rounded-2xl shadow-xl border border-gray-100"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-[#15B46A]/10 rounded-full flex items-center justify-center">
+                  <div className="w-12 h-12 bg-brand/15 rounded-full flex items-center justify-center">
                     <span className="text-2xl">⭐</span>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">Verified Drivers</p>
+                    <p className="text-sm font-bold text-gray-900">Verified Drivers</p>
                     <p className="text-xs text-gray-600">Travel safely</p>
                   </div>
                 </div>
