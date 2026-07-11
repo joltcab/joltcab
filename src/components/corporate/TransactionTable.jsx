@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Loader2, Download } from "lucide-react";
 import moment from "moment";
 
 export default function TransactionTable({ transactions, loading, currency = "USD" }) {
@@ -22,10 +23,36 @@ export default function TransactionTable({ transactions, loading, currency = "US
     }).reverse(); // show newest first
   }, [transactions]);
 
+  const exportToCSV = () => {
+    const headers = ["ID", "Date", "Currency", "Wallet Amount", "Add / Cut", "Wallet", "Description"];
+    const csvRows = rows.map((tx) => [
+      tx.id.slice(-8).toUpperCase(),
+      moment(tx.created_date).format("DD MMM 'YY"),
+      tx.currency || currency,
+      tx._before.toFixed(2),
+      (tx._delta >= 0 ? "+" : "") + tx._delta.toFixed(2),
+      tx._after.toFixed(2),
+      (tx.description || "").replace(/,/g, ";"),
+    ]);
+    const csv = [headers, ...csvRows].map((r) => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `wallet_transactions_${moment().format("YYYYMMDD")}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <Card className="bg-card border-border">
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-3 flex flex-row items-center justify-between">
         <CardTitle className="text-lg">Wallet Transaction History</CardTitle>
+        <Button variant="outline" size="sm" onClick={exportToCSV} disabled={loading || rows.length === 0}>
+          <Download className="w-4 h-4 mr-1" /> Export
+        </Button>
       </CardHeader>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
