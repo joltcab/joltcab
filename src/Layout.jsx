@@ -1,6 +1,7 @@
 import React from "react";
 import Header from "./components/landing/Header";
 import Footer from "./components/landing/Footer";
+import DashboardFooter from "./components/shared/DashboardFooter";
 import { RealtimeProvider } from "./components/realtime/RealtimeProvider";
 import PWAInstaller from "./components/pwa/PWAInstaller";
 
@@ -81,8 +82,9 @@ export default function Layout({ children, currentPageName }) {
   if (noHeaderFooterPages.includes(currentPageName)) {
     return (
       <RealtimeProvider>
-        <div className="min-h-screen bg-background">
-          {children}
+        <div className="min-h-screen bg-background flex flex-col">
+          <div className="flex-1">{children}</div>
+          <DashboardFooter />
         </div>
         <PWAInstaller />
       </RealtimeProvider>
@@ -120,13 +122,14 @@ export default function Layout({ children, currentPageName }) {
   }
 
   // ========================================
-  // DEFAULT: Sin Header/Footer para páginas no especificadas
+  // DEFAULT: Dashboard footer para páginas no especificadas
   // ========================================
-  console.log("⚠️ Unknown page - NO Header/Footer by default");
+  console.log("⚠️ Unknown page - Dashboard layout by default");
   return (
     <RealtimeProvider>
-      <div className="min-h-screen bg-background">
-        {children}
+      <div className="min-h-screen bg-background flex flex-col">
+        <div className="flex-1">{children}</div>
+        <DashboardFooter />
       </div>
       <PWAInstaller />
     </RealtimeProvider>
