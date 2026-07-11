@@ -83,8 +83,8 @@ Deno.serve(async (req) => {
     `;
 
     await base44.asServiceRole.integrations.Core.SendEmail({
-      to: 'admin@joltcab.com',
-      subject: `JoltCab Daily Report - ${today.toLocaleDateString()}`,
+      to: 'admin@subeup.com',
+      subject: `SubeUp Daily Report - ${today.toLocaleDateString()}`,
       body: reportHtml
     });
 

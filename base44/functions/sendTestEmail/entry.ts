@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
       from: `"${config.sender_name}" <${config.sender_email}>`,
       replyTo: config.reply_to_email || config.sender_email,
       to,
-      subject: '✅ JoltCab Email Test - Configuration Successful',
+      subject: '✅ SubeUp Email Test - Configuration Successful',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: linear-gradient(135deg, #15B46A 0%, #0F9456 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
@@ -71,14 +71,14 @@ Deno.serve(async (req) => {
             </ul>
 
             <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px;">
-              This is an automated test email from JoltCab.<br>
+              This is an automated test email from SubeUp.<br>
               If you didn't request this test, please ignore it.
             </p>
           </div>
         </div>
       `,
       text: `
-JoltCab Email Test
+SubeUp Email Test
 
 Congratulations! Your SMTP configuration is working correctly.
 

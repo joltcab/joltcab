@@ -290,7 +290,7 @@ export default function BasicSettings() {
                     type="email" 
                     value={settings.adminEmail || ''} 
                     onChange={(e) => updateSetting('adminEmail', e.target.value)} 
-                    placeholder="admin@joltcab.com"
+                    placeholder="admin@subeup.com"
                   />
                 </div>
                 <div className="space-y-2">
@@ -307,7 +307,7 @@ export default function BasicSettings() {
                     type="email" 
                     value={settings.contactEmail || ''} 
                     onChange={(e) => updateSetting('contactEmail', e.target.value)} 
-                    placeholder="info@joltcab.com"
+                    placeholder="info@subeup.com"
                   />
                 </div>
               </div>

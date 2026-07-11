@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
           to: driver_email,
           variables: {
             driver_name: profile.user_email.split('@')[0],
-            driver_url: 'https://joltcab.com/driver'
+            driver_url: 'https://subeup.com/driver'
           }
         });
 

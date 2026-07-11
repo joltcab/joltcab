@@ -51,11 +51,11 @@ Deno.serve(async (req) => {
     }
 
     // Send email
-    const resetLink = `${Deno.env.get('APP_URL') || 'https://joltcab.net'}/resetpassword?token=${token}&email=${email}`;
+    const resetLink = `${Deno.env.get('APP_URL') || 'https://subeup.net'}/resetpassword?token=${token}&email=${email}`;
     
     await base44.asServiceRole.functions.invoke('sendEmail', {
       to: email,
-      subject: 'Reset Your Password - JoltCab',
+      subject: 'Reset Your Password - SubeUp',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: linear-gradient(135deg, #15B46A 0%, #0F9456 100%); padding: 30px; text-align: center;">
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
             <p style="color: #666; font-size: 14px;">If you didn't request this, please ignore this email.</p>
             
             <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px;">
-              JoltCab - ${role ? role.charAt(0).toUpperCase() + role.slice(1) : 'User'} Account<br>
+              SubeUp - ${role ? role.charAt(0).toUpperCase() + role.slice(1) : 'User'} Account<br>
               Time: ${new Date().toLocaleString()}
             </p>
           </div>

@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
       payment_method_id = null,
       save_payment_method = false,
       ride_id = null,
-      description = 'JoltCab Payment'
+      description = 'SubeUp Payment'
     } = await req.json();
 
     if (!amount || amount <= 0) {
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
         name: user.full_name,
         metadata: {
           user_email: user.email,
-          app: 'joltcab'
+          app: 'subeup'
         }
       });
 
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
       metadata: {
         user_email: user.email,
         ride_id: ride_id || 'wallet_topup',
-        app: 'joltcab'
+        app: 'subeup'
       }
     };
 

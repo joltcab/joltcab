@@ -996,7 +996,7 @@ function adminMiddleware(req, res, next) {
 module.exports = { authMiddleware, adminMiddleware };`;
 
   const packageJson = `{
-  "name": "joltcab-backend",
+  "name": "subeup-backend",
   "version": "1.0.0",
   "description": "SubeUp Backend - Node/Express API",
   "main": "server.js",
@@ -1042,10 +1042,10 @@ module.exports = { authMiddleware, adminMiddleware };`;
 # Server
 NODE_ENV=production
 PORT=3000
-FRONTEND_URL=https://joltcab.com
+FRONTEND_URL=https://subeup.com
 
 # Database
-DATABASE_URL=postgresql://joltcab_user:PASSWORD@postgres:5432/joltcab
+DATABASE_URL=postgresql://subeup_user:PASSWORD@postgres:5432/subeup
 
 # Redis
 REDIS_URL=redis://redis:6379
@@ -1068,7 +1068,7 @@ GOOGLE_MAPS_API_KEY=AIza...
 # Cloudflare R2 (Storage)
 R2_ACCESS_KEY_ID=...
 R2_SECRET_ACCESS_KEY=...
-R2_BUCKET_NAME=joltcab
+R2_BUCKET_NAME=subeup
 R2_ENDPOINT=https://...r2.cloudflarestorage.com
 R2_PUBLIC_URL=https://...`;
 
@@ -1163,10 +1163,10 @@ npm start
 
 \`\`\`bash
 # Build image
-docker build -t joltcab-backend .
+docker build -t subeup-backend .
 
 # Run container
-docker run -p 3000:3000 --env-file .env joltcab-backend
+docker run -p 3000:3000 --env-file .env subeup-backend
 \`\`\`
 
 ## 📡 API Endpoints
@@ -1257,10 +1257,10 @@ node --max-old-space-size=4096 server.js
 
 \`\`\`bash
 # View logs (if using Docker)
-docker logs -f joltcab_backend
+docker logs -f subeup_backend
 
 # View logs (if using PM2)
-pm2 logs joltcab-backend
+pm2 logs subeup-backend
 \`\`\`
 
 ## 🚀 Deployment Checklist
@@ -1283,8 +1283,8 @@ pm2 logs joltcab-backend
 
 ## 🆘 Support
 
-- Email: support@joltcab.com
-- GitHub: https://github.com/joltcab/backend
+- Email: support@subeup.com
+- GitHub: https://github.com/subeup/backend
 `;
 
   // ============================================
@@ -1527,7 +1527,7 @@ nano .env  # Agrega tus API keys`}
                 <div>
                   <strong>Sube a tu VPS Hetzner</strong>
                   <pre className="bg-muted p-3 rounded mt-2 text-sm">
-{`scp -r ./backend root@YOUR_VPS_IP:/opt/joltcab/`}
+{`scp -r ./backend root@YOUR_VPS_IP:/opt/subeup/`}
                   </pre>
                 </div>
               </li>
@@ -1587,7 +1587,7 @@ ${envExample}
 ## README.md
 ${readme}
 `;
-                  downloadFile('joltcab-backend-all-files.txt', allFiles);
+                  downloadFile('subeup-backend-all-files.txt', allFiles);
                 }}
               >
                 Descargar Todo (TXT)

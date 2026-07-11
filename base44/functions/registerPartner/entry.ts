@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
           user_name: first_name,
           company_name: partner_company_name || `${first_name}'s Fleet`,
           referral_code: referralCode,
-          app_name: 'JoltCab'
+          app_name: 'SubeUp'
         }
       });
     } catch (emailError) {

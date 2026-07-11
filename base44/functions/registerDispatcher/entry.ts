@@ -86,13 +86,13 @@ Deno.serve(async (req) => {
     // Send invitation email with credentials
     try {
       await base44.asServiceRole.integrations.Core.SendEmail({
-        from_name: 'JoltCab',
+        from_name: 'SubeUp',
         to: email,
-        subject: '🎉 Welcome to JoltCab - Dispatcher Account Created',
+        subject: '🎉 Welcome to SubeUp - Dispatcher Account Created',
         body: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: linear-gradient(135deg, #15B46A 0%, #0F9456 100%); padding: 30px; text-align: center;">
-              <h1 style="color: white; margin: 0;">Welcome to JoltCab!</h1>
+              <h1 style="color: white; margin: 0;">Welcome to SubeUp!</h1>
             </div>
             <div style="background: white; padding: 30px; border: 1px solid #ddd;">
               <p style="font-size: 16px; color: #333;">Hi ${full_name},</p>
@@ -109,13 +109,13 @@ Deno.serve(async (req) => {
               <p style="color: #666;">Please wait for admin approval. You will receive another email when your account is activated.</p>
               
               <div style="text-align: center; margin: 30px 0;">
-                <a href="https://joltcab.net/dispatcherdashboard" style="background: #15B46A; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
+                <a href="https://subeup.net/dispatcherdashboard" style="background: #15B46A; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
                   Go to Dashboard
                 </a>
               </div>
 
               <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px;">
-                JoltCab Dispatcher System<br>
+                SubeUp Dispatcher System<br>
                 If you didn't request this account, please ignore this email.
               </p>
             </div>

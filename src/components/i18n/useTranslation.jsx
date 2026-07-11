@@ -13,7 +13,7 @@ export function I18nProvider({ children }) {
   const [language, setLanguage] = useState(() => {
     // Try to get saved language
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('joltcab_language') || 'en';
+      return localStorage.getItem('subeup_language') || 'en';
     }
     return 'en';
   });
@@ -21,7 +21,7 @@ export function I18nProvider({ children }) {
   useEffect(() => {
     // Save language preference
     if (typeof window !== 'undefined') {
-      localStorage.setItem('joltcab_language', language);
+      localStorage.setItem('subeup_language', language);
     }
   }, [language]);
 

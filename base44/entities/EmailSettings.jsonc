@@ -29,16 +29,16 @@
     },
     "sender_email": {
       "type": "string",
-      "description": "From Email (notifications@joltcab.com)"
+      "description": "From Email (notifications@subeup.com)"
     },
     "sender_name": {
       "type": "string",
-      "default": "JoltCab",
+      "default": "SubeUp",
       "description": "From Name"
     },
     "reply_to_email": {
       "type": "string",
-      "description": "Reply-To Email (support@joltcab.com)"
+      "description": "Reply-To Email (support@subeup.com)"
     },
     "admin_notification_email": {
       "type": "string",

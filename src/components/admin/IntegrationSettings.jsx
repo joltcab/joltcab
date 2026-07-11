@@ -383,7 +383,7 @@ export default function IntegrationSettings() {
                 label="From Email Address *"
                 category="email"
                 description="Verified sender email"
-                placeholder="noreply@joltcab.com"
+                placeholder="noreply@subeup.com"
               />
             </CardContent>
           </Card>
@@ -486,7 +486,7 @@ export default function IntegrationSettings() {
                 label="S3 Bucket Name *"
                 category="storage"
                 description="Your S3 bucket name"
-                placeholder="joltcab-files"
+                placeholder="subeup-files"
               />
               <ConfigInput
                 configKey="aws_region"

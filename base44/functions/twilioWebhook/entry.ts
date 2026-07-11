@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
     // If no user found, create temporary user
     if (!user) {
       user = await base44.asServiceRole.entities.User.create({
-        email: `${from.replace(/\+/g, '')}@sms.joltcab.com`,
+        email: `${from.replace(/\+/g, '')}@sms.subeup.com`,
         full_name: `SMS User ${from}`,
         phone: from,
         role: 'user',
@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
       // Send welcome message
       await base44.asServiceRole.functions.invoke('whatsappNotifications', {
         to: from,
-        message: `Welcome to JoltCab! 🚕\n\nSend "HELP" to see available commands.\nSend "RIDE" to book a ride.`
+        message: `Welcome to SubeUp! 🚕\n\nSend "HELP" to see available commands.\nSend "RIDE" to book a ride.`
       });
 
       return new Response('OK', { status: 200 });
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
 
     // HELP command
     if (messageLower === 'help' || messageLower === 'ayuda') {
-      const helpMessage = `🚕 *JoltCab Commands*
+      const helpMessage = `🚕 *SubeUp Commands*
 
 RIDE - Book a ride
 STATUS - Check current ride

@@ -147,9 +147,9 @@ export default function UserDashboard() {
       
       {showBookingDialog && (
         <RideBookingDialog 
-          open={showBookingDialog}
+          isOpen={showBookingDialog}
           onClose={() => setShowBookingDialog(false)}
-          userEmail={user.email}
+          user={user}
         />
       )}
     </div>

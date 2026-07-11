@@ -46,11 +46,11 @@ export default function Layout({ children, currentPageName }) {
             <Link to={createPageUrl("Home")} className="flex items-center gap-3">
               <img
                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-                alt="JoltCab"
+                alt="SubeUp"
                 className="h-14 w-14 rounded-xl shadow-lg bg-white p-1"
               />
               <div>
-                <h1 className="text-2xl font-bold text-white">JoltCab</h1>
+                <h1 className="text-2xl font-bold text-white">SubeUp</h1>
                 <p className="text-xs text-white/90 font-semibold">Your Ride, Your Price</p>
               </div>
             </Link>
@@ -160,11 +160,11 @@ export default function Layout({ children, currentPageName }) {
               <div className="flex items-center gap-3 mb-6">
                 <img
                   src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-                  alt="JoltCab"
+                  alt="SubeUp"
                   className="h-14 w-14 rounded-lg"
                 />
                 <div>
-                  <span className="text-2xl font-bold">JoltCab</span>
+                  <span className="text-2xl font-bold">SubeUp</span>
                   <p className="text-sm text-gray-400">Your ride, your price</p>
                 </div>
               </div>
@@ -232,7 +232,7 @@ export default function Layout({ children, currentPageName }) {
                   <Mail className="w-5 h-5 text-[#15B46A] mt-1" />
                   <div>
                     <p className="text-sm text-gray-400">Email</p>
-                    <p className="text-white">info@joltcab.com</p>
+                    <p className="text-white">info@subeup.com</p>
                   </div>
                 </div>
               </div>
@@ -242,7 +242,7 @@ export default function Layout({ children, currentPageName }) {
           <div className="border-t border-gray-800 pt-8">
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
               <p className="text-gray-400 text-sm text-center md:text-left">
-                © 2024 JoltCab. All rights reserved. Built with React Native, Node.js, MySQL & Socket.io
+                © 2024 SubeUp. All rights reserved. Built with React Native, Node.js, MySQL & Socket.io
               </p>
               <div className="flex gap-6 text-sm">
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>

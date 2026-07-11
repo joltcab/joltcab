@@ -9,14 +9,14 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const { phone, tracking_url, passenger_name, driver_name } = await req.json();
 
-    const message = `🚖 ${passenger_name} está compartiendo su viaje de JoltCab contigo.
+    const message = `🚖 ${passenger_name} está compartiendo su viaje de SubeUp contigo.
 
 Sigue su viaje en tiempo real aquí:
 ${tracking_url}
 
 Conductor: ${driver_name}
 
-JoltCab - Tu seguridad es nuestra prioridad`;
+SubeUp - Tu seguridad es nuestra prioridad`;
 
     await base44.asServiceRole.functions.invoke('sendSMS', {
       to: phone,

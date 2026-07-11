@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     // 3. Notify admin via email
     try {
       await base44.asServiceRole.functions.invoke('sendEmail', {
-        to: Deno.env.get('ADMIN_EMAIL') || 'admin@joltcab.com',
+        to: Deno.env.get('ADMIN_EMAIL') || 'admin@subeup.com',
         subject: '🚨 EMERGENCIA ACTIVADA - ACCIÓN INMEDIATA REQUERIDA',
         body: `
           <h1 style="color: red;">🚨 EMERGENCIA ACTIVADA</h1>
@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
       try {
         await base44.asServiceRole.functions.invoke('sendSMS', {
           to: user.emergency_contact_phone,
-          message: `🚨 ALERTA DE EMERGENCIA: ${user.full_name} ha activado una alerta de emergencia en JoltCab. Ubicación: https://www.google.com/maps?q=${location.lat},${location.lng} - Hora: ${new Date(timestamp).toLocaleTimeString()}`
+          message: `🚨 ALERTA DE EMERGENCIA: ${user.full_name} ha activado una alerta de emergencia en SubeUp. Ubicación: https://www.google.com/maps?q=${location.lat},${location.lng} - Hora: ${new Date(timestamp).toLocaleTimeString()}`
         });
       } catch (smsError) {
         console.error('Error sending emergency SMS:', smsError);

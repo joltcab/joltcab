@@ -97,7 +97,7 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
 SMTP_PASSWORD=your-app-password
-SENDER_EMAIL=noreply@joltcab.com
+SENDER_EMAIL=noreply@subeup.com
 SENDER_NAME=SubeUp
 
 # Option 2: SendGrid
@@ -106,7 +106,7 @@ SENDGRID_API_KEY=SG...
 # ==========================================
 # FIREBASE (OPTIONAL - Push Notifications)
 # ==========================================
-FIREBASE_PROJECT_ID=joltcab-prod
+FIREBASE_PROJECT_ID=subeup-prod
 FIREBASE_PRIVATE_KEY=...
 FIREBASE_CLIENT_EMAIL=...
 
@@ -276,7 +276,7 @@ POST /functions/seedSMSTemplates
       <ol>
         <li>Purchase domain from registrar (Namecheap, GoDaddy, etc.)</li>
         <li>In Base44 Dashboard → Settings → Custom Domain</li>
-        <li>Enter your domain: <code>joltcab.com</code></li>
+        <li>Enter your domain: <code>subeup.com</code></li>
         <li>Copy the provided DNS records</li>
         <li>Add DNS records in your registrar:
           <ul className="text-sm mt-2">

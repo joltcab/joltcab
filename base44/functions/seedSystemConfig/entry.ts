@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
       // App Info
       {
         config_key: 'admin_panel_name',
-        config_value: 'JoltCab Admin',
+        config_value: 'SubeUp Admin',
         config_category: 'app_info',
         data_type: 'string',
         is_public: true,
@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
       },
       {
         config_key: 'app_name',
-        config_value: 'JoltCab',
+        config_value: 'SubeUp',
         config_category: 'app_info',
         data_type: 'string',
         is_public: true,
@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
       },
       {
         config_key: 'admin_email',
-        config_value: 'admin@joltcab.com',
+        config_value: 'admin@subeup.com',
         config_category: 'contact',
         data_type: 'string',
         is_public: true,
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
       },
       {
         config_key: 'contact_email',
-        config_value: 'support@joltcab.com',
+        config_value: 'support@subeup.com',
         config_category: 'contact',
         data_type: 'string',
         is_public: true,

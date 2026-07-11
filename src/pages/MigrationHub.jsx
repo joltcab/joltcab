@@ -127,7 +127,7 @@ const exportAllData = async () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'joltcab-export-' + Date.now() + '.json';
+  a.download = 'subeup-export-' + Date.now() + '.json';
   document.body.appendChild(a);
   a.click();
   URL.revokeObjectURL(url);
@@ -151,11 +151,11 @@ services:
   # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
-    container_name: joltcab_postgres
+    container_name: subeup_postgres
     restart: always
     environment:
-      POSTGRES_DB: joltcab
-      POSTGRES_USER: joltcab_user
+      POSTGRES_DB: subeup
+      POSTGRES_USER: subeup_user
       POSTGRES_PASSWORD: \${DB_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -179,7 +179,7 @@ services:
   # Redis Cache
   redis:
     image: redis:7-alpine
-    container_name: joltcab_redis
+    container_name: subeup_redis
     restart: always
     command: redis-server --maxmemory 2gb --maxmemory-policy allkeys-lru --appendonly yes
     volumes:
@@ -192,12 +192,12 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: joltcab_backend
+    container_name: subeup_backend
     restart: always
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgresql://joltcab_user:\${DB_PASSWORD}@postgres:5432/joltcab
+      DATABASE_URL: postgresql://subeup_user:\${DB_PASSWORD}@postgres:5432/subeup
       REDIS_URL: redis://redis:6379
       JWT_SECRET: \${JWT_SECRET}
       FRONTEND_URL: \${FRONTEND_URL}
@@ -232,7 +232,7 @@ services:
   # Nginx Reverse Proxy
   nginx:
     image: nginx:alpine
-    container_name: joltcab_nginx
+    container_name: subeup_nginx
     restart: always
     ports:
       - "80:80"
@@ -302,11 +302,11 @@ ufw --force enable
 
 # Create project directory
 echo "📁 Creando directorio del proyecto..."
-mkdir -p /opt/joltcab
-cd /opt/joltcab
+mkdir -p /opt/subeup
+cd /opt/subeup
 
 # Clone or download project files
-echo "📥 Descarga los archivos del proyecto ahora y colócalos en /opt/joltcab/"
+echo "📥 Descarga los archivos del proyecto ahora y colócalos en /opt/subeup/"
 echo ""
 echo "Archivos necesarios:"
 echo "  - docker-compose.yml"
@@ -318,7 +318,7 @@ echo ""
 echo "✅ Setup inicial completado!"
 echo ""
 echo "Próximos pasos:"
-echo "1. Sube los archivos a /opt/joltcab/"
+echo "1. Sube los archivos a /opt/subeup/"
 echo "2. Configura .env con tus credenciales"
 echo "3. Ejecuta: docker-compose up -d"
 echo "4. Configura SSL: certbot --nginx -d api.tudominio.com"
@@ -524,7 +524,7 @@ SELECT 'Database schema created successfully!' as message;`;
 
 # Database
 DB_PASSWORD=tu_password_seguro_aqui
-DATABASE_URL=postgresql://joltcab_user:tu_password_seguro_aqui@postgres:5432/joltcab
+DATABASE_URL=postgresql://subeup_user:tu_password_seguro_aqui@postgres:5432/subeup
 
 # Redis
 REDIS_URL=redis://redis:6379
@@ -675,7 +675,7 @@ http {
   const importDataScript = `// ============================================
 // Import Data Script - Node.js
 // ============================================
-// Run: node import-data.js joltcab-export-123456.json
+// Run: node import-data.js subeup-export-123456.json
 
 const fs = require('fs');
 const { Pool } = require('pg');
@@ -782,7 +782,7 @@ const importData = async (filename) => {
 const filename = process.argv[2];
 if (!filename) {
   console.error('❌ Error: Debes especificar el archivo JSON');
-  console.log('Uso: node import-data.js joltcab-export-123456.json');
+  console.log('Uso: node import-data.js subeup-export-123456.json');
   process.exit(1);
 }
 
@@ -1180,10 +1180,10 @@ importData(filename).catch(err => {
                   <AlertDescription className="text-blue-800">
                     <strong>📤 Subir Archivos al VPS:</strong>
                     <pre className="mt-2 bg-black text-green-400 p-3 rounded text-xs overflow-x-auto">
-scp docker-compose.yml root@TU_IP:/opt/joltcab/
-scp .env root@TU_IP:/opt/joltcab/
-scp nginx.conf root@TU_IP:/opt/joltcab/
-scp init-db.sql root@TU_IP:/opt/joltcab/</pre>
+scp docker-compose.yml root@TU_IP:/opt/subeup/
+scp .env root@TU_IP:/opt/subeup/
+scp nginx.conf root@TU_IP:/opt/subeup/
+scp init-db.sql root@TU_IP:/opt/subeup/</pre>
                   </AlertDescription>
                 </Alert>
               </CardContent>
@@ -1205,7 +1205,7 @@ scp init-db.sql root@TU_IP:/opt/joltcab/</pre>
                     <strong>🚀 Comandos a ejecutar en el VPS:</strong>
                     <pre className="mt-2 bg-black text-green-400 p-3 rounded text-sm space-y-2 overflow-x-auto">
 {`# 1. Ir a la carpeta del proyecto
-cd /opt/joltcab
+cd /opt/subeup
 
 # 2. Verificar que todos los archivos estén ahí
 ls -la
@@ -1320,15 +1320,15 @@ docker-compose ps
                     <strong>📤 Subir archivos al VPS:</strong>
                     <pre className="mt-2 bg-black text-green-400 p-3 rounded text-xs overflow-x-auto">
 {`# Desde tu computadora:
-scp import-data.js root@TU_IP:/opt/joltcab/
-scp joltcab-export-*.json root@TU_IP:/opt/joltcab/
+scp import-data.js root@TU_IP:/opt/subeup/
+scp subeup-export-*.json root@TU_IP:/opt/subeup/
 
 # Luego conéctate al VPS:
 ssh root@TU_IP
 
 # Y ejecuta:
-cd /opt/joltcab
-docker-compose exec backend node import-data.js joltcab-export-*.json
+cd /opt/subeup
+docker-compose exec backend node import-data.js subeup-export-*.json
 
 # Espera 5-15 minutos (dependiendo de la cantidad de datos)`}
 </pre>
@@ -1341,7 +1341,7 @@ docker-compose exec backend node import-data.js joltcab-export-*.json
                     Verás mensajes como:
                   </p>
                   <pre className="bg-black text-green-400 p-3 rounded text-xs">
-{`📥 Importando datos desde: joltcab-export-123456.json
+{`📥 Importando datos desde: subeup-export-123456.json
 📦 Importando User (1247 records)...
 ✅ User completado
 📦 Importando Ride (3892 records)...
@@ -1357,7 +1357,7 @@ docker-compose exec backend node import-data.js joltcab-export-*.json
                   <AlertDescription className="text-green-800">
                     <strong>✅ Verificar que se importó correctamente:</strong>
                     <pre className="mt-2 bg-black text-green-400 p-2 rounded text-xs">
-{`docker-compose exec postgres psql -U joltcab_user -d joltcab -c "SELECT COUNT(*) FROM \\"User\\""`}
+{`docker-compose exec postgres psql -U subeup_user -d subeup -c "SELECT COUNT(*) FROM \\"User\\""`}
                     </pre>
                     <p className="mt-2 text-sm">
                       Deberías ver el número de usuarios que exportaste.

@@ -277,7 +277,7 @@ const englishTranslations = {
     },
     contact: {
       title: 'Contact',
-      email: 'info@joltcab.com',
+      email: 'info@subeup.com',
       phone: '+1 470 748 4747',
       location: 'Atlanta, Georgia, USA',
     },
@@ -543,7 +543,7 @@ export const translations = {
       },
       contact: {
         title: 'Contacto',
-        email: 'info@joltcab.com',
+        email: 'info@subeup.com',
         phone: '+1 470 748 4747',
         location: 'Atlanta, Georgia, USA',
       },
@@ -806,7 +806,7 @@ export const translations = {
       },
       contact: {
         title: 'Contact',
-        email: 'info@joltcab.com',
+        email: 'info@subeup.com',
         phone: '+1 470 748 4747',
         location: 'Atlanta, Géorgie, USA',
       },
@@ -1069,7 +1069,7 @@ export const translations = {
       },
       contact: {
         title: 'Contato',
-        email: 'info@joltcab.com',
+        email: 'info@subeup.com',
         phone: '+1 470 748 4747',
         location: 'Atlanta, Geórgia, EUA',
       },

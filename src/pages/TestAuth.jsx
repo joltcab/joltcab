@@ -96,7 +96,7 @@ export default function TestAuth() {
     setResults([]);
     
     try {
-      const email = `test${Date.now()}@joltcab.com`;
+      const email = `test${Date.now()}@subeup.com`;
       const password = "test123456";
       
       addResult("Register", "running", "Registering new user...");
@@ -298,7 +298,7 @@ export default function TestAuth() {
               <li>Click "Create Test Users" to generate test accounts</li>
               <li>Copy the credentials that appear</li>
               <li>Go back to the login page</li>
-              <li>Use: <strong>test@joltcab.com</strong> / <strong>test123456</strong></li>
+              <li>Use: <strong>test@subeup.com</strong> / <strong>test123456</strong></li>
               <li>If it doesn't work, click "Quick Register New User" instead</li>
             </ol>
           </AlertDescription>

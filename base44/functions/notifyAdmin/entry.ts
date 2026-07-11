@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
             <p style="color: #666; line-height: 1.6;">${message}</p>
             ${dataHtml}
             <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">
-              This is an automated notification from JoltCab Admin System.<br>
+              This is an automated notification from SubeUp Admin System.<br>
               Time: ${new Date().toLocaleString()}
             </p>
           </div>

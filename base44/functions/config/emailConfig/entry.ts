@@ -8,7 +8,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 /**
  * Send email using system configuration
  */
-export async function sendEmail(req, { to, subject, body, from_name = 'JoltCab' }) {
+export async function sendEmail(req, { to, subject, body, from_name = 'SubeUp' }) {
   try {
     const base44 = createClientFromRequest(req);
     
@@ -92,7 +92,7 @@ export async function sendTemplateEmail(req, templateKey, to, variables = {}) {
       to,
       subject,
       body,
-      from_name: 'JoltCab'
+      from_name: 'SubeUp'
     });
     
   } catch (error) {
@@ -108,7 +108,7 @@ export async function sendVerificationEmail(req, to, code, name) {
   return await sendTemplateEmail(req, 'email_verification', to, {
     user_name: name,
     code: code,
-    app_name: 'JoltCab'
+    app_name: 'SubeUp'
   });
 }
 
@@ -119,7 +119,7 @@ export async function sendWelcomeEmail(req, to, name, role = 'user') {
   const templateKey = `welcome_${role}`;
   return await sendTemplateEmail(req, templateKey, to, {
     user_name: name,
-    app_name: 'JoltCab'
+    app_name: 'SubeUp'
   });
 }
 

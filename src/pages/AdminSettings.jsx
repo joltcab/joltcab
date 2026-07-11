@@ -431,7 +431,7 @@ export default function AdminSettings() {
                     type="email"
                     value={basicSettings.admin_email}
                     onChange={(e) => setBasicSettings(prev => ({ ...prev, admin_email: e.target.value }))}
-                    placeholder="admin@joltcab.com"
+                    placeholder="admin@subeup.com"
                   />
                 </div>
 
@@ -441,7 +441,7 @@ export default function AdminSettings() {
                     type="email"
                     value={basicSettings.contactUsEmail}
                     onChange={(e) => setBasicSettings(prev => ({ ...prev, contactUsEmail: e.target.value }))}
-                    placeholder="support@joltcab.com"
+                    placeholder="support@subeup.com"
                   />
                 </div>
 

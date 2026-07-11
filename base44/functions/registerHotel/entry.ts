@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
         variables: {
           user_name: contact_name || hotel_name,
           hotel_name: hotel_name,
-          app_name: 'JoltCab'
+          app_name: 'SubeUp'
         }
       });
     } catch (emailError) {

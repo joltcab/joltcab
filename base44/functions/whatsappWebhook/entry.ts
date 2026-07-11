@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
     // 2. Si no existe usuario, crear uno nuevo
     if (!user) {
       user = await base44.asServiceRole.entities.User.create({
-        email: `${from.replace('+', '')}@whatsapp.joltcab.com`,
+        email: `${from.replace('+', '')}@whatsapp.subeup.com`,
         full_name: profileName || 'WhatsApp User',
         phone: from,
         role: 'user',
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
       // Enviar mensaje de bienvenida
       await base44.functions.invoke('whatsappNotifications', {
         to: from,
-        message: `¡Bienvenido a JoltCab! 🚕\n\nEnvía "VIAJE" para solicitar un viaje.\nEnvía "AYUDA" para ver los comandos disponibles.`
+        message: `¡Bienvenido a SubeUp! 🚕\n\nEnvía "VIAJE" para solicitar un viaje.\nEnvía "AYUDA" para ver los comandos disponibles.`
       });
 
       return new Response('OK', { status: 200 });
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
 
     // Comandos especiales
     if (messageLower === 'ayuda' || messageLower === 'help') {
-      const helpMessage = `📱 *Comandos JoltCab*
+      const helpMessage = `📱 *Comandos SubeUp*
 
 🚕 *VIAJE* - Solicitar un viaje
 📍 *ESTADO* - Ver viaje activo

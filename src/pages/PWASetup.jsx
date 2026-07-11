@@ -48,8 +48,8 @@ export default function PWASetup() {
 }`;
 
   const serviceWorkerJs = `// Service Worker para SubeUp PWA
-const CACHE_NAME = 'joltcab-v1';
-const RUNTIME_CACHE = 'joltcab-runtime';
+const CACHE_NAME = 'subeup-v1';
+const RUNTIME_CACHE = 'subeup-runtime';
 
 const PRECACHE_ASSETS = [
   '/',

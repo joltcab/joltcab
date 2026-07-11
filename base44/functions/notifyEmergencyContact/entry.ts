@@ -9,7 +9,7 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const { contact_phone, contact_name, user_name, location, ride } = await req.json();
 
-    const message = `🚨 ALERTA DE EMERGENCIA JoltCab
+    const message = `🚨 ALERTA DE EMERGENCIA SubeUp
 
 ${user_name} ha activado una alerta de emergencia.
 

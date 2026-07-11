@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
           if (lowRatingsCount >= 3) {
             // Notificar a admin
             await base44.functions.invoke('sendNotification', {
-              user_email: 'admin@joltcab.com', // TODO: Obtener admin emails
+              user_email: 'admin@subeup.com', // TODO: Obtener admin emails
               type: 'alert',
               title: '⚠️ Driver Quality Alert',
               message: `Driver ${revieweeEmail} has received ${lowRatingsCount} low ratings in the past 10 rides`,

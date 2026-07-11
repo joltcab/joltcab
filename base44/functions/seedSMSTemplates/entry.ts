@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
     const templates = [
       {
         template_key: 'phone_verification',
-        message: 'Your JoltCab verification code is: {{code}}. Valid for 10 minutes.',
+        message: 'Your SubeUp verification code is: {{code}}. Valid for 10 minutes.',
         variables: ['code'],
         is_active: true,
         category: 'authentication',
@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
       
       {
         template_key: 'ride_completed',
-        message: 'Trip completed! Total: ${{amount}}. Thank you for riding with JoltCab. Rate your experience: {{rating_url}}',
+        message: 'Trip completed! Total: ${{amount}}. Thank you for riding with SubeUp. Rate your experience: {{rating_url}}',
         variables: ['amount', 'rating_url'],
         is_active: true,
         category: 'rides',
@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
       
       {
         template_key: 'password_reset',
-        message: 'Reset your JoltCab password: {{reset_url}} (Link expires in 1 hour)',
+        message: 'Reset your SubeUp password: {{reset_url}} (Link expires in 1 hour)',
         variables: ['reset_url'],
         is_active: true,
         category: 'authentication',

@@ -455,7 +455,7 @@ export default function MobileAppsGuide() {
                   </div>
                   <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">2. Create App ID & Certificates</p>
-                    <p className="text-sm text-muted-foreground">Bundle ID: com.joltcab.passenger</p>
+                    <p className="text-sm text-muted-foreground">Bundle ID: com.subeup.passenger</p>
                   </div>
                   <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">3. Configure Xcode</p>
@@ -492,14 +492,14 @@ export default function MobileAppsGuide() {
                   <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">2. Generate Release Key</p>
                     <div className="bg-muted/50 rounded p-2 font-mono text-xs mt-2">
-                      keytool -genkeypair -v -storetype PKCS12 -keystore joltcab.keystore -alias joltcab -keyalg RSA -keysize 2048 -validity 10000
+                      keytool -genkeypair -v -storetype PKCS12 -keystore subeup.keystore -alias subeup -keyalg RSA -keysize 2048 -validity 10000
                     </div>
                   </div>
                   <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">3. Configure gradle.properties</p>
                     <div className="bg-muted/50 rounded p-2 font-mono text-xs mt-2">
-                      MYAPP_RELEASE_STORE_FILE=joltcab.keystore<br/>
-                      MYAPP_RELEASE_KEY_ALIAS=joltcab<br/>
+                      MYAPP_RELEASE_STORE_FILE=subeup.keystore<br/>
+                      MYAPP_RELEASE_KEY_ALIAS=subeup<br/>
                       MYAPP_RELEASE_STORE_PASSWORD=***<br/>
                       MYAPP_RELEASE_KEY_PASSWORD=***
                     </div>

@@ -7,7 +7,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 const DEFAULT_CONFIG = {
   // App Settings
-  app_name: 'JoltCab',
+  app_name: 'SubeUp',
   admin_country: 'United States',
   admin_currency_code: 'USD',
   admin_currency_sign: '$',

@@ -359,8 +359,8 @@ CLOUDFLARE_R2_BUCKET_NAME=...`
 
 \`\`\`bash
 # Clone repository
-git clone https://github.com/yourusername/joltcab-backend.git
-cd joltcab-backend
+git clone https://github.com/yourusername/subeup-backend.git
+cd subeup-backend
 
 # Install dependencies
 deno cache functions/**/*.js
@@ -373,15 +373,15 @@ cp .env.example .env
 deno run --allow-net --allow-env functions/calculateFare.js
 
 # Deploy to Deno Deploy
-deno deploy --project=joltcab functions/index.js
+deno deploy --project=subeup functions/index.js
 \`\`\`
 
 ## 💻 Frontend Setup
 
 \`\`\`bash
 # Clone repository
-git clone https://github.com/yourusername/joltcab-frontend.git
-cd joltcab-frontend
+git clone https://github.com/yourusername/subeup-frontend.git
+cd subeup-frontend
 
 # Install dependencies
 npm install
@@ -404,8 +404,8 @@ npm run preview
 
 \`\`\`bash
 # Clone repository
-git clone https://github.com/yourusername/joltcab-mobile.git
-cd joltcab-mobile
+git clone https://github.com/yourusername/subeup-mobile.git
+cd subeup-mobile
 
 # Install dependencies
 npm install
@@ -476,7 +476,7 @@ Key entities:
 
 ### Backend (Deno Deploy)
 \`\`\`bash
-deno deploy --project=joltcab-backend --prod
+deno deploy --project=subeup-backend --prod
 \`\`\`
 
 ### Frontend (Vercel/Netlify)
@@ -509,9 +509,9 @@ netlify deploy --prod
 
 ## 🆘 Support
 
-- Email: support@joltcab.com
-- Discord: https://discord.gg/joltcab
-- Docs: https://docs.joltcab.com
+- Email: support@subeup.com
+- Discord: https://discord.gg/subeup
+- Docs: https://docs.subeup.com
 
 ## 📄 License
 
@@ -691,7 +691,7 @@ Proprietary - All Rights Reserved
                     <div className="space-y-3">
                       <p className="text-green-800">If your Base44 project is connected to GitHub:</p>
                       <pre className="bg-gray-900 text-gray-100 p-4 rounded-lg text-sm">
-                        <code>git clone https://github.com/yourusername/joltcab-complete.git</code>
+                        <code>git clone https://github.com/yourusername/subeup-complete.git</code>
                       </pre>
                     </div>
                   </div>
@@ -775,7 +775,7 @@ Proprietary - All Rights Reserved
           </div>
 
           <p className="text-sm text-muted-foreground">
-            Need help? Contact support@joltcab.com
+            Need help? Contact support@subeup.com
           </p>
         </div>
       </div>

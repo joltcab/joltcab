@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     });
 
     // 2. Preparar contexto para IA
-    const systemPrompt = `You are JoltBot, a helpful AI assistant for JoltCab ride-hailing platform.
+    const systemPrompt = `You are JoltBot, a helpful AI assistant for SubeUp ride-hailing platform.
 
 USER CONTEXT:
 - Name: ${user.full_name}

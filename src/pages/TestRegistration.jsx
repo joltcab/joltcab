@@ -19,7 +19,7 @@ const REGISTRATION_URLS = [
     description: "Regular users who book rides",
     testData: {
       full_name: "Test Passenger",
-      email: "passenger.test@joltcab.com",
+      email: "passenger.test@subeup.com",
       password: "Test123456!",
       phone: "+1234567890"
     }
@@ -33,7 +33,7 @@ const REGISTRATION_URLS = [
     description: "Drivers who provide rides",
     testData: {
       full_name: "Test Driver",
-      email: "driver.test@joltcab.com",
+      email: "driver.test@subeup.com",
       password: "Test123456!",
       phone: "+1234567891",
       vehicle_make: "Toyota",
@@ -53,7 +53,7 @@ const REGISTRATION_URLS = [
     description: "Business accounts",
     testData: {
       full_name: "Test Corporate Admin",
-      email: "corporate.test@joltcab.com",
+      email: "corporate.test@subeup.com",
       password: "Test123456!",
       phone: "+1234567892",
       company_name: "Test Corporation Inc.",
@@ -73,7 +73,7 @@ const REGISTRATION_URLS = [
     description: "Hotels providing guest transportation",
     testData: {
       full_name: "Test Hotel Manager",
-      email: "hotel.test@joltcab.com",
+      email: "hotel.test@subeup.com",
       password: "Test123456!",
       phone: "+1234567894",
       hotel_name: "Grand Test Hotel",
@@ -92,7 +92,7 @@ const REGISTRATION_URLS = [
     description: "Dispatch operators",
     testData: {
       full_name: "Test Dispatcher",
-      email: "dispatcher.test@joltcab.com",
+      email: "dispatcher.test@subeup.com",
       password: "Test123456!",
       phone: "+1234567896",
       dispatcher_name: "Test Dispatch Services"

@@ -132,7 +132,7 @@ export default function AdvancedAnalytics() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `joltcab-analytics-${moment().format('YYYY-MM-DD')}.csv`;
+    a.download = `subeup-analytics-${moment().format('YYYY-MM-DD')}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

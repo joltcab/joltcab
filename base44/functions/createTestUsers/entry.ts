@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
     // 1. CREAR PASAJERO DE PRUEBA
     // =============================================
     try {
-      const passengerEmail = 'passenger@test.joltcab.com';
+      const passengerEmail = 'passenger@test.subeup.com';
       
       const passenger = await base44.asServiceRole.auth.createUser({
         email: passengerEmail,
@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     } catch (error) {
       testUsers.push({
         role: 'Passenger',
-        email: 'passenger@test.joltcab.com',
+        email: 'passenger@test.subeup.com',
         password: password,
         status: `error: ${error.message}`
       });
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
     // 2. CREAR CONDUCTOR DE PRUEBA
     // =============================================
     try {
-      const driverEmail = 'driver@test.joltcab.com';
+      const driverEmail = 'driver@test.subeup.com';
       
       await base44.asServiceRole.auth.createUser({
         email: driverEmail,
@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
     } catch (error) {
       testUsers.push({
         role: 'Driver',
-        email: 'driver@test.joltcab.com',
+        email: 'driver@test.subeup.com',
         password: password,
         status: `error: ${error.message}`
       });
@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
     // 3. CREAR CUENTA CORPORATIVA DE PRUEBA
     // =============================================
     try {
-      const corporateEmail = 'corporate@test.joltcab.com';
+      const corporateEmail = 'corporate@test.subeup.com';
       
       await base44.asServiceRole.auth.createUser({
         email: corporateEmail,
@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
     } catch (error) {
       testUsers.push({
         role: 'Corporate',
-        email: 'corporate@test.joltcab.com',
+        email: 'corporate@test.subeup.com',
         password: password,
         status: `error: ${error.message}`
       });
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
     // 4. CREAR HOTEL DE PRUEBA
     // =============================================
     try {
-      const hotelEmail = 'hotel@test.joltcab.com';
+      const hotelEmail = 'hotel@test.subeup.com';
       
       await base44.asServiceRole.auth.createUser({
         email: hotelEmail,
@@ -220,7 +220,7 @@ Deno.serve(async (req) => {
     } catch (error) {
       testUsers.push({
         role: 'Hotel',
-        email: 'hotel@test.joltcab.com',
+        email: 'hotel@test.subeup.com',
         password: password,
         status: `error: ${error.message}`
       });
@@ -230,7 +230,7 @@ Deno.serve(async (req) => {
     // 5. CREAR DISPATCHER DE PRUEBA
     // =============================================
     try {
-      const dispatcherEmail = 'dispatcher@test.joltcab.com';
+      const dispatcherEmail = 'dispatcher@test.subeup.com';
       
       await base44.asServiceRole.auth.createUser({
         email: dispatcherEmail,
@@ -262,7 +262,7 @@ Deno.serve(async (req) => {
     } catch (error) {
       testUsers.push({
         role: 'Dispatcher',
-        email: 'dispatcher@test.joltcab.com',
+        email: 'dispatcher@test.subeup.com',
         password: password,
         status: `error: ${error.message}`
       });
@@ -272,7 +272,7 @@ Deno.serve(async (req) => {
     // 6. CREAR ADMIN DE PRUEBA
     // =============================================
     try {
-      const adminEmail = 'admin@test.joltcab.com';
+      const adminEmail = 'admin@test.subeup.com';
       
       await base44.asServiceRole.auth.createUser({
         email: adminEmail,
@@ -290,7 +290,7 @@ Deno.serve(async (req) => {
     } catch (error) {
       testUsers.push({
         role: 'Admin',
-        email: 'admin@test.joltcab.com',
+        email: 'admin@test.subeup.com',
         password: password,
         status: `error: ${error.message}`
       });
