@@ -145,7 +145,7 @@ export default function CorporatePayments() {
                 />
               </div>
               <div className="lg:col-span-2">
-                <TransactionTable transactions={transactions} loading={loading} />
+                <TransactionTable transactions={transactions} loading={loading} currency={wallet?.currency || "USD"} />
               </div>
             </div>
           )}
