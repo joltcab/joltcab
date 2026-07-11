@@ -20,10 +20,25 @@ export default function SmartPagination({ currentPage, totalPages, totalItems, i
     for (let i = 1; i <= totalPages; i++) push(i);
   } else {
     push(1);
-    if (currentPage > 3) dot("left");
 
-    const start = Math.max(2, currentPage - 1);
-    const end = Math.min(totalPages - 1, currentPage + 1);
+    // Determine the visible window around the current page.
+    // Near the start/end we show a wider window (matches legacy pagination).
+    let start, end;
+    if (currentPage <= 3) {
+      // Near start: show pages 2-4, no left dots
+      start = 2;
+      end = 4;
+    } else if (currentPage >= totalPages - 2) {
+      // Near end: show last-3 to last-1, no right dots
+      start = totalPages - 3;
+      end = totalPages - 1;
+    } else {
+      // Middle: show current-1 to current+1 with dots on both sides
+      dot("left");
+      start = currentPage - 1;
+      end = currentPage + 1;
+    }
+
     for (let i = start; i <= end; i++) push(i);
 
     if (currentPage < totalPages - 2) dot("right");

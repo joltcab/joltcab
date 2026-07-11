@@ -4,7 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import moment from "moment";
-import { MoreVertical, Eye, Ban, MapPin, FileText, User as UserIcon, Car, ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
+import { MoreVertical, Eye, Ban, MapPin, FileText, User as UserIcon, Car, ListChecks } from "lucide-react";
+import SmartPagination from "@/components/shared/SmartPagination";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -135,28 +136,13 @@ export default function CorporateTripTable({
         </table>
       </div>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between p-3 border-t border-border">
-          <p className="text-xs text-muted-foreground">
-            Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, totalItems)} of {totalItems}
-          </p>
-          <div className="flex gap-1">
-            <Button variant="outline" size="icon" disabled={currentPage === 1} onClick={() => onPageChange(currentPage - 1)}>
-              <ChevronLeft className="w-4 h-4" />
-            </Button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-              <Button key={page} variant={page === currentPage ? "default" : "outline"} size="sm"
-                onClick={() => onPageChange(page)}
-                className={page === currentPage ? "bg-brand hover:bg-brand-dark" : ""}>
-                {page}
-              </Button>
-            ))}
-            <Button variant="outline" size="icon" disabled={currentPage === totalPages} onClick={() => onPageChange(currentPage + 1)}>
-              <ChevronRight className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-      )}
+      <SmartPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        itemsPerPage={ITEMS_PER_PAGE}
+        onPageChange={onPageChange}
+      />
     </Card>
   );
 }
