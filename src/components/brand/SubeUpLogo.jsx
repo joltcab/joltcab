@@ -29,7 +29,7 @@ export default function SubeUpLogo({ size = "md", variant = "light", showWordmar
         <TrendingUp className={`${iconSizes[size]} text-gray-900`} strokeWidth={2.5} />
       </div>
       {showWordmark && (
-        <span className={`${textSizes[size]} font-extrabold tracking-tight ${variant === "light" ? "text-gray-900" : "text-white"}`}>
+        <span className={`${textSizes[size]} font-extrabold tracking-tight ${variant === "light" ? "text-foreground" : "text-white"}`}>
           Sube<span className="text-brand">Up</span>
         </span>
       )}

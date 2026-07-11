@@ -99,7 +99,7 @@ export default function Layout({ children, currentPageName }) {
     console.log("🏠 Public page - WITH Header/Footer");
     return (
       <RealtimeProvider>
-        <div className="min-h-screen flex flex-col bg-white">
+        <div className="min-h-screen flex flex-col bg-background">
           <Header language="en" setLanguage={() => {}} />
           
           <div className="flex-1">

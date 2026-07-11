@@ -11,6 +11,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import { I18nProvider } from '@/components/i18n/useTranslation';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -64,6 +65,7 @@ function App() {
 
   return (
     <AuthProvider>
+      <ThemeProvider>
       <I18nProvider>
         <QueryClientProvider client={queryClientInstance}>
           <Router>
@@ -74,6 +76,7 @@ function App() {
           <VisualEditAgent />
         </QueryClientProvider>
       </I18nProvider>
+      </ThemeProvider>
     </AuthProvider>
   )
 }

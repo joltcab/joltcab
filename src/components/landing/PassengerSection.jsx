@@ -7,7 +7,7 @@ export default function PassengerSection({ t }) {
   const benefitIcons = [DollarSign, Clock, Shield, Star];
 
   return (
-    <section id="passengers" className="py-20 lg:py-32 bg-gradient-to-br from-gray-50 to-white">
+    <section id="passengers" className="py-20 lg:py-32 bg-gradient-to-br from-muted/40 to-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left - Content */}
@@ -22,10 +22,10 @@ export default function PassengerSection({ t }) {
                 {t.badge}
               </span>
             </div>
-            <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
+            <h2 className="text-4xl lg:text-5xl font-bold text-foreground mb-6">
               {t.title}
             </h2>
-            <p className="text-xl text-gray-600 mb-8 leading-relaxed">
+            <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
               {t.subtitle}
             </p>
 
@@ -45,10 +45,10 @@ export default function PassengerSection({ t }) {
                       <Icon className="w-6 h-6 text-brand-dark" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                      <h3 className="text-lg font-semibold text-foreground mb-1">
                         {benefit.title}
                       </h3>
-                      <p className="text-gray-600">{benefit.description}</p>
+                      <p className="text-muted-foreground">{benefit.description}</p>
                     </div>
                   </motion.div>
                 );
@@ -58,7 +58,7 @@ export default function PassengerSection({ t }) {
             <div className="flex flex-col sm:flex-row gap-4">
               <Button
                 size="lg"
-                className="rounded-full bg-brand hover:bg-brand-dark text-gray-900 px-8 shadow-lg"
+                className="rounded-full bg-brand hover:bg-brand-dark text-foreground px-8 shadow-lg"
                 onClick={() => window.open("https://wa.me/14707484747?text=Hello%20SubeUp,%20I%20need%20a%20ride", "_blank")}
               >
                 <MessageCircle className="w-5 h-5 mr-2" />
@@ -67,7 +67,7 @@ export default function PassengerSection({ t }) {
               <Button
                 size="lg"
                 variant="outline"
-                className="rounded-full border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white px-8"
+                className="rounded-full border-2 border-gray-900 text-foreground hover:bg-gray-900 hover:text-white px-8"
                 onClick={() => window.open("#", "_blank")}
               >
                 <Download className="w-5 h-5 mr-2" />
@@ -92,11 +92,11 @@ export default function PassengerSection({ t }) {
               <motion.div
                 animate={{ y: [0, -15, 0] }}
                 transition={{ duration: 4, repeat: Infinity }}
-                className="absolute top-10 -left-10 bg-white p-5 rounded-2xl shadow-xl"
+                className="absolute top-10 -left-10 bg-card p-5 rounded-2xl shadow-xl"
               >
                 <div className="text-center">
                   <p className="text-3xl font-bold text-brand-dark">$12.50</p>
-                  <p className="text-sm text-gray-600">Your price</p>
+                  <p className="text-sm text-muted-foreground">Your price</p>
                 </div>
               </motion.div>
             </div>

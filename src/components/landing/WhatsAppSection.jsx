@@ -63,7 +63,7 @@ export default function WhatsAppSection({ t }) {
 
             <Button
               size="lg"
-              className="rounded-full bg-white text-gray-900 hover:bg-gray-100 px-10 py-6 text-lg shadow-2xl"
+              className="rounded-full bg-white text-foreground hover:bg-gray-100 px-10 py-6 text-lg shadow-2xl"
               onClick={() => window.open("https://wa.me/14707484747?text=Hello%20SubeUp,%20I%20need%20a%20ride", "_blank")}
             >
               <MessageCircle className="w-5 h-5 mr-2" />
@@ -86,32 +86,32 @@ export default function WhatsAppSection({ t }) {
             <div className="relative">
               <div className="w-full max-w-sm mx-auto">
                 <div className="bg-white rounded-[3rem] p-4 shadow-2xl">
-                  <div className="bg-gradient-to-br from-gray-100 to-gray-50 rounded-[2.5rem] p-8 min-h-[600px] flex flex-col">
+                  <div className="bg-gradient-to-br from-muted to-muted/50 rounded-[2.5rem] p-8 min-h-[600px] flex flex-col">
                     <div className="space-y-4">
-                      <div className="bg-white rounded-2xl rounded-tl-sm p-4 shadow-md max-w-[80%]">
-                        <p className="text-sm text-gray-900">
+                      <div className="bg-card rounded-2xl rounded-tl-sm p-4 shadow-md max-w-[80%]">
+                        <p className="text-sm text-foreground">
                           Hi! I need a taxi from downtown to the north zone
                         </p>
-                        <p className="text-xs text-gray-500 mt-1">10:23 AM</p>
+                        <p className="text-xs text-muted-foreground mt-1">10:23 AM</p>
                       </div>
                       
-                      <div className="bg-brand text-gray-900 rounded-2xl rounded-tr-sm p-4 shadow-md max-w-[80%] ml-auto">
+                      <div className="bg-brand text-foreground rounded-2xl rounded-tr-sm p-4 shadow-md max-w-[80%] ml-auto">
                         <p className="text-sm">
                           Perfect! I can take you for $12. Is that okay?
                         </p>
                         <p className="text-xs text-white/70 mt-1">10:24 AM ✓✓</p>
                       </div>
 
-                      <div className="bg-white rounded-2xl rounded-tl-sm p-4 shadow-md max-w-[80%]">
-                        <p className="text-sm text-gray-900">
+                      <div className="bg-card rounded-2xl rounded-tl-sm p-4 shadow-md max-w-[80%]">
+                        <p className="text-sm text-foreground">
                           Sure! I accept 👍
                         </p>
-                        <p className="text-xs text-gray-500 mt-1">10:24 AM</p>
+                        <p className="text-xs text-muted-foreground mt-1">10:24 AM</p>
                       </div>
                     </div>
 
                     <div className="mt-auto">
-                      <div className="bg-white rounded-full p-4 flex items-center gap-2 shadow-md">
+                      <div className="bg-card rounded-full p-4 flex items-center gap-2 shadow-md">
                         <input
                           type="text"
                           placeholder="Type a message..."

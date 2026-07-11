@@ -7,7 +7,7 @@ export default function DriverSection({ t }) {
   const benefitIcons = [TrendingUp, Calendar, Users, Wallet];
 
   return (
-    <section id="drivers" className="py-20 lg:py-32 bg-white">
+    <section id="drivers" className="py-20 lg:py-32 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left - Visual */}
@@ -26,11 +26,11 @@ export default function DriverSection({ t }) {
               <motion.div
                 animate={{ y: [0, -15, 0] }}
                 transition={{ duration: 4, repeat: Infinity }}
-                className="absolute bottom-10 -right-10 bg-white p-5 rounded-2xl shadow-xl"
+                className="absolute bottom-10 -right-10 bg-card p-5 rounded-2xl shadow-xl"
               >
                 <div className="text-center">
                   <p className="text-3xl font-bold text-brand-dark">+45%</p>
-                  <p className="text-sm text-gray-600">More earnings</p>
+                  <p className="text-sm text-muted-foreground">More earnings</p>
                 </div>
               </motion.div>
             </div>
@@ -49,10 +49,10 @@ export default function DriverSection({ t }) {
                 {t.badge}
               </span>
             </div>
-            <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
+            <h2 className="text-4xl lg:text-5xl font-bold text-foreground mb-6">
               {t.title}
             </h2>
-            <p className="text-xl text-gray-600 mb-8 leading-relaxed">
+            <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
               {t.subtitle}
             </p>
 
@@ -72,10 +72,10 @@ export default function DriverSection({ t }) {
                       <Icon className="w-6 h-6 text-purple-600" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                      <h3 className="text-lg font-semibold text-foreground mb-1">
                         {benefit.title}
                       </h3>
-                      <p className="text-gray-600">{benefit.description}</p>
+                      <p className="text-muted-foreground">{benefit.description}</p>
                     </div>
                   </motion.div>
                 );
@@ -90,7 +90,7 @@ export default function DriverSection({ t }) {
               {t.cta}
             </Button>
 
-            <p className="mt-4 text-sm text-gray-500">
+            <p className="mt-4 text-sm text-muted-foreground">
               {t.note}
             </p>
           </motion.div>
