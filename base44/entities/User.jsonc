@@ -14,6 +14,7 @@
         "corporate",
         "hotel",
         "dispatcher",
+        "partner",
         "admin"
       ],
       "default": "user",
