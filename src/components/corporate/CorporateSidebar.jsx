@@ -2,12 +2,12 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { base44 } from "@/api/base44Client";
-import { Users, Send, CalendarClock, UserCircle, DollarSign, LogOut, X } from "lucide-react";
+import { Users, Send, CalendarClock, UserCircle, DollarSign, LogOut, X, ListChecks } from "lucide-react";
 
 const NAV_ITEMS = [
   { label: "Profile", path: "/Profile", icon: UserCircle },
   { label: "Create Trip", path: "/CorporateDashboard", icon: Send },
-  { label: "Requests", path: "/CorporateDashboard", icon: Send },
+  { label: "Requests", path: "/CorporateTrips", icon: ListChecks },
   { label: "Future Requests", path: "/CorporateFutureRequests", icon: CalendarClock },
   { label: "Users", path: "/CorporateUsers", icon: Users },
   { label: "Payments", path: "/CorporatePayments", icon: DollarSign },

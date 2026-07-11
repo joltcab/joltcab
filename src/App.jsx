@@ -16,6 +16,7 @@ import RoadsideAssistance from './pages/RoadsideAssistance';
 import CorporateUsers from './pages/CorporateUsers';
 import CorporateFutureRequests from './pages/CorporateFutureRequests';
 import CorporatePayments from './pages/CorporatePayments';
+import CorporateTrips from './pages/CorporateTrips';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -62,6 +63,7 @@ const AuthenticatedApp = () => {
         <Route path="/CorporateUsers" element={<CorporateUsers />} />
         <Route path="/CorporateFutureRequests" element={<CorporateFutureRequests />} />
         <Route path="/CorporatePayments" element={<CorporatePayments />} />
+        <Route path="/CorporateTrips" element={<CorporateTrips />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>
