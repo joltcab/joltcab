@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,9 +22,11 @@ export default function ForgotPassword() {
     }
   }, []);
 
+  const [loading, setLoading] = useState(false);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!email) {
       setMessage({ type: 'error', text: 'Please enter your email address' });
       return;
@@ -35,6 +38,13 @@ export default function ForgotPassword() {
       return;
     }
 
+    setLoading(true);
+    try {
+      await base44.functions.invoke('userForgotPassword', { email, role });
+    } catch (err) {
+      // Silent fail — don't reveal whether email exists
+    }
+    setLoading(false);
     setSent(true);
     setMessage({
       type: 'success',
@@ -151,10 +161,11 @@ export default function ForgotPassword() {
 
             <Button
               type="submit"
+              disabled={loading}
               className="w-full bg-gradient-to-r from-brand to-brand-dark hover:from-[#0F9456] hover:to-[#0D7A48] text-white py-6 text-lg font-semibold"
             >
               <Mail className="w-5 h-5 mr-2" />
-              Send Reset Link
+              {loading ? 'Sending...' : 'Send Reset Link'}
             </Button>
           </form>
 
