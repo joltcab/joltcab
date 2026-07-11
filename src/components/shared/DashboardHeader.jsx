@@ -31,7 +31,8 @@ export default function DashboardHeader({
   };
 
   return (
-    <header className="bg-card border-b border-border sticky top-0 z-40">
+    <header className="bg-card border-b border-border sticky top-0 z-40 relative">
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand to-transparent opacity-50" />
       <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
         {/* Left side: Menu button + Title */}
         <div className="flex items-center gap-4">
@@ -47,7 +48,7 @@ export default function DashboardHeader({
           )}
           
           {title && (
-            <h1 className="text-xl font-bold text-foreground hidden sm:block">
+            <h1 className="text-xl font-extrabold text-foreground hidden sm:block tracking-tight">
               {title}
             </h1>
           )}
