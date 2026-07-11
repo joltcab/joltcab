@@ -165,6 +165,7 @@ export default function CorporateUsers() {
         ) : (
           <UserTable
             users={paginatedUsers}
+            exportUsers={filteredUsers}
             currentPage={currentPage}
             totalPages={totalPages}
             totalItems={filteredUsers.length}

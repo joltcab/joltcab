@@ -4,13 +4,44 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import moment from "moment";
-import { MoreVertical, UserPlus, UserMinus, Wallet, ChevronLeft, ChevronRight } from "lucide-react";
+import { MoreVertical, UserPlus, UserMinus, Wallet, ChevronLeft, ChevronRight, Download } from "lucide-react";
 
 const ITEMS_PER_PAGE = 10;
 
-export default function UserTable({ users, currentPage, totalPages, totalItems, onPageChange, onSendRequest, onRemove, onAddWallet }) {
+export default function UserTable({ users, exportUsers, currentPage, totalPages, totalItems, onPageChange, onSendRequest, onRemove, onAddWallet }) {
+  const exportToCSV = () => {
+    const list = exportUsers || users;
+    const headers = ["ID", "Name", "Email", "Phone", "City", "Device", "App Version", "Registered"];
+    const csvRows = list.map((u) => [
+      u.unique_id || u.id?.slice(-8),
+      (u.full_name || "").replace(/,/g, ";"),
+      (u.email || "").replace(/,/g, ";"),
+      (u.phone || "").replace(/,/g, ";"),
+      (u.city || "").replace(/,/g, ";"),
+      u.device_type || "",
+      u.app_version || "",
+      moment(u.created_date).format("DD MMM 'YY hh:mm a"),
+    ]);
+    const csv = [headers, ...csvRows].map((r) => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `corporate_users_${moment().format("YYYYMMDD")}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <Card className="bg-card border-border overflow-hidden">
+      <div className="flex items-center justify-between p-3 border-b border-border">
+        <p className="text-sm font-semibold text-foreground">{totalItems} Users</p>
+        <Button variant="outline" size="sm" onClick={exportToCSV} disabled={users.length === 0 && !exportUsers}>
+          <Download className="w-4 h-4 mr-1" /> Export CSV
+        </Button>
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
