@@ -137,7 +137,7 @@ export default function CorporateTrips() {
   };
 
   const handleViewMap = (trip) => {
-    window.location.href = `${createPageUrl("TrackRide")}?ride_id=${trip.id}`;
+    window.location.href = `${createPageUrl("CorporateTripMap")}?ride_id=${trip.id}`;
   };
 
   const handleViewInvoice = (trip) => {

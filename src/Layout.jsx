@@ -47,6 +47,7 @@ export default function Layout({ children, currentPageName }) {
     "CorporateFutureRequests",
     "CorporatePayments",
     "CorporateTrips",
+    "CorporateTripMap",
     "HotelDashboard",
     "DispatcherDashboard",
     "PartnerDashboard",
