@@ -12,6 +12,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import { I18nProvider } from '@/components/i18n/useTranslation';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import RoadsideAssistance from './pages/RoadsideAssistance';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -54,6 +55,7 @@ const AuthenticatedApp = () => {
         {Object.entries(Pages).map(([path, Page]) => (
           <Route key={path} path={`/${path}`} element={<Page />} />
         ))}
+        <Route path="/RoadsideAssistance" element={<RoadsideAssistance />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>

@@ -1,0 +1,121 @@
+{
+  "name": "Invoice",
+  "type": "object",
+  "properties": {
+    "invoice_number": {
+      "type": "string",
+      "description": "Invoice ID (e.g., INV-2024-009)"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Corporate user email"
+    },
+    "corporate_profile_id": {
+      "type": "string",
+      "description": "Corporate profile ID"
+    },
+    "billing_period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "Billing period start date"
+    },
+    "billing_period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "Billing period end date"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Invoice total amount"
+    },
+    "tax_amount": {
+      "type": "number",
+      "default": 0,
+      "description": "Tax amount"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD",
+      "description": "Currency code"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "pending",
+        "paid",
+        "overdue",
+        "cancelled"
+      ],
+      "default": "pending",
+      "description": "Invoice status"
+    },
+    "payment_method": {
+      "type": "string",
+      "description": "Payment method used"
+    },
+    "paid_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When invoice was paid"
+    },
+    "ride_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Related ride IDs included in this invoice"
+    },
+    "total_trips": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of trips in billing period"
+    },
+    "pdf_url": {
+      "type": "string",
+      "description": "PDF invoice download URL"
+    },
+    "xml_url": {
+      "type": "string",
+      "description": "XML (CFDI/e-invoice) download URL"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Invoice notes"
+    }
+  },
+  "required": [
+    "invoice_number",
+    "user_email",
+    "amount"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

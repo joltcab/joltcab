@@ -1,0 +1,134 @@
+{
+  "name": "MarketingCampaign",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Campaign name"
+    },
+    "campaign_type": {
+      "type": "string",
+      "enum": [
+        "discount",
+        "promo_code",
+        "referral_boost",
+        "email_blast",
+        "push_notification",
+        "social_media",
+        "in_app_banner"
+      ],
+      "description": "Type of marketing campaign"
+    },
+    "description": {
+      "type": "string",
+      "description": "Campaign description"
+    },
+    "target_audience": {
+      "type": "string",
+      "enum": [
+        "all",
+        "passengers",
+        "drivers",
+        "corporate",
+        "hotel",
+        "dispatcher",
+        "partner",
+        "new_users",
+        "inactive_users"
+      ],
+      "description": "Target audience segment"
+    },
+    "target_city_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Target city IDs (empty = all cities)"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Campaign start date"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Campaign end date"
+    },
+    "discount_percentage": {
+      "type": "number",
+      "description": "Discount percentage"
+    },
+    "promo_code": {
+      "type": "string",
+      "description": "Associated promo code"
+    },
+    "budget": {
+      "type": "number",
+      "description": "Campaign budget"
+    },
+    "spent": {
+      "type": "number",
+      "default": 0,
+      "description": "Amount spent"
+    },
+    "impressions": {
+      "type": "number",
+      "default": 0,
+      "description": "Total impressions"
+    },
+    "conversions": {
+      "type": "number",
+      "default": 0,
+      "description": "Total conversions (rides/purchases)"
+    },
+    "revenue_generated": {
+      "type": "number",
+      "default": 0,
+      "description": "Revenue attributed to campaign"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "scheduled",
+        "active",
+        "paused",
+        "completed",
+        "cancelled"
+      ],
+      "default": "draft",
+      "description": "Campaign status"
+    },
+    "created_by_email": {
+      "type": "string",
+      "description": "Admin who created the campaign"
+    }
+  },
+  "required": [
+    "name",
+    "campaign_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

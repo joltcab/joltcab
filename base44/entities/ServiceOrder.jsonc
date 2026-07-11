@@ -1,0 +1,142 @@
+{
+  "name": "ServiceOrder",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Customer email who requested the service"
+    },
+    "technician_email": {
+      "type": "string",
+      "description": "Technician/driver email assigned to the service"
+    },
+    "service_type": {
+      "type": "string",
+      "enum": [
+        "tow_truck",
+        "light_mechanics",
+        "tire_change",
+        "battery_jump",
+        "fuel_delivery",
+        "lockout",
+        "winching",
+        "other"
+      ],
+      "description": "Type of roadside assistance service"
+    },
+    "vehicle_make": {
+      "type": "string",
+      "description": "Vehicle make"
+    },
+    "vehicle_model": {
+      "type": "string",
+      "description": "Vehicle model"
+    },
+    "vehicle_plate": {
+      "type": "string",
+      "description": "License plate"
+    },
+    "pickup_location": {
+      "type": "string",
+      "description": "Pickup/breakdown location address"
+    },
+    "pickup_lat": {
+      "type": "number",
+      "description": "Pickup latitude"
+    },
+    "pickup_lng": {
+      "type": "number",
+      "description": "Pickup longitude"
+    },
+    "destination_location": {
+      "type": "string",
+      "description": "Destination (for towing)"
+    },
+    "destination_lat": {
+      "type": "number",
+      "description": "Destination latitude"
+    },
+    "destination_lng": {
+      "type": "number",
+      "description": "Destination longitude"
+    },
+    "description": {
+      "type": "string",
+      "description": "Customer description of the problem"
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Photo URLs of the vehicle/problem"
+    },
+    "security_code": {
+      "type": "string",
+      "description": "Security code shown to customer for verification"
+    },
+    "agreed_price": {
+      "type": "number",
+      "description": "Agreed service price"
+    },
+    "is_covered_by_plan": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether service is covered by a premium plan"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "requested",
+        "assigned",
+        "en_route",
+        "arrived",
+        "in_progress",
+        "completed",
+        "cancelled"
+      ],
+      "default": "requested",
+      "description": "Service order status"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "cash",
+        "card",
+        "wallet",
+        "plan"
+      ],
+      "description": "Payment method"
+    },
+    "distance_km": {
+      "type": "number",
+      "description": "Total distance (for towing)"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Service duration in minutes"
+    },
+    "scheduled_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Scheduled service date"
+    },
+    "scheduled_time": {
+      "type": "string",
+      "description": "Scheduled service time"
+    },
+    "rating": {
+      "type": "number",
+      "description": "Customer rating of the service (1-5)"
+    },
+    "rating_comment": {
+      "type": "string",
+      "description": "Customer review comment"
+    }
+  },
+  "required": [
+    "user_email",
+    "service_type",
+    "pickup_location"
+  ]
+}

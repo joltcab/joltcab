@@ -1,0 +1,133 @@
+{
+  "name": "IncidentReport",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "User who reported the incident"
+    },
+    "ride_id": {
+      "type": "string",
+      "description": "Related ride ID (if applicable)"
+    },
+    "service_order_id": {
+      "type": "string",
+      "description": "Related service order ID (if applicable)"
+    },
+    "incident_type": {
+      "type": "string",
+      "enum": [
+        "safety",
+        "accident",
+        "driver_behavior",
+        "vehicle_damage",
+        "route_deviation",
+        "payment_dispute",
+        "harassment",
+        "other"
+      ],
+      "description": "Type of incident"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "default": "medium",
+      "description": "Incident severity level"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of the incident"
+    },
+    "location": {
+      "type": "string",
+      "description": "Location where incident occurred"
+    },
+    "lat": {
+      "type": "number",
+      "description": "Latitude"
+    },
+    "lng": {
+      "type": "number",
+      "description": "Longitude"
+    },
+    "evidence_photos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Evidence photo URLs"
+    },
+    "reported_against": {
+      "type": "string",
+      "description": "Email of the person being reported (driver/passenger)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "submitted",
+        "under_review",
+        "investigating",
+        "resolved",
+        "dismissed",
+        "escalated"
+      ],
+      "default": "submitted",
+      "description": "Investigation status"
+    },
+    "admin_response": {
+      "type": "string",
+      "description": "Admin resolution notes"
+    },
+    "resolution_action": {
+      "type": "string",
+      "description": "Action taken (warning, suspension, ban, refund, etc.)"
+    }
+  },
+  "required": [
+    "user_email",
+    "incident_type",
+    "description"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "data.reported_against": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

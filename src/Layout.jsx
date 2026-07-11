@@ -70,6 +70,7 @@ export default function Layout({ children, currentPageName }) {
     "PartnerReferrals",
     "CarRental",
     "TrackRide",
+    "RoadsideAssistance",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {

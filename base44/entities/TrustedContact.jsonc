@@ -1,0 +1,72 @@
+{
+  "name": "TrustedContact",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Owner email"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Trusted contact name"
+    },
+    "contact_phone": {
+      "type": "string",
+      "description": "Trusted contact phone number"
+    },
+    "contact_email": {
+      "type": "string",
+      "description": "Trusted contact email"
+    },
+    "relationship": {
+      "type": "string",
+      "enum": [
+        "family",
+        "friend",
+        "spouse",
+        "colleague",
+        "other"
+      ],
+      "description": "Relationship to the user"
+    },
+    "is_primary": {
+      "type": "boolean",
+      "default": false,
+      "description": "Primary emergency contact"
+    },
+    "receive_trip_updates": {
+      "type": "boolean",
+      "default": true,
+      "description": "Receive live trip updates for this user"
+    },
+    "receive_sos_alerts": {
+      "type": "boolean",
+      "default": true,
+      "description": "Receive SOS emergency alerts"
+    },
+    "is_synced_from_phone": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether contact was synced from phone contacts"
+    }
+  },
+  "required": [
+    "user_email",
+    "contact_name",
+    "contact_phone"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "data.user_email": "{{user.email}}"
+    },
+    "update": {
+      "data.user_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.user_email": "{{user.email}}"
+    }
+  }
+}

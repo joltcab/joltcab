@@ -1,0 +1,101 @@
+{
+  "name": "Referral",
+  "type": "object",
+  "properties": {
+    "referrer_email": {
+      "type": "string",
+      "description": "User who shared the referral code"
+    },
+    "referred_email": {
+      "type": "string",
+      "description": "User who used the referral code"
+    },
+    "referral_code": {
+      "type": "string",
+      "description": "The referral code used"
+    },
+    "referrer_bonus": {
+      "type": "number",
+      "default": 0,
+      "description": "Bonus amount awarded to referrer"
+    },
+    "referred_bonus": {
+      "type": "number",
+      "default": 0,
+      "description": "Bonus amount awarded to referred user"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD",
+      "description": "Currency code"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "qualified",
+        "rewarded",
+        "expired",
+        "cancelled"
+      ],
+      "default": "pending",
+      "description": "Referral status"
+    },
+    "qualified_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When referral qualified (e.g., after first ride)"
+    },
+    "rewarded_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When bonuses were awarded"
+    },
+    "qualifying_ride_id": {
+      "type": "string",
+      "description": "Ride ID that qualified the referral"
+    }
+  },
+  "required": [
+    "referrer_email",
+    "referred_email",
+    "referral_code"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "data.referrer_email": "{{user.email}}"
+        },
+        {
+          "data.referred_email": "{{user.email}}"
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.referrer_email": "{{user.email}}"
+        },
+        {
+          "data.referred_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "name": "UserPreferences",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "User email"
+    },
+    "preferred_language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "es",
+        "pt",
+        "fr"
+      ],
+      "default": "en",
+      "description": "Preferred language"
+    },
+    "temperature_unit": {
+      "type": "string",
+      "enum": [
+        "celsius",
+        "fahrenheit"
+      ],
+      "default": "fahrenheit",
+      "description": "Temperature unit preference"
+    },
+    "distance_unit": {
+      "type": "string",
+      "enum": [
+        "km",
+        "miles"
+      ],
+      "default": "miles",
+      "description": "Distance unit preference"
+    },
+    "preferred_payment_method": {
+      "type": "string",
+      "description": "Default payment method ID"
+    },
+    "music_preference": {
+      "type": "string",
+      "enum": [
+        "none",
+        "quiet",
+        "ambient",
+        "pop",
+        "rock",
+        "jazz",
+        "classical"
+      ],
+      "default": "none",
+      "description": "Music preference during rides"
+    },
+    "conversation_level": {
+      "type": "string",
+      "enum": [
+        "quiet",
+        "minimal",
+        "friendly",
+        "chatty"
+      ],
+      "default": "minimal",
+      "description": "Preferred conversation level with driver"
+    },
+    "temperature_preference": {
+      "type": "string",
+      "enum": [
+        "cold",
+        "cool",
+        "moderate",
+        "warm"
+      ],
+      "default": "moderate",
+      "description": "Vehicle temperature preference"
+    },
+    "accessibility_needs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "wheelchair",
+          "service_animal",
+          "hearing_assistance",
+          "visual_assistance",
+          "none"
+        ]
+      },
+      "default": [
+        "none"
+      ],
+      "description": "Accessibility requirements"
+    },
+    "allow_ride_sharing": {
+      "type": "boolean",
+      "default": true,
+      "description": "Allow shared rides with other passengers"
+    },
+    "auto_select_cheapest": {
+      "type": "boolean",
+      "default": false,
+      "description": "Auto-select cheapest available ride"
+    },
+    "share_location_with_contacts": {
+      "type": "boolean",
+      "default": true,
+      "description": "Share live trip location with trusted contacts"
+    }
+  },
+  "required": [
+    "user_email"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "data.user_email": "{{user.email}}"
+    },
+    "update": {
+      "data.user_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.user_email": "{{user.email}}"
+    }
+  }
+}

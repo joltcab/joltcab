@@ -1,0 +1,126 @@
+{
+  "name": "LostItemReport",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "User who lost the item"
+    },
+    "ride_id": {
+      "type": "string",
+      "description": "Ride ID where item was lost"
+    },
+    "driver_email": {
+      "type": "string",
+      "description": "Driver email of the ride"
+    },
+    "item_description": {
+      "type": "string",
+      "description": "Description of the lost item"
+    },
+    "item_category": {
+      "type": "string",
+      "enum": [
+        "phone",
+        "wallet",
+        "keys",
+        "bag",
+        "clothing",
+        "electronics",
+        "documents",
+        "jewelry",
+        "other"
+      ],
+      "description": "Category of lost item"
+    },
+    "last_seen_location": {
+      "type": "string",
+      "description": "Where the user last saw the item"
+    },
+    "contact_preference": {
+      "type": "string",
+      "enum": [
+        "phone",
+        "email",
+        "in_app"
+      ],
+      "default": "in_app",
+      "description": "Preferred contact method"
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Photo URLs of the lost item"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "reported",
+        "searching",
+        "found",
+        "returned",
+        "closed",
+        "not_found"
+      ],
+      "default": "reported",
+      "description": "Report status"
+    },
+    "found_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When item was found"
+    },
+    "returned_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When item was returned to owner"
+    },
+    "admin_notes": {
+      "type": "string",
+      "description": "Internal notes"
+    }
+  },
+  "required": [
+    "user_email",
+    "item_description"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "data.driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

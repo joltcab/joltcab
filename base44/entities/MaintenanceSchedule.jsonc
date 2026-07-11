@@ -1,0 +1,123 @@
+{
+  "name": "MaintenanceSchedule",
+  "type": "object",
+  "properties": {
+    "vehicle_id": {
+      "type": "string",
+      "description": "Vehicle ID"
+    },
+    "driver_email": {
+      "type": "string",
+      "description": "Driver/owner email"
+    },
+    "maintenance_type": {
+      "type": "string",
+      "enum": [
+        "oil_change",
+        "tire_rotation",
+        "brake_service",
+        "inspection",
+        "general_service",
+        "repair",
+        "other"
+      ],
+      "description": "Type of maintenance"
+    },
+    "scheduled_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Scheduled maintenance date"
+    },
+    "scheduled_time": {
+      "type": "string",
+      "description": "Scheduled time"
+    },
+    "provider_name": {
+      "type": "string",
+      "description": "Maintenance service provider name"
+    },
+    "provider_location": {
+      "type": "string",
+      "description": "Provider address"
+    },
+    "estimated_cost": {
+      "type": "number",
+      "description": "Estimated cost"
+    },
+    "actual_cost": {
+      "type": "number",
+      "description": "Actual cost"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "in_progress",
+        "completed",
+        "cancelled",
+        "overdue"
+      ],
+      "default": "scheduled",
+      "description": "Maintenance status"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "next_maintenance_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Recommended next maintenance date"
+    },
+    "next_maintenance_mileage": {
+      "type": "number",
+      "description": "Recommended next maintenance mileage"
+    }
+  },
+  "required": [
+    "driver_email",
+    "maintenance_type",
+    "scheduled_date"
+  ],
+  "rls": {
+    "create": {
+      "data.driver_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
