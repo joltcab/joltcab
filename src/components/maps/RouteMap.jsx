@@ -155,17 +155,17 @@ export default function RouteMap({ pickup, dropoff, height = "400px" }) {
     <div className="relative" style={{ height }}>
       {loading && (
         <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand" />
         </div>
       )}
       <div ref={mapRef} className="w-full h-full rounded-lg" />
       
       {route && !loading && (
-        <div className="absolute bottom-4 left-4 bg-white rounded-lg shadow-lg p-3 max-w-xs">
+        <div className="absolute bottom-4 left-4 bg-card rounded-lg shadow-lg p-3 max-w-xs">
           <div className="flex items-center gap-2 text-sm">
             <div className="flex-1">
-              <p className="font-semibold text-gray-900">{route.distance_text}</p>
-              <p className="text-gray-600">{route.duration_text}</p>
+              <p className="font-semibold text-foreground">{route.distance_text}</p>
+              <p className="text-muted-foreground">{route.duration_text}</p>
             </div>
             {route.warnings && route.warnings.length > 0 && (
               <div className="text-xs text-yellow-600">

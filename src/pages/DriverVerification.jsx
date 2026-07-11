@@ -58,7 +58,7 @@ export default function DriverVerification() {
   if (loading || !user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-12 h-12 animate-spin text-brand" />
       </div>
     );
   }
@@ -103,12 +103,12 @@ export default function DriverVerification() {
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-20 h-20 bg-[#15B46A]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Shield className="w-10 h-10 text-[#15B46A]" />
+          <div className="w-20 h-20 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Shield className="w-10 h-10 text-brand" />
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Driver Verification</h1>
-          <p className="text-gray-600 text-lg">
-            Complete your verification to start driving with JoltCab
+          <h1 className="text-4xl font-bold text-foreground mb-2">Driver Verification</h1>
+          <p className="text-muted-foreground text-lg">
+            Complete your verification to start driving with SubeUp
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export default function DriverVerification() {
                   value={(verificationSteps.filter(s => s.completed).length / verificationSteps.length) * 100} 
                   className="h-3"
                 />
-                <p className="text-sm text-gray-600 mt-2 text-center">
+                <p className="text-sm text-muted-foreground mt-2 text-center">
                   {verificationSteps.filter(s => s.completed).length} of {verificationSteps.length} steps completed
                 </p>
               </div>
@@ -140,31 +140,31 @@ export default function DriverVerification() {
                       className={`p-4 rounded-xl border-2 transition-all ${
                         step.completed
                           ? 'border-green-200 bg-green-50'
-                          : 'border-gray-200 bg-white'
+                          : 'border-border bg-card'
                       }`}
                     >
                       <div className="flex items-center gap-3 mb-2">
                         <div
                           className={`p-2 rounded-lg ${
-                            step.completed ? 'bg-green-100' : 'bg-gray-100'
+                            step.completed ? 'bg-green-100 dark:bg-green-500/15' : 'bg-muted'
                           }`}
                         >
                           {step.completed ? (
-                            <CheckCircle className="w-5 h-5 text-green-600" />
+                            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
                           ) : (
-                            <Icon className="w-5 h-5 text-gray-600" />
+                            <Icon className="w-5 h-5 text-muted-foreground" />
                           )}
                         </div>
                         <div>
                           <p className="font-semibold text-sm">Step {index + 1}</p>
-                          <p className="text-xs text-gray-600">{step.label}</p>
+                          <p className="text-xs text-muted-foreground">{step.label}</p>
                         </div>
                       </div>
                       <Badge
                         className={
                           step.completed
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-gray-100 text-gray-800'
+                            ? 'bg-green-100 dark:bg-green-500/15 text-green-800'
+                            : 'bg-muted text-gray-800'
                         }
                       >
                         {step.completed ? 'Complete' : 'Pending'}
@@ -202,7 +202,7 @@ export default function DriverVerification() {
         {/* All Complete Message */}
         {allStepsComplete && (
           <Alert className="border-green-200 bg-green-50 mb-6">
-            <CheckCircle className="h-4 w-4 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
             <AlertDescription className="text-green-900">
               <strong>🎉 Verification Complete!</strong> You're all set to start driving.
             </AlertDescription>

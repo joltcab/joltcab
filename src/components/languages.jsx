@@ -1,5 +1,5 @@
 
-// Multi-language system for JoltCab
+// Multi-language system for SubeUp
 // Supports: EN (default), ES, FR, PT
 
 export const languages = {
@@ -62,7 +62,7 @@ const englishTranslations = {
   },
 
   howItWorks: {
-    title: 'How Does JoltCab Work?',
+    title: 'How Does SubeUp Work?',
     subtitle: 'Simple, fast, and transparent. It\'s that easy to ride with us.',
     steps: [
       {
@@ -83,7 +83,7 @@ const englishTranslations = {
   passengers: {
     badge: 'For Passengers',
     title: 'Travel Your Way, Pay What\'s Fair',
-    subtitle: 'With JoltCab, you\'re in control. Negotiate your fare, choose your driver, and arrive at your destination with total confidence.',
+    subtitle: 'With SubeUp, you\'re in control. Negotiate your fare, choose your driver, and arrive at your destination with total confidence.',
     benefits: [
       {
         title: 'Fair Prices',
@@ -110,7 +110,7 @@ const englishTranslations = {
 
   drivers: {
     badge: 'For Drivers',
-    title: 'Drive, Earn, and Grow with JoltCab',
+    title: 'Drive, Earn, and Grow with SubeUp',
     subtitle: 'Join our driver network and enjoy the freedom to work at your own pace, with better earnings and total transparency.',
     benefits: [
       {
@@ -187,7 +187,7 @@ const englishTranslations = {
   dispatcher: {
     badge: 'For Dispatchers',
     title: 'Coordinate Rides and Generate Income',
-    subtitle: 'Become a JoltCab dispatcher and manage the connection between passengers and drivers from your own operations center.',
+    subtitle: 'Become a SubeUp dispatcher and manage the connection between passengers and drivers from your own operations center.',
     benefits: [
       {
         title: 'Control Center',
@@ -206,7 +206,7 @@ const englishTranslations = {
         description: 'Generate earnings for every ride you successfully coordinate.',
       },
     ],
-    cta: 'Become a JoltCab Dispatcher',
+    cta: 'Become a SubeUp Dispatcher',
   },
 
   whatsApp: {
@@ -225,22 +225,22 @@ const englishTranslations = {
 
   testimonials: {
     title: 'What Our Users Say',
-    subtitle: 'Thousands of people trust JoltCab for their daily rides',
+    subtitle: 'Thousands of people trust SubeUp for their daily rides',
     items: [
       {
         name: 'Maria Gonzalez',
         role: 'Frequent User',
-        text: 'JoltCab changed the way I travel. I can negotiate the price and I always get home safely. I recommend it 100%!',
+        text: 'SubeUp changed the way I travel. I can negotiate the price and I always get home safely. I recommend it 100%!',
       },
       {
         name: 'Carlos Ramirez',
-        role: 'JoltCab Driver',
+        role: 'SubeUp Driver',
         text: 'As a driver, I value the freedom to accept the rides that work for me. No abusive commissions, I earn much more.',
       },
       {
         name: 'Laura Mendoza',
         role: 'HR Manager',
-        text: 'We implemented JoltCab for corporate transportation and the savings have been incredible. Excellent service and clear reports.',
+        text: 'We implemented SubeUp for corporate transportation and the savings have been incredible. Excellent service and clear reports.',
       },
     ],
   },
@@ -281,7 +281,7 @@ const englishTranslations = {
       phone: '+1 470 748 4747',
       location: 'Atlanta, Georgia, USA',
     },
-    copyright: 'JoltCab. All rights reserved.',
+    copyright: 'SubeUp. All rights reserved.',
   },
 };
 
@@ -337,7 +337,7 @@ export const translations = {
       },
     },
     howItWorks: {
-      title: '¿Cómo Funciona JoltCab?',
+      title: '¿Cómo Funciona SubeUp?',
       subtitle: 'Simple, rápido y transparente. Así de fácil es viajar con nosotros.',
       steps: [
         {
@@ -357,7 +357,7 @@ export const translations = {
     passengers: {
       badge: 'Para Pasajeros',
       title: 'Viaja a Tu Manera, Paga lo Justo',
-      subtitle: 'Con JoltCab, tienes el control. Negocia tu tarifa, elige tu conductor y llega a tu destino con total confianza.',
+      subtitle: 'Con SubeUp, tienes el control. Negocia tu tarifa, elige tu conductor y llega a tu destino con total confianza.',
       benefits: [
         {
           title: 'Precios Justos',
@@ -383,7 +383,7 @@ export const translations = {
     },
     drivers: {
       badge: 'Para Conductores',
-      title: 'Conduce, Gana y Crece con JoltCab',
+      title: 'Conduce, Gana y Crece con SubeUp',
       subtitle: 'Únete a nuestra red de conductores y disfruta de la libertad de trabajar a tu propio ritmo, con mejores ganancias y total transparencia.',
       benefits: [
         {
@@ -457,7 +457,7 @@ export const translations = {
     dispatcher: {
       badge: 'Para Despachadores',
       title: 'Coordina Viajes y Genera Ingresos',
-      subtitle: 'Conviértete en despachador de JoltCab y gestiona la conexión entre pasajeros y conductores desde tu propio centro de operaciones.',
+      subtitle: 'Conviértete en despachador de SubeUp y gestiona la conexión entre pasajeros y conductores desde tu propio centro de operaciones.',
       benefits: [
         {
           title: 'Centro de Control',
@@ -476,7 +476,7 @@ export const translations = {
           description: 'Genera ganancias por cada viaje que coordines con éxito.',
         },
       ],
-      cta: 'Conviértete en Despachador de JoltCab',
+      cta: 'Conviértete en Despachador de SubeUp',
     },
     whatsApp: {
       badge: '🔥 Servicio Destacado',
@@ -493,22 +493,22 @@ export const translations = {
     },
     testimonials: {
       title: 'Lo que Dicen Nuestros Usuarios',
-      subtitle: 'Miles de personas confían en JoltCab para sus viajes diarios',
+      subtitle: 'Miles de personas confían en SubeUp para sus viajes diarios',
       items: [
         {
           name: 'Maria Gonzalez',
           role: 'Usuaria Frecuente',
-          text: 'JoltCab cambió mi forma de viajar. Puedo negociar el precio y siempre llego a casa segura. ¡Lo recomiendo al 100%!',
+          text: 'SubeUp cambió mi forma de viajar. Puedo negociar el precio y siempre llego a casa segura. ¡Lo recomiendo al 100%!',
         },
         {
           name: 'Carlos Ramirez',
-          role: 'Conductor de JoltCab',
+          role: 'Conductor de SubeUp',
           text: 'Como conductor, valoro la libertad de aceptar los viajes que me convienen. Sin comisiones abusivas, gano mucho más.',
         },
         {
           name: 'Laura Mendoza',
           role: 'Gerente de RRHH',
-          text: 'Implementamos JoltCab para el transporte corporativo y los ahorros han sido increíbles. Excelente servicio y reportes claros.',
+          text: 'Implementamos SubeUp para el transporte corporativo y los ahorros han sido increíbles. Excelente servicio y reportes claros.',
         },
       ],
     },
@@ -547,7 +547,7 @@ export const translations = {
         phone: '+1 470 748 4747',
         location: 'Atlanta, Georgia, USA',
       },
-      copyright: 'JoltCab. Todos los derechos reservados.',
+      copyright: 'SubeUp. Todos los derechos reservados.',
     },
   },
   fr: {
@@ -600,7 +600,7 @@ export const translations = {
       },
     },
     howItWorks: {
-      title: 'Comment Fonctionne JoltCab ?',
+      title: 'Comment Fonctionne SubeUp ?',
       subtitle: 'Simple, rapide et transparent. C\'est si facile de rouler avec nous.',
       steps: [
         {
@@ -620,7 +620,7 @@ export const translations = {
     passengers: {
       badge: 'Pour les Passagers',
       title: 'Voyagez à Votre Manière, Payez ce qui est Juste',
-      subtitle: 'Avec JoltCab, vous avez le contrôle. Négociez votre tarif, choisissez votre chauffeur et arrivez à destination en toute confiance.',
+      subtitle: 'Avec SubeUp, vous avez le contrôle. Négociez votre tarif, choisissez votre chauffeur et arrivez à destination en toute confiance.',
       benefits: [
         {
           title: 'Prix Équitables',
@@ -646,7 +646,7 @@ export const translations = {
     },
     drivers: {
       badge: 'Pour les Chauffeurs',
-      title: 'Conduisez, Gagnez et Grandissez avec JoltCab',
+      title: 'Conduisez, Gagnez et Grandissez avec SubeUp',
       subtitle: 'Rejoignez notre réseau de chauffeurs et profitez de la liberté de travailler à votre rythme, avec de meilleurs revenus et une transparence totale.',
       benefits: [
         {
@@ -720,7 +720,7 @@ export const translations = {
     dispatcher: {
       badge: 'Pour les Régulateurs',
       title: 'Coordonnez les Trajets et Générez des Revenus',
-      subtitle: 'Devenez régulateur JoltCab et gérez la connexion entre passagers et chauffeurs depuis votre propre centre d\'opérations.',
+      subtitle: 'Devenez régulateur SubeUp et gérez la connexion entre passagers et chauffeurs depuis votre propre centre d\'opérations.',
       benefits: [
         {
           title: 'Centre de Contrôle',
@@ -739,7 +739,7 @@ export const translations = {
           description: 'Générez des gains pour chaque trajet que vous coordonnez avec succès.',
         },
       ],
-      cta: 'Devenir Régulateur JoltCab',
+      cta: 'Devenir Régulateur SubeUp',
     },
     whatsApp: {
       badge: '🔥 Service en Vedette',
@@ -756,22 +756,22 @@ export const translations = {
     },
     testimonials: {
       title: 'Ce que disent Nos Utilisateurs',
-      subtitle: 'Des milliers de personnes font confiance à JoltCab pour leurs trajets quotidiens',
+      subtitle: 'Des milliers de personnes font confiance à SubeUp pour leurs trajets quotidiens',
       items: [
         {
           name: 'Maria Gonzalez',
           role: 'Utilisatrice Fréquente',
-          text: 'JoltCab a changé ma façon de voyager. Je peux négocier le prix et je rentre toujours chez moi en toute sécurité. Je le recommande à 100% !',
+          text: 'SubeUp a changé ma façon de voyager. Je peux négocier le prix et je rentre toujours chez moi en toute sécurité. Je le recommande à 100% !',
         },
         {
           name: 'Carlos Ramirez',
-          role: 'Chauffeur JoltCab',
+          role: 'Chauffeur SubeUp',
           text: 'En tant que chauffeur, j\'apprécie la liberté d\'accepter les trajets qui me conviennent. Pas de commissions abusives, je gagne beaucoup plus.',
         },
         {
           name: 'Laura Mendoza',
           role: 'Responsable RH',
-          text: 'Nous avons mis en œuvre JoltCab pour le transport corporatif et les économies ont été incroyables. Excellent service et rapports clairs.',
+          text: 'Nous avons mis en œuvre SubeUp pour le transport corporatif et les économies ont été incroyables. Excellent service et rapports clairs.',
         },
       ],
     },
@@ -810,7 +810,7 @@ export const translations = {
         phone: '+1 470 748 4747',
         location: 'Atlanta, Géorgie, USA',
       },
-      copyright: 'JoltCab. Tous droits réservés.',
+      copyright: 'SubeUp. Tous droits réservés.',
     },
   },
   pt: {
@@ -863,7 +863,7 @@ export const translations = {
       },
     },
     howItWorks: {
-      title: 'Como Funciona o JoltCab?',
+      title: 'Como Funciona o SubeUp?',
       subtitle: 'Simples, rápido e transparente. É assim que é fácil viajar conosco.',
       steps: [
         {
@@ -883,7 +883,7 @@ export const translations = {
     passengers: {
       badge: 'Para Passageiros',
       title: 'Viaje do Seu Jeito, Pague o que é Justo',
-      subtitle: 'Com o JoltCab, você está no controle. Negocie sua tarifa, escolha seu motorista e chegue ao seu destino com total confiança.',
+      subtitle: 'Com o SubeUp, você está no controle. Negocie sua tarifa, escolha seu motorista e chegue ao seu destino com total confiança.',
       benefits: [
         {
           title: 'Preços Justos',
@@ -909,7 +909,7 @@ export const translations = {
     },
     drivers: {
       badge: 'Para Motoristas',
-      title: 'Dirija, Ganhe e Cresça com JoltCab',
+      title: 'Dirija, Ganhe e Cresça com SubeUp',
       subtitle: 'Junte-se à nossa rede de motoristas e desfrute da liberdade de trabalhar no seu próprio ritmo, com melhores ganhos e total transparência.',
       benefits: [
         {
@@ -983,7 +983,7 @@ export const translations = {
     dispatcher: {
       badge: 'Para Despachantes',
       title: 'Coordene Viagens e Gere Renda',
-      subtitle: 'Torne-se um despachante JoltCab e gerencie a conexão entre passageiros e motoristas a partir do seu próprio centro de operações.',
+      subtitle: 'Torne-se um despachante SubeUp e gerencie a conexão entre passageiros e motoristas a partir do seu próprio centro de operações.',
       benefits: [
         {
           title: 'Centro de Controle',
@@ -1002,7 +1002,7 @@ export const translations = {
           description: 'Gere ganhos por cada viagem que você coordenar com sucesso.',
         },
       ],
-      cta: 'Torne-se um Despachante JoltCab',
+      cta: 'Torne-se um Despachante SubeUp',
     },
     whatsApp: {
       badge: '🔥 Serviço em Destaque',
@@ -1019,22 +1019,22 @@ export const translations = {
     },
     testimonials: {
       title: 'O que Nossos Usuários Dizem',
-      subtitle: 'Milhares de pessoas confiam no JoltCab para suas viagens diárias',
+      subtitle: 'Milhares de pessoas confiam no SubeUp para suas viagens diárias',
       items: [
         {
           name: 'Maria Gonzalez',
           role: 'Usuária Frequente',
-          text: 'O JoltCab mudou a forma como viajo. Posso negociar o preço e sempre chego em casa com segurança. Recomendo 100%!',
+          text: 'O SubeUp mudou a forma como viajo. Posso negociar o preço e sempre chego em casa com segurança. Recomendo 100%!',
         },
         {
           name: 'Carlos Ramirez',
-          role: 'Motorista JoltCab',
+          role: 'Motorista SubeUp',
           text: 'Como motorista, valorizo a liberdade de aceitar as viagens que me convêm. Sem comissões abusivas, ganho muito mais.',
         },
         {
           name: 'Laura Mendoza',
           role: 'Gerente de RH',
-          text: 'Implementamos o JoltCab para transporte corporativo e a economia foi incrível. Excelente serviço e relatórios claros.',
+          text: 'Implementamos o SubeUp para transporte corporativo e a economia foi incrível. Excelente serviço e relatórios claros.',
         },
       ],
     },
@@ -1073,7 +1073,7 @@ export const translations = {
         phone: '+1 470 748 4747',
         location: 'Atlanta, Geórgia, EUA',
       },
-      copyright: 'JoltCab. Todos os direitos reservados.',
+      copyright: 'SubeUp. Todos os direitos reservados.',
     },
   },
 };

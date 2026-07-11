@@ -76,13 +76,13 @@ export default function PassengerSignUpForm({ onSuccess }) {
   if (success) {
     return (
       <div className="text-center py-8">
-        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle className="w-10 h-10 text-green-600" />
+        <div className="w-16 h-16 bg-green-100 dark:bg-green-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+          <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-400" />
         </div>
-        <h3 className="text-2xl font-bold text-gray-900 mb-2">Welcome to JoltCab! 🎉</h3>
-        <p className="text-gray-600 mb-4">Your account has been created successfully</p>
-        <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#15B46A]" />
-        <p className="text-sm text-gray-500 mt-2">Redirecting to your dashboard...</p>
+        <h3 className="text-2xl font-bold text-foreground mb-2">Welcome to SubeUp! 🎉</h3>
+        <p className="text-muted-foreground mb-4">Your account has been created successfully</p>
+        <Loader2 className="w-6 h-6 animate-spin mx-auto text-brand" />
+        <p className="text-sm text-muted-foreground mt-2">Redirecting to your dashboard...</p>
       </div>
     );
   }
@@ -163,7 +163,7 @@ export default function PassengerSignUpForm({ onSuccess }) {
             minLength={6}
             disabled={loading}
           />
-          <p className="text-xs text-gray-500 mt-1">Minimum 6 characters</p>
+          <p className="text-xs text-muted-foreground mt-1">Minimum 6 characters</p>
         </div>
 
         <div className="flex items-start gap-2">
@@ -175,11 +175,11 @@ export default function PassengerSignUpForm({ onSuccess }) {
           />
           <Label htmlFor="acceptTerms" className="text-sm leading-relaxed cursor-pointer">
             I accept the{" "}
-            <a href="#" className="text-[#15B46A] hover:underline">
+            <a href="#" className="text-brand hover:underline">
               Terms and Conditions
             </a>{" "}
             and{" "}
-            <a href="#" className="text-[#15B46A] hover:underline">
+            <a href="#" className="text-brand hover:underline">
               Privacy Policy
             </a>
           </Label>
@@ -188,7 +188,7 @@ export default function PassengerSignUpForm({ onSuccess }) {
         <Button
           type="submit"
           size="lg"
-          className="w-full h-12 bg-[#15B46A] hover:bg-[#0F9456] text-white rounded-xl"
+          className="w-full h-12 bg-brand hover:bg-brand-dark text-white rounded-xl"
           disabled={loading}
         >
           {loading ? (

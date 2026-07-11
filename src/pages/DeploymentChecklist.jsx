@@ -474,30 +474,30 @@ export default function DeploymentChecklist() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">🚀 Production Deployment Checklist</h1>
-          <p className="text-gray-600">Ensure your JoltCab app is production-ready</p>
+          <h1 className="text-4xl font-bold text-foreground mb-2">🚀 Production Deployment Checklist</h1>
+          <p className="text-muted-foreground">Ensure your SubeUp app is production-ready</p>
         </div>
 
         {/* Overall Progress */}
-        <Card className="mb-8 border-2 border-[#15B46A]">
+        <Card className="mb-8 border-2 border-brand">
           <CardContent className="p-8">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-2xl font-bold text-gray-900">Overall Progress</h2>
-                <p className="text-gray-600">
+                <h2 className="text-2xl font-bold text-foreground">Overall Progress</h2>
+                <p className="text-muted-foreground">
                   {overallProgress.totalSuccess} completed, {overallProgress.totalWarning} warnings, {overallProgress.totalError} errors
                 </p>
               </div>
               <div className="text-right">
-                <div className="text-4xl font-bold text-[#15B46A]">{overallProgress.percentage}%</div>
-                <p className="text-sm text-gray-600">{overallProgress.totalSuccess + overallProgress.totalWarning} / {overallProgress.totalItems}</p>
+                <div className="text-4xl font-bold text-brand">{overallProgress.percentage}%</div>
+                <p className="text-sm text-muted-foreground">{overallProgress.totalSuccess + overallProgress.totalWarning} / {overallProgress.totalItems}</p>
               </div>
             </div>
             <Progress value={overallProgress.percentage} className="h-3" />
             <div className="flex gap-4 mt-4">
               <Button 
                 onClick={runAllChecks}
-                className="bg-[#15B46A] hover:bg-[#0F9456]"
+                className="bg-brand hover:bg-brand-dark"
               >
                 <CheckCircle2 className="w-4 h-4 mr-2" />
                 Run All Checks
@@ -521,12 +521,12 @@ export default function DeploymentChecklist() {
                 <TabsTrigger
                   key={id}
                   value={id}
-                  className="flex flex-col items-center gap-2 p-4 border-2 rounded-lg data-[state=active]:border-[#15B46A] data-[state=active]:bg-green-50"
+                  className="flex flex-col items-center gap-2 p-4 border-2 rounded-lg data-[state=active]:border-brand data-[state=active]:bg-green-50"
                 >
                   <Icon className="w-5 h-5" />
                   <span className="text-xs font-medium text-center">{category.label}</span>
                   <Progress value={progress.percentage} className="h-1 w-full" />
-                  <span className="text-xs text-gray-600">{progress.percentage}%</span>
+                  <span className="text-xs text-muted-foreground">{progress.percentage}%</span>
                 </TabsTrigger>
               );
             })}
@@ -538,7 +538,7 @@ export default function DeploymentChecklist() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="flex items-center gap-2">
-                      {React.createElement(category.icon, { className: "w-6 h-6 text-[#15B46A]" })}
+                      {React.createElement(category.icon, { className: "w-6 h-6 text-brand" })}
                       {category.label}
                     </CardTitle>
                     <Button
@@ -560,13 +560,13 @@ export default function DeploymentChecklist() {
                         <div className="flex items-start justify-between mb-2">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
-                              <h3 className="font-semibold text-gray-900">{item.title}</h3>
+                              <h3 className="font-semibold text-foreground">{item.title}</h3>
                               {isRunning && <Loader2 className="w-4 h-4 animate-spin text-blue-500" />}
                               {result?.status === "success" && <CheckCircle2 className="w-5 h-5 text-green-500" />}
                               {result?.status === "warning" && <AlertTriangle className="w-5 h-5 text-yellow-500" />}
                               {result?.status === "error" && <XCircle className="w-5 h-5 text-red-500" />}
                             </div>
-                            <p className="text-sm text-gray-600">{item.description}</p>
+                            <p className="text-sm text-muted-foreground">{item.description}</p>
                           </div>
                           <Button
                             size="sm"
@@ -611,7 +611,7 @@ export default function DeploymentChecklist() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="border-l-4 border-[#15B46A] pl-4">
+            <div className="border-l-4 border-brand pl-4">
               <h3 className="font-semibold mb-2">1. Configure Cron Jobs</h3>
               <pre className="bg-gray-900 text-green-400 p-4 rounded-lg text-xs overflow-x-auto">
 {`# Add to your server's crontab or use a service like EasyCron
@@ -634,22 +634,22 @@ export default function DeploymentChecklist() {
               <h3 className="font-semibold mb-2">2. Configure Webhooks</h3>
               <div className="space-y-2 text-sm">
                 <p><strong>Stripe Webhook:</strong></p>
-                <code className="bg-gray-100 px-2 py-1 rounded text-xs">
+                <code className="bg-muted px-2 py-1 rounded text-xs">
                   https://your-app.base44.com/functions/stripeWebhook
                 </code>
-                <p className="text-gray-600 mt-1">Events: payment_intent.succeeded, payment_intent.payment_failed, charge.refunded</p>
+                <p className="text-muted-foreground mt-1">Events: payment_intent.succeeded, payment_intent.payment_failed, charge.refunded</p>
                 
                 <p className="mt-4"><strong>Twilio Webhook:</strong></p>
-                <code className="bg-gray-100 px-2 py-1 rounded text-xs">
+                <code className="bg-muted px-2 py-1 rounded text-xs">
                   https://your-app.base44.com/functions/twilioWebhook
                 </code>
-                <p className="text-gray-600 mt-1">For incoming SMS/WhatsApp messages</p>
+                <p className="text-muted-foreground mt-1">For incoming SMS/WhatsApp messages</p>
               </div>
             </div>
 
             <div className="border-l-4 border-purple-500 pl-4">
               <h3 className="font-semibold mb-2">3. Environment Variables Required</h3>
-              <ul className="text-sm space-y-1 text-gray-700">
+              <ul className="text-sm space-y-1 text-muted-foreground">
                 <li>✅ GOOGLE_MAPS_API_KEY</li>
                 <li>✅ STRIPE_SECRET_KEY</li>
                 <li>✅ STRIPE_WEBHOOK_SECRET</li>
@@ -663,7 +663,7 @@ export default function DeploymentChecklist() {
 
             <div className="border-l-4 border-orange-500 pl-4">
               <h3 className="font-semibold mb-2">4. Final Pre-Launch Tasks</h3>
-              <ul className="text-sm space-y-2 text-gray-700">
+              <ul className="text-sm space-y-2 text-muted-foreground">
                 <li>☐ Test complete ride workflow (book → accept → complete → pay → rate)</li>
                 <li>☐ Test all user roles (passenger, driver, dispatcher, corporate, hotel)</li>
                 <li>☐ Verify email/SMS notifications work</li>

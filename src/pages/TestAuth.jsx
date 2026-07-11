@@ -139,14 +139,14 @@ export default function TestAuth() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Terminal className="w-8 h-8 text-indigo-600" />
+                <Terminal className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
                 <div>
                   <CardTitle className="text-2xl">🔬 Authentication Testing Tool</CardTitle>
-                  <p className="text-sm text-gray-600 mt-1">Create test users and test login</p>
+                  <p className="text-sm text-muted-foreground mt-1">Create test users and test login</p>
                 </div>
               </div>
               {currentUser && (
-                <Badge className="bg-green-100 text-green-800 px-4 py-2">
+                <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800 px-4 py-2">
                   <User className="w-4 h-4 mr-2" />
                   {currentUser.email}
                 </Badge>
@@ -191,7 +191,7 @@ export default function TestAuth() {
             <CardContent>
               <div className="space-y-3">
                 {testCredentials.map((cred, index) => (
-                  <div key={index} className="bg-white p-4 rounded-lg border border-green-200">
+                  <div key={index} className="bg-card p-4 rounded-lg border border-green-200">
                     <div className="flex items-center justify-between mb-2">
                       <div>
                         <Badge className="mb-2">{cred.role}</Badge>
@@ -206,7 +206,7 @@ export default function TestAuth() {
                           </Button>
                         </div>
                         <div className="flex items-center gap-2 mt-1">
-                          <span className="font-mono text-sm text-gray-600">{cred.password}</span>
+                          <span className="font-mono text-sm text-muted-foreground">{cred.password}</span>
                           <Button 
                             size="sm" 
                             variant="ghost"
@@ -259,21 +259,21 @@ export default function TestAuth() {
                       result.status === 'error' ? 'bg-red-50 border-red-200' :
                       result.status === 'warning' ? 'bg-yellow-50 border-yellow-200' :
                       result.status === 'running' ? 'bg-blue-50 border-blue-200' :
-                      'bg-gray-50 border-gray-200'
+                      'bg-muted/50 border-border'
                     }
                   >
                     <div className="flex items-start gap-3">
-                      {result.status === 'success' && <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />}
-                      {result.status === 'error' && <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />}
-                      {result.status === 'running' && <Loader2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5 animate-spin" />}
+                      {result.status === 'success' && <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />}
+                      {result.status === 'error' && <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />}
+                      {result.status === 'running' && <Loader2 className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5 animate-spin" />}
                       
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-gray-900">{result.test}</p>
-                        <p className="text-sm text-gray-600">{result.message}</p>
+                        <p className="font-semibold text-foreground">{result.test}</p>
+                        <p className="text-sm text-muted-foreground">{result.message}</p>
                         
                         {result.details && (
                           <details className="mt-2">
-                            <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-700">
+                            <summary className="text-xs text-muted-foreground cursor-pointer hover:text-muted-foreground">
                               🔍 Show details
                             </summary>
                             <pre className="mt-2 p-3 bg-gray-900 text-green-400 text-xs rounded overflow-x-auto max-h-64">

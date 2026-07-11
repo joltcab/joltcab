@@ -104,13 +104,13 @@ export default function PostCard({ post, currentUser }) {
             {author?.profile_image ? (
               <img src={author.profile_image} className="w-10 h-10 rounded-full object-cover" />
             ) : (
-              <div className="w-10 h-10 rounded-full bg-[#15B46A] flex items-center justify-center text-white font-semibold">
+              <div className="w-10 h-10 rounded-full bg-brand flex items-center justify-center text-white font-semibold">
                 {author?.full_name?.[0] || <User className="w-5 h-5" />}
               </div>
             )}
             <div>
-              <p className="font-semibold text-gray-900">{author?.full_name}</p>
-              <p className="text-xs text-gray-500">
+              <p className="font-semibold text-foreground">{author?.full_name}</p>
+              <p className="text-xs text-muted-foreground">
                 {formatDistanceToNow(new Date(post.created_date), { addSuffix: true })}
               </p>
             </div>
@@ -126,7 +126,7 @@ export default function PostCard({ post, currentUser }) {
         )}
 
         {/* Post Stats */}
-        <div className="flex items-center gap-4 text-sm text-gray-500 mb-3 pb-3 border-b">
+        <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3 pb-3 border-b">
           <span>{post.likes_count || 0} likes</span>
           <span>{post.comments_count || 0} comments</span>
           <span>{post.shares_count || 0} shares</span>
@@ -198,14 +198,14 @@ function CommentItem({ comment }) {
       {author?.profile_image ? (
         <img src={author.profile_image} className="w-8 h-8 rounded-full object-cover" />
       ) : (
-        <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
-          <User className="w-4 h-4 text-gray-500" />
+        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+          <User className="w-4 h-4 text-muted-foreground" />
         </div>
       )}
-      <div className="flex-1 bg-gray-100 rounded-lg p-2">
+      <div className="flex-1 bg-muted rounded-lg p-2">
         <p className="font-semibold text-sm">{author?.full_name}</p>
-        <p className="text-sm text-gray-700">{comment.content}</p>
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-sm text-muted-foreground">{comment.content}</p>
+        <p className="text-xs text-muted-foreground mt-1">
           {formatDistanceToNow(new Date(comment.created_date), { addSuffix: true })}
         </p>
       </div>

@@ -39,13 +39,13 @@ export default function RealtimeNotifications() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="absolute right-0 top-12 w-96 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 z-50"
+            className="absolute right-0 top-12 w-96 bg-card dark:bg-gray-800 rounded-xl shadow-2xl border border-border dark:border-gray-700 z-50"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between p-4 border-b border-border dark:border-gray-700">
               <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white">Notifications</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <h3 className="font-semibold text-foreground dark:text-white">Notifications</h3>
+                <p className="text-xs text-muted-foreground dark:text-muted-foreground">
                   {connected ? 'Live updates enabled' : 'Reconnecting...'}
                 </p>
               </div>
@@ -73,7 +73,7 @@ export default function RealtimeNotifications() {
             {/* Notifications List */}
             <div className="max-h-96 overflow-y-auto">
               {notifications.length === 0 ? (
-                <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+                <div className="p-8 text-center text-muted-foreground dark:text-muted-foreground">
                   <Bell className="w-12 h-12 mx-auto mb-2 opacity-50" />
                   <p>No notifications yet</p>
                 </div>
@@ -85,19 +85,19 @@ export default function RealtimeNotifications() {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 20 }}
-                      className={`p-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${
+                      className={`p-4 border-b border-gray-100 dark:border-gray-700 hover:bg-muted/50 dark:hover:bg-gray-700 transition-colors ${
                         !notification.is_read ? 'bg-blue-50 dark:bg-blue-900/20' : ''
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1">
-                          <p className="font-medium text-sm text-gray-900 dark:text-white">
+                          <p className="font-medium text-sm text-foreground dark:text-white">
                             {notification.title}
                           </p>
-                          <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                          <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">
                             {notification.message}
                           </p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+                          <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-2">
                             {moment(notification.created_date).fromNow()}
                           </p>
                         </div>
@@ -108,7 +108,7 @@ export default function RealtimeNotifications() {
                             onClick={() => markAsRead(notification.id)}
                             className="flex-shrink-0"
                           >
-                            <Check className="w-4 h-4 text-blue-600" />
+                            <Check className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                           </Button>
                         )}
                       </div>

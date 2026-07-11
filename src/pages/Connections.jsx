@@ -116,15 +116,15 @@ export default function Connections() {
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted/50">
       {/* Header */}
-      <div className="bg-white border-b sticky top-0 z-40">
+      <div className="bg-card border-b sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 py-4">
           <div className="flex items-center gap-4 mb-4">
             <Button
@@ -134,11 +134,11 @@ export default function Connections() {
             >
               <ArrowLeft className="w-5 h-5" />
             </Button>
-            <h1 className="text-2xl font-bold text-[#15B46A]">Connections</h1>
+            <h1 className="text-2xl font-bold text-brand">Connections</h1>
           </div>
 
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
             <Input
               placeholder="Search people..."
               value={searchQuery}
@@ -178,13 +178,13 @@ export default function Connections() {
                     {followedUser.profile_image ? (
                       <img src={followedUser.profile_image} className="w-12 h-12 rounded-full object-cover" />
                     ) : (
-                      <div className="w-12 h-12 rounded-full bg-[#15B46A] flex items-center justify-center text-white font-semibold">
+                      <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center text-white font-semibold">
                         {followedUser.full_name?.[0]}
                       </div>
                     )}
                     <div>
-                      <p className="font-semibold text-gray-900">{followedUser.full_name}</p>
-                      <p className="text-sm text-gray-500 capitalize">{followedUser.role}</p>
+                      <p className="font-semibold text-foreground">{followedUser.full_name}</p>
+                      <p className="text-sm text-muted-foreground capitalize">{followedUser.role}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -231,13 +231,13 @@ export default function Connections() {
                     {follower.profile_image ? (
                       <img src={follower.profile_image} className="w-12 h-12 rounded-full object-cover" />
                     ) : (
-                      <div className="w-12 h-12 rounded-full bg-[#15B46A] flex items-center justify-center text-white font-semibold">
+                      <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center text-white font-semibold">
                         {follower.full_name?.[0]}
                       </div>
                     )}
                     <div>
-                      <p className="font-semibold text-gray-900">{follower.full_name}</p>
-                      <p className="text-sm text-gray-500 capitalize">{follower.role}</p>
+                      <p className="font-semibold text-foreground">{follower.full_name}</p>
+                      <p className="text-sm text-muted-foreground capitalize">{follower.role}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -257,13 +257,13 @@ export default function Connections() {
                     {discoveredUser.profile_image ? (
                       <img src={discoveredUser.profile_image} className="w-12 h-12 rounded-full object-cover" />
                     ) : (
-                      <div className="w-12 h-12 rounded-full bg-[#15B46A] flex items-center justify-center text-white font-semibold">
+                      <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center text-white font-semibold">
                         {discoveredUser.full_name?.[0]}
                       </div>
                     )}
                     <div>
-                      <p className="font-semibold text-gray-900">{discoveredUser.full_name}</p>
-                      <p className="text-sm text-gray-500 capitalize">{discoveredUser.role}</p>
+                      <p className="font-semibold text-foreground">{discoveredUser.full_name}</p>
+                      <p className="text-sm text-muted-foreground capitalize">{discoveredUser.role}</p>
                     </div>
                   </div>
                   <Button

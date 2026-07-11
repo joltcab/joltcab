@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Eye, EyeOff, Loader2, LogIn, ArrowRight } from "lucide-react";
+import SubeUpLogo from "@/components/brand/SubeUpLogo";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 
 export default function UniversalLogin() {
   const [loading, setLoading] = useState(false);
@@ -47,7 +49,6 @@ export default function UniversalLogin() {
 
   const handleGoogleLogin = () => {
     setLoading(true);
-    // Redirigir al login de Base44 con Google
     base44.auth.redirectToLogin(window.location.href);
   };
 
@@ -62,7 +63,6 @@ export default function UniversalLogin() {
     setLoading(true);
     setMessage({ type: '', text: '' });
 
-    // Por ahora, solo mostrar que necesitan usar Google
     setMessage({ 
       type: 'error', 
       text: 'Email/password login is not configured yet. Please use Google Sign In or contact admin.' 
@@ -71,27 +71,29 @@ export default function UniversalLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
+      <div className="absolute top-6 right-6">
+        <ThemeToggle />
+      </div>
+
       <div className="w-full max-w-md">
-        <Card className="shadow-2xl">
+        <Card className="shadow-2xl border-border">
           <CardHeader className="text-center pb-6">
-            <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-              alt="JoltCab"
-              className="h-20 w-20 mx-auto rounded-2xl shadow-lg mb-4"
-            />
-            <CardTitle className="text-3xl font-bold text-gray-900">
+            <div className="flex justify-center mb-4">
+              <SubeUpLogo size="xl" variant="light" />
+            </div>
+            <CardTitle className="text-3xl font-bold text-foreground">
               Welcome Back
             </CardTitle>
-            <p className="text-gray-600 mt-2">Sign in to continue to JoltCab</p>
+            <p className="text-muted-foreground mt-2">Sign in to continue to SubeUp</p>
           </CardHeader>
 
           <CardContent>
             {message.text && (
               <Alert className={`mb-6 ${
                 message.type === 'success' 
-                  ? 'bg-green-50 border-green-200 text-green-800' 
-                  : 'bg-red-50 border-red-200 text-red-800'
+                  ? 'bg-green-500/10 border-green-500/30 text-green-700 dark:text-green-400' 
+                  : 'bg-destructive/10 border-destructive/30 text-destructive'
               }`}>
                 <AlertDescription>{message.text}</AlertDescription>
               </Alert>
@@ -101,7 +103,7 @@ export default function UniversalLogin() {
             <Button 
               onClick={handleGoogleLogin}
               size="lg" 
-              className="w-full bg-white hover:bg-gray-50 text-gray-900 border-2 border-gray-300 font-semibold shadow-lg py-6 text-lg mb-4"
+              className="w-full bg-card hover:bg-muted text-foreground border-2 border-border font-semibold shadow-lg py-6 text-lg mb-4"
               disabled={loading}
             >
               {loading ? (
@@ -124,10 +126,10 @@ export default function UniversalLogin() {
 
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300"></div>
+                <div className="w-full border-t border-border"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">Or sign in with email</span>
+                <span className="px-2 bg-card text-muted-foreground">Or sign in with email</span>
               </div>
             </div>
 
@@ -153,7 +155,7 @@ export default function UniversalLogin() {
                   <Label htmlFor="password">Password</Label>
                   <a 
                     href={createPageUrl("ForgotPassword")} 
-                    className="text-sm text-[#15B46A] hover:text-[#0F9456]"
+                    className="text-sm text-brand hover:text-brand-dark"
                   >
                     Forgot password?
                   </a>
@@ -173,7 +175,7 @@ export default function UniversalLogin() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     disabled={loading}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -184,7 +186,7 @@ export default function UniversalLogin() {
               <Button 
                 type="submit" 
                 size="lg" 
-                className="w-full bg-[#15B46A] hover:bg-[#0F9456] text-white font-semibold shadow-lg py-6 text-lg"
+                className="w-full bg-brand hover:bg-brand-dark text-foreground font-bold shadow-lg py-6 text-lg"
                 disabled={loading}
               >
                 {loading ? (
@@ -203,23 +205,23 @@ export default function UniversalLogin() {
             </form>
 
             <div className="mt-6 text-center">
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 Don't have an account?{" "}
                 <a 
                   href={createPageUrl("Register")} 
-                  className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
+                  className="text-brand hover:text-brand-dark font-semibold"
                 >
                   Sign Up
                 </a>
               </p>
             </div>
 
-            <div className="mt-6 pt-6 border-t border-gray-200">
-              <p className="text-xs text-gray-500 text-center">
-                By signing in, you agree to JoltCab's{" "}
-                <a href="#" className="text-[#15B46A] hover:underline">Terms of Service</a>
+            <div className="mt-6 pt-6 border-t border-border">
+              <p className="text-xs text-muted-foreground text-center">
+                By signing in, you agree to SubeUp's{" "}
+                <a href="#" className="text-brand hover:underline">Terms of Service</a>
                 {" "}and{" "}
-                <a href="#" className="text-[#15B46A] hover:underline">Privacy Policy</a>
+                <a href="#" className="text-brand hover:underline">Privacy Policy</a>
               </p>
             </div>
           </CardContent>

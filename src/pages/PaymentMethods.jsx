@@ -80,7 +80,7 @@ export default function PaymentMethods() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+        <Loader2 className="w-12 h-12 text-brand animate-spin" />
       </div>
     );
   }
@@ -92,7 +92,7 @@ export default function PaymentMethods() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+          className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
         >
           <h1 className="text-3xl font-bold mb-2">Payment Methods</h1>
           <p className="text-white/90">Manage your payment options</p>
@@ -101,7 +101,7 @@ export default function PaymentMethods() {
         {/* Add Payment Method Button */}
         <Button
           onClick={() => setShowAddDialog(true)}
-          className="w-full h-16 bg-[#15B46A] hover:bg-[#0F9456] text-lg"
+          className="w-full h-16 bg-brand hover:bg-brand-dark text-lg"
         >
           <Plus className="w-5 h-5 mr-2" />
           Add New Payment Method
@@ -112,16 +112,16 @@ export default function PaymentMethods() {
           {isLoading ? (
             <Card>
               <CardContent className="p-12 text-center">
-                <Loader2 className="w-12 h-12 mx-auto mb-4 text-[#15B46A] animate-spin" />
-                <p className="text-gray-600">Loading payment methods...</p>
+                <Loader2 className="w-12 h-12 mx-auto mb-4 text-brand animate-spin" />
+                <p className="text-muted-foreground">Loading payment methods...</p>
               </CardContent>
             </Card>
           ) : paymentMethods.length === 0 ? (
             <Card>
               <CardContent className="p-12 text-center">
                 <CreditCard className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-                <p className="text-lg font-semibold text-gray-900 mb-2">No payment methods yet</p>
-                <p className="text-gray-600 mb-4">Add a payment method to start booking rides</p>
+                <p className="text-lg font-semibold text-foreground mb-2">No payment methods yet</p>
+                <p className="text-muted-foreground mb-4">Add a payment method to start booking rides</p>
               </CardContent>
             </Card>
           ) : (
@@ -158,7 +158,7 @@ export default function PaymentMethods() {
                         </div>
                       </div>
 
-                      <div className="p-4 bg-white flex gap-2">
+                      <div className="p-4 bg-card flex gap-2">
                         {!method.is_default && (
                           <Button
                             variant="outline"
@@ -172,7 +172,7 @@ export default function PaymentMethods() {
                         )}
                         <Button
                           variant="outline"
-                          className="text-red-600 border-red-200 hover:bg-red-50"
+                          className="text-red-600 dark:text-red-400 border-red-200 hover:bg-red-50"
                           onClick={() => {
                             if (confirm(`Remove ${method.brand} •••• ${method.last4}?`)) {
                               deleteMutation.mutate(method.id);
@@ -195,25 +195,25 @@ export default function PaymentMethods() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-[#15B46A]" />
+              <CreditCard className="w-5 h-5 text-brand" />
               Accepted Payment Methods
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-center p-4 bg-muted/50 rounded-lg">
                 <p className="text-3xl mb-2">💳</p>
                 <p className="text-sm font-semibold">Visa</p>
               </div>
-              <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-center p-4 bg-muted/50 rounded-lg">
                 <p className="text-3xl mb-2">💳</p>
                 <p className="text-sm font-semibold">Mastercard</p>
               </div>
-              <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-center p-4 bg-muted/50 rounded-lg">
                 <p className="text-3xl mb-2">💳</p>
                 <p className="text-sm font-semibold">Amex</p>
               </div>
-              <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-center p-4 bg-muted/50 rounded-lg">
                 <p className="text-3xl mb-2">🅿️</p>
                 <p className="text-sm font-semibold">PayPal</p>
               </div>

@@ -142,8 +142,8 @@ export default function AdvancedAnalytics() {
       {/* Header with Controls */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Advanced Analytics</h2>
-          <p className="text-gray-600 dark:text-gray-400 mt-1">Comprehensive business insights and reports</p>
+          <h2 className="text-3xl font-bold text-foreground dark:text-white">Advanced Analytics</h2>
+          <p className="text-muted-foreground dark:text-muted-foreground mt-1">Comprehensive business insights and reports</p>
         </div>
         <div className="flex items-center gap-3">
           <Select value={timeRange} onValueChange={setTimeRange}>
@@ -169,51 +169,51 @@ export default function AdvancedAnalytics() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                <DollarSign className="w-6 h-6 text-green-600" />
+              <div className="w-12 h-12 bg-green-100 dark:bg-green-500/15 rounded-xl flex items-center justify-center">
+                <DollarSign className="w-6 h-6 text-green-600 dark:text-green-400" />
               </div>
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">${totalRevenue.toFixed(2)}</p>
-            <p className="text-sm text-gray-600 mt-1">Total Revenue</p>
-            <p className="text-xs text-green-600 mt-2">↑ {timeRange}</p>
+            <p className="text-3xl font-bold text-foreground">${totalRevenue.toFixed(2)}</p>
+            <p className="text-sm text-muted-foreground mt-1">Total Revenue</p>
+            <p className="text-xs text-green-600 dark:text-green-400 mt-2">↑ {timeRange}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                <MapPin className="w-6 h-6 text-blue-600" />
+              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-500/15 rounded-xl flex items-center justify-center">
+                <MapPin className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
             </div>
-            <p className="text-3xl font-bold text-gray-900">{completedRides}</p>
-            <p className="text-sm text-gray-600 mt-1">Completed Rides</p>
-            <p className="text-xs text-gray-500 mt-2">{cancelledRides} cancelled</p>
+            <p className="text-3xl font-bold text-foreground">{completedRides}</p>
+            <p className="text-sm text-muted-foreground mt-1">Completed Rides</p>
+            <p className="text-xs text-muted-foreground mt-2">{cancelledRides} cancelled</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-                <DollarSign className="w-6 h-6 text-purple-600" />
+              <div className="w-12 h-12 bg-purple-100 dark:bg-purple-500/15 rounded-xl flex items-center justify-center">
+                <DollarSign className="w-6 h-6 text-purple-600 dark:text-purple-400" />
               </div>
             </div>
-            <p className="text-3xl font-bold text-gray-900">${avgRideValue.toFixed(2)}</p>
-            <p className="text-sm text-gray-600 mt-1">Avg. Ride Value</p>
+            <p className="text-3xl font-bold text-foreground">${avgRideValue.toFixed(2)}</p>
+            <p className="text-sm text-muted-foreground mt-1">Avg. Ride Value</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
-                <TrendingUp className="w-6 h-6 text-orange-600" />
+              <div className="w-12 h-12 bg-orange-100 dark:bg-orange-500/15 rounded-xl flex items-center justify-center">
+                <TrendingUp className="w-6 h-6 text-orange-600 dark:text-orange-400" />
               </div>
             </div>
-            <p className="text-3xl font-bold text-gray-900">{completionRate.toFixed(1)}%</p>
-            <p className="text-sm text-gray-600 mt-1">Completion Rate</p>
+            <p className="text-3xl font-bold text-foreground">{completionRate.toFixed(1)}%</p>
+            <p className="text-sm text-muted-foreground mt-1">Completion Rate</p>
           </CardContent>
         </Card>
       </div>
@@ -314,20 +314,20 @@ export default function AdvancedAnalytics() {
             {driverStats.map((driver, index) => (
               <div
                 key={driver.email}
-                className="flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-blue-300 transition-all"
+                className="flex items-center justify-between p-4 border border-border rounded-xl hover:border-blue-300 transition-all"
               >
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center text-white font-bold">
                     #{index + 1}
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-900">{driver.email}</p>
-                    <p className="text-sm text-gray-600">{driver.rides} rides completed</p>
+                    <p className="font-semibold text-foreground">{driver.email}</p>
+                    <p className="text-sm text-muted-foreground">{driver.rides} rides completed</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-lg font-bold text-green-600">${driver.revenue.toFixed(2)}</p>
-                  <p className="text-sm text-gray-600">⭐ {driver.rating.toFixed(1)}</p>
+                  <p className="text-lg font-bold text-green-600 dark:text-green-400">${driver.revenue.toFixed(2)}</p>
+                  <p className="text-sm text-muted-foreground">⭐ {driver.rating.toFixed(1)}</p>
                 </div>
               </div>
             ))}

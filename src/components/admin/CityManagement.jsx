@@ -266,7 +266,7 @@ export default function CityManagement() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -277,12 +277,12 @@ export default function CityManagement() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">City Management</h2>
-          <p className="text-gray-600 mt-1">Manage cities where your service operates ({cities.length} cities)</p>
+          <h2 className="text-3xl font-bold text-foreground">City Management</h2>
+          <p className="text-muted-foreground mt-1">Manage cities where your service operates ({cities.length} cities)</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => {
+            <Button className="bg-brand hover:bg-brand-dark" onClick={() => {
               setEditingCity(null);
               setCitySearchQuery("");
               setCitySuggestions([]);
@@ -309,25 +309,25 @@ export default function CityManagement() {
                       onFocus={() => citySuggestions.length > 0 && setShowSuggestions(true)}
                     />
                     {searchingCities && (
-                      <Loader2 className="absolute right-3 top-3 w-4 h-4 animate-spin text-gray-400" />
+                      <Loader2 className="absolute right-3 top-3 w-4 h-4 animate-spin text-muted-foreground" />
                     )}
                   </div>
                   
                   {/* Sugerencias */}
                   {showSuggestions && citySuggestions.length > 0 && (
-                    <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                    <div className="absolute z-50 w-full mt-1 bg-card border border-border rounded-lg shadow-lg max-h-60 overflow-y-auto">
                       {citySuggestions.map((city, index) => (
                         <button
                           key={index}
                           type="button"
                           onClick={() => handleCitySelect(city)}
-                          className="w-full text-left px-4 py-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition-colors"
+                          className="w-full text-left px-4 py-3 hover:bg-muted/50 border-b border-gray-100 last:border-0 transition-colors"
                         >
                           <div className="flex items-start gap-3">
-                            <MapPin className="w-5 h-5 text-[#15B46A] mt-0.5 flex-shrink-0" />
+                            <MapPin className="w-5 h-5 text-brand mt-0.5 flex-shrink-0" />
                             <div>
-                              <p className="font-semibold text-gray-900">{city.name}</p>
-                              <p className="text-sm text-gray-500">{city.full_name}</p>
+                              <p className="font-semibold text-foreground">{city.name}</p>
+                              <p className="text-sm text-muted-foreground">{city.full_name}</p>
                             </div>
                           </div>
                         </button>
@@ -424,7 +424,7 @@ export default function CityManagement() {
                 </Button>
                 <Button 
                   type="submit" 
-                  className="bg-[#15B46A] hover:bg-[#0F9456]"
+                  className="bg-brand hover:bg-brand-dark"
                   disabled={createMutation.isPending || updateMutation.isPending}
                 >
                   {(createMutation.isPending || updateMutation.isPending) ? (
@@ -447,7 +447,7 @@ export default function CityManagement() {
         <CardContent className="p-4">
           <div className="flex gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Search cities..."
                 value={searchTerm}
@@ -476,8 +476,8 @@ export default function CityManagement() {
           <Card className="col-span-full">
             <CardContent className="p-12 text-center">
               <MapPin className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-semibold text-gray-900 mb-2">No cities found</p>
-              <p className="text-gray-600">Add cities to start managing your service areas</p>
+              <p className="text-lg font-semibold text-foreground mb-2">No cities found</p>
+              <p className="text-muted-foreground">Add cities to start managing your service areas</p>
             </CardContent>
           </Card>
         ) : (
@@ -486,20 +486,20 @@ export default function CityManagement() {
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-lg flex items-center justify-center">
+                    <div className="w-12 h-12 bg-gradient-to-br from-brand to-brand-dark rounded-lg flex items-center justify-center">
                       <MapPin className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-gray-900">{city.name}</h3>
-                      <p className="text-sm text-gray-600">{getCountryName(city.country_id)}</p>
+                      <h3 className="font-bold text-foreground">{city.name}</h3>
+                      <p className="text-sm text-muted-foreground">{getCountryName(city.country_id)}</p>
                     </div>
                   </div>
-                  <Badge className={city.business_status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                  <Badge className={city.business_status ? 'bg-green-100 dark:bg-green-500/15 text-green-800' : 'bg-red-100 dark:bg-red-500/15 text-red-800'}>
                     {city.business_status ? 'Active' : 'Inactive'}
                   </Badge>
                 </div>
 
-                <div className="space-y-2 text-sm text-gray-600 mb-4">
+                <div className="space-y-2 text-sm text-muted-foreground mb-4">
                   {city.city_code && <p><strong>Code:</strong> {city.city_code}</p>}
                   {city.timezone && <p><strong>Timezone:</strong> {city.timezone}</p>}
                   {city.latitude && city.longitude && (
@@ -523,7 +523,7 @@ export default function CityManagement() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-red-600 border-red-200 hover:bg-red-50"
+                    className="text-red-600 dark:text-red-400 border-red-200 hover:bg-red-50"
                     onClick={() => {
                       if (confirm(`Delete city "${city.name}"?`)) {
                         deleteMutation.mutate(city.id);

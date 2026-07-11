@@ -68,11 +68,11 @@ export default function RoleManagement() {
   });
 
   const getRoleLevelColor = (level) => {
-    if (level >= 100) return 'bg-purple-100 text-purple-800 border-purple-300';
-    if (level >= 80) return 'bg-red-100 text-red-800 border-red-300';
-    if (level >= 60) return 'bg-orange-100 text-orange-800 border-orange-300';
+    if (level >= 100) return 'bg-purple-100 dark:bg-purple-500/15 text-purple-800 border-purple-300';
+    if (level >= 80) return 'bg-red-100 dark:bg-red-500/15 text-red-800 border-red-300';
+    if (level >= 60) return 'bg-orange-100 dark:bg-orange-500/15 text-orange-800 border-orange-300';
     if (level >= 40) return 'bg-yellow-100 text-yellow-800 border-yellow-300';
-    return 'bg-blue-100 text-blue-800 border-blue-300';
+    return 'bg-blue-100 dark:bg-blue-500/15 text-blue-800 border-blue-300';
   };
 
   const countPermissions = (permissions) => {
@@ -97,7 +97,7 @@ export default function RoleManagement() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -107,11 +107,11 @@ export default function RoleManagement() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-            <Shield className="w-8 h-8 text-[#15B46A]" />
+          <h2 className="text-3xl font-bold text-foreground dark:text-white flex items-center gap-3">
+            <Shield className="w-8 h-8 text-brand" />
             Roles & Permissions
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">
+          <p className="text-muted-foreground dark:text-muted-foreground mt-2">
             Manage system roles and their permissions (RBAC)
           </p>
         </div>
@@ -119,7 +119,7 @@ export default function RoleManagement() {
         <Button
           onClick={() => seedRolesMutation.mutate()}
           disabled={seedRolesMutation.isPending}
-          className="bg-[#15B46A] hover:bg-[#0F9456] text-white"
+          className="bg-brand hover:bg-brand-dark text-white"
         >
           {seedRolesMutation.isPending ? (
             <>
@@ -139,9 +139,9 @@ export default function RoleManagement() {
       {message.text && (
         <Alert className={`${message.type === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
           {message.type === 'success' ? (
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
           ) : (
-            <AlertCircle className="h-5 w-5 text-red-600" />
+            <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
           )}
           <AlertDescription className={message.type === 'success' ? 'text-green-800' : 'text-red-800'}>
             {message.text}
@@ -153,7 +153,7 @@ export default function RoleManagement() {
       <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200">
         <CardContent className="p-6">
           <div className="flex items-start gap-4">
-            <AlertCircle className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
+            <AlertCircle className="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-1" />
             <div>
               <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">
                 About RBAC System
@@ -197,8 +197,8 @@ export default function RoleManagement() {
 
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600 dark:text-gray-400">Permissions:</span>
-                <span className="font-semibold text-[#15B46A]">
+                <span className="text-muted-foreground dark:text-muted-foreground">Permissions:</span>
+                <span className="font-semibold text-brand">
                   {countPermissions(role.permissions)} granted
                 </span>
               </div>
@@ -248,7 +248,7 @@ export default function RoleManagement() {
                                   <Badge
                                     key={action}
                                     variant={allowed ? "default" : "secondary"}
-                                    className={allowed ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"}
+                                    className={allowed ? "bg-green-100 dark:bg-green-500/15 text-green-800" : "bg-muted text-muted-foreground"}
                                   >
                                     {allowed ? (
                                       <CheckCircle2 className="w-3 h-3 mr-1" />
@@ -276,17 +276,17 @@ export default function RoleManagement() {
       {roles.length === 0 && (
         <Card className="py-12">
           <CardContent className="text-center">
-            <Shield className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+            <Shield className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-foreground dark:text-white mb-2">
               No Roles Found
             </h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
+            <p className="text-muted-foreground dark:text-muted-foreground mb-6">
               Click "Initialize/Update Roles" to create the default system roles
             </p>
             <Button
               onClick={() => seedRolesMutation.mutate()}
               disabled={seedRolesMutation.isPending}
-              className="bg-[#15B46A] hover:bg-[#0F9456] text-white"
+              className="bg-brand hover:bg-brand-dark text-white"
             >
               <RefreshCw className="w-4 h-4 mr-2" />
               Initialize Roles

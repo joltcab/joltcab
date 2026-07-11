@@ -76,7 +76,7 @@ export default function PromoCodes() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -85,12 +85,12 @@ export default function PromoCodes() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Promo Codes</h2>
-          <p className="text-gray-600 mt-1">Create and manage promotional discount codes</p>
+          <h2 className="text-3xl font-bold text-foreground">Promo Codes</h2>
+          <p className="text-muted-foreground mt-1">Create and manage promotional discount codes</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => setEditingPromo(null)}>
+            <Button className="bg-brand hover:bg-brand-dark" onClick={() => setEditingPromo(null)}>
               <Plus className="w-4 h-4 mr-2" />
               Create Promo Code
             </Button>
@@ -202,7 +202,7 @@ export default function PromoCodes() {
                 <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-[#15B46A] hover:bg-[#0F9456]">
+                <Button type="submit" className="bg-brand hover:bg-brand-dark">
                   {editingPromo ? 'Update' : 'Create'} Promo Code
                 </Button>
               </div>
@@ -217,8 +217,8 @@ export default function PromoCodes() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Promos</p>
-                <p className="text-2xl font-bold text-gray-900">{promoCodes.length}</p>
+                <p className="text-sm text-muted-foreground">Total Promos</p>
+                <p className="text-2xl font-bold text-foreground">{promoCodes.length}</p>
               </div>
               <Tag className="w-8 h-8 text-blue-500" />
             </div>
@@ -229,8 +229,8 @@ export default function PromoCodes() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Active</p>
-                <p className="text-2xl font-bold text-green-600">{activePromos.length}</p>
+                <p className="text-sm text-muted-foreground">Active</p>
+                <p className="text-2xl font-bold text-green-600 dark:text-green-400">{activePromos.length}</p>
               </div>
               <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
             </div>
@@ -241,8 +241,8 @@ export default function PromoCodes() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Expired</p>
-                <p className="text-2xl font-bold text-red-600">{expiredPromos.length}</p>
+                <p className="text-sm text-muted-foreground">Expired</p>
+                <p className="text-2xl font-bold text-red-600 dark:text-red-400">{expiredPromos.length}</p>
               </div>
               <Calendar className="w-8 h-8 text-red-400" />
             </div>
@@ -253,8 +253,8 @@ export default function PromoCodes() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Used Up</p>
-                <p className="text-2xl font-bold text-orange-600">{usedUpPromos.length}</p>
+                <p className="text-sm text-muted-foreground">Used Up</p>
+                <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{usedUpPromos.length}</p>
               </div>
               <DollarSign className="w-8 h-8 text-orange-400" />
             </div>
@@ -268,8 +268,8 @@ export default function PromoCodes() {
           <Card className="col-span-full">
             <CardContent className="p-12 text-center">
               <Tag className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-semibold text-gray-900 mb-2">No promo codes yet</p>
-              <p className="text-gray-600">Create your first promotional code</p>
+              <p className="text-lg font-semibold text-foreground mb-2">No promo codes yet</p>
+              <p className="text-muted-foreground">Create your first promotional code</p>
             </CardContent>
           </Card>
         ) : (
@@ -284,18 +284,18 @@ export default function PromoCodes() {
                   <div className="flex items-start justify-between mb-4">
                     <div>
                       <div className="flex items-center gap-2 mb-2">
-                        <h3 className="text-xl font-bold text-gray-900">{promo.code}</h3>
+                        <h3 className="text-xl font-bold text-foreground">{promo.code}</h3>
                         {promo.active && !isExpired && !isUsedUp ? (
-                          <Badge className="bg-green-100 text-green-800">Active</Badge>
+                          <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">Active</Badge>
                         ) : isExpired ? (
-                          <Badge className="bg-red-100 text-red-800">Expired</Badge>
+                          <Badge className="bg-red-100 dark:bg-red-500/15 text-red-800">Expired</Badge>
                         ) : isUsedUp ? (
-                          <Badge className="bg-orange-100 text-orange-800">Used Up</Badge>
+                          <Badge className="bg-orange-100 dark:bg-orange-500/15 text-orange-800">Used Up</Badge>
                         ) : (
-                          <Badge className="bg-gray-100 text-gray-800">Inactive</Badge>
+                          <Badge className="bg-muted text-gray-800">Inactive</Badge>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 text-lg font-semibold text-[#15B46A]">
+                      <div className="flex items-center gap-2 text-lg font-semibold text-brand">
                         {promo.discount_type === 'percentage' ? (
                           <>
                             <Percent className="w-5 h-5" />
@@ -311,7 +311,7 @@ export default function PromoCodes() {
                     </div>
                   </div>
 
-                  <div className="space-y-2 text-sm text-gray-600 mb-4">
+                  <div className="space-y-2 text-sm text-muted-foreground mb-4">
                     <div className="flex justify-between">
                       <span>Valid from:</span>
                       <span className="font-semibold">{new Date(promo.valid_from).toLocaleDateString()}</span>
@@ -334,13 +334,13 @@ export default function PromoCodes() {
 
                   {/* Usage Progress */}
                   <div className="mb-4">
-                    <div className="flex justify-between text-xs text-gray-600 mb-1">
+                    <div className="flex justify-between text-xs text-muted-foreground mb-1">
                       <span>Usage</span>
                       <span>{promo.used_count} / {promo.max_uses}</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="w-full bg-muted rounded-full h-2">
                       <div
-                        className="bg-[#15B46A] h-2 rounded-full transition-all"
+                        className="bg-brand h-2 rounded-full transition-all"
                         style={{ width: `${Math.min(usagePercent, 100)}%` }}
                       ></div>
                     </div>
@@ -362,7 +362,7 @@ export default function PromoCodes() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-red-600 border-red-200 hover:bg-red-50"
+                      className="text-red-600 dark:text-red-400 border-red-200 hover:bg-red-50"
                       onClick={() => {
                         if (confirm(`Delete promo code "${promo.code}"?`)) {
                           deleteMutation.mutate(promo.id);

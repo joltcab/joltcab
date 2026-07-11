@@ -196,10 +196,10 @@ export default function AdminCountries() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Countries</h1>
-          <p className="text-gray-600 mt-1">Manage countries and their settings</p>
+          <h1 className="text-3xl font-bold text-foreground">Countries</h1>
+          <p className="text-muted-foreground mt-1">Manage countries and their settings</p>
         </div>
-        <Button onClick={() => handleOpenDialog()} className="bg-[#15B46A]">
+        <Button onClick={() => handleOpenDialog()} className="bg-brand">
           <Plus className="w-4 h-4 mr-2" />
           Add Country
         </Button>
@@ -209,7 +209,7 @@ export default function AdminCountries() {
       <Card>
         <CardContent className="pt-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
             <Input
               placeholder="Search countries..."
               value={searchTerm}
@@ -224,15 +224,15 @@ export default function AdminCountries() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Globe className="w-5 h-5 text-[#15B46A]" />
+            <Globe className="w-5 h-5 text-brand" />
             All Countries ({filteredCountries.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="text-center py-8 text-gray-500">Loading countries...</div>
+            <div className="text-center py-8 text-muted-foreground">Loading countries...</div>
           ) : filteredCountries.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">No countries found</div>
+            <div className="text-center py-8 text-muted-foreground">No countries found</div>
           ) : (
             <Table>
               <TableHeader>
@@ -251,7 +251,7 @@ export default function AdminCountries() {
                   <TableRow key={country.id}>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
-                        <Globe className="w-4 h-4 text-[#15B46A]" />
+                        <Globe className="w-4 h-4 text-brand" />
                         {country.name}
                       </div>
                     </TableCell>
@@ -261,17 +261,17 @@ export default function AdminCountries() {
                       </Badge>
                     </TableCell>
                     <TableCell>{country.country_code}</TableCell>
-                    <TableCell className="text-sm text-gray-600">
+                    <TableCell className="text-sm text-muted-foreground">
                       {country.timezone || 'Not set'}
                     </TableCell>
                     <TableCell>
                       {country.business_status ? (
-                        <Badge className="bg-green-100 text-green-800">
+                        <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">
                           <CheckCircle className="w-3 h-3 mr-1" />
                           Active
                         </Badge>
                       ) : (
-                        <Badge className="bg-red-100 text-red-800">
+                        <Badge className="bg-red-100 dark:bg-red-500/15 text-red-800">
                           <XCircle className="w-3 h-3 mr-1" />
                           Inactive
                         </Badge>
@@ -306,7 +306,7 @@ export default function AdminCountries() {
                           variant="ghost"
                           size="icon"
                           onClick={() => handleDelete(country.id)}
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          className="text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
@@ -446,7 +446,7 @@ export default function AdminCountries() {
                         checked={formData.business_status}
                         onCheckedChange={(checked) => setFormData({...formData, business_status: checked})}
                       />
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-muted-foreground">
                         {formData.business_status ? 'Active' : 'Inactive'}
                       </span>
                     </div>
@@ -456,7 +456,7 @@ export default function AdminCountries() {
                 {/* Auto Transfer Settings */}
                 <div className="border-t pt-4 mt-4">
                   <h3 className="font-semibold mb-4 flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-[#15B46A]" />
+                    <DollarSign className="w-4 h-4 text-brand" />
                     Auto Transfer Settings
                   </h3>
                   <div className="grid grid-cols-2 gap-4">
@@ -467,7 +467,7 @@ export default function AdminCountries() {
                           checked={formData.is_auto_transfer}
                           onCheckedChange={(checked) => setFormData({...formData, is_auto_transfer: checked})}
                         />
-                        <span className="text-sm text-gray-600">
+                        <span className="text-sm text-muted-foreground">
                           {formData.is_auto_transfer ? 'Enabled' : 'Disabled'}
                         </span>
                       </div>
@@ -482,7 +482,7 @@ export default function AdminCountries() {
                         placeholder="7"
                         min="1"
                       />
-                      <p className="text-xs text-gray-500">Day of month to process transfers</p>
+                      <p className="text-xs text-muted-foreground">Day of month to process transfers</p>
                     </div>
                   </div>
                 </div>
@@ -491,8 +491,8 @@ export default function AdminCountries() {
               {/* PHONE SETTINGS TAB */}
               <TabsContent value="phone" className="space-y-4 mt-4">
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 text-gray-700">
-                    <Phone className="w-5 h-5 text-[#15B46A]" />
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Phone className="w-5 h-5 text-brand" />
                     <h3 className="font-semibold">Phone Number Validation</h3>
                   </div>
 
@@ -507,7 +507,7 @@ export default function AdminCountries() {
                         required
                         min="1"
                       />
-                      <p className="text-xs text-gray-500">Minimum digits for phone numbers</p>
+                      <p className="text-xs text-muted-foreground">Minimum digits for phone numbers</p>
                     </div>
 
                     <div className="space-y-2">
@@ -520,7 +520,7 @@ export default function AdminCountries() {
                         required
                         min="1"
                       />
-                      <p className="text-xs text-gray-500">Maximum digits for phone numbers</p>
+                      <p className="text-xs text-muted-foreground">Maximum digits for phone numbers</p>
                     </div>
                   </div>
 
@@ -536,8 +536,8 @@ export default function AdminCountries() {
               <TabsContent value="user-referral" className="space-y-4 mt-4">
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 justify-between">
-                    <div className="flex items-center gap-2 text-gray-700">
-                      <Users className="w-5 h-5 text-[#15B46A]" />
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Users className="w-5 h-5 text-brand" />
                       <h3 className="font-semibold">User Referral Program</h3>
                     </div>
                     <div className="flex items-center gap-2">
@@ -545,7 +545,7 @@ export default function AdminCountries() {
                         checked={formData.is_referral}
                         onCheckedChange={(checked) => setFormData({...formData, is_referral: checked})}
                       />
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-muted-foreground">
                         {formData.is_referral ? 'Enabled' : 'Disabled'}
                       </span>
                     </div>
@@ -563,7 +563,7 @@ export default function AdminCountries() {
                         min="0"
                         step="0.01"
                       />
-                      <p className="text-xs text-gray-500">Amount the new user receives</p>
+                      <p className="text-xs text-muted-foreground">Amount the new user receives</p>
                     </div>
 
                     <div className="space-y-2">
@@ -577,7 +577,7 @@ export default function AdminCountries() {
                         min="0"
                         step="0.01"
                       />
-                      <p className="text-xs text-gray-500">Amount the referrer receives</p>
+                      <p className="text-xs text-muted-foreground">Amount the referrer receives</p>
                     </div>
 
                     <div className="space-y-2 col-span-2">
@@ -590,7 +590,7 @@ export default function AdminCountries() {
                         required
                         min="1"
                       />
-                      <p className="text-xs text-gray-500">How many times one user's referral code can be used</p>
+                      <p className="text-xs text-muted-foreground">How many times one user's referral code can be used</p>
                     </div>
                   </div>
                 </div>
@@ -600,8 +600,8 @@ export default function AdminCountries() {
               <TabsContent value="driver-referral" className="space-y-4 mt-4">
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 justify-between">
-                    <div className="flex items-center gap-2 text-gray-700">
-                      <Users className="w-5 h-5 text-[#15B46A]" />
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Users className="w-5 h-5 text-brand" />
                       <h3 className="font-semibold">Driver Referral Program</h3>
                     </div>
                     <div className="flex items-center gap-2">
@@ -609,7 +609,7 @@ export default function AdminCountries() {
                         checked={formData.is_provider_referral}
                         onCheckedChange={(checked) => setFormData({...formData, is_provider_referral: checked})}
                       />
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-muted-foreground">
                         {formData.is_provider_referral ? 'Enabled' : 'Disabled'}
                       </span>
                     </div>
@@ -627,7 +627,7 @@ export default function AdminCountries() {
                         min="0"
                         step="0.01"
                       />
-                      <p className="text-xs text-gray-500">Amount the new driver receives</p>
+                      <p className="text-xs text-muted-foreground">Amount the new driver receives</p>
                     </div>
 
                     <div className="space-y-2">
@@ -641,7 +641,7 @@ export default function AdminCountries() {
                         min="0"
                         step="0.01"
                       />
-                      <p className="text-xs text-gray-500">Amount the referring driver receives</p>
+                      <p className="text-xs text-muted-foreground">Amount the referring driver receives</p>
                     </div>
 
                     <div className="space-y-2 col-span-2">
@@ -654,7 +654,7 @@ export default function AdminCountries() {
                         required
                         min="1"
                       />
-                      <p className="text-xs text-gray-500">How many times one driver's referral code can be used</p>
+                      <p className="text-xs text-muted-foreground">How many times one driver's referral code can be used</p>
                     </div>
                   </div>
                 </div>
@@ -667,7 +667,7 @@ export default function AdminCountries() {
               </Button>
               <Button 
                 type="submit" 
-                className="bg-[#15B46A]"
+                className="bg-brand"
                 disabled={saveMutation.isPending}
               >
                 {saveMutation.isPending ? 'Saving...' : (editingCountry ? 'Update Country' : 'Create Country')}

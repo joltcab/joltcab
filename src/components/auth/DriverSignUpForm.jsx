@@ -145,12 +145,12 @@ export default function DriverSignUpForm({ onSuccess }) {
   if (success) {
     return (
       <div className="text-center py-8">
-        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle className="w-10 h-10 text-green-600" />
+        <div className="w-16 h-16 bg-green-100 dark:bg-green-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+          <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-400" />
         </div>
-        <h3 className="text-2xl font-bold text-gray-900 mb-2">Registration Successful!</h3>
-        <p className="text-gray-600 mb-4">Redirecting to complete your verification...</p>
-        <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#15B46A]" />
+        <h3 className="text-2xl font-bold text-foreground mb-2">Registration Successful!</h3>
+        <p className="text-muted-foreground mb-4">Redirecting to complete your verification...</p>
+        <Loader2 className="w-6 h-6 animate-spin mx-auto text-brand" />
       </div>
     );
   }
@@ -163,12 +163,12 @@ export default function DriverSignUpForm({ onSuccess }) {
           <div
             key={i}
             className={`h-2 rounded-full transition-all ${
-              i === step ? 'w-8 bg-[#15B46A]' : i < step ? 'w-2 bg-[#15B46A]' : 'w-2 bg-gray-300'
+              i === step ? 'w-8 bg-brand' : i < step ? 'w-2 bg-brand' : 'w-2 bg-gray-300'
             }`}
           />
         ))}
       </div>
-      <p className="text-sm text-gray-500 text-center">Step {step} of 4</p>
+      <p className="text-sm text-muted-foreground text-center">Step {step} of 4</p>
 
       {error && (
         <Alert variant="destructive">
@@ -235,7 +235,7 @@ export default function DriverSignUpForm({ onSuccess }) {
           <Button
             type="button"
             onClick={nextStep}
-            className="w-full bg-[#15B46A] hover:bg-[#0F9456] h-12"
+            className="w-full bg-brand hover:bg-brand-dark h-12"
           >
             Next
             <ChevronRight className="w-5 h-5 ml-2" />
@@ -340,7 +340,7 @@ export default function DriverSignUpForm({ onSuccess }) {
             <Button
               type="button"
               onClick={nextStep}
-              className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]"
+              className="flex-1 bg-brand hover:bg-brand-dark"
             >
               Next
               <ChevronRight className="w-5 h-5 ml-2" />
@@ -363,11 +363,11 @@ export default function DriverSignUpForm({ onSuccess }) {
           <Card>
             <CardContent className="pt-6">
               <Label className="mb-2 block">Driver's License (Front) *</Label>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#15B46A] transition-colors">
+              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-brand transition-colors">
                 {documents.license_front ? (
                   <div className="space-y-2">
-                    <CheckCircle className="w-12 h-12 text-green-600 mx-auto" />
-                    <p className="text-sm text-green-600 font-semibold">Uploaded Successfully</p>
+                    <CheckCircle className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto" />
+                    <p className="text-sm text-green-600 dark:text-green-400 font-semibold">Uploaded Successfully</p>
                     <Button
                       type="button"
                       variant="outline"
@@ -379,8 +379,8 @@ export default function DriverSignUpForm({ onSuccess }) {
                   </div>
                 ) : (
                   <>
-                    <Upload className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm text-gray-600 mb-2">Click to upload</p>
+                    <Upload className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground mb-2">Click to upload</p>
                     <input
                       type="file"
                       accept="image/*"
@@ -419,11 +419,11 @@ export default function DriverSignUpForm({ onSuccess }) {
           <Card>
             <CardContent className="pt-6">
               <Label className="mb-2 block">Driver's License (Back) *</Label>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#15B46A] transition-colors">
+              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-brand transition-colors">
                 {documents.license_back ? (
                   <div className="space-y-2">
-                    <CheckCircle className="w-12 h-12 text-green-600 mx-auto" />
-                    <p className="text-sm text-green-600 font-semibold">Uploaded Successfully</p>
+                    <CheckCircle className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto" />
+                    <p className="text-sm text-green-600 dark:text-green-400 font-semibold">Uploaded Successfully</p>
                     <Button
                       type="button"
                       variant="outline"
@@ -435,7 +435,7 @@ export default function DriverSignUpForm({ onSuccess }) {
                   </div>
                 ) : (
                   <>
-                    <Upload className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                    <Upload className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
                     <input
                       type="file"
                       accept="image/*"
@@ -474,11 +474,11 @@ export default function DriverSignUpForm({ onSuccess }) {
           <Card>
             <CardContent className="pt-6">
               <Label className="mb-2 block">Vehicle Registration *</Label>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#15B46A] transition-colors">
+              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-brand transition-colors">
                 {documents.vehicle_registration ? (
                   <div className="space-y-2">
-                    <CheckCircle className="w-12 h-12 text-green-600 mx-auto" />
-                    <p className="text-sm text-green-600 font-semibold">Uploaded Successfully</p>
+                    <CheckCircle className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto" />
+                    <p className="text-sm text-green-600 dark:text-green-400 font-semibold">Uploaded Successfully</p>
                     <Button
                       type="button"
                       variant="outline"
@@ -490,7 +490,7 @@ export default function DriverSignUpForm({ onSuccess }) {
                   </div>
                 ) : (
                   <>
-                    <Upload className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                    <Upload className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
                     <input
                       type="file"
                       accept="image/*"
@@ -529,11 +529,11 @@ export default function DriverSignUpForm({ onSuccess }) {
           <Card>
             <CardContent className="pt-6">
               <Label className="mb-2 block">Vehicle Insurance (Optional)</Label>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#15B46A] transition-colors">
+              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-brand transition-colors">
                 {documents.vehicle_insurance ? (
                   <div className="space-y-2">
-                    <CheckCircle className="w-12 h-12 text-green-600 mx-auto" />
-                    <p className="text-sm text-green-600 font-semibold">Uploaded Successfully</p>
+                    <CheckCircle className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto" />
+                    <p className="text-sm text-green-600 dark:text-green-400 font-semibold">Uploaded Successfully</p>
                     <Button
                       type="button"
                       variant="outline"
@@ -545,7 +545,7 @@ export default function DriverSignUpForm({ onSuccess }) {
                   </div>
                 ) : (
                   <>
-                    <Upload className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                    <Upload className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
                     <input
                       type="file"
                       accept="image/*"
@@ -593,7 +593,7 @@ export default function DriverSignUpForm({ onSuccess }) {
             <Button
               type="button"
               onClick={nextStep}
-              className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]"
+              className="flex-1 bg-brand hover:bg-brand-dark"
             >
               Next
               <ChevronRight className="w-5 h-5 ml-2" />
@@ -606,7 +606,7 @@ export default function DriverSignUpForm({ onSuccess }) {
       {step === 4 && (
         <div className="space-y-6">
           <Alert className="bg-blue-50 border-blue-200">
-            <AlertCircle className="h-4 w-4 text-blue-600" />
+            <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <AlertDescription className="text-blue-900">
               Please review all information before submitting your application. Your account will be reviewed within 24-48 hours.
             </AlertDescription>
@@ -636,11 +636,11 @@ export default function DriverSignUpForm({ onSuccess }) {
             />
             <Label htmlFor="acceptTerms" className="text-sm leading-relaxed cursor-pointer">
               I accept the{" "}
-              <a href="#" className="text-[#15B46A] hover:underline">
+              <a href="#" className="text-brand hover:underline">
                 Terms and Conditions
               </a>{" "}
               and{" "}
-              <a href="#" className="text-[#15B46A] hover:underline">
+              <a href="#" className="text-brand hover:underline">
                 Privacy Policy
               </a>. I understand that my application will be reviewed and I will be notified of the decision.
             </Label>
@@ -658,7 +658,7 @@ export default function DriverSignUpForm({ onSuccess }) {
             </Button>
             <Button
               onClick={handleSubmit}
-              className="flex-1 bg-[#15B46A] hover:bg-[#0F9456] h-12 text-lg"
+              className="flex-1 bg-brand hover:bg-brand-dark h-12 text-lg"
               disabled={loading}
             >
               {loading ? (

@@ -201,13 +201,13 @@ export default function SystemTest() {
                 ) : result?.status === 'failed' ? (
                   <XCircle className="w-5 h-5 text-red-500" />
                 ) : (
-                  <AlertCircle className="w-5 h-5 text-gray-400" />
+                  <AlertCircle className="w-5 h-5 text-muted-foreground" />
                 )}
-                <h4 className="font-semibold text-gray-900">{test.name}</h4>
+                <h4 className="font-semibold text-foreground">{test.name}</h4>
               </div>
-              <p className="text-sm text-gray-600 ml-8">{test.description}</p>
+              <p className="text-sm text-muted-foreground ml-8">{test.description}</p>
               {result && (
-                <p className="text-sm text-gray-700 ml-8 mt-2">
+                <p className="text-sm text-muted-foreground ml-8 mt-2">
                   {result.message}
                 </p>
               )}
@@ -231,8 +231,8 @@ export default function SystemTest() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">System Test</h1>
-        <p className="text-gray-600 mt-1">Test all system components and integrations</p>
+        <h1 className="text-3xl font-bold text-foreground">System Test</h1>
+        <p className="text-muted-foreground mt-1">Test all system components and integrations</p>
       </div>
 
       {/* Stats */}
@@ -246,11 +246,11 @@ export default function SystemTest() {
             <Card key={category}>
               <CardContent className="pt-6">
                 <div className="text-center">
-                  <h3 className="text-lg font-semibold text-gray-900 capitalize mb-2">
+                  <h3 className="text-lg font-semibold text-foreground capitalize mb-2">
                     {category}
                   </h3>
                   <div className="flex items-center justify-center gap-4">
-                    <Badge className="bg-green-100 text-green-800">
+                    <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">
                       {passed} passed
                     </Badge>
                     {failed > 0 && (
@@ -259,7 +259,7 @@ export default function SystemTest() {
                       </Badge>
                     )}
                   </div>
-                  <p className="text-sm text-gray-600 mt-2">{total} total tests</p>
+                  <p className="text-sm text-muted-foreground mt-2">{total} total tests</p>
                 </div>
               </CardContent>
             </Card>
@@ -295,7 +295,7 @@ export default function SystemTest() {
               <Button
                 onClick={() => runAllTests(category)}
                 disabled={testing}
-                className="bg-[#15B46A]"
+                className="bg-brand"
               >
                 {testing ? 'Running...' : 'Run All Tests'}
               </Button>

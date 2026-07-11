@@ -65,21 +65,21 @@ export default function PassengerTrackingView({ ride }) {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white text-2xl font-bold">
+                <div className="w-16 h-16 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center text-white text-2xl font-bold">
                   {ride.driver_email.charAt(0).toUpperCase()}
                 </div>
                 <div>
                   <p className="font-bold text-lg">{ride.driver_email}</p>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-muted-foreground">
                     {driverProfile.vehicle_make} {driverProfile.vehicle_model}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted-foreground">
                     {driverProfile.vehicle_color} • {driverProfile.vehicle_plate}
                   </p>
                   <div className="flex items-center gap-2 mt-2">
                     <span className="text-yellow-500">★</span>
                     <span className="font-semibold">{driverProfile.rating || 5.0}</span>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-muted-foreground">
                       ({driverProfile.total_trips || 0} trips)
                     </span>
                   </div>
@@ -97,10 +97,10 @@ export default function PassengerTrackingView({ ride }) {
                 <Button
                   size="icon"
                   variant="outline"
-                  className="bg-green-50 hover:bg-green-100"
+                  className="bg-green-50 hover:bg-green-100 dark:bg-green-500/15"
                   onClick={() => window.open(`https://wa.me/${driverProfile.phone}`, '_blank')}
                 >
-                  <MessageCircle className="w-5 h-5 text-green-600" />
+                  <MessageCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
                 </Button>
               </div>
             </div>

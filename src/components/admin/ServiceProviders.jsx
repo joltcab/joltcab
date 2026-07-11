@@ -33,36 +33,36 @@ export default function ServiceProviders() {
       {drivers.map((driver) => (
         <div
           key={driver.id}
-          className="flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-green-300 transition-all"
+          className="flex items-center justify-between p-4 border border-border rounded-xl hover:border-green-300 transition-all"
         >
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
               {driver.user_email?.charAt(0).toUpperCase() || "D"}
             </div>
             <div>
-              <p className="font-semibold text-gray-900">{driver.user_email}</p>
-              <p className="text-sm text-gray-600">
+              <p className="font-semibold text-foreground">{driver.user_email}</p>
+              <p className="text-sm text-muted-foreground">
                 {driver.vehicle_make} {driver.vehicle_model} - {driver.vehicle_plate}
               </p>
               <div className="flex items-center gap-2 mt-1">
-                <span className="text-xs text-gray-500">⭐ {driver.rating || 5}/5</span>
-                <span className="text-xs text-gray-500">• {driver.total_trips || 0} trips</span>
+                <span className="text-xs text-muted-foreground">⭐ {driver.rating || 5}/5</span>
+                <span className="text-xs text-muted-foreground">• {driver.total_trips || 0} trips</span>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             {driver.is_online && (
-              <Badge className="bg-green-100 text-green-800 flex items-center gap-1">
+              <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800 flex items-center gap-1">
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                 Online
               </Badge>
             )}
             
             <Badge className={
-              driver.background_check_status === 'approved' ? 'bg-green-100 text-green-800' :
+              driver.background_check_status === 'approved' ? 'bg-green-100 dark:bg-green-500/15 text-green-800' :
               driver.background_check_status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-              'bg-red-100 text-red-800'
+              'bg-red-100 dark:bg-red-500/15 text-red-800'
             }>
               {driver.background_check_status}
             </Badge>
@@ -107,8 +107,8 @@ export default function ServiceProviders() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Drivers</p>
-                <p className="text-3xl font-bold text-gray-900">{drivers.length}</p>
+                <p className="text-sm text-muted-foreground">Total Drivers</p>
+                <p className="text-3xl font-bold text-foreground">{drivers.length}</p>
               </div>
               <Car className="w-8 h-8 text-blue-500" />
             </div>
@@ -119,8 +119,8 @@ export default function ServiceProviders() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Online Now</p>
-                <p className="text-3xl font-bold text-green-600">{onlineDrivers.length}</p>
+                <p className="text-sm text-muted-foreground">Online Now</p>
+                <p className="text-3xl font-bold text-green-600 dark:text-green-400">{onlineDrivers.length}</p>
               </div>
               <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
             </div>
@@ -131,8 +131,8 @@ export default function ServiceProviders() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Approved</p>
-                <p className="text-3xl font-bold text-green-600">{approvedDrivers.length}</p>
+                <p className="text-sm text-muted-foreground">Approved</p>
+                <p className="text-3xl font-bold text-green-600 dark:text-green-400">{approvedDrivers.length}</p>
               </div>
               <CheckCircle className="w-8 h-8 text-green-500" />
             </div>
@@ -143,8 +143,8 @@ export default function ServiceProviders() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Pending</p>
-                <p className="text-3xl font-bold text-orange-600">{unapprovedDrivers.length}</p>
+                <p className="text-sm text-muted-foreground">Pending</p>
+                <p className="text-3xl font-bold text-orange-600 dark:text-orange-400">{unapprovedDrivers.length}</p>
               </div>
               <Clock className="w-8 h-8 text-orange-500" />
             </div>
@@ -154,7 +154,7 @@ export default function ServiceProviders() {
 
       {/* Tabs */}
       <Tabs defaultValue="all" className="space-y-6">
-        <TabsList className="bg-white p-1 rounded-xl shadow-md">
+        <TabsList className="bg-card p-1 rounded-xl shadow-md">
           <TabsTrigger value="all">
             All Providers ({drivers.length})
           </TabsTrigger>
@@ -174,7 +174,7 @@ export default function ServiceProviders() {
             <div className="flex items-center justify-between">
               <CardTitle>Service Providers</CardTitle>
               <div className="relative w-64">
-                <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Search drivers..."
                   value={searchTerm}

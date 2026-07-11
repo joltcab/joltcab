@@ -78,10 +78,10 @@ export default function PaymentReports() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Payment Reports</h2>
-          <p className="text-gray-600 mt-1">View and export financial transaction reports</p>
+          <h2 className="text-3xl font-bold text-foreground">Payment Reports</h2>
+          <p className="text-muted-foreground mt-1">View and export financial transaction reports</p>
         </div>
-        <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={exportToCSV}>
+        <Button className="bg-brand hover:bg-brand-dark" onClick={exportToCSV}>
           <Download className="w-4 h-4 mr-2" />
           Export CSV
         </Button>
@@ -92,41 +92,41 @@ export default function PaymentReports() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-8 h-8 text-green-600" />
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <DollarSign className="w-8 h-8 text-green-600 dark:text-green-400" />
+              <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
-            <p className="text-3xl font-bold text-green-600">${totalRevenue.toFixed(2)}</p>
-            <p className="text-sm text-gray-600">Total Revenue</p>
+            <p className="text-3xl font-bold text-green-600 dark:text-green-400">${totalRevenue.toFixed(2)}</p>
+            <p className="text-sm text-muted-foreground">Total Revenue</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <CreditCard className="w-8 h-8 text-blue-600" />
+              <CreditCard className="w-8 h-8 text-blue-600 dark:text-blue-400" />
             </div>
-            <p className="text-3xl font-bold text-blue-600">${totalDeposits.toFixed(2)}</p>
-            <p className="text-sm text-gray-600">Total Deposits</p>
+            <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">${totalDeposits.toFixed(2)}</p>
+            <p className="text-sm text-muted-foreground">Total Deposits</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <CreditCard className="w-8 h-8 text-red-600" />
+              <CreditCard className="w-8 h-8 text-red-600 dark:text-red-400" />
             </div>
-            <p className="text-3xl font-bold text-red-600">${totalWithdrawals.toFixed(2)}</p>
-            <p className="text-sm text-gray-600">Total Withdrawals</p>
+            <p className="text-3xl font-bold text-red-600 dark:text-red-400">${totalWithdrawals.toFixed(2)}</p>
+            <p className="text-sm text-muted-foreground">Total Withdrawals</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-8 h-8 text-purple-600" />
+              <DollarSign className="w-8 h-8 text-purple-600 dark:text-purple-400" />
             </div>
-            <p className="text-3xl font-bold text-purple-600">${totalCommissions.toFixed(2)}</p>
-            <p className="text-sm text-gray-600">Total Commissions</p>
+            <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">${totalCommissions.toFixed(2)}</p>
+            <p className="text-sm text-muted-foreground">Total Commissions</p>
           </CardContent>
         </Card>
       </div>
@@ -172,7 +172,7 @@ export default function PaymentReports() {
             <div>
               <Label>Search</Label>
               <div className="relative">
-                <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Search..."
                   value={searchTerm}
@@ -193,24 +193,24 @@ export default function PaymentReports() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50 border-b">
+              <thead className="bg-muted/50 border-b">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Date</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">User</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Type</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Amount</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Method</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Description</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">Date</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">User</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">Type</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">Amount</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">Method</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">Status</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase">Description</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {filteredTransactions.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm text-gray-900">
+                  <tr key={tx.id} className="hover:bg-muted/50">
+                    <td className="px-6 py-4 text-sm text-foreground">
                       {new Date(tx.created_date).toLocaleDateString()}
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-900">{tx.user_email}</td>
+                    <td className="px-6 py-4 text-sm text-foreground">{tx.user_email}</td>
                     <td className="px-6 py-4">
                       <Badge variant="outline" className="capitalize">
                         {tx.type?.replace('_', ' ')}
@@ -218,26 +218,26 @@ export default function PaymentReports() {
                     </td>
                     <td className="px-6 py-4">
                       <span className={`font-semibold ${
-                        tx.type === 'withdrawal' ? 'text-red-600' : 'text-green-600'
+                        tx.type === 'withdrawal' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'
                       }`}>
                         ${tx.amount?.toFixed(2)}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-600 capitalize">
+                    <td className="px-6 py-4 text-sm text-muted-foreground capitalize">
                       {tx.payment_method || 'N/A'}
                     </td>
                     <td className="px-6 py-4">
                       {tx.status === 'completed' ? (
-                        <Badge className="bg-green-100 text-green-800">Completed</Badge>
+                        <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">Completed</Badge>
                       ) : tx.status === 'pending' ? (
                         <Badge className="bg-yellow-100 text-yellow-800">Pending</Badge>
                       ) : tx.status === 'failed' ? (
-                        <Badge className="bg-red-100 text-red-800">Failed</Badge>
+                        <Badge className="bg-red-100 dark:bg-red-500/15 text-red-800">Failed</Badge>
                       ) : (
-                        <Badge className="bg-gray-100 text-gray-800">{tx.status}</Badge>
+                        <Badge className="bg-muted text-gray-800">{tx.status}</Badge>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-600">
+                    <td className="px-6 py-4 text-sm text-muted-foreground">
                       {tx.description || '-'}
                     </td>
                   </tr>
@@ -248,7 +248,7 @@ export default function PaymentReports() {
             {filteredTransactions.length === 0 && (
               <div className="text-center py-12">
                 <DollarSign className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500">No transactions found</p>
+                <p className="text-muted-foreground">No transactions found</p>
               </div>
             )}
           </div>

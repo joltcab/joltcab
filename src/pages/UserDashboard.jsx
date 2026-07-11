@@ -37,19 +37,28 @@ export default function UserDashboard() {
     { icon: TrendingUp, label: "This Month", value: "12", change: "+3", color: "bg-orange-500" }
   ];
 
+  const quickLinks = [
+    { icon: Calendar, label: "Ride History", desc: "View past trips", href: "RideHistory", bg: "bg-blue-100 dark:bg-blue-500/15", text: "text-blue-600 dark:text-blue-400" },
+    { icon: User, label: "Profile", desc: "Manage account", href: "Profile", bg: "bg-purple-100 dark:bg-purple-500/15", text: "text-purple-600 dark:text-purple-400" },
+    { icon: CreditCard, label: "Payments", desc: "Payment methods", href: "PaymentMethods", bg: "bg-green-100 dark:bg-green-500/15", text: "text-green-600 dark:text-green-400" },
+    { icon: DollarSign, label: "Wallet", desc: "Manage balance", href: "Wallet", bg: "bg-orange-100 dark:bg-orange-500/15", text: "text-orange-600 dark:text-orange-400" },
+    { icon: Bell, label: "Support", desc: "Get help", href: "Support", bg: "bg-red-100 dark:bg-red-500/15", text: "text-red-600 dark:text-red-400" },
+    { icon: Bell, label: "Notifications", desc: "Preferences", href: "NotificationSettings", bg: "bg-indigo-100 dark:bg-indigo-500/15", text: "text-indigo-600 dark:text-indigo-400" }
+  ];
+
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#15B46A] mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <DashboardHeader 
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
@@ -60,23 +69,23 @@ export default function UserDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
         <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">
+          <h2 className="text-3xl font-bold text-foreground mb-2">
             Welcome back, {user.full_name || user.email}! 👋
           </h2>
-          <p className="text-gray-600">Ready for your next ride?</p>
+          <p className="text-muted-foreground">Ready for your next ride?</p>
         </div>
 
         {/* Quick Action - Book Ride */}
-        <Card className="mb-8 bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white shadow-xl">
+        <Card className="mb-8 bg-gradient-to-r from-brand to-brand-dark text-foreground shadow-xl border-0">
           <CardContent className="p-8">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div>
                 <h3 className="text-2xl font-bold mb-2">Need a ride?</h3>
-                <p className="text-white/90">Book your next trip in seconds</p>
+                <p className="text-foreground/80">Book your next trip in seconds</p>
               </div>
               <Button 
                 size="lg" 
-                className="bg-white text-[#15B46A] hover:bg-gray-100 font-semibold shadow-lg"
+                className="bg-background text-brand-dark hover:bg-muted font-semibold shadow-lg"
                 onClick={() => setShowBookingDialog(true)}
               >
                 <MapPin className="w-5 h-5 mr-2" />
@@ -91,20 +100,20 @@ export default function UserDashboard() {
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <Card key={index} className="hover:shadow-lg transition-shadow">
+              <Card key={index} className="hover:shadow-lg transition-shadow bg-card">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className={`${stat.color} p-3 rounded-xl`}>
                       <Icon className="w-6 h-6 text-white" />
                     </div>
                     {stat.change && (
-                      <span className="text-sm font-semibold text-green-600">
+                      <span className="text-sm font-semibold text-green-600 dark:text-green-400">
                         {stat.change}
                       </span>
                     )}
                   </div>
-                  <p className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</p>
-                  <p className="text-sm text-gray-600">{stat.label}</p>
+                  <p className="text-2xl font-bold text-foreground mb-1">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
                 </CardContent>
               </Card>
             );
@@ -113,89 +122,24 @@ export default function UserDashboard() {
 
         {/* Quick Links Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("RideHistory")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-blue-100 p-4 rounded-xl">
-                  <Calendar className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Ride History</h3>
-                  <p className="text-sm text-gray-600">View past trips</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("Profile")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-purple-100 p-4 rounded-xl">
-                  <User className="w-6 h-6 text-purple-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Profile</h3>
-                  <p className="text-sm text-gray-600">Manage account</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("PaymentMethods")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-green-100 p-4 rounded-xl">
-                  <CreditCard className="w-6 h-6 text-green-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Payments</h3>
-                  <p className="text-sm text-gray-600">Payment methods</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("Wallet")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-orange-100 p-4 rounded-xl">
-                  <DollarSign className="w-6 h-6 text-orange-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Wallet</h3>
-                  <p className="text-sm text-gray-600">Manage balance</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("Support")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-red-100 p-4 rounded-xl">
-                  <Bell className="w-6 h-6 text-red-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Support</h3>
-                  <p className="text-sm text-gray-600">Get help</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("NotificationSettings")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-indigo-100 p-4 rounded-xl">
-                  <Bell className="w-6 h-6 text-indigo-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Notifications</h3>
-                  <p className="text-sm text-gray-600">Preferences</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          {quickLinks.map((link, index) => {
+            const Icon = link.icon;
+            return (
+              <Card key={index} className="hover:shadow-lg transition-all cursor-pointer bg-card" onClick={() => window.location.href = createPageUrl(link.href)}>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className={`${link.bg} p-4 rounded-xl`}>
+                      <Icon className={`w-6 h-6 ${link.text}`} />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-foreground">{link.label}</h3>
+                      <p className="text-sm text-muted-foreground">{link.desc}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
 

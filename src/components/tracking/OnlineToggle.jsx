@@ -36,7 +36,7 @@ export default function OnlineToggle({ driverEmail, isOnline }) {
   };
 
   return (
-    <Card className={`border-2 ${isOnline ? 'border-green-500 bg-green-50' : 'border-gray-300'}`}>
+    <Card className={`border-2 ${isOnline ? 'border-green-500 bg-green-50' : 'border-border'}`}>
       <CardContent className="p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -52,21 +52,21 @@ export default function OnlineToggle({ driverEmail, isOnline }) {
               {isOnline ? (
                 <Zap className="w-8 h-8 text-white" />
               ) : (
-                <ZapOff className="w-8 h-8 text-gray-600" />
+                <ZapOff className="w-8 h-8 text-muted-foreground" />
               )}
             </motion.div>
 
             <div>
-              <p className="text-xl font-bold text-gray-900">
+              <p className="text-xl font-bold text-foreground">
                 {isOnline ? "You're Online" : "You're Offline"}
               </p>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 {isOnline 
                   ? "Ready to accept ride requests" 
                   : "Toggle to start receiving requests"}
               </p>
               {isOnline && (
-                <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                <p className="text-xs text-green-600 dark:text-green-400 mt-1 flex items-center gap-1">
                   <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
                   Location tracking active
                 </p>

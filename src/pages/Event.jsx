@@ -69,7 +69,7 @@ export default function Event() {
   if (isLoading || !event) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-purple-600 dark:text-purple-400" />
       </div>
     );
   }
@@ -100,7 +100,7 @@ export default function Event() {
             </Button>
 
             {category && (
-              <Badge className="bg-white text-purple-600 mb-4">
+              <Badge className="bg-card text-purple-600 dark:text-purple-400 mb-4">
                 {category.icon} {category.name}
               </Badge>
             )}
@@ -153,7 +153,7 @@ export default function Event() {
           <div className="lg:col-span-2">
             <Card className="border-0 shadow-lg mb-8">
               <CardContent className="p-8">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">About This Event</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-6">About This Event</h2>
                 <div 
                   className="prose prose-lg max-w-none"
                   dangerouslySetInnerHTML={{ __html: event.description }}
@@ -165,13 +165,13 @@ export default function Event() {
             {event.location_lat && event.location_lng && (
               <Card className="border-0 shadow-lg">
                 <CardContent className="p-8">
-                  <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-purple-600" />
+                  <h3 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+                    <MapPin className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                     Location
                   </h3>
-                  <p className="text-gray-700 mb-4">{event.location}</p>
-                  <div className="h-64 bg-gray-200 rounded-lg flex items-center justify-center">
-                    <p className="text-gray-500">Map would be displayed here</p>
+                  <p className="text-muted-foreground mb-4">{event.location}</p>
+                  <div className="h-64 bg-muted rounded-lg flex items-center justify-center">
+                    <p className="text-muted-foreground">Map would be displayed here</p>
                   </div>
                 </CardContent>
               </Card>
@@ -185,17 +185,17 @@ export default function Event() {
               <CardContent className="p-6">
                 <div className="text-center mb-6">
                   <div className="flex items-center justify-center gap-2 mb-2">
-                    <DollarSign className="w-6 h-6 text-purple-600" />
-                    <span className="text-3xl font-bold text-gray-900">
+                    <DollarSign className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                    <span className="text-3xl font-bold text-foreground">
                       {event.ticket_price === 0 ? 'Free' : `$${event.ticket_price}`}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-600">per ticket</p>
+                  <p className="text-sm text-muted-foreground">per ticket</p>
                 </div>
 
                 {registered ? (
                   <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center mb-4">
-                    <CheckCircle className="w-8 h-8 text-green-600 mx-auto mb-2" />
+                    <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400 mx-auto mb-2" />
                     <p className="font-semibold text-green-900">You're Registered!</p>
                     <p className="text-sm text-green-700 mt-1">See you at the event</p>
                   </div>
@@ -211,28 +211,28 @@ export default function Event() {
                 )}
 
                 <div className="space-y-3 text-sm">
-                  <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                    <Calendar className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
+                    <Calendar className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold text-gray-900">{eventDate.format('MMMM DD, YYYY')}</p>
-                      <p className="text-gray-600">{eventDate.format('h:mm A')} - {endDate.format('h:mm A')}</p>
+                      <p className="font-semibold text-foreground">{eventDate.format('MMMM DD, YYYY')}</p>
+                      <p className="text-muted-foreground">{eventDate.format('h:mm A')} - {endDate.format('h:mm A')}</p>
                     </div>
                   </div>
 
                   {event.location && (
-                    <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                      <MapPin className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
-                      <p className="text-gray-700">{event.location}</p>
+                    <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
+                      <MapPin className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0 mt-0.5" />
+                      <p className="text-muted-foreground">{event.location}</p>
                     </div>
                   )}
 
                   {event.max_attendees && (
-                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                       <div className="flex items-center gap-2">
-                        <Users className="w-5 h-5 text-purple-600" />
-                        <span className="font-semibold text-gray-900">Attendees</span>
+                        <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                        <span className="font-semibold text-foreground">Attendees</span>
                       </div>
-                      <span className="text-gray-700">
+                      <span className="text-muted-foreground">
                         {event.current_attendees || 0} / {event.max_attendees}
                       </span>
                     </div>
@@ -244,8 +244,8 @@ export default function Event() {
             {/* Share Card */}
             <Card className="border-0 shadow-lg">
               <CardContent className="p-6">
-                <h3 className="font-bold text-lg mb-4 text-gray-900 flex items-center gap-2">
-                  <Share2 className="w-5 h-5 text-purple-600" />
+                <h3 className="font-bold text-lg mb-4 text-foreground flex items-center gap-2">
+                  <Share2 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                   Share Event
                 </h3>
                 <div className="space-y-3">
@@ -277,8 +277,8 @@ export default function Event() {
             {/* Organizer Info */}
             <Card className="border-0 shadow-lg">
               <CardContent className="p-6">
-                <h3 className="font-bold text-lg mb-4 text-gray-900">Organized By</h3>
-                <p className="text-gray-700">{event.organizer_email}</p>
+                <h3 className="font-bold text-lg mb-4 text-foreground">Organized By</h3>
+                <p className="text-muted-foreground">{event.organizer_email}</p>
               </CardContent>
             </Card>
           </aside>

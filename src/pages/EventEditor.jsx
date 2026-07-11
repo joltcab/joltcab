@@ -146,13 +146,13 @@ export default function EventEditor() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-muted/50 py-8">
       <div className="max-w-6xl mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
@@ -163,7 +163,7 @@ export default function EventEditor() {
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back
             </Button>
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold text-foreground">
               {eventId ? 'Edit Event' : 'Create New Event'}
             </h1>
           </div>
@@ -173,7 +173,7 @@ export default function EventEditor() {
               <Save className="w-4 h-4 mr-2" />
               Save Draft
             </Button>
-            <Button className="bg-[#15B46A] hover:bg-[#0F9456]" onClick={() => handleSave('published')} disabled={saving}>
+            <Button className="bg-brand hover:bg-brand-dark" onClick={() => handleSave('published')} disabled={saving}>
               <Eye className="w-4 h-4 mr-2" />
               Publish
             </Button>
@@ -216,7 +216,7 @@ export default function EventEditor() {
                 <div>
                   <Label>Location</Label>
                   <div className="relative">
-                    <MapPin className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+                    <MapPin className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                     <Input
                       value={formData.location}
                       onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
@@ -261,7 +261,7 @@ export default function EventEditor() {
                   </div>
                 ) : (
                   <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                    <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                    <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
                     <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" id="event-image" />
                     <Button size="sm" variant="outline" onClick={() => document.getElementById('event-image').click()} disabled={uploadingImage}>
                       {uploadingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Choose Image'}

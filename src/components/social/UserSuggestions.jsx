@@ -52,13 +52,13 @@ export default function UserSuggestions({ currentUser }) {
               {user.profile_image ? (
                 <img src={user.profile_image} className="w-10 h-10 rounded-full object-cover" />
               ) : (
-                <div className="w-10 h-10 rounded-full bg-[#15B46A] flex items-center justify-center text-white font-semibold">
+                <div className="w-10 h-10 rounded-full bg-brand flex items-center justify-center text-white font-semibold">
                   {user.full_name?.[0] || <User className="w-5 h-5" />}
                 </div>
               )}
               <div>
-                <p className="font-medium text-sm text-gray-900">{user.full_name}</p>
-                <p className="text-xs text-gray-500 capitalize">{user.role}</p>
+                <p className="font-medium text-sm text-foreground">{user.full_name}</p>
+                <p className="text-xs text-muted-foreground capitalize">{user.role}</p>
               </div>
             </div>
             <Button
@@ -72,7 +72,7 @@ export default function UserSuggestions({ currentUser }) {
         ))}
 
         {suggestions.length === 0 && (
-          <p className="text-sm text-gray-500 text-center py-4">No suggestions available</p>
+          <p className="text-sm text-muted-foreground text-center py-4">No suggestions available</p>
         )}
       </CardContent>
     </Card>

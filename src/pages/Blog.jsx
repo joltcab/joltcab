@@ -68,7 +68,7 @@ export default function Blog() {
   if (postsLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -80,7 +80,7 @@ export default function Blog() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-green-50">
       {/* Hero Section - SIN HEADER DUPLICADO */}
-      <section className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white py-20">
+      <section className="bg-gradient-to-r from-brand to-brand-dark text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -88,7 +88,7 @@ export default function Blog() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <h1 className="text-5xl md:text-6xl font-bold mb-6">Blog JoltCab</h1>
+            <h1 className="text-5xl md:text-6xl font-bold mb-6">Blog SubeUp</h1>
             <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
               Noticias, tutoriales y actualizaciones sobre transporte inteligente
             </p>
@@ -96,7 +96,7 @@ export default function Blog() {
             {/* Search Bar */}
             <div className="max-w-2xl mx-auto">
               <div className="relative">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -116,14 +116,14 @@ export default function Blog() {
             {/* Categories */}
             <Card className="border-0 shadow-lg">
               <CardContent className="p-6">
-                <h3 className="font-bold text-lg mb-4 text-gray-900">Categorías</h3>
+                <h3 className="font-bold text-lg mb-4 text-foreground">Categorías</h3>
                 <div className="space-y-2">
                   <button
                     onClick={() => setSelectedCategory("all")}
                     className={`w-full text-left px-4 py-3 rounded-lg transition-all ${
                       selectedCategory === "all"
-                        ? 'bg-[#15B46A] text-white shadow-lg'
-                        : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                        ? 'bg-brand text-white shadow-lg'
+                        : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                     }`}
                   >
                     📚 Todas
@@ -135,7 +135,7 @@ export default function Blog() {
                       className={`w-full text-left px-4 py-3 rounded-lg transition-all flex items-center gap-2 ${
                         selectedCategory === category.id
                           ? 'text-white shadow-lg'
-                          : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                          : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                       }`}
                       style={{
                         backgroundColor: selectedCategory === category.id ? category.color : undefined
@@ -152,13 +152,13 @@ export default function Blog() {
             {/* Tags */}
             <Card className="border-0 shadow-lg">
               <CardContent className="p-6">
-                <h3 className="font-bold text-lg mb-4 text-gray-900">Tags</h3>
+                <h3 className="font-bold text-lg mb-4 text-foreground">Tags</h3>
                 <div className="flex flex-wrap gap-2">
                   <Badge
                     className={`cursor-pointer transition-all ${
                       selectedTag === "all"
-                        ? 'bg-[#15B46A] text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ? 'bg-brand text-white'
+                        : 'bg-muted text-muted-foreground hover:bg-muted'
                     }`}
                     onClick={() => setSelectedTag("all")}
                   >
@@ -182,7 +182,7 @@ export default function Blog() {
             </Card>
 
             {/* Stats */}
-            <Card className="border-0 shadow-lg bg-gradient-to-br from-[#15B46A] to-[#0F9456] text-white">
+            <Card className="border-0 shadow-lg bg-gradient-to-br from-brand to-brand-dark text-white">
               <CardContent className="p-6">
                 <h3 className="font-bold text-lg mb-4">Estadísticas</h3>
                 <div className="space-y-3">
@@ -208,11 +208,11 @@ export default function Blog() {
             {filteredPosts.length === 0 ? (
               <Card className="border-0 shadow-lg">
                 <CardContent className="p-16 text-center">
-                  <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <Search className="w-10 h-10 text-gray-400" />
+                  <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-6">
+                    <Search className="w-10 h-10 text-muted-foreground" />
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">No se encontraron artículos</h3>
-                  <p className="text-gray-600 mb-6">
+                  <h3 className="text-2xl font-bold text-foreground mb-3">No se encontraron artículos</h3>
+                  <p className="text-muted-foreground mb-6">
                     Intenta con otros términos de búsqueda o filtros
                   </p>
                   <Button
@@ -221,7 +221,7 @@ export default function Blog() {
                       setSelectedCategory("all");
                       setSelectedTag("all");
                     }}
-                    className="bg-[#15B46A] hover:bg-[#0F9456]"
+                    className="bg-brand hover:bg-brand-dark"
                   >
                     Limpiar filtros
                   </Button>
@@ -247,7 +247,7 @@ export default function Blog() {
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                               />
                             ) : (
-                              <div className="w-full h-full bg-gradient-to-br from-[#15B46A] to-[#0F9456] flex items-center justify-center text-white text-6xl">
+                              <div className="w-full h-full bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center text-white text-6xl">
                                 📝
                               </div>
                             )}
@@ -266,13 +266,13 @@ export default function Blog() {
                                 {getCategoryData(featuredPost.category_id).icon} {getCategoryData(featuredPost.category_id).name}
                               </Badge>
                             )}
-                            <h2 className="text-3xl font-bold text-gray-900 mb-4 group-hover:text-[#15B46A] transition-colors">
+                            <h2 className="text-3xl font-bold text-foreground mb-4 group-hover:text-brand transition-colors">
                               {featuredPost.title}
                             </h2>
-                            <p className="text-gray-600 mb-6 line-clamp-3">
+                            <p className="text-muted-foreground mb-6 line-clamp-3">
                               {truncateText(featuredPost.excerpt || featuredPost.content, 200)}
                             </p>
-                            <div className="flex items-center gap-6 text-sm text-gray-500 mb-4">
+                            <div className="flex items-center gap-6 text-sm text-muted-foreground mb-4">
                               <div className="flex items-center gap-2">
                                 <Calendar className="w-4 h-4" />
                                 {moment(featuredPost.created_date).format('DD MMM YYYY')}
@@ -295,7 +295,7 @@ export default function Blog() {
                                 ))}
                               </div>
                             )}
-                            <div className="flex items-center text-[#15B46A] font-semibold group-hover:gap-3 gap-2 transition-all">
+                            <div className="flex items-center text-brand font-semibold group-hover:gap-3 gap-2 transition-all">
                               Leer más <ArrowRight className="w-4 h-4" />
                             </div>
                           </CardContent>
@@ -328,7 +328,7 @@ export default function Blog() {
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                 />
                               ) : (
-                                <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-gray-400 text-5xl">
+                                <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-muted-foreground text-5xl">
                                   📝
                                 </div>
                               )}
@@ -344,13 +344,13 @@ export default function Blog() {
                               )}
                             </div>
                             <CardContent className="p-6 flex flex-col flex-1">
-                              <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-[#15B46A] transition-colors line-clamp-2">
+                              <h3 className="text-xl font-bold text-foreground mb-3 group-hover:text-brand transition-colors line-clamp-2">
                                 {post.title}
                               </h3>
-                              <p className="text-gray-600 mb-4 line-clamp-2 flex-1">
+                              <p className="text-muted-foreground mb-4 line-clamp-2 flex-1">
                                 {truncateText(post.excerpt || post.content, 120)}
                               </p>
-                              <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
+                              <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
                                 <div className="flex items-center gap-2">
                                   <Calendar className="w-4 h-4" />
                                   {moment(post.created_date).format('DD MMM')}
@@ -373,7 +373,7 @@ export default function Blog() {
                                   ))}
                                 </div>
                               )}
-                              <div className="flex items-center text-[#15B46A] font-semibold text-sm group-hover:gap-2 gap-1 transition-all">
+                              <div className="flex items-center text-brand font-semibold text-sm group-hover:gap-2 gap-1 transition-all">
                                 Leer más <ChevronRight className="w-4 h-4" />
                               </div>
                             </CardContent>

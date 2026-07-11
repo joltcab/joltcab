@@ -482,7 +482,7 @@ export default function TypeCityAssociation() {
     return (
       <Card>
         <CardContent className="p-12 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand" />
         </CardContent>
       </Card>
     );
@@ -498,8 +498,8 @@ export default function TypeCityAssociation() {
       <Card className="dark:bg-gray-800">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
-              <Settings className="w-5 h-5 text-[#15B46A]" />
+            <CardTitle className="flex items-center gap-2 text-foreground dark:text-white">
+              <Settings className="w-5 h-5 text-brand" />
               {editingConfig ? 'Edit' : 'Add'} Price Configuration
             </CardTitle>
             <Button variant="outline" onClick={() => {
@@ -546,19 +546,19 @@ export default function TypeCityAssociation() {
             {/* TAB 1: ADD CITY TYPE */}
             <TabsContent value="add-city-type" className="space-y-6">
               {/* Country, City, Type Display (Read-only) */}
-              <Card className="p-4 bg-gray-50 dark:bg-gray-800">
+              <Card className="p-4 bg-muted/50 dark:bg-gray-800">
                 <div className="grid md:grid-cols-3 gap-4">
                   <div>
-                    <Label className="text-gray-600 dark:text-gray-400 mb-1 block text-sm">Country</Label>
-                    <p className="font-semibold text-gray-900 dark:text-white">{selectedCountryData?.name || 'N/A'}</p>
+                    <Label className="text-muted-foreground dark:text-muted-foreground mb-1 block text-sm">Country</Label>
+                    <p className="font-semibold text-foreground dark:text-white">{selectedCountryData?.name || 'N/A'}</p>
                   </div>
                   <div>
-                    <Label className="text-gray-600 dark:text-gray-400 mb-1 block text-sm">City</Label>
-                    <p className="font-semibold text-gray-900 dark:text-white">{selectedCityData?.name || 'N/A'}</p>
+                    <Label className="text-muted-foreground dark:text-muted-foreground mb-1 block text-sm">City</Label>
+                    <p className="font-semibold text-foreground dark:text-white">{selectedCityData?.name || 'N/A'}</p>
                   </div>
                   <div>
-                    <Label className="text-gray-600 dark:text-gray-400 mb-1 block text-sm">Type</Label>
-                    <p className="font-semibold text-gray-900 dark:text-white">{selectedServiceTypeData?.name || 'N/A'}</p>
+                    <Label className="text-muted-foreground dark:text-muted-foreground mb-1 block text-sm">Type</Label>
+                    <p className="font-semibold text-foreground dark:text-white">{selectedServiceTypeData?.name || 'N/A'}</p>
                   </div>
                 </div>
               </Card>
@@ -878,7 +878,7 @@ export default function TypeCityAssociation() {
                             <Button
                               type="button"
                               onClick={handleAddSurgeTime}
-                              className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+                              className="w-full bg-brand hover:bg-brand-dark"
                             >
                               <Plus className="w-4 h-4 mr-2" />
                               Add
@@ -892,14 +892,14 @@ export default function TypeCityAssociation() {
                         {surgeHours.filter(d => d.is_surge && d.times.length > 0).map((day, dayIdx) => (
                           <Card key={dayIdx} className="p-4 dark:bg-gray-800">
                             <h4 className="font-semibold mb-3 flex items-center gap-2">
-                              <span className="w-8 h-8 bg-[#15B46A] text-white rounded-full flex items-center justify-center text-sm">
+                              <span className="w-8 h-8 bg-brand text-white rounded-full flex items-center justify-center text-sm">
                                 {day.dayName.substring(0, 2)}
                               </span>
                               {day.dayName}
                             </h4>
                             <div className="border rounded-lg overflow-hidden dark:border-gray-700">
                               <table className="w-full">
-                                <thead className="bg-gray-50 dark:bg-gray-900">
+                                <thead className="bg-muted/50 dark:bg-gray-900">
                                   <tr>
                                     <th className="text-left p-3 text-sm font-semibold">Start Time</th>
                                     <th className="text-left p-3 text-sm font-semibold">End Time</th>
@@ -947,10 +947,10 @@ export default function TypeCityAssociation() {
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h3 className="text-lg font-semibold flex items-center gap-2">
-                      <Map className="w-5 h-5 text-[#15B46A]" />
+                      <Map className="w-5 h-5 text-brand" />
                       Zone to Zone Price
                     </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Configure fixed prices between zones</p>
+                    <p className="text-sm text-muted-foreground dark:text-muted-foreground">Configure fixed prices between zones</p>
                   </div>
                   <Button
                     variant="outline"
@@ -963,12 +963,12 @@ export default function TypeCityAssociation() {
                 </div>
 
                 {zones.length === 0 ? (
-                  <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                  <div className="text-center py-12 bg-muted/50 dark:bg-gray-900 rounded-lg">
                     <Map className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                    <p className="text-gray-600 dark:text-gray-400 mb-4">No zones found for this city</p>
+                    <p className="text-muted-foreground dark:text-muted-foreground mb-4">No zones found for this city</p>
                     <Button
                       onClick={() => window.open('/AdminZoneManagement', '_blank')}
-                      className="bg-[#15B46A] hover:bg-[#0F9456]"
+                      className="bg-brand hover:bg-brand-dark"
                     >
                       Create Zones First
                     </Button>
@@ -1019,7 +1019,7 @@ export default function TypeCityAssociation() {
                         />
                       </div>
                       <div className="flex items-end">
-                        <Button onClick={handleAddZonePrice} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
+                        <Button onClick={handleAddZonePrice} className="w-full bg-brand hover:bg-brand-dark">
                           <Plus className="w-4 h-4 mr-2" />
                           Add
                         </Button>
@@ -1029,7 +1029,7 @@ export default function TypeCityAssociation() {
                     {zoneToZonePrices.length > 0 && (
                       <div className="border rounded-lg dark:border-gray-700 overflow-hidden">
                         <table className="w-full">
-                          <thead className="bg-gray-50 dark:bg-gray-900">
+                          <thead className="bg-muted/50 dark:bg-gray-900">
                             <tr>
                               <th className="text-left p-3 font-semibold">From Zone</th>
                               <th className="text-left p-3 font-semibold">To Zone</th>
@@ -1073,7 +1073,7 @@ export default function TypeCityAssociation() {
             <TabsContent value="airport-to-city" className="space-y-6">
               <Card className="p-6 dark:bg-gray-800">
                 <h3 className="text-lg font-semibold mb-2">Airport to City Price</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Configure fixed prices from airport zones to other cities</p>
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-4">Configure fixed prices from airport zones to other cities</p>
 
                 <div className="grid grid-cols-4 gap-4 mb-4">
                   <div>
@@ -1119,7 +1119,7 @@ export default function TypeCityAssociation() {
                     />
                   </div>
                   <div className="flex items-end">
-                    <Button onClick={handleAddAirportPrice} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
+                    <Button onClick={handleAddAirportPrice} className="w-full bg-brand hover:bg-brand-dark">
                       <Plus className="w-4 h-4 mr-2" />
                       Add
                     </Button>
@@ -1129,7 +1129,7 @@ export default function TypeCityAssociation() {
                 {airportToCityPrices.length > 0 && (
                   <div className="border rounded-lg dark:border-gray-700 overflow-hidden">
                     <table className="w-full">
-                      <thead className="bg-gray-50 dark:bg-gray-900">
+                      <thead className="bg-muted/50 dark:bg-gray-900">
                         <tr>
                           <th className="text-left p-3">From Airport Zone</th>
                           <th className="text-left p-3">To City</th>
@@ -1171,7 +1171,7 @@ export default function TypeCityAssociation() {
             <TabsContent value="city-to-city" className="space-y-6">
               <Card className="p-6 dark:bg-gray-800">
                 <h3 className="text-lg font-semibold mb-2">City to City Price</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Configure fixed prices between different cities</p>
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-4">Configure fixed prices between different cities</p>
 
                 <div className="grid grid-cols-4 gap-4 mb-4">
                   <div>
@@ -1217,7 +1217,7 @@ export default function TypeCityAssociation() {
                     />
                   </div>
                   <div className="flex items-end">
-                    <Button onClick={handleAddCityPrice} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
+                    <Button onClick={handleAddCityPrice} className="w-full bg-brand hover:bg-brand-dark">
                       <Plus className="w-4 h-4 mr-2" />
                       Add
                     </Button>
@@ -1227,7 +1227,7 @@ export default function TypeCityAssociation() {
                 {cityToCityPrices.length > 0 && (
                   <div className="border rounded-lg dark:border-gray-700 overflow-hidden">
                     <table className="w-full">
-                      <thead className="bg-gray-50 dark:bg-gray-900">
+                      <thead className="bg-muted/50 dark:bg-gray-900">
                         <tr>
                           <th className="text-left p-3">From City</th>
                           <th className="text-left p-3">To City</th>
@@ -1269,7 +1269,7 @@ export default function TypeCityAssociation() {
             <TabsContent value="car-rental" className="space-y-6">
               <Card className="p-6 dark:bg-gray-800">
                 <h3 className="text-lg font-semibold mb-2">Car Rental Price</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Configure rental packages with included distance, time, and prices</p>
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-4">Configure rental packages with included distance, time, and prices</p>
                 
                 <div className="grid grid-cols-7 gap-3 mb-4">
                   <div>
@@ -1330,7 +1330,7 @@ export default function TypeCityAssociation() {
                     />
                   </div>
                   <div className="flex items-end">
-                    <Button onClick={handleAddRentalPackage} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
+                    <Button onClick={handleAddRentalPackage} className="w-full bg-brand hover:bg-brand-dark">
                       <Plus className="w-4 h-4" />
                     </Button>
                   </div>
@@ -1339,7 +1339,7 @@ export default function TypeCityAssociation() {
                 {rentalPackages.length > 0 && (
                   <div className="border rounded-lg dark:border-gray-700 overflow-hidden">
                     <table className="w-full">
-                      <thead className="bg-gray-50 dark:bg-gray-900">
+                      <thead className="bg-muted/50 dark:bg-gray-900">
                         <tr>
                           <th className="text-left p-3 text-sm">Package</th>
                           <th className="text-left p-3 text-sm">Distance</th>
@@ -1383,7 +1383,7 @@ export default function TypeCityAssociation() {
             <TabsContent value="rich-area" className="space-y-6">
               <Card className="p-6 dark:bg-gray-800">
                 <h3 className="text-lg font-semibold mb-2">Rich Area Surge</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Configure surge pricing multipliers for specific premium zones</p>
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-4">Configure surge pricing multipliers for specific premium zones</p>
                 
                 <div className="grid grid-cols-3 gap-4 mb-4">
                   <div>
@@ -1413,7 +1413,7 @@ export default function TypeCityAssociation() {
                     />
                   </div>
                   <div className="flex items-end">
-                    <Button onClick={handleAddRichAreaSurge} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
+                    <Button onClick={handleAddRichAreaSurge} className="w-full bg-brand hover:bg-brand-dark">
                       <Plus className="w-4 h-4 mr-2" />
                       Add
                     </Button>
@@ -1423,7 +1423,7 @@ export default function TypeCityAssociation() {
                 {richAreaSurge.length > 0 && (
                   <div className="border rounded-lg dark:border-gray-700 overflow-hidden">
                     <table className="w-full">
-                      <thead className="bg-gray-50 dark:bg-gray-900">
+                      <thead className="bg-muted/50 dark:bg-gray-900">
                         <tr>
                           <th className="text-left p-3">Zone</th>
                           <th className="text-left p-3">Surge Multiplier</th>
@@ -1479,7 +1479,7 @@ export default function TypeCityAssociation() {
                 console.log('🖱️ [TypeCity] Save button clicked');
                 saveMutation.mutate();
               }}
-              className="bg-[#15B46A] hover:bg-[#0F9456] px-8"
+              className="bg-brand hover:bg-brand-dark px-8"
               disabled={saveMutation.isPending}
             >
               {saveMutation.isPending ? (
@@ -1505,7 +1505,7 @@ export default function TypeCityAssociation() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Building2 className="w-5 h-5 text-[#15B46A]" />
+          <Building2 className="w-5 h-5 text-brand" />
           Service Type - City Association & Price Configuration
         </CardTitle>
       </CardHeader>
@@ -1525,7 +1525,7 @@ export default function TypeCityAssociation() {
               </SelectTrigger>
               <SelectContent>
                 {cities.length === 0 ? (
-                  <div className="p-4 text-center text-gray-500">
+                  <div className="p-4 text-center text-muted-foreground">
                     <Building2 className="w-8 h-8 text-gray-300 mx-auto mb-2" />
                     <p className="font-medium">No cities available</p>
                     <p className="text-xs mt-1">Please add cities first in the Cities section</p>
@@ -1555,7 +1555,7 @@ export default function TypeCityAssociation() {
               </SelectTrigger>
               <SelectContent>
                 {serviceTypes.length === 0 ? (
-                  <div className="p-4 text-center text-gray-500">
+                  <div className="p-4 text-center text-muted-foreground">
                     <Car className="w-8 h-8 text-gray-300 mx-auto mb-2" />
                     <p className="font-medium">No service types available</p>
                     <p className="text-xs mt-1">Please add service types first</p>
@@ -1577,7 +1577,7 @@ export default function TypeCityAssociation() {
           <div className="flex justify-center pt-4">
             <Button
               onClick={() => setShowPriceConfig(true)}
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
               size="lg"
             >
               <Settings className="w-5 h-5 mr-2" />
@@ -1591,7 +1591,7 @@ export default function TypeCityAssociation() {
         {/* Existing Configurations List */}
         {priceConfigs.length > 0 && (
           <div className="mt-8">
-            <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Existing Configurations</h3>
+            <h3 className="text-lg font-semibold mb-4 text-foreground dark:text-white">Existing Configurations</h3>
             <div className="space-y-3">
               {priceConfigs.map(config => {
                 const city = cities.find(c => c.id === config.city_id);
@@ -1603,23 +1603,23 @@ export default function TypeCityAssociation() {
                 return (
                   <div 
                     key={uniqueKey}
-                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 dark:border-gray-700"
+                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 dark:hover:bg-gray-800 dark:border-gray-700"
                   >
                     <div>
-                      <p className="font-semibold text-gray-900 dark:text-white">
+                      <p className="font-semibold text-foreground dark:text-white">
                         {city?.name} - {serviceType?.name}
                       </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                      <p className="text-sm text-muted-foreground dark:text-muted-foreground">
                         Base: ${config.base_price} | Min: ${config.min_fare} | Provider Profit: {config.provider_profit}%
                       </p>
                       {config.ai_pricing_enabled && (
-                        <Badge className="mt-1 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                        <Badge className="mt-1 bg-purple-100 dark:bg-purple-500/15 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
                           AI Pricing Enabled
                         </Badge>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge className={config.business_status ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'}>
+                      <Badge className={config.business_status ? 'bg-green-100 dark:bg-green-500/15 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-red-100 dark:bg-red-500/15 text-red-800 dark:bg-red-900 dark:text-red-200'}>
                         {config.business_status ? 'Active' : 'Inactive'}
                       </Badge>
                       <Button
@@ -1642,7 +1642,7 @@ export default function TypeCityAssociation() {
         )}
 
         {!selectedCity && !selectedServiceType && priceConfigs.length === 0 && (
-          <div className="text-center py-12 text-gray-500">
+          <div className="text-center py-12 text-muted-foreground">
             <Settings className="w-16 h-16 text-gray-300 mx-auto mb-4" />
             <p>Select a city and service type to configure pricing</p>
           </div>

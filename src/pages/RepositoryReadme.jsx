@@ -267,8 +267,8 @@ CLOUDFLARE_R2_BUCKET_NAME=...`
 │   └── build.gradle
 │
 ├── ios/
-│   ├── JoltCab/
-│   ├── JoltCab.xcodeproj/
+│   ├── SubeUp/
+│   ├── SubeUp.xcodeproj/
 │   └── Podfile
 │
 ├── src/
@@ -346,7 +346,7 @@ CLOUDFLARE_R2_BUCKET_NAME=...`
     }
   };
 
-  const setupInstructions = `# 🚀 JoltCab - Complete Setup Instructions
+  const setupInstructions = `# 🚀 SubeUp - Complete Setup Instructions
 
 ## 📋 Prerequisites
 - Node.js 18+ and npm/yarn
@@ -421,7 +421,7 @@ npx react-native run-android
 
 # Build for production
 # iOS
-cd ios && xcodebuild -workspace JoltCab.xcworkspace -scheme JoltCab -configuration Release
+cd ios && xcodebuild -workspace SubeUp.xcworkspace -scheme SubeUp -configuration Release
 
 # Android
 cd android && ./gradlew assembleRelease
@@ -523,11 +523,11 @@ Proprietary - All Rights Reserved
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-3 bg-white rounded-2xl px-6 py-3 shadow-lg mb-6">
-            <GitBranch className="w-8 h-8 text-[#15B46A]" />
-            <h1 className="text-3xl font-bold text-gray-900">JoltCab Repository</h1>
+          <div className="inline-flex items-center gap-3 bg-card rounded-2xl px-6 py-3 shadow-lg mb-6">
+            <GitBranch className="w-8 h-8 text-brand" />
+            <h1 className="text-3xl font-bold text-foreground">SubeUp Repository</h1>
           </div>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Complete project structure for Backend, Frontend, and Mobile Apps
           </p>
         </div>
@@ -536,33 +536,33 @@ Proprietary - All Rights Reserved
         <div className="grid md:grid-cols-4 gap-6 mb-12">
           <Card>
             <CardContent className="pt-6 text-center">
-              <Server className="w-12 h-12 text-blue-600 mx-auto mb-3" />
-              <p className="text-3xl font-bold text-gray-900">80+</p>
-              <p className="text-sm text-gray-600">Backend Functions</p>
+              <Server className="w-12 h-12 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
+              <p className="text-3xl font-bold text-foreground">80+</p>
+              <p className="text-sm text-muted-foreground">Backend Functions</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="pt-6 text-center">
-              <FileCode className="w-12 h-12 text-green-600 mx-auto mb-3" />
-              <p className="text-3xl font-bold text-gray-900">70+</p>
-              <p className="text-sm text-gray-600">Frontend Pages</p>
+              <FileCode className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-3" />
+              <p className="text-3xl font-bold text-foreground">70+</p>
+              <p className="text-sm text-muted-foreground">Frontend Pages</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="pt-6 text-center">
-              <Smartphone className="w-12 h-12 text-purple-600 mx-auto mb-3" />
-              <p className="text-3xl font-bold text-gray-900">2</p>
-              <p className="text-sm text-gray-600">Mobile Apps</p>
+              <Smartphone className="w-12 h-12 text-purple-600 dark:text-purple-400 mx-auto mb-3" />
+              <p className="text-3xl font-bold text-foreground">2</p>
+              <p className="text-sm text-muted-foreground">Mobile Apps</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="pt-6 text-center">
-              <Package className="w-12 h-12 text-orange-600 mx-auto mb-3" />
-              <p className="text-3xl font-bold text-gray-900">50+</p>
-              <p className="text-sm text-gray-600">Database Entities</p>
+              <Package className="w-12 h-12 text-orange-600 dark:text-orange-400 mx-auto mb-3" />
+              <p className="text-3xl font-bold text-foreground">50+</p>
+              <p className="text-sm text-muted-foreground">Database Entities</p>
             </CardContent>
           </Card>
         </div>
@@ -581,12 +581,12 @@ Proprietary - All Rights Reserved
               <Card key={key}>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3">
-                    {key === 'backend' && <Server className="w-6 h-6 text-blue-600" />}
-                    {key === 'frontend' && <FileCode className="w-6 h-6 text-green-600" />}
-                    {key === 'mobile' && <Smartphone className="w-6 h-6 text-purple-600" />}
+                    {key === 'backend' && <Server className="w-6 h-6 text-blue-600 dark:text-blue-400" />}
+                    {key === 'frontend' && <FileCode className="w-6 h-6 text-green-600 dark:text-green-400" />}
+                    {key === 'mobile' && <Smartphone className="w-6 h-6 text-purple-600 dark:text-purple-400" />}
                     {section.title}
                   </CardTitle>
-                  <p className="text-gray-600">{section.description}</p>
+                  <p className="text-muted-foreground">{section.description}</p>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="relative">
@@ -596,7 +596,7 @@ Proprietary - All Rights Reserved
                       className="absolute top-2 right-2 z-10"
                       onClick={() => copyToClipboard(section.structure)}
                     >
-                      {copied ? <CheckCircle className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" /> : <Copy className="w-4 h-4" />}
                     </Button>
                     <pre className="bg-gray-900 text-gray-100 p-6 rounded-lg overflow-x-auto text-sm">
                       <code>{section.structure}</code>
@@ -605,7 +605,7 @@ Proprietary - All Rights Reserved
 
                   {section.dependencies && (
                     <div>
-                      <h4 className="font-semibold text-gray-900 mb-2">Dependencies (package.json)</h4>
+                      <h4 className="font-semibold text-foreground mb-2">Dependencies (package.json)</h4>
                       <pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto text-sm">
                         <code>{section.dependencies}</code>
                       </pre>
@@ -614,7 +614,7 @@ Proprietary - All Rights Reserved
 
                   {section.env && (
                     <div>
-                      <h4 className="font-semibold text-gray-900 mb-2">Environment Variables (.env)</h4>
+                      <h4 className="font-semibold text-foreground mb-2">Environment Variables (.env)</h4>
                       <pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto text-sm">
                         <code>{section.env}</code>
                       </pre>
@@ -630,7 +630,7 @@ Proprietary - All Rights Reserved
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <BookOpen className="w-6 h-6 text-[#15B46A]" />
+                  <BookOpen className="w-6 h-6 text-brand" />
                   Complete Setup Instructions
                 </CardTitle>
               </CardHeader>
@@ -642,7 +642,7 @@ Proprietary - All Rights Reserved
                     className="absolute top-2 right-2 z-10"
                     onClick={() => copyToClipboard(setupInstructions)}
                   >
-                    {copied ? <CheckCircle className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                    {copied ? <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" /> : <Copy className="w-4 h-4" />}
                   </Button>
                   <pre className="bg-gray-900 text-gray-100 p-6 rounded-lg overflow-x-auto text-sm whitespace-pre-wrap">
                     <code>{setupInstructions}</code>
@@ -657,7 +657,7 @@ Proprietary - All Rights Reserved
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Download className="w-6 h-6 text-[#15B46A]" />
+                  <Download className="w-6 h-6 text-brand" />
                   Download Project Files
                 </CardTitle>
               </CardHeader>
@@ -711,12 +711,12 @@ Proprietary - All Rights Reserved
                 </div>
 
                 <div className="border-t-2 pt-6">
-                  <h3 className="font-bold text-gray-900 mb-4">What You'll Get:</h3>
+                  <h3 className="font-bold text-foreground mb-4">What You'll Get:</h3>
                   <div className="grid md:grid-cols-3 gap-4">
-                    <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
-                      <Server className="w-8 h-8 text-blue-600 mb-2" />
-                      <h4 className="font-semibold text-gray-900 mb-1">Backend</h4>
-                      <ul className="text-sm text-gray-600 space-y-1">
+                    <div className="bg-card border-2 border-border rounded-xl p-4">
+                      <Server className="w-8 h-8 text-blue-600 dark:text-blue-400 mb-2" />
+                      <h4 className="font-semibold text-foreground mb-1">Backend</h4>
+                      <ul className="text-sm text-muted-foreground space-y-1">
                         <li>✓ 80+ Deno functions</li>
                         <li>✓ Complete API logic</li>
                         <li>✓ Config files</li>
@@ -724,10 +724,10 @@ Proprietary - All Rights Reserved
                       </ul>
                     </div>
 
-                    <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
-                      <FileCode className="w-8 h-8 text-green-600 mb-2" />
-                      <h4 className="font-semibold text-gray-900 mb-1">Frontend</h4>
-                      <ul className="text-sm text-gray-600 space-y-1">
+                    <div className="bg-card border-2 border-border rounded-xl p-4">
+                      <FileCode className="w-8 h-8 text-green-600 dark:text-green-400 mb-2" />
+                      <h4 className="font-semibold text-foreground mb-1">Frontend</h4>
+                      <ul className="text-sm text-muted-foreground space-y-1">
                         <li>✓ 70+ React pages</li>
                         <li>✓ 100+ components</li>
                         <li>✓ Full UI library</li>
@@ -735,10 +735,10 @@ Proprietary - All Rights Reserved
                       </ul>
                     </div>
 
-                    <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
-                      <Smartphone className="w-8 h-8 text-purple-600 mb-2" />
-                      <h4 className="font-semibold text-gray-900 mb-1">Mobile</h4>
-                      <ul className="text-sm text-gray-600 space-y-1">
+                    <div className="bg-card border-2 border-border rounded-xl p-4">
+                      <Smartphone className="w-8 h-8 text-purple-600 dark:text-purple-400 mb-2" />
+                      <h4 className="font-semibold text-foreground mb-1">Mobile</h4>
+                      <ul className="text-sm text-muted-foreground space-y-1">
                         <li>✓ React Native setup</li>
                         <li>✓ iOS & Android config</li>
                         <li>✓ Native modules</li>
@@ -757,7 +757,7 @@ Proprietary - All Rights Reserved
           <div className="flex justify-center gap-4">
             <Button
               size="lg"
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
               onClick={() => window.open('https://base44.com/dashboard', '_blank')}
             >
               <Download className="w-5 h-5 mr-2" />
@@ -774,7 +774,7 @@ Proprietary - All Rights Reserved
             </Button>
           </div>
 
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Need help? Contact support@joltcab.com
           </p>
         </div>

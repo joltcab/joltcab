@@ -3,8 +3,8 @@ import React from "react";
 export default function MainReadme() {
   return (
     <div className="prose prose-slate max-w-none">
-      <div className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white p-8 rounded-lg mb-8">
-        <h1 className="text-4xl font-bold text-white mb-2">🚕 JoltCab</h1>
+      <div className="bg-gradient-to-r from-brand to-brand-dark text-white p-8 rounded-lg mb-8">
+        <h1 className="text-4xl font-bold text-white mb-2">🚕 SubeUp</h1>
         <p className="text-xl text-white/90">Revolutionary Ride-Hailing Platform</p>
         <p className="text-white/80 mt-2">Built on Base44 • Production Ready • Scalable</p>
       </div>
@@ -14,9 +14,9 @@ export default function MainReadme() {
         <p className="text-blue-800 text-sm">Navigate to <code>Dashboard → Documentation</code> to access all guides.</p>
       </div>
 
-      <h2>🎯 What is JoltCab?</h2>
+      <h2>🎯 What is SubeUp?</h2>
       <p>
-        JoltCab is a complete ride-hailing platform where passengers can negotiate their own fares with drivers. 
+        SubeUp is a complete ride-hailing platform where passengers can negotiate their own fares with drivers. 
         Built on the Base44 platform, it provides a full-stack solution with:
       </p>
 
@@ -33,7 +33,7 @@ export default function MainReadme() {
       <h2>✨ Key Features</h2>
 
       <div className="grid md:grid-cols-2 gap-4 my-6">
-        <div className="bg-white p-4 rounded-lg border shadow-sm">
+        <div className="bg-card p-4 rounded-lg border shadow-sm">
           <h3 className="text-lg font-bold mb-2">👥 For Passengers</h3>
           <ul className="text-sm space-y-1">
             <li>✅ Instant ride booking</li>
@@ -45,7 +45,7 @@ export default function MainReadme() {
           </ul>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border shadow-sm">
+        <div className="bg-card p-4 rounded-lg border shadow-sm">
           <h3 className="text-lg font-bold mb-2">🚗 For Drivers</h3>
           <ul className="text-sm space-y-1">
             <li>✅ AI document verification</li>
@@ -57,7 +57,7 @@ export default function MainReadme() {
           </ul>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border shadow-sm">
+        <div className="bg-card p-4 rounded-lg border shadow-sm">
           <h3 className="text-lg font-bold mb-2">🏢 For Business</h3>
           <ul className="text-sm space-y-1">
             <li>✅ Corporate accounts</li>
@@ -69,7 +69,7 @@ export default function MainReadme() {
           </ul>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border shadow-sm">
+        <div className="bg-card p-4 rounded-lg border shadow-sm">
           <h3 className="text-lg font-bold mb-2">⚙️ Admin Features</h3>
           <ul className="text-sm space-y-1">
             <li>✅ User management</li>
@@ -84,8 +84,8 @@ export default function MainReadme() {
 
       <h2>🏗️ Architecture</h2>
 
-      <pre className="bg-gray-100 p-4 rounded-lg overflow-x-auto">
-{`JoltCab Platform
+      <pre className="bg-muted p-4 rounded-lg overflow-x-auto">
+{`SubeUp Platform
 ├── Frontend (React + Base44)
 │   ├── Pages (User, Driver, Admin, etc.)
 │   ├── Components (Reusable UI)
@@ -117,7 +117,7 @@ export default function MainReadme() {
       <h2>📊 System Requirements</h2>
 
       <table className="min-w-full border">
-        <thead className="bg-gray-100">
+        <thead className="bg-muted">
           <tr>
             <th className="border p-2 text-left">Component</th>
             <th className="border p-2 text-left">Requirement</th>
@@ -272,7 +272,7 @@ POST /functions/seedSMSTemplates
 
       <h2>📈 Scalability</h2>
 
-      <p>Built on Base44, JoltCab automatically scales:</p>
+      <p>Built on Base44, SubeUp automatically scales:</p>
 
       <ul>
         <li><strong>Database:</strong> PostgreSQL with automatic backups</li>
@@ -323,7 +323,7 @@ POST /functions/seedSMSTemplates
       <h3>Common Issues</h3>
 
       <div className="space-y-4 my-4">
-        <details className="bg-gray-50 p-4 rounded-lg">
+        <details className="bg-muted/50 p-4 rounded-lg">
           <summary className="font-semibold cursor-pointer">❌ Rides not being created</summary>
           <div className="mt-2 text-sm">
             <p><strong>Check:</strong></p>
@@ -336,7 +336,7 @@ POST /functions/seedSMSTemplates
           </div>
         </details>
 
-        <details className="bg-gray-50 p-4 rounded-lg">
+        <details className="bg-muted/50 p-4 rounded-lg">
           <summary className="font-semibold cursor-pointer">❌ Payments failing</summary>
           <div className="mt-2 text-sm">
             <p><strong>Check:</strong></p>
@@ -349,7 +349,7 @@ POST /functions/seedSMSTemplates
           </div>
         </details>
 
-        <details className="bg-gray-50 p-4 rounded-lg">
+        <details className="bg-muted/50 p-4 rounded-lg">
           <summary className="font-semibold cursor-pointer">❌ Notifications not sending</summary>
           <div className="mt-2 text-sm">
             <p><strong>Check:</strong></p>
@@ -362,7 +362,7 @@ POST /functions/seedSMSTemplates
           </div>
         </details>
 
-        <details className="bg-gray-50 p-4 rounded-lg">
+        <details className="bg-muted/50 p-4 rounded-lg">
           <summary className="font-semibold cursor-pointer">❌ Map not loading</summary>
           <div className="mt-2 text-sm">
             <p><strong>Check:</strong></p>
@@ -379,22 +379,22 @@ POST /functions/seedSMSTemplates
       <h2>📞 Support</h2>
 
       <div className="grid md:grid-cols-2 gap-4 my-6">
-        <div className="bg-white p-4 rounded-lg border">
+        <div className="bg-card p-4 rounded-lg border">
           <h3 className="font-bold mb-2">📖 Documentation</h3>
           <p className="text-sm">Admin Panel → Documentation</p>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border">
+        <div className="bg-card p-4 rounded-lg border">
           <h3 className="font-bold mb-2">🐛 Report Issues</h3>
           <p className="text-sm">Admin Panel → Support</p>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border">
+        <div className="bg-card p-4 rounded-lg border">
           <h3 className="font-bold mb-2">💬 Base44 Support</h3>
           <p className="text-sm">support@base44.com</p>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border">
+        <div className="bg-card p-4 rounded-lg border">
           <h3 className="font-bold mb-2">📚 Base44 Docs</h3>
           <p className="text-sm">docs.base44.com</p>
         </div>
@@ -405,10 +405,10 @@ POST /functions/seedSMSTemplates
         This project is built on Base44 platform. Check your Base44 subscription terms for licensing details.
       </p>
 
-      <div className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white p-6 rounded-lg mt-8">
+      <div className="bg-gradient-to-r from-brand to-brand-dark text-white p-6 rounded-lg mt-8">
         <h3 className="text-2xl font-bold text-white mb-2">🎉 Ready to Launch!</h3>
         <p className="text-white/90">
-          Your JoltCab platform is production-ready. Follow the deployment checklist 
+          Your SubeUp platform is production-ready. Follow the deployment checklist 
           in the admin panel to go live.
         </p>
       </div>

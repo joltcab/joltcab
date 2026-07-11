@@ -104,7 +104,7 @@ function PasswordDialog({ isOpen, onClose, password }) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-green-600">
+          <DialogTitle className="flex items-center gap-2 text-green-600 dark:text-green-400">
             <CheckCircle className="w-6 h-6" />
             Admin Created Successfully!
           </DialogTitle>
@@ -117,19 +117,19 @@ function PasswordDialog({ isOpen, onClose, password }) {
             </AlertDescription>
           </Alert>
 
-          <div className="p-4 bg-gray-50 rounded-lg border-2">
-            <Label className="text-sm text-gray-600">Temporary Password:</Label>
+          <div className="p-4 bg-muted/50 rounded-lg border-2">
+            <Label className="text-sm text-muted-foreground">Temporary Password:</Label>
             <div className="flex items-center gap-2 mt-2">
-              <code className="flex-1 p-3 bg-white border rounded font-mono text-sm break-all">
+              <code className="flex-1 p-3 bg-card border rounded font-mono text-sm break-all">
                 {password}
               </code>
               <Button variant="outline" size="icon" onClick={copyPassword}>
-                {copied ? <CheckCircle className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                {copied ? <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" /> : <Copy className="w-4 h-4" />}
               </Button>
             </div>
           </div>
 
-          <Button onClick={onClose} className="w-full bg-[#15B46A] hover:bg-[#0F9456]">
+          <Button onClick={onClose} className="w-full bg-brand hover:bg-brand-dark">
             Got it!
           </Button>
         </div>
@@ -436,7 +436,7 @@ export default function AdminManagement() {
                     <DialogTitle>Sync Admin from User Entity</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-muted-foreground">
                       If an admin exists in the User entity but not in AdminUser, you can sync them here.
                     </p>
                     <div>
@@ -458,7 +458,7 @@ export default function AdminManagement() {
                     <Button
                       onClick={handleSyncAdmin}
                       disabled={!syncEmail || syncAdminMutation.isPending}
-                      className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+                      className="w-full bg-brand hover:bg-brand-dark"
                     >
                       {syncAdminMutation.isPending ? (
                         <>
@@ -476,7 +476,7 @@ export default function AdminManagement() {
               {/* Add Admin Dialog */}
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-[#15B46A] hover:bg-[#0F9456]">
+                  <Button className="bg-brand hover:bg-brand-dark">
                     <Plus className="w-4 h-4 mr-2" />
                     Add Admin
                   </Button>
@@ -555,14 +555,14 @@ export default function AdminManagement() {
                     </div>
 
                     {/* Active Status */}
-                    <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
+                    <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
                       <Switch
                         checked={formData.is_active}
                         onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
                       />
                       <div>
                         <Label>Account Active</Label>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-muted-foreground">
                           {formData.is_active ? 'Admin can login' : 'Admin cannot login'}
                         </p>
                       </div>
@@ -579,7 +579,7 @@ export default function AdminManagement() {
                           </AlertDescription>
                         </Alert>
 
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-96 overflow-y-auto p-4 bg-gray-50 rounded-lg">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-96 overflow-y-auto p-4 bg-muted/50 rounded-lg">
                           {URL_PERMISSIONS.map(perm => (
                             <div
                               key={perm.value}
@@ -587,8 +587,8 @@ export default function AdminManagement() {
                               className={`
                                 p-3 rounded-lg border-2 cursor-pointer transition-all
                                 ${selectedPermissions.includes(perm.value)
-                                  ? 'border-[#15B46A] bg-green-50'
-                                  : 'border-gray-200 hover:border-gray-300'
+                                  ? 'border-brand bg-green-50'
+                                  : 'border-border hover:border-border'
                                 }
                               `}
                             >
@@ -596,8 +596,8 @@ export default function AdminManagement() {
                                 <div className={`
                                   w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0
                                   ${selectedPermissions.includes(perm.value)
-                                    ? 'border-[#15B46A] bg-[#15B46A]'
-                                    : 'border-gray-300'
+                                    ? 'border-brand bg-brand'
+                                    : 'border-border'
                                   }
                                 `}>
                                   {selectedPermissions.includes(perm.value) && (
@@ -610,7 +610,7 @@ export default function AdminManagement() {
                           ))}
                         </div>
 
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-muted-foreground">
                           {selectedPermissions.length} permission(s) selected
                         </p>
                       </div>
@@ -624,7 +624,7 @@ export default function AdminManagement() {
                       <Button
                         type="submit"
                         disabled={createMutation.isPending || updateMutation.isPending}
-                        className="bg-[#15B46A] hover:bg-[#0F9456]"
+                        className="bg-brand hover:bg-brand-dark"
                       >
                         {(createMutation.isPending || updateMutation.isPending) ? (
                           <>
@@ -644,7 +644,7 @@ export default function AdminManagement() {
               <Button
                 variant="outline"
                 onClick={handleLogout}
-                className="gap-2 text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                className="gap-2 text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50 border-red-200"
               >
                 <XCircle className="w-4 h-4" />
                 Logout
@@ -653,7 +653,7 @@ export default function AdminManagement() {
           </div>
 
           <div className="mt-4 relative">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search admins..."
               value={searchTerm}
@@ -666,10 +666,10 @@ export default function AdminManagement() {
         <CardContent>
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+              <Loader2 className="w-8 h-8 animate-spin text-brand" />
             </div>
           ) : filteredAdmins.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <UserCog className="w-16 h-16 mx-auto mb-4 text-gray-300" />
               <p className="text-lg font-semibold mb-2">No admins found</p>
               <p className="text-sm">Click "Sync Admin" to sync existing admin users</p>
@@ -682,14 +682,14 @@ export default function AdminManagement() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
-                  className="flex items-center justify-between p-4 border rounded-xl hover:border-[#15B46A] hover:shadow-md transition-all"
+                  className="flex items-center justify-between p-4 border rounded-xl hover:border-brand hover:shadow-md transition-all"
                 >
                   <div className="flex items-center gap-4">
                     <div className={`
                       w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold
                       ${admin.type === 0 || admin.admin_role === 'super_admin'
                         ? 'bg-gradient-to-br from-purple-500 to-pink-500'
-                        : 'bg-gradient-to-br from-[#15B46A] to-[#0F9456]'}
+                        : 'bg-gradient-to-br from-brand to-brand-dark'}
                     `}>
                       {admin.first_name?.charAt(0) || admin.username?.charAt(0) || 'A'}
                     </div>
@@ -703,13 +703,13 @@ export default function AdminManagement() {
                           }
                         </p>
                         {(admin.type === 0 || admin.admin_role === 'super_admin') && (
-                          <Badge className="bg-purple-100 text-purple-800">
+                          <Badge className="bg-purple-100 dark:bg-purple-500/15 text-purple-800">
                             <Shield className="w-3 h-3 mr-1" />
                             Super Admin
                           </Badge>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 text-sm text-gray-600">
+                      <div className="flex items-center gap-3 text-sm text-muted-foreground">
                         <span>@{admin.username}</span>
                         <span>•</span>
                         <span>{admin.email}</span>
@@ -719,9 +719,9 @@ export default function AdminManagement() {
 
                   <div className="flex items-center gap-3">
                     {admin.is_active ? (
-                      <Badge className="bg-green-100 text-green-800">Active</Badge>
+                      <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">Active</Badge>
                     ) : (
-                      <Badge className="bg-gray-100 text-gray-800">Inactive</Badge>
+                      <Badge className="bg-muted text-gray-800">Inactive</Badge>
                     )}
 
                     {admin.type !== 0 && admin.admin_role !== 'super_admin' && (
@@ -729,7 +729,7 @@ export default function AdminManagement() {
                         size="sm"
                         variant="outline"
                         onClick={() => handleUpgradeToSuperAdmin(admin)}
-                        className="text-purple-600 border-purple-200"
+                        className="text-purple-600 dark:text-purple-400 border-purple-200"
                       >
                         <Shield className="w-4 h-4 mr-1" />
                         Upgrade
@@ -747,7 +747,7 @@ export default function AdminManagement() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-red-600 border-red-200"
+                      className="text-red-600 dark:text-red-400 border-red-200"
                       onClick={() => handleDelete(admin)}
                     >
                       <Trash2 className="w-4 h-4" />

@@ -63,7 +63,7 @@ export default function TrackRide() {
   if (!user || !ride) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+        <Loader2 className="w-12 h-12 text-brand animate-spin" />
       </div>
     );
   }
@@ -75,9 +75,9 @@ export default function TrackRide() {
   } : null;
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-muted">
       {/* Header */}
-      <div className="bg-white shadow-md p-4">
+      <div className="bg-card shadow-md p-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <Button
             variant="ghost"
@@ -87,8 +87,8 @@ export default function TrackRide() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="text-center">
-            <h1 className="font-bold text-gray-900">Track Your Ride</h1>
-            <p className="text-sm text-gray-600">
+            <h1 className="font-bold text-foreground">Track Your Ride</h1>
+            <p className="text-sm text-muted-foreground">
               {ride?.status === 'accepted' ? 'Driver on the way' : 
                ride?.status === 'in_progress' ? 'Trip in progress' : 
                ride?.status}
@@ -134,14 +134,14 @@ export default function TrackRide() {
       )}
 
       {/* Bottom Info Panel */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl p-6 max-h-[50vh] overflow-y-auto">
+      <div className="fixed bottom-0 left-0 right-0 bg-card rounded-t-3xl shadow-2xl p-6 max-h-[50vh] overflow-y-auto">
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Status Badge */}
           <div className="flex items-center justify-center">
             <Badge className={
-              ride.status === 'accepted' ? 'bg-green-100 text-green-800 text-lg px-6 py-2' :
-              ride.status === 'in_progress' ? 'bg-blue-100 text-blue-800 text-lg px-6 py-2' :
-              'bg-gray-100 text-gray-800 text-lg px-6 py-2'
+              ride.status === 'accepted' ? 'bg-green-100 dark:bg-green-500/15 text-green-800 text-lg px-6 py-2' :
+              ride.status === 'in_progress' ? 'bg-blue-100 dark:bg-blue-500/15 text-blue-800 text-lg px-6 py-2' :
+              'bg-muted text-gray-800 text-lg px-6 py-2'
             }>
               {ride.status === 'accepted' ? '🚗 Driver on the way' :
                ride.status === 'in_progress' ? '🛣️ Trip in progress' :
@@ -155,21 +155,21 @@ export default function TrackRide() {
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white text-2xl font-bold">
+                    <div className="w-16 h-16 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center text-white text-2xl font-bold">
                       {ride.driver_email?.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-bold text-gray-900">{ride.driver_email}</p>
-                      <p className="text-sm text-gray-600">
+                      <p className="font-bold text-foreground">{ride.driver_email}</p>
+                      <p className="text-sm text-muted-foreground">
                         {driverProfile.vehicle_make} {driverProfile.vehicle_model}
                       </p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-muted-foreground">
                         {driverProfile.vehicle_color} • {driverProfile.vehicle_plate}
                       </p>
                       <div className="flex items-center gap-1 mt-1">
                         <span className="text-yellow-400">⭐</span>
                         <span className="text-sm font-semibold">{driverProfile.rating || 5.0}</span>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-muted-foreground">
                           ({driverProfile.total_trips || 0} trips)
                         </span>
                       </div>
@@ -195,43 +195,43 @@ export default function TrackRide() {
             <div className="flex items-start gap-3">
               <div className="w-4 h-4 bg-green-500 rounded-full mt-1"></div>
               <div className="flex-1">
-                <p className="text-sm text-gray-600">Pickup</p>
-                <p className="font-semibold text-gray-900">{ride.pickup_location}</p>
+                <p className="text-sm text-muted-foreground">Pickup</p>
+                <p className="font-semibold text-foreground">{ride.pickup_location}</p>
               </div>
             </div>
 
             {/* Connecting Line */}
-            <div className="ml-1.5 border-l-2 border-dashed border-gray-300 h-6"></div>
+            <div className="ml-1.5 border-l-2 border-dashed border-border h-6"></div>
 
             {/* Dropoff */}
             <div className="flex items-start gap-3">
               <div className="w-4 h-4 bg-red-500 rounded-full mt-1"></div>
               <div className="flex-1">
-                <p className="text-sm text-gray-600">Dropoff</p>
-                <p className="font-semibold text-gray-900">{ride.dropoff_location}</p>
+                <p className="text-sm text-muted-foreground">Dropoff</p>
+                <p className="font-semibold text-foreground">{ride.dropoff_location}</p>
               </div>
             </div>
           </div>
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-4">
-            <div className="text-center p-4 bg-gray-50 rounded-xl">
-              <p className="text-2xl font-bold text-gray-900">
+            <div className="text-center p-4 bg-muted/50 rounded-xl">
+              <p className="text-2xl font-bold text-foreground">
                 {ride.distance_km?.toFixed(1) || '--'}
               </p>
-              <p className="text-sm text-gray-600">km</p>
+              <p className="text-sm text-muted-foreground">km</p>
             </div>
-            <div className="text-center p-4 bg-gray-50 rounded-xl">
-              <p className="text-2xl font-bold text-gray-900">
+            <div className="text-center p-4 bg-muted/50 rounded-xl">
+              <p className="text-2xl font-bold text-foreground">
                 {ride.duration_minutes || '--'}
               </p>
-              <p className="text-sm text-gray-600">min</p>
+              <p className="text-sm text-muted-foreground">min</p>
             </div>
-            <div className="text-center p-4 bg-gray-50 rounded-xl">
-              <p className="text-2xl font-bold text-[#15B46A]">
+            <div className="text-center p-4 bg-muted/50 rounded-xl">
+              <p className="text-2xl font-bold text-brand">
                 ${ride.agreed_price?.toFixed(2) || '--'}
               </p>
-              <p className="text-sm text-gray-600">fare</p>
+              <p className="text-sm text-muted-foreground">fare</p>
             </div>
           </div>
 
@@ -250,7 +250,7 @@ export default function TrackRide() {
             onClick={() => {
               if (navigator.share) {
                 navigator.share({
-                  title: 'Track my JoltCab ride',
+                  title: 'Track my SubeUp ride',
                   text: 'Follow my ride in real-time',
                   url: window.location.href,
                 });

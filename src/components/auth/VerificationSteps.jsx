@@ -166,10 +166,10 @@ export default function VerificationSteps({ user, role, onComplete }) {
                     <div
                       className={`w-14 h-14 rounded-full flex items-center justify-center transition-all ${
                         isComplete
-                          ? "bg-[#15B46A] text-white"
+                          ? "bg-brand text-white"
                           : isCurrent
-                          ? "bg-[#15B46A]/20 text-[#15B46A] border-2 border-[#15B46A]"
-                          : "bg-gray-200 text-gray-500"
+                          ? "bg-brand/20 text-brand border-2 border-brand"
+                          : "bg-muted text-muted-foreground"
                       }`}
                     >
                       {isComplete ? (
@@ -184,7 +184,7 @@ export default function VerificationSteps({ user, role, onComplete }) {
                   {index < filteredSteps.length - 1 && (
                     <div
                       className={`flex-1 h-1 mx-4 rounded ${
-                        isComplete ? "bg-[#15B46A]" : "bg-gray-200"
+                        isComplete ? "bg-brand" : "bg-muted"
                       }`}
                     />
                   )}
@@ -207,8 +207,8 @@ export default function VerificationSteps({ user, role, onComplete }) {
               {currentStep === 1 && (
                 <>
                   <CardHeader className="text-center">
-                    <div className="w-20 h-20 bg-[#15B46A]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Mail className="w-10 h-10 text-[#15B46A]" />
+                    <div className="w-20 h-20 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Mail className="w-10 h-10 text-brand" />
                     </div>
                     <CardTitle className="text-2xl">Verify Your Email</CardTitle>
                     <CardDescription>
@@ -231,7 +231,7 @@ export default function VerificationSteps({ user, role, onComplete }) {
                     <Button
                       onClick={handleVerifyEmail}
                       disabled={emailCode.length !== 6 || isVerifying}
-                      className="w-full h-12 bg-[#15B46A] hover:bg-[#0F9456]"
+                      className="w-full h-12 bg-brand hover:bg-brand-dark"
                     >
                       {isVerifying ? (
                         <>
@@ -244,7 +244,7 @@ export default function VerificationSteps({ user, role, onComplete }) {
                     </Button>
 
                     <div className="text-center">
-                      <button className="text-sm text-[#15B46A] hover:underline">
+                      <button className="text-sm text-brand hover:underline">
                         Didn't receive code? Resend
                       </button>
                     </div>
@@ -256,8 +256,8 @@ export default function VerificationSteps({ user, role, onComplete }) {
               {currentStep === 2 && (
                 <>
                   <CardHeader className="text-center">
-                    <div className="w-20 h-20 bg-[#15B46A]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Phone className="w-10 h-10 text-[#15B46A]" />
+                    <div className="w-20 h-20 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Phone className="w-10 h-10 text-brand" />
                     </div>
                     <CardTitle className="text-2xl">Verify Your Phone</CardTitle>
                     <CardDescription>
@@ -280,7 +280,7 @@ export default function VerificationSteps({ user, role, onComplete }) {
                     <Button
                       onClick={handleSendPhoneCode}
                       variant="outline"
-                      className="w-full h-12 border-2 border-[#15B46A] text-[#15B46A] hover:bg-[#15B46A] hover:text-white"
+                      className="w-full h-12 border-2 border-brand text-brand hover:bg-brand hover:text-white"
                     >
                       Send Verification Code
                     </Button>
@@ -300,7 +300,7 @@ export default function VerificationSteps({ user, role, onComplete }) {
                     <Button
                       onClick={handleVerifyPhone}
                       disabled={phoneCode.length !== 6 || isVerifying}
-                      className="w-full h-12 bg-[#15B46A] hover:bg-[#0F9456]"
+                      className="w-full h-12 bg-brand hover:bg-brand-dark"
                     >
                       {isVerifying ? (
                         <>
@@ -319,8 +319,8 @@ export default function VerificationSteps({ user, role, onComplete }) {
               {currentStep === 3 && (
                 <>
                   <CardHeader className="text-center">
-                    <div className="w-20 h-20 bg-[#15B46A]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Shield className="w-10 h-10 text-[#15B46A]" />
+                    <div className="w-20 h-20 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Shield className="w-10 h-10 text-brand" />
                     </div>
                     <CardTitle className="text-2xl">Security Questions</CardTitle>
                     <CardDescription>
@@ -348,7 +348,7 @@ export default function VerificationSteps({ user, role, onComplete }) {
 
                     <Button
                       onClick={handleSecurityQuestions}
-                      className="w-full h-12 bg-[#15B46A] hover:bg-[#0F9456]"
+                      className="w-full h-12 bg-brand hover:bg-brand-dark"
                     >
                       Continue
                     </Button>
@@ -360,8 +360,8 @@ export default function VerificationSteps({ user, role, onComplete }) {
               {currentStep === 4 && (
                 <>
                   <CardHeader className="text-center">
-                    <div className="w-20 h-20 bg-[#15B46A]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Camera className="w-10 h-10 text-[#15B46A]" />
+                    <div className="w-20 h-20 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Camera className="w-10 h-10 text-brand" />
                     </div>
                     <CardTitle className="text-2xl">Selfie Verification</CardTitle>
                     <CardDescription>
@@ -369,7 +369,7 @@ export default function VerificationSteps({ user, role, onComplete }) {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    <div className="border-2 border-dashed border-gray-300 rounded-2xl p-8 text-center">
+                    <div className="border-2 border-dashed border-border rounded-2xl p-8 text-center">
                       {selfieFile ? (
                         <div className="space-y-4">
                           <img
@@ -387,17 +387,17 @@ export default function VerificationSteps({ user, role, onComplete }) {
                         </div>
                       ) : (
                         <div className="space-y-4">
-                          <Camera className="w-16 h-16 text-gray-400 mx-auto" />
+                          <Camera className="w-16 h-16 text-muted-foreground mx-auto" />
                           <div>
-                            <p className="text-lg font-semibold text-gray-900 mb-2">
+                            <p className="text-lg font-semibold text-foreground mb-2">
                               Upload Your Selfie
                             </p>
-                            <p className="text-sm text-gray-600 mb-4">
+                            <p className="text-sm text-muted-foreground mb-4">
                               Make sure your face and ID are clearly visible
                             </p>
                           </div>
                           <label htmlFor="selfie-upload">
-                            <Button asChild className="bg-[#15B46A] hover:bg-[#0F9456]">
+                            <Button asChild className="bg-brand hover:bg-brand-dark">
                               <span>Choose Photo</span>
                             </Button>
                           </label>
@@ -427,7 +427,7 @@ export default function VerificationSteps({ user, role, onComplete }) {
                     <Button
                       onClick={handleCompleteSelfie}
                       disabled={!selfieFile}
-                      className="w-full h-12 bg-[#15B46A] hover:bg-[#0F9456]"
+                      className="w-full h-12 bg-brand hover:bg-brand-dark"
                     >
                       Complete Verification
                     </Button>

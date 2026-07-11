@@ -112,7 +112,7 @@ export default function PartnerBankDetails() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-blue-600 animate-spin" />
+        <Loader2 className="w-12 h-12 text-blue-600 dark:text-blue-400 animate-spin" />
       </div>
     );
   }
@@ -127,8 +127,8 @@ export default function PartnerBankDetails() {
         className="flex items-center justify-between"
       >
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Bank Details</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-3xl font-bold text-foreground">Bank Details</h1>
+          <p className="text-muted-foreground mt-1">
             Manage your bank account for receiving payments
           </p>
         </div>
@@ -143,13 +143,13 @@ export default function PartnerBankDetails() {
       {!hasBankDetails ? (
         <Card>
           <CardContent className="p-12 text-center">
-            <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CreditCard className="w-10 h-10 text-blue-600" />
+            <div className="w-20 h-20 bg-blue-100 dark:bg-blue-500/15 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CreditCard className="w-10 h-10 text-blue-600 dark:text-blue-400" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">
+            <h3 className="text-xl font-bold text-foreground mb-2">
               No Bank Details Added
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-muted-foreground mb-6">
               Add your bank account details to receive commission payments
             </p>
             <Button onClick={() => setShowBankDialog(true)} size="lg">
@@ -162,36 +162,36 @@ export default function PartnerBankDetails() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-blue-600" />
+              <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
               Bank Account Information
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <Label className="text-gray-600 text-sm">Bank Name</Label>
-                <p className="text-lg font-semibold text-gray-900 mt-1">
+                <Label className="text-muted-foreground text-sm">Bank Name</Label>
+                <p className="text-lg font-semibold text-foreground mt-1">
                   {profile.bank_name}
                 </p>
               </div>
 
               <div>
-                <Label className="text-gray-600 text-sm">Account Holder</Label>
-                <p className="text-lg font-semibold text-gray-900 mt-1">
+                <Label className="text-muted-foreground text-sm">Account Holder</Label>
+                <p className="text-lg font-semibold text-foreground mt-1">
                   {profile.bank_account_holder}
                 </p>
               </div>
 
               <div>
-                <Label className="text-gray-600 text-sm">Account Number</Label>
-                <p className="text-lg font-mono text-gray-900 mt-1">
+                <Label className="text-muted-foreground text-sm">Account Number</Label>
+                <p className="text-lg font-mono text-foreground mt-1">
                   ************{profile.bank_account_number?.slice(-4)}
                 </p>
               </div>
 
               <div>
-                <Label className="text-gray-600 text-sm">Routing Number</Label>
-                <p className="text-lg font-mono text-gray-900 mt-1">
+                <Label className="text-muted-foreground text-sm">Routing Number</Label>
+                <p className="text-lg font-mono text-foreground mt-1">
                   {profile.bank_routing_number || 'N/A'}
                 </p>
               </div>
@@ -229,7 +229,7 @@ export default function PartnerBankDetails() {
             <div>
               <Label htmlFor="bank_name">Bank Name *</Label>
               <div className="relative">
-                <Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
                 <Input
                   id="bank_name"
                   className="pl-10"
@@ -255,7 +255,7 @@ export default function PartnerBankDetails() {
             <div>
               <Label htmlFor="bank_account_number">Account Number *</Label>
               <div className="relative">
-                <Hash className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Hash className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
                 <Input
                   id="bank_account_number"
                   type="text"
@@ -271,7 +271,7 @@ export default function PartnerBankDetails() {
             <div>
               <Label htmlFor="bank_routing_number">Routing Number</Label>
               <div className="relative">
-                <Hash className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Hash className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
                 <Input
                   id="bank_routing_number"
                   type="text"

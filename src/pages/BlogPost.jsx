@@ -109,7 +109,7 @@ export default function BlogPost() {
   if (!post) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -122,12 +122,12 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-green-50">
       {/* Header with back button - SIN HEADER DUPLICADO */}
-      <div className="bg-white shadow-sm sticky top-20 z-10">
+      <div className="bg-card shadow-sm sticky top-20 z-10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <Button
             variant="ghost"
             onClick={() => window.location.href = createPageUrl('Blog')}
-            className="hover:bg-gray-100"
+            className="hover:bg-muted"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Volver al Blog
@@ -171,28 +171,28 @@ export default function BlogPost() {
             {/* Post Meta */}
             <Card className="border-0 shadow-lg">
               <CardContent className="p-6">
-                <div className="flex flex-wrap items-center gap-6 text-sm text-gray-600">
+                <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
                   <div className="flex items-center gap-2">
                     <Avatar className="w-10 h-10">
-                      <AvatarFallback className="bg-[#15B46A] text-white">
+                      <AvatarFallback className="bg-brand text-white">
                         {post.author_email?.charAt(0).toUpperCase() || 'A'}
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <p className="font-semibold text-gray-900">{post.author_email}</p>
-                      <p className="text-xs text-gray-500">Author</p>
+                      <p className="font-semibold text-foreground">{post.author_email}</p>
+                      <p className="text-xs text-muted-foreground">Author</p>
                     </div>
                   </div>
 
                   <Separator orientation="vertical" className="h-10" />
 
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-[#15B46A]" />
+                    <Calendar className="w-4 h-4 text-brand" />
                     <div>
-                      <p className="font-semibold text-gray-900">
+                      <p className="font-semibold text-foreground">
                         {moment(post.created_date).format('MMM DD, YYYY')}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         {moment(post.created_date).format('h:mm A')}
                       </p>
                     </div>
@@ -201,20 +201,20 @@ export default function BlogPost() {
                   <Separator orientation="vertical" className="h-10" />
 
                   <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-[#15B46A]" />
+                    <Clock className="w-4 h-4 text-brand" />
                     <div>
-                      <p className="font-semibold text-gray-900">{readTime} min</p>
-                      <p className="text-xs text-gray-500">lectura</p>
+                      <p className="font-semibold text-foreground">{readTime} min</p>
+                      <p className="text-xs text-muted-foreground">lectura</p>
                     </div>
                   </div>
 
                   <Separator orientation="vertical" className="h-10" />
 
                   <div className="flex items-center gap-2">
-                    <Eye className="w-4 h-4 text-[#15B46A]" />
+                    <Eye className="w-4 h-4 text-brand" />
                     <div>
-                      <p className="font-semibold text-gray-900">{post.views || 0}</p>
-                      <p className="text-xs text-gray-500">vistas</p>
+                      <p className="font-semibold text-foreground">{post.views || 0}</p>
+                      <p className="text-xs text-muted-foreground">vistas</p>
                     </div>
                   </div>
                 </div>
@@ -240,21 +240,21 @@ export default function BlogPost() {
             <Card className="border-0 shadow-lg">
               <CardContent className="p-8">
                 {post.excerpt && (
-                  <div className="text-xl text-gray-700 font-medium mb-8 pb-8 border-b border-gray-200">
+                  <div className="text-xl text-muted-foreground font-medium mb-8 pb-8 border-b border-border">
                     {post.excerpt}
                   </div>
                 )}
 
                 <div 
                   className="prose prose-lg max-w-none
-                    prose-headings:text-gray-900 prose-headings:font-bold
-                    prose-p:text-gray-700 prose-p:leading-relaxed
-                    prose-a:text-[#15B46A] prose-a:no-underline hover:prose-a:underline
-                    prose-strong:text-gray-900 prose-strong:font-bold
-                    prose-ul:text-gray-700 prose-ol:text-gray-700
-                    prose-li:marker:text-[#15B46A]
+                    prose-headings:text-foreground prose-headings:font-bold
+                    prose-p:text-muted-foreground prose-p:leading-relaxed
+                    prose-a:text-brand prose-a:no-underline hover:prose-a:underline
+                    prose-strong:text-foreground prose-strong:font-bold
+                    prose-ul:text-muted-foreground prose-ol:text-muted-foreground
+                    prose-li:marker:text-brand
                     prose-img:rounded-xl prose-img:shadow-lg
-                    prose-blockquote:border-l-4 prose-blockquote:border-[#15B46A] 
+                    prose-blockquote:border-l-4 prose-blockquote:border-brand 
                     prose-blockquote:pl-6 prose-blockquote:italic
                   "
                   dangerouslySetInnerHTML={{ __html: post.content }}
@@ -265,19 +265,19 @@ export default function BlogPost() {
             {/* Post History/Timeline */}
             <Card className="border-0 shadow-lg">
               <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-[#15B46A]" />
+                <h3 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-brand" />
                   Historial del Artículo
                 </h3>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4 p-4 bg-green-50 rounded-lg">
                     <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-900">Publicado</p>
-                      <p className="text-sm text-gray-600">
+                      <p className="font-semibold text-foreground">Publicado</p>
+                      <p className="text-sm text-muted-foreground">
                         {moment(post.publish_date || post.created_date).format('MMMM DD, YYYY - h:mm A')}
                       </p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         Hace {moment(post.publish_date || post.created_date).fromNow()}
                       </p>
                     </div>
@@ -286,11 +286,11 @@ export default function BlogPost() {
                   <div className="flex items-start gap-4 p-4 bg-blue-50 rounded-lg">
                     <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-900">Última actualización</p>
-                      <p className="text-sm text-gray-600">
+                      <p className="font-semibold text-foreground">Última actualización</p>
+                      <p className="text-sm text-muted-foreground">
                         {moment(post.updated_date || post.created_date).format('MMMM DD, YYYY - h:mm A')}
                       </p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         Hace {moment(post.updated_date || post.created_date).fromNow()}
                       </p>
                     </div>
@@ -299,9 +299,9 @@ export default function BlogPost() {
                   <div className="flex items-start gap-4 p-4 bg-purple-50 rounded-lg">
                     <div className="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-900">Vistas totales</p>
-                      <p className="text-2xl font-bold text-purple-600">{post.views || 0}</p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="font-semibold text-foreground">Vistas totales</p>
+                      <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{post.views || 0}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
                         Personas han leído este artículo
                       </p>
                     </div>
@@ -313,8 +313,8 @@ export default function BlogPost() {
             {/* Share Buttons */}
             <Card className="border-0 shadow-lg">
               <CardContent className="p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <Share2 className="w-5 h-5 text-[#15B46A]" />
+                <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+                  <Share2 className="w-5 h-5 text-brand" />
                   Compartir este artículo
                 </h3>
                 <div className="flex flex-wrap gap-3">
@@ -323,7 +323,7 @@ export default function BlogPost() {
                     className="flex-1"
                     onClick={() => shareOnSocial('facebook')}
                   >
-                    <Facebook className="w-4 h-4 mr-2 text-blue-600" />
+                    <Facebook className="w-4 h-4 mr-2 text-blue-600 dark:text-blue-400" />
                     Facebook
                   </Button>
                   <Button
@@ -362,14 +362,14 @@ export default function BlogPost() {
               <CardContent className="p-6">
                 <div className="text-center">
                   <Avatar className="w-20 h-20 mx-auto mb-4">
-                    <AvatarFallback className="bg-[#15B46A] text-white text-2xl">
+                    <AvatarFallback className="bg-brand text-white text-2xl">
                       {post.author_email?.charAt(0).toUpperCase() || 'A'}
                     </AvatarFallback>
                   </Avatar>
-                  <h3 className="font-bold text-gray-900 mb-1">
+                  <h3 className="font-bold text-foreground mb-1">
                     {post.author_email}
                   </h3>
-                  <p className="text-sm text-gray-600 mb-4">Autor del artículo</p>
+                  <p className="text-sm text-muted-foreground mb-4">Autor del artículo</p>
                   <Button variant="outline" className="w-full">
                     <User className="w-4 h-4 mr-2" />
                     Ver perfil
@@ -382,7 +382,7 @@ export default function BlogPost() {
             {relatedPosts.length > 0 && (
               <Card className="border-0 shadow-lg">
                 <CardContent className="p-6">
-                  <h3 className="font-bold text-gray-900 mb-4">Artículos relacionados</h3>
+                  <h3 className="font-bold text-foreground mb-4">Artículos relacionados</h3>
                   <div className="space-y-4">
                     {relatedPosts.map(relatedPost => (
                       <a
@@ -390,7 +390,7 @@ export default function BlogPost() {
                         href={`${createPageUrl('BlogPost')}?slug=${relatedPost.slug || relatedPost.id}`}
                         className="block group"
                       >
-                        <div className="flex gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div className="flex gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors">
                           {relatedPost.featured_image && (
                             <img
                               src={relatedPost.featured_image}
@@ -399,10 +399,10 @@ export default function BlogPost() {
                             />
                           )}
                           <div className="flex-1 min-w-0">
-                            <h4 className="font-semibold text-sm text-gray-900 line-clamp-2 group-hover:text-[#15B46A] transition-colors">
+                            <h4 className="font-semibold text-sm text-foreground line-clamp-2 group-hover:text-brand transition-colors">
                               {relatedPost.title}
                             </h4>
-                            <p className="text-xs text-gray-500 mt-1">
+                            <p className="text-xs text-muted-foreground mt-1">
                               {moment(relatedPost.created_date).format('MMM DD, YYYY')}
                             </p>
                           </div>
@@ -415,7 +415,7 @@ export default function BlogPost() {
             )}
 
             {/* Quick Stats */}
-            <Card className="border-0 shadow-lg bg-gradient-to-br from-[#15B46A] to-[#0F9456] text-white">
+            <Card className="border-0 shadow-lg bg-gradient-to-br from-brand to-brand-dark text-white">
               <CardContent className="p-6">
                 <h3 className="font-bold mb-4">Estadísticas</h3>
                 <div className="space-y-3">

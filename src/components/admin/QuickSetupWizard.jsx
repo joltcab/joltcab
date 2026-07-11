@@ -43,7 +43,7 @@ export default function QuickSetupWizard() {
     smtp_user: '',
     smtp_password: '',
     sender_email: '',
-    sender_name: 'JoltCab',
+    sender_name: 'SubeUp',
   });
 
   const steps = [
@@ -222,11 +222,11 @@ export default function QuickSetupWizard() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-4 mb-4">
-            <Rocket className="w-8 h-8 text-[#15B46A]" />
+            <Rocket className="w-8 h-8 text-brand" />
             <div>
               <CardTitle className="text-2xl">Quick Setup Wizard</CardTitle>
               <CardDescription>
-                Configure JoltCab in 5 easy steps
+                Configure SubeUp in 5 easy steps
               </CardDescription>
             </div>
           </div>
@@ -238,8 +238,8 @@ export default function QuickSetupWizard() {
                 <div className={`
                   flex items-center justify-center w-8 h-8 rounded-full
                   ${idx < step ? 'bg-green-500 text-white' : 
-                    idx === step ? 'bg-[#15B46A] text-white' : 
-                    'bg-gray-200 text-gray-500'}
+                    idx === step ? 'bg-brand text-white' : 
+                    'bg-muted text-muted-foreground'}
                 `}>
                   {idx < step ? (
                     <CheckCircle className="w-5 h-5" />
@@ -248,7 +248,7 @@ export default function QuickSetupWizard() {
                   )}
                 </div>
                 {idx < steps.length - 1 && (
-                  <div className={`flex-1 h-1 ${idx < step ? 'bg-green-500' : 'bg-gray-200'}`} />
+                  <div className={`flex-1 h-1 ${idx < step ? 'bg-green-500' : 'bg-muted'}`} />
                 )}
               </React.Fragment>
             ))}
@@ -258,12 +258,12 @@ export default function QuickSetupWizard() {
         <CardContent>
           <div className="mb-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 bg-[#15B46A]/10 rounded-lg flex items-center justify-center">
-                <StepIcon className="w-6 h-6 text-[#15B46A]" />
+              <div className="w-12 h-12 bg-brand/10 rounded-lg flex items-center justify-center">
+                <StepIcon className="w-6 h-6 text-brand" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-gray-900">{currentStep.title}</h3>
-                <p className="text-sm text-gray-600">{currentStep.description}</p>
+                <h3 className="text-xl font-bold text-foreground">{currentStep.title}</h3>
+                <p className="text-sm text-muted-foreground">{currentStep.description}</p>
               </div>
             </div>
 
@@ -293,7 +293,7 @@ export default function QuickSetupWizard() {
                     <AlertDescription>
                       <strong>Get Google Maps API Key:</strong>
                       <ol className="ml-4 mt-2 text-sm space-y-1 list-decimal">
-                        <li>Go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer" className="text-[#15B46A] underline">Google Cloud Console</a></li>
+                        <li>Go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer" className="text-brand underline">Google Cloud Console</a></li>
                         <li>Enable: Maps JavaScript API, Directions API, Places API</li>
                         <li>Create credentials → API Key</li>
                       </ol>
@@ -307,7 +307,7 @@ export default function QuickSetupWizard() {
                     <AlertDescription>
                       <strong>Get Stripe Keys:</strong>
                       <ol className="ml-4 mt-2 text-sm space-y-1 list-decimal">
-                        <li>Go to <a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noopener noreferrer" className="text-[#15B46A] underline">Stripe Dashboard</a></li>
+                        <li>Go to <a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noopener noreferrer" className="text-brand underline">Stripe Dashboard</a></li>
                         <li>Copy your Secret key (sk_test_... or sk_live_...)</li>
                         <li>Copy your Publishable key (pk_test_... or pk_live_...)</li>
                       </ol>
@@ -321,7 +321,7 @@ export default function QuickSetupWizard() {
                     <AlertDescription>
                       <strong>Get Twilio Credentials:</strong>
                       <ol className="ml-4 mt-2 text-sm space-y-1 list-decimal">
-                        <li>Go to <a href="https://console.twilio.com/" target="_blank" rel="noopener noreferrer" className="text-[#15B46A] underline">Twilio Console</a></li>
+                        <li>Go to <a href="https://console.twilio.com/" target="_blank" rel="noopener noreferrer" className="text-brand underline">Twilio Console</a></li>
                         <li>Copy Account SID (starts with AC...)</li>
                         <li>Copy Auth Token</li>
                         <li>Get a phone number from Twilio</li>
@@ -339,7 +339,7 @@ export default function QuickSetupWizard() {
                         <li>Host: smtp.gmail.com</li>
                         <li>Port: 587 (TLS) or 465 (SSL)</li>
                         <li>Use an App Password (not your Gmail password)</li>
-                        <li><a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" className="text-[#15B46A] underline">Create App Password</a></li>
+                        <li><a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" className="text-brand underline">Create App Password</a></li>
                       </ul>
                     </AlertDescription>
                   </Alert>
@@ -347,7 +347,7 @@ export default function QuickSetupWizard() {
               </div>
             ) : (
               <Alert className="bg-blue-50 border-blue-200">
-                <Settings className="h-4 w-4 text-blue-600" />
+                <Settings className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 <AlertDescription className="text-blue-900">
                   This step will initialize default system configurations, email templates, and SMS templates.
                   Click "Next" to proceed.
@@ -359,14 +359,14 @@ export default function QuickSetupWizard() {
           {/* Messages */}
           {error && (
             <Alert className="mb-4 bg-red-50 border-red-200">
-              <AlertCircle className="h-4 w-4 text-red-600" />
+              <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
               <AlertDescription className="text-red-900">{error}</AlertDescription>
             </Alert>
           )}
 
           {success && (
             <Alert className="mb-4 bg-green-50 border-green-200">
-              <CheckCircle className="h-4 w-4 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
               <AlertDescription className="text-green-900">{success}</AlertDescription>
             </Alert>
           )}
@@ -395,7 +395,7 @@ export default function QuickSetupWizard() {
               <Button
                 onClick={handleNext}
                 disabled={loading || !isStepValid()}
-                className="bg-[#15B46A] hover:bg-[#0F9456]"
+                className="bg-brand hover:bg-brand-dark"
               >
                 {loading ? (
                   <>
@@ -417,7 +417,7 @@ export default function QuickSetupWizard() {
               <Button
                 variant="link"
                 onClick={() => window.location.reload()}
-                className="text-gray-500 text-sm"
+                className="text-muted-foreground text-sm"
               >
                 I'll configure this later
               </Button>

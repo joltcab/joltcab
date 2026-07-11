@@ -89,17 +89,17 @@ export default function ProductionMonitoring() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">📊 Production Monitoring</h1>
-            <p className="text-gray-600">Real-time system health and performance metrics</p>
+            <h1 className="text-4xl font-bold text-foreground mb-2">📊 Production Monitoring</h1>
+            <p className="text-muted-foreground">Real-time system health and performance metrics</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-600">Auto-refresh:</span>
+              <span className="text-sm text-muted-foreground">Auto-refresh:</span>
               <Button
                 variant={autoRefresh ? "default" : "outline"}
                 size="sm"
                 onClick={() => setAutoRefresh(!autoRefresh)}
-                className={autoRefresh ? "bg-[#15B46A]" : ""}
+                className={autoRefresh ? "bg-brand" : ""}
               >
                 <RefreshCw className={`w-4 h-4 mr-2 ${autoRefresh ? 'animate-spin' : ''}`} />
                 {autoRefresh ? 'ON' : 'OFF'}
@@ -113,40 +113,40 @@ export default function ProductionMonitoring() {
         </div>
 
         {/* System Health */}
-        <Card className="border-2 border-[#15B46A]">
+        <Card className="border-2 border-brand">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Activity className="w-5 h-5 text-[#15B46A]" />
+              <Activity className="w-5 h-5 text-brand" />
               System Health
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="flex items-center gap-3 p-4 bg-green-50 rounded-lg">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
                 <div>
-                  <p className="text-sm text-gray-600">Database</p>
+                  <p className="text-sm text-muted-foreground">Database</p>
                   <p className="font-semibold text-green-700">Operational</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 p-4 bg-green-50 rounded-lg">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
                 <div>
-                  <p className="text-sm text-gray-600">API Functions</p>
+                  <p className="text-sm text-muted-foreground">API Functions</p>
                   <p className="font-semibold text-green-700">Operational</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 p-4 bg-green-50 rounded-lg">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
                 <div>
-                  <p className="text-sm text-gray-600">Entities</p>
+                  <p className="text-sm text-muted-foreground">Entities</p>
                   <p className="font-semibold text-green-700">Accessible</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg">
-                <Zap className="w-8 h-8 text-blue-600" />
+                <Zap className="w-8 h-8 text-blue-600 dark:text-blue-400" />
                 <div>
-                  <p className="text-sm text-gray-600">Uptime</p>
+                  <p className="text-sm text-muted-foreground">Uptime</p>
                   <p className="font-semibold text-blue-700">99.9%</p>
                 </div>
               </div>
@@ -190,24 +190,24 @@ export default function ProductionMonitoring() {
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <Users className="w-8 h-8 text-blue-600" />
-                <Badge className="bg-blue-100 text-blue-800">+12%</Badge>
+                <Users className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                <Badge className="bg-blue-100 dark:bg-blue-500/15 text-blue-800">+12%</Badge>
               </div>
-              <p className="text-3xl font-bold text-gray-900">{stats.users.total}</p>
-              <p className="text-sm text-gray-600">Total Users</p>
-              <p className="text-xs text-gray-500 mt-2">{stats.users.active_24h} active (24h)</p>
+              <p className="text-3xl font-bold text-foreground">{stats.users.total}</p>
+              <p className="text-sm text-muted-foreground">Total Users</p>
+              <p className="text-xs text-muted-foreground mt-2">{stats.users.active_24h} active (24h)</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <Car className="w-8 h-8 text-green-600" />
-                <Badge className="bg-green-100 text-green-800">{stats.drivers.online_percentage}%</Badge>
+                <Car className="w-8 h-8 text-green-600 dark:text-green-400" />
+                <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">{stats.drivers.online_percentage}%</Badge>
               </div>
-              <p className="text-3xl font-bold text-gray-900">{stats.drivers.online}</p>
-              <p className="text-sm text-gray-600">Online Drivers</p>
-              <p className="text-xs text-gray-500 mt-2">{stats.drivers.total} total drivers</p>
+              <p className="text-3xl font-bold text-foreground">{stats.drivers.online}</p>
+              <p className="text-sm text-muted-foreground">Online Drivers</p>
+              <p className="text-xs text-muted-foreground mt-2">{stats.drivers.total} total drivers</p>
             </CardContent>
           </Card>
 
@@ -217,21 +217,21 @@ export default function ProductionMonitoring() {
                 <DollarSign className="w-8 h-8 text-emerald-600" />
                 <Badge className="bg-emerald-100 text-emerald-800">+8%</Badge>
               </div>
-              <p className="text-3xl font-bold text-gray-900">${stats.revenue.today.toFixed(2)}</p>
-              <p className="text-sm text-gray-600">Today's Revenue</p>
-              <p className="text-xs text-gray-500 mt-2">Avg: ${stats.revenue.average_per_ride.toFixed(2)}/ride</p>
+              <p className="text-3xl font-bold text-foreground">${stats.revenue.today.toFixed(2)}</p>
+              <p className="text-sm text-muted-foreground">Today's Revenue</p>
+              <p className="text-xs text-muted-foreground mt-2">Avg: ${stats.revenue.average_per_ride.toFixed(2)}/ride</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <TrendingUp className="w-8 h-8 text-purple-600" />
-                <Badge className="bg-purple-100 text-purple-800">+15%</Badge>
+                <TrendingUp className="w-8 h-8 text-purple-600 dark:text-purple-400" />
+                <Badge className="bg-purple-100 dark:bg-purple-500/15 text-purple-800">+15%</Badge>
               </div>
-              <p className="text-3xl font-bold text-gray-900">{stats.rides.today_completed || 0}</p>
-              <p className="text-sm text-gray-600">Completed Today</p>
-              <p className="text-xs text-gray-500 mt-2">{stats.rides.total} total rides</p>
+              <p className="text-3xl font-bold text-foreground">{stats.rides.today_completed || 0}</p>
+              <p className="text-sm text-muted-foreground">Completed Today</p>
+              <p className="text-xs text-muted-foreground mt-2">{stats.rides.total} total rides</p>
             </CardContent>
           </Card>
         </div>
@@ -292,21 +292,21 @@ export default function ProductionMonitoring() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Car className="w-5 h-5 text-[#15B46A]" />
+              <Car className="w-5 h-5 text-brand" />
               Top Performing Drivers
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               {topDrivers.map((driver, index) => (
-                <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div key={index} className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                   <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold">
+                    <div className="w-10 h-10 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center text-white font-bold">
                       #{index + 1}
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">{driver.email}</p>
-                      <p className="text-sm text-gray-600">{driver.total_trips} trips completed</p>
+                      <p className="font-semibold text-foreground">{driver.email}</p>
+                      <p className="text-sm text-muted-foreground">{driver.total_trips} trips completed</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -317,7 +317,7 @@ export default function ProductionMonitoring() {
                         </span>
                       ))}
                     </div>
-                    <span className="text-sm font-semibold text-gray-700">{driver.rating.toFixed(1)}</span>
+                    <span className="text-sm font-semibold text-muted-foreground">{driver.rating.toFixed(1)}</span>
                   </div>
                 </div>
               ))}

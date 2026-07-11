@@ -238,7 +238,7 @@ export default function VehicleManagement() {
                 placeholder="wheelchair, pet-friendly, baby-seat"
                 defaultValue={editingVehicle?.accessibility?.join(", ")}
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Example: wheelchair, pet-friendly, baby-seat
               </p>
             </div>
@@ -257,7 +257,7 @@ export default function VehicleManagement() {
             </Button>
             <Button
               type="submit"
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
               disabled={vehicleMutation.isPending}
             >
               {vehicleMutation.isPending
@@ -278,7 +278,7 @@ export default function VehicleManagement() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+        className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
       >
         <div className="flex items-center justify-between">
           <div>
@@ -290,7 +290,7 @@ export default function VehicleManagement() {
               setEditingVehicle(null);
               setShowAddDialog(true);
             }}
-            className="bg-white text-[#15B46A] hover:bg-gray-100"
+            className="bg-card text-brand hover:bg-muted"
           >
             <Plus className="w-5 h-5 mr-2" />
             Add Vehicle
@@ -301,21 +301,21 @@ export default function VehicleManagement() {
       {/* Vehicles Grid */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
         </div>
       ) : vehicles.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">
             <Car className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold text-foreground mb-2">
               No vehicles yet
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-muted-foreground mb-6">
               Add your first vehicle to start accepting rides
             </p>
             <Button
               onClick={() => setShowAddDialog(true)}
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
             >
               <Plus className="w-5 h-5 mr-2" />
               Add Vehicle
@@ -341,7 +341,7 @@ export default function VehicleManagement() {
                           <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                         )}
                       </CardTitle>
-                      <p className="text-sm text-gray-600 mt-1">
+                      <p className="text-sm text-muted-foreground mt-1">
                         {vehicle.make} {vehicle.model}
                       </p>
                     </div>
@@ -381,7 +381,7 @@ export default function VehicleManagement() {
                         )}
                         <DropdownMenuItem
                           onClick={() => handleDelete(vehicle.id)}
-                          className="text-red-600"
+                          className="text-red-600 dark:text-red-400"
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
                           Delete
@@ -395,26 +395,26 @@ export default function VehicleManagement() {
                   {/* Vehicle Info */}
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <p className="text-gray-500">Plate No</p>
-                      <p className="font-semibold text-gray-900">
+                      <p className="text-muted-foreground">Plate No</p>
+                      <p className="font-semibold text-foreground">
                         {vehicle.plate_no}
                       </p>
                     </div>
                     <div>
-                      <p className="text-gray-500">Color</p>
-                      <p className="font-semibold text-gray-900">
+                      <p className="text-muted-foreground">Color</p>
+                      <p className="font-semibold text-foreground">
                         {vehicle.color}
                       </p>
                     </div>
                     <div>
-                      <p className="text-gray-500">Year</p>
-                      <p className="font-semibold text-gray-900">
+                      <p className="text-muted-foreground">Year</p>
+                      <p className="font-semibold text-foreground">
                         {vehicle.passing_year}
                       </p>
                     </div>
                     <div>
-                      <p className="text-gray-500">Type</p>
-                      <p className="font-semibold text-gray-900">
+                      <p className="text-muted-foreground">Type</p>
+                      <p className="font-semibold text-foreground">
                         {vehicle.service_type_name}
                       </p>
                     </div>
@@ -423,7 +423,7 @@ export default function VehicleManagement() {
                   {/* Accessibility */}
                   {vehicle.accessibility && vehicle.accessibility.length > 0 && (
                     <div>
-                      <p className="text-sm text-gray-500 mb-2">Features</p>
+                      <p className="text-sm text-muted-foreground mb-2">Features</p>
                       <div className="flex flex-wrap gap-2">
                         {vehicle.accessibility.map((feature, idx) => (
                           <Badge
@@ -441,14 +441,14 @@ export default function VehicleManagement() {
                   {/* Document Status */}
                   <div className="pt-4 border-t">
                     {vehicle.has_expired_documents ? (
-                      <div className="flex items-center gap-2 text-red-600">
+                      <div className="flex items-center gap-2 text-red-600 dark:text-red-400">
                         <AlertCircle className="w-5 h-5" />
                         <span className="text-sm font-medium">
                           Documents expired or missing
                         </span>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-2 text-green-600">
+                      <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
                         <CheckCircle className="w-5 h-5" />
                         <span className="text-sm font-medium">
                           All documents valid

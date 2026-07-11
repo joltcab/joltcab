@@ -32,10 +32,10 @@ export default function EventManager() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'published': return 'bg-green-100 text-green-800';
-      case 'draft': return 'bg-gray-100 text-gray-800';
-      case 'cancelled': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'published': return 'bg-green-100 dark:bg-green-500/15 text-green-800';
+      case 'draft': return 'bg-muted text-gray-800';
+      case 'cancelled': return 'bg-red-100 dark:bg-red-500/15 text-red-800';
+      default: return 'bg-muted text-gray-800';
     }
   };
 
@@ -46,7 +46,7 @@ export default function EventManager() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -56,7 +56,7 @@ export default function EventManager() {
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div className="flex-1 flex gap-4 w-full sm:w-auto">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search events..."
               value={searchTerm}
@@ -77,7 +77,7 @@ export default function EventManager() {
         </div>
         <Button
           onClick={() => window.location.href = createPageUrl("EventEditor")}
-          className="bg-[#15B46A] hover:bg-[#0F9456]"
+          className="bg-brand hover:bg-brand-dark"
         >
           <Plus className="w-4 h-4 mr-2" />
           New Event
@@ -87,14 +87,14 @@ export default function EventManager() {
       {filteredEvents.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CalendarIcon className="w-8 h-8 text-gray-400" />
+            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+              <CalendarIcon className="w-8 h-8 text-muted-foreground" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No events yet</h3>
-            <p className="text-gray-600 mb-6">Create your first event and start gathering attendees</p>
+            <h3 className="text-xl font-semibold text-foreground mb-2">No events yet</h3>
+            <p className="text-muted-foreground mb-6">Create your first event and start gathering attendees</p>
             <Button
               onClick={() => window.location.href = createPageUrl("EventEditor")}
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
             >
               <Plus className="w-4 h-4 mr-2" />
               Create Your First Event
@@ -118,8 +118,8 @@ export default function EventManager() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-4 mb-3">
                       <div className="flex-1">
-                        <h3 className="text-xl font-bold text-gray-900 mb-2">{event.title}</h3>
-                        <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
+                        <h3 className="text-xl font-bold text-foreground mb-2">{event.title}</h3>
+                        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <CalendarIcon className="w-4 h-4" />
                             {format(new Date(event.event_date), 'MMM d, yyyy h:mm a')}
@@ -149,7 +149,7 @@ export default function EventManager() {
                           {event.status}
                         </Badge>
                         {isEventPast(event.event_date) && event.status === 'published' && (
-                          <Badge className="bg-gray-200 text-gray-700">Past</Badge>
+                          <Badge className="bg-muted text-muted-foreground">Past</Badge>
                         )}
                       </div>
                     </div>
@@ -173,7 +173,7 @@ export default function EventManager() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="text-red-600 hover:bg-red-50"
+                        className="text-red-600 dark:text-red-400 hover:bg-red-50"
                         onClick={() => {
                           if (confirm(`Delete "${event.title}"?`)) {
                             deleteMutation.mutate(event.id);

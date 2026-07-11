@@ -142,10 +142,10 @@ export default function TestRegistration() {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
+          <h1 className="text-4xl font-bold text-foreground mb-2">
             🧪 Registration Forms Testing
           </h1>
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             Test all registration forms and verify account creation with correct roles
           </p>
         </div>
@@ -176,15 +176,15 @@ export default function TestRegistration() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl flex items-center justify-center">
+                      <div className="w-12 h-12 bg-gradient-to-br from-brand to-brand-dark rounded-xl flex items-center justify-center">
                         <Icon className="w-6 h-6 text-white" />
                       </div>
                       <div>
                         <CardTitle>{formConfig.label}</CardTitle>
-                        <p className="text-sm text-gray-600">{formConfig.description}</p>
+                        <p className="text-sm text-muted-foreground">{formConfig.description}</p>
                       </div>
                     </div>
-                    <Badge className="bg-blue-100 text-blue-800">
+                    <Badge className="bg-blue-100 dark:bg-blue-500/15 text-blue-800">
                       Role: {formConfig.role}
                     </Badge>
                   </div>
@@ -192,17 +192,17 @@ export default function TestRegistration() {
 
                 <CardContent className="space-y-4">
                   {/* Test Data */}
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <h4 className="font-semibold text-sm text-gray-700 mb-3">
+                  <div className="bg-muted/50 rounded-lg p-4">
+                    <h4 className="font-semibold text-sm text-muted-foreground mb-3">
                       📋 Test Data (Copy & Paste):
                     </h4>
                     <div className="grid md:grid-cols-2 gap-2 text-sm">
                       {Object.entries(formConfig.testData).map(([key, value]) => (
                         <div key={key} className="flex items-center gap-2">
-                          <span className="text-gray-600 font-medium">
+                          <span className="text-muted-foreground font-medium">
                             {key.replace(/_/g, ' ')}:
                           </span>
-                          <code className="bg-white px-2 py-1 rounded text-xs flex-1">
+                          <code className="bg-card px-2 py-1 rounded text-xs flex-1">
                             {value}
                           </code>
                         </div>
@@ -214,7 +214,7 @@ export default function TestRegistration() {
                   <div className="flex gap-3">
                     <Button
                       onClick={() => openForm(formConfig.url)}
-                      className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]"
+                      className="flex-1 bg-brand hover:bg-brand-dark"
                     >
                       <ExternalLink className="w-4 h-4 mr-2" />
                       Open Form to Test
@@ -282,11 +282,11 @@ export default function TestRegistration() {
           <CardContent>
             <div className="space-y-3">
               {REGISTRATION_URLS.map((form) => (
-                <div key={form.id} className="border-l-4 border-[#15B46A] pl-4 py-2">
-                  <h4 className="font-semibold text-gray-900 mb-2">
+                <div key={form.id} className="border-l-4 border-brand pl-4 py-2">
+                  <h4 className="font-semibold text-foreground mb-2">
                     {form.label} ({form.role})
                   </h4>
-                  <div className="space-y-1 text-sm text-gray-700">
+                  <div className="space-y-1 text-sm text-muted-foreground">
                     <label className="flex items-center gap-2">
                       <input type="checkbox" className="rounded" />
                       <span>Form loads without errors</span>

@@ -71,8 +71,8 @@ export default function DriverVerification() {
   const getStatusBadge = (status) => {
     const configs = {
       pending: { bg: "bg-yellow-100 text-yellow-800", icon: Clock },
-      approved: { bg: "bg-green-100 text-green-800", icon: CheckCircle },
-      rejected: { bg: "bg-red-100 text-red-800", icon: XCircle },
+      approved: { bg: "bg-green-100 dark:bg-green-500/15 text-green-800", icon: CheckCircle },
+      rejected: { bg: "bg-red-100 dark:bg-red-500/15 text-red-800", icon: XCircle },
     };
     return configs[status] || configs.pending;
   };
@@ -85,7 +85,7 @@ export default function DriverVerification() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Pending Review</p>
+                <p className="text-sm text-muted-foreground">Pending Review</p>
                 <p className="text-3xl font-bold text-yellow-600">{pendingDrivers.length}</p>
               </div>
               <Clock className="w-12 h-12 text-yellow-500" />
@@ -97,8 +97,8 @@ export default function DriverVerification() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Approved</p>
-                <p className="text-3xl font-bold text-green-600">{approvedDrivers.length}</p>
+                <p className="text-sm text-muted-foreground">Approved</p>
+                <p className="text-3xl font-bold text-green-600 dark:text-green-400">{approvedDrivers.length}</p>
               </div>
               <CheckCircle className="w-12 h-12 text-green-500" />
             </div>
@@ -109,8 +109,8 @@ export default function DriverVerification() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Rejected</p>
-                <p className="text-3xl font-bold text-red-600">{rejectedDrivers.length}</p>
+                <p className="text-sm text-muted-foreground">Rejected</p>
+                <p className="text-3xl font-bold text-red-600 dark:text-red-400">{rejectedDrivers.length}</p>
               </div>
               <XCircle className="w-12 h-12 text-red-500" />
             </div>
@@ -155,7 +155,7 @@ export default function DriverVerification() {
         <CardContent>
           <div className="space-y-3">
             {drivers.length === 0 ? (
-              <div className="text-center py-12 text-gray-500">
+              <div className="text-center py-12 text-muted-foreground">
                 <Shield className="w-16 h-16 mx-auto mb-4 text-gray-300" />
                 <p>No drivers registered yet</p>
               </div>
@@ -205,19 +205,19 @@ export default function DriverVerification() {
                 </h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <p className="text-gray-600">Email</p>
+                    <p className="text-muted-foreground">Email</p>
                     <p className="font-medium">{selectedDriver.user_email}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Rating</p>
+                    <p className="text-muted-foreground">Rating</p>
                     <p className="font-medium">⭐ {selectedDriver.rating || 5}/5</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Total Trips</p>
+                    <p className="text-muted-foreground">Total Trips</p>
                     <p className="font-medium">{selectedDriver.total_trips || 0}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Online Status</p>
+                    <p className="text-muted-foreground">Online Status</p>
                     <p className="font-medium">{selectedDriver.is_online ? '🟢 Online' : '⚫ Offline'}</p>
                   </div>
                 </div>
@@ -231,27 +231,27 @@ export default function DriverVerification() {
                 </h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <p className="text-gray-600">Make & Model</p>
+                    <p className="text-muted-foreground">Make & Model</p>
                     <p className="font-medium">{selectedDriver.vehicle_make} {selectedDriver.vehicle_model}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Year</p>
+                    <p className="text-muted-foreground">Year</p>
                     <p className="font-medium">{selectedDriver.vehicle_year}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Color</p>
+                    <p className="text-muted-foreground">Color</p>
                     <p className="font-medium">{selectedDriver.vehicle_color}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Plate</p>
+                    <p className="text-muted-foreground">Plate</p>
                     <p className="font-medium">{selectedDriver.vehicle_plate}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">VIN</p>
+                    <p className="text-muted-foreground">VIN</p>
                     <p className="font-medium text-xs">{selectedDriver.vehicle_vin || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Seats</p>
+                    <p className="text-muted-foreground">Seats</p>
                     <p className="font-medium">{selectedDriver.vehicle_seats || 4}</p>
                   </div>
                 </div>
@@ -266,7 +266,7 @@ export default function DriverVerification() {
                 <div className="grid grid-cols-2 gap-3">
                   {selectedDriver.license_front && (
                     <div className="border rounded-lg p-3">
-                      <p className="text-sm text-gray-600 mb-2">License (Front)</p>
+                      <p className="text-sm text-muted-foreground mb-2">License (Front)</p>
                       <img 
                         src={selectedDriver.license_front} 
                         alt="License Front"
@@ -276,7 +276,7 @@ export default function DriverVerification() {
                   )}
                   {selectedDriver.license_back && (
                     <div className="border rounded-lg p-3">
-                      <p className="text-sm text-gray-600 mb-2">License (Back)</p>
+                      <p className="text-sm text-muted-foreground mb-2">License (Back)</p>
                       <img 
                         src={selectedDriver.license_back} 
                         alt="License Back"
@@ -286,12 +286,12 @@ export default function DriverVerification() {
                   )}
                   {selectedDriver.insurance_doc && (
                     <div className="border rounded-lg p-3">
-                      <p className="text-sm text-gray-600 mb-2">Insurance</p>
+                      <p className="text-sm text-muted-foreground mb-2">Insurance</p>
                       <a 
                         href={selectedDriver.insurance_doc}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 hover:underline text-sm"
+                        className="text-blue-600 dark:text-blue-400 hover:underline text-sm"
                       >
                         View Document
                       </a>
@@ -332,7 +332,7 @@ export default function DriverVerification() {
                   </Button>
                   <Button
                     variant="outline"
-                    className="flex-1 text-red-600 border-red-200 hover:bg-red-50"
+                    className="flex-1 text-red-600 dark:text-red-400 border-red-200 hover:bg-red-50"
                     onClick={() => handleReject(selectedDriver)}
                   >
                     <XCircle className="w-4 h-4 mr-2" />
@@ -354,15 +354,15 @@ function DriverCard({ driver, onView, onApprove, onReject, getStatusBadge }) {
   const StatusIcon = statusConfig.icon;
 
   return (
-    <div className="border border-gray-200 rounded-xl p-4 hover:border-blue-300 hover:shadow-md transition-all">
+    <div className="border border-border rounded-xl p-4 hover:border-blue-300 hover:shadow-md transition-all">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-semibold">
             {driver.user_email?.charAt(0).toUpperCase() || "D"}
           </div>
           <div>
-            <p className="font-semibold text-gray-900">{driver.user_email}</p>
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+            <p className="font-semibold text-foreground">{driver.user_email}</p>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Car className="w-3 h-3" />
               <span>{driver.vehicle_make} {driver.vehicle_model}</span>
               <span>•</span>
@@ -404,7 +404,7 @@ function DriverCard({ driver, onView, onApprove, onReject, getStatusBadge }) {
                 size="sm"
                 variant="outline"
                 onClick={onReject}
-                className="text-red-600 border-red-200 hover:bg-red-50"
+                className="text-red-600 dark:text-red-400 border-red-200 hover:bg-red-50"
               >
                 <XCircle className="w-4 h-4 mr-1" />
                 Reject

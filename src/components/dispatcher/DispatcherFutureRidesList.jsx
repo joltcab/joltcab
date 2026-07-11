@@ -35,8 +35,8 @@ export default function DispatcherFutureRidesList({ scheduledRides, onRefresh })
       <Card>
         <CardContent className="p-12 text-center">
           <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500 text-lg">No scheduled rides at the moment</p>
-          <p className="text-gray-400 text-sm mt-2">Future ride requests will appear here</p>
+          <p className="text-muted-foreground text-lg">No scheduled rides at the moment</p>
+          <p className="text-muted-foreground text-sm mt-2">Future ride requests will appear here</p>
         </CardContent>
       </Card>
     );
@@ -73,19 +73,19 @@ export default function DispatcherFutureRidesList({ scheduledRides, onRefresh })
                     {ride && (
                       <>
                         <div className="flex items-center gap-2 text-sm">
-                          <User className="w-4 h-4 text-gray-500" />
+                          <User className="w-4 h-4 text-muted-foreground" />
                           <span className="font-medium">{ride.passenger_email}</span>
                         </div>
 
                         {/* Locations */}
                         <div className="space-y-2">
                           <div className="flex items-start gap-2 text-sm">
-                            <MapPin className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
-                            <span className="text-gray-700">{ride.pickup_location}</span>
+                            <MapPin className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+                            <span className="text-muted-foreground">{ride.pickup_location}</span>
                           </div>
                           <div className="flex items-start gap-2 text-sm">
-                            <MapPin className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
-                            <span className="text-gray-700">{ride.dropoff_location}</span>
+                            <MapPin className="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
+                            <span className="text-muted-foreground">{ride.dropoff_location}</span>
                           </div>
                         </div>
                       </>

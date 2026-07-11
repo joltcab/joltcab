@@ -87,11 +87,11 @@ export default function Header({ language, setLanguage }) {
           <div className="hidden lg:flex items-center gap-2">
             <ThemeToggle />
             {user ? (
-              <Button onClick={handleDashboard} className="bg-brand hover:bg-brand-dark text-gray-900 font-bold rounded-full px-6 shadow-md shadow-brand/30">Go to Dashboard</Button>
+              <Button onClick={handleDashboard} className="bg-brand hover:bg-brand-dark text-foreground font-bold rounded-full px-6 shadow-md shadow-brand/30">Go to Dashboard</Button>
             ) : (
               <>
                 <Button variant="ghost" onClick={handleSignIn} className="text-foreground hover:bg-muted rounded-full px-6 font-semibold">Sign In</Button>
-                <Button onClick={handleSignUp} className="bg-brand hover:bg-brand-dark text-gray-900 font-bold rounded-full px-6 shadow-md shadow-brand/30">Sign Up</Button>
+                <Button onClick={handleSignUp} className="bg-brand hover:bg-brand-dark text-foreground font-bold rounded-full px-6 shadow-md shadow-brand/30">Sign Up</Button>
               </>
             )}
           </div>
@@ -114,11 +114,11 @@ export default function Header({ language, setLanguage }) {
               ))}
               <div className="pt-4 border-t border-border space-y-2">
                 {user ? (
-                  <Button onClick={handleDashboard} className="w-full bg-brand hover:bg-brand-dark text-gray-900 font-bold">Go to Dashboard</Button>
+                  <Button onClick={handleDashboard} className="w-full bg-brand hover:bg-brand-dark text-foreground font-bold">Go to Dashboard</Button>
                 ) : (
                   <>
                     <Button variant="outline" onClick={handleSignIn} className="w-full border-border text-foreground hover:bg-muted">Sign In</Button>
-                    <Button onClick={handleSignUp} className="w-full bg-brand hover:bg-brand-dark text-gray-900 font-bold">Sign Up</Button>
+                    <Button onClick={handleSignUp} className="w-full bg-brand hover:bg-brand-dark text-foreground font-bold">Sign Up</Button>
                   </>
                 )}
               </div>

@@ -62,10 +62,10 @@ export default function MassNotifications() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Bell className="w-6 h-6 text-[#15B46A]" />
+            <Bell className="w-6 h-6 text-brand" />
             {t('menu.mass_notifications')}
           </CardTitle>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             Send push notifications to specific user groups
           </p>
         </CardHeader>
@@ -86,14 +86,14 @@ export default function MassNotifications() {
                       onClick={() => setFormData({ ...formData, recipient_type: type.value })}
                       className={`p-4 rounded-xl border-2 transition-all ${
                         formData.recipient_type === type.value
-                          ? 'border-[#15B46A] bg-green-50'
-                          : 'border-gray-200 hover:border-[#15B46A]'
+                          ? 'border-brand bg-green-50'
+                          : 'border-border hover:border-brand'
                       }`}
                     >
-                      <Icon className="w-8 h-8 mx-auto mb-2 text-[#15B46A]" />
+                      <Icon className="w-8 h-8 mx-auto mb-2 text-brand" />
                       <p className="font-semibold text-sm">{type.label}</p>
                       {type.count && (
-                        <p className="text-xs text-gray-500">{type.count} users</p>
+                        <p className="text-xs text-muted-foreground">{type.count} users</p>
                       )}
                     </motion.button>
                   );
@@ -128,7 +128,7 @@ export default function MassNotifications() {
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 maxLength={50}
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {formData.title.length}/50 characters
               </p>
             </div>
@@ -143,7 +143,7 @@ export default function MassNotifications() {
                 rows={5}
                 maxLength={200}
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {formData.message.length}/200 characters
               </p>
             </div>
@@ -151,7 +151,7 @@ export default function MassNotifications() {
             {/* Submit Button */}
             <Button
               type="submit"
-              className="w-full bg-[#15B46A] hover:bg-[#0F9456] h-14 text-lg"
+              className="w-full bg-brand hover:bg-brand-dark h-14 text-lg"
               disabled={sendNotificationMutation.isPending}
             >
               {sendNotificationMutation.isPending ? (
@@ -177,15 +177,15 @@ export default function MassNotifications() {
             <CardTitle>Preview</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="bg-gray-100 p-4 rounded-xl">
-              <div className="flex items-start gap-3 bg-white p-4 rounded-lg shadow">
-                <div className="w-10 h-10 bg-[#15B46A] rounded-full flex items-center justify-center">
+            <div className="bg-muted p-4 rounded-xl">
+              <div className="flex items-start gap-3 bg-card p-4 rounded-lg shadow">
+                <div className="w-10 h-10 bg-brand rounded-full flex items-center justify-center">
                   <Bell className="w-5 h-5 text-white" />
                 </div>
                 <div className="flex-1">
-                  <p className="font-semibold text-gray-900">{formData.title || 'Notification Title'}</p>
-                  <p className="text-sm text-gray-600 mt-1">{formData.message || 'Notification message will appear here...'}</p>
-                  <p className="text-xs text-gray-400 mt-2">Just now</p>
+                  <p className="font-semibold text-foreground">{formData.title || 'Notification Title'}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{formData.message || 'Notification message will appear here...'}</p>
+                  <p className="text-xs text-muted-foreground mt-2">Just now</p>
                 </div>
               </div>
             </div>

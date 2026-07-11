@@ -4,7 +4,7 @@ const defaultTemplates = [
   // ... keep existing templates ...
   {
     template_key: "admin_access_verification",
-    subject: "🔐 Admin Access Verification Code - JoltCab",
+    subject: "🔐 Admin Access Verification Code - SubeUp",
     body_html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <div style="background: linear-gradient(135deg, #15B46A 0%, #0F9456 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
@@ -15,7 +15,7 @@ const defaultTemplates = [
           <p style="font-size: 16px; color: #333;">Hi {{user_name}},</p>
           
           <p style="font-size: 14px; color: #666; line-height: 1.6;">
-            <strong>{{admin_name}}</strong> from our support team has requested temporary access to your JoltCab account for <strong>{{reason}}</strong>.
+            <strong>{{admin_name}}</strong> from our support team has requested temporary access to your SubeUp account for <strong>{{reason}}</strong>.
           </p>
 
           <div style="background: #f8f9fa; border-left: 4px solid #15B46A; padding: 15px; margin: 20px 0;">

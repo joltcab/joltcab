@@ -300,8 +300,8 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile, o
 
   if (!isLoaded) {
     return (
-      <div className="w-full h-[500px] bg-gray-100 rounded-lg flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+      <div className="w-full h-[500px] bg-muted rounded-lg flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -323,17 +323,17 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile, o
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-14 h-14 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center shadow-lg">
+                    <div className="w-14 h-14 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center shadow-lg">
                       <Car className="w-7 h-7 text-white" />
                     </div>
                     <div>
-                      <p className="font-bold text-gray-900 text-lg">
+                      <p className="font-bold text-foreground text-lg">
                         {ride.status === 'accepted' ? 'Driver is on the way' : 'Heading to destination'}
                       </p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-muted-foreground">
                         {driverProfile?.vehicle_make} {driverProfile?.vehicle_model}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         {driverProfile?.vehicle_color} • {driverProfile?.vehicle_plate}
                       </p>
                     </div>
@@ -342,12 +342,12 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile, o
                   <div className="text-right">
                     {eta && (
                       <div className="flex items-center gap-2 mb-1">
-                        <Clock className="w-4 h-4 text-gray-500" />
-                        <span className="font-bold text-[#15B46A] text-2xl">{eta}</span>
+                        <Clock className="w-4 h-4 text-muted-foreground" />
+                        <span className="font-bold text-brand text-2xl">{eta}</span>
                       </div>
                     )}
                     {distance && (
-                      <p className="text-xs text-gray-600">{distance} away</p>
+                      <p className="text-xs text-muted-foreground">{distance} away</p>
                     )}
                   </div>
                 </div>
@@ -355,11 +355,11 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile, o
                 {/* Progress Bar */}
                 {duration !== null && ride.duration_minutes !== undefined && ride.duration_minutes !== null && (
                   <div className="mt-3 pt-3 border-t">
-                    <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
                       <span>Progress</span>
                       <span>{eta ? `${eta} remaining` : `${Math.round(duration / 60)} min remaining`}</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="w-full bg-muted rounded-full h-2">
                       <motion.div
                         initial={{ width: 0 }}
                         // Calculate progress based on remaining duration of driver's current segment
@@ -367,7 +367,7 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile, o
                         // `ride.duration_minutes` is expected total ride duration (pickup to dropoff).
                         // `duration` is the remaining time for the driver's current segment.
                         animate={{ width: `${Math.min(100, (1 - (duration / (ride.duration_minutes * 60 || 1))) * 100)}%` }}
-                        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] h-2 rounded-full"
+                        className="bg-gradient-to-r from-brand to-brand-dark h-2 rounded-full"
                       />
                     </div>
                   </div>
@@ -376,7 +376,7 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile, o
                 {/* Driver Speed */}
                 {driverLocation.speed !== undefined && driverLocation.speed !== null && (
                   <div className="mt-3 pt-3 border-t flex items-center justify-between text-sm">
-                    <span className="text-gray-600">Current Speed:</span>
+                    <span className="text-muted-foreground">Current Speed:</span>
                     <Badge variant="outline" className="font-semibold">
                       {Math.round(driverLocation.speed)} km/h
                     </Badge>
@@ -389,10 +389,10 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile, o
       </AnimatePresence>
 
       {/* Legend */}
-      <div className="absolute bottom-4 left-4 bg-white rounded-xl shadow-lg p-3">
+      <div className="absolute bottom-4 left-4 bg-card rounded-xl shadow-lg p-3">
         <div className="space-y-2 text-xs">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-[#15B46A]"></div>
+            <div className="w-3 h-3 rounded-full bg-brand"></div>
             <span className="font-medium">Pickup</span>
           </div>
           <div className="flex items-center gap-2">
@@ -436,9 +436,9 @@ export default function LiveTrackingMap({ ride, driverLocation, driverProfile, o
             mapInstanceRef.current.fitBounds(bounds, { padding: 100 });
           }
         }}
-        className="absolute bottom-4 right-4 bg-white rounded-full p-3 shadow-lg hover:shadow-xl transition-shadow"
+        className="absolute bottom-4 right-4 bg-card rounded-full p-3 shadow-lg hover:shadow-xl transition-shadow"
       >
-        <Navigation className="w-5 h-5 text-[#15B46A]" />
+        <Navigation className="w-5 h-5 text-brand" />
       </button>
     </div>
   );

@@ -71,16 +71,16 @@ export default function SetupPrompt({ onStartSetup }) {
   };
 
   return (
-    <Card className="mb-6 border-[#15B46A] bg-gradient-to-br from-[#15B46A]/5 to-white">
+    <Card className="mb-6 border-brand bg-gradient-to-br from-brand/5 to-white">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-[#15B46A]">
+        <CardTitle className="flex items-center gap-2 text-brand">
           <Rocket className="w-6 h-6" />
           Quick Setup Required
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-gray-600">
-          Welcome to JoltCab! It looks like this is your first time setting up the system.
+        <p className="text-muted-foreground">
+          Welcome to SubeUp! It looks like this is your first time setting up the system.
           Let's configure everything you need to get started.
         </p>
 
@@ -92,7 +92,7 @@ export default function SetupPrompt({ onStartSetup }) {
 
         {success && (
           <Alert className="bg-green-50 border-green-200">
-            <CheckCircle className="w-4 h-4 text-green-600" />
+            <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
             <AlertDescription className="text-green-800">
               ✅ Configurations fixed! Reloading...
             </AlertDescription>
@@ -126,7 +126,7 @@ export default function SetupPrompt({ onStartSetup }) {
           <Button
             onClick={onStartSetup}
             variant="outline"
-            className="border-[#15B46A] text-[#15B46A] hover:bg-[#15B46A] hover:text-white"
+            className="border-brand text-brand hover:bg-brand hover:text-white"
           >
             <Rocket className="w-4 h-4 mr-2" />
             Start Full Setup Wizard

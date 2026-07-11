@@ -84,7 +84,7 @@ export default function NotificationSettings() {
     {
       category: "Ride Notifications",
       icon: Car,
-      color: "text-blue-600",
+      color: "text-blue-600 dark:text-blue-400",
       settings: [
         { key: "ride_request", label: "New Ride Requests", description: "Get notified when someone requests a ride" },
         { key: "ride_accepted", label: "Ride Accepted", description: "When a driver accepts your ride" },
@@ -96,7 +96,7 @@ export default function NotificationSettings() {
     {
       category: "Payment Notifications",
       icon: DollarSign,
-      color: "text-green-600",
+      color: "text-green-600 dark:text-green-400",
       settings: [
         { key: "payment_received", label: "Payment Received", description: "When you receive a payment" },
         { key: "payment_sent", label: "Payment Sent", description: "When a payment is processed" },
@@ -107,7 +107,7 @@ export default function NotificationSettings() {
     {
       category: "Communication",
       icon: MessageSquare,
-      color: "text-purple-600",
+      color: "text-purple-600 dark:text-purple-400",
       settings: [
         { key: "new_message", label: "New Messages", description: "When you receive a message" },
         { key: "new_review", label: "New Reviews", description: "When someone rates you" },
@@ -116,7 +116,7 @@ export default function NotificationSettings() {
     {
       category: "Promotions",
       icon: Star,
-      color: "text-orange-600",
+      color: "text-orange-600 dark:text-orange-400",
       settings: [
         { key: "promo_available", label: "Promo Codes", description: "New promo codes and offers" },
         { key: "special_offers", label: "Special Offers", description: "Exclusive deals and discounts" },
@@ -133,7 +133,7 @@ export default function NotificationSettings() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+        <Loader2 className="w-12 h-12 text-brand animate-spin" />
       </div>
     );
   }
@@ -145,7 +145,7 @@ export default function NotificationSettings() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+          className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
         >
           <h1 className="text-3xl font-bold mb-2">Notification Settings</h1>
           <p className="text-white/90">Manage how you receive notifications</p>
@@ -155,7 +155,7 @@ export default function NotificationSettings() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Bell className="w-5 h-5 text-[#15B46A]" />
+              <Bell className="w-5 h-5 text-brand" />
               Notification Channels
             </CardTitle>
           </CardHeader>
@@ -163,12 +163,12 @@ export default function NotificationSettings() {
             {channels.map((channel) => {
               const Icon = channel.icon;
               return (
-                <div key={channel.key} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div key={channel.key} className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                   <div className="flex items-center gap-3">
-                    <Icon className="w-5 h-5 text-gray-600" />
+                    <Icon className="w-5 h-5 text-muted-foreground" />
                     <div>
-                      <p className="font-semibold text-gray-900">{channel.label}</p>
-                      <p className="text-sm text-gray-600">{channel.description}</p>
+                      <p className="font-semibold text-foreground">{channel.label}</p>
+                      <p className="text-sm text-muted-foreground">{channel.description}</p>
                     </div>
                   </div>
                   <Switch
@@ -202,10 +202,10 @@ export default function NotificationSettings() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {category.settings.map((setting) => (
-                    <div key={setting.key} className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                    <div key={setting.key} className="flex items-center justify-between p-3 hover:bg-muted/50 rounded-lg transition-colors">
                       <div>
-                        <Label className="font-semibold text-gray-900">{setting.label}</Label>
-                        <p className="text-sm text-gray-600">{setting.description}</p>
+                        <Label className="font-semibold text-foreground">{setting.label}</Label>
+                        <p className="text-sm text-muted-foreground">{setting.description}</p>
                       </div>
                       <Switch
                         checked={getSetting(setting.key)}
@@ -235,7 +235,7 @@ export default function NotificationSettings() {
                       clearAllMutation.mutate();
                     }
                   }}
-                  className="text-red-600"
+                  className="text-red-600 dark:text-red-400"
                 >
                   <Trash2 className="w-4 h-4 mr-2" />
                   Clear All
@@ -247,19 +247,19 @@ export default function NotificationSettings() {
             {notifications.length === 0 ? (
               <div className="text-center py-12">
                 <Bell className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                <p className="text-gray-600">No notifications</p>
+                <p className="text-muted-foreground">No notifications</p>
               </div>
             ) : (
               <div className="space-y-3 max-h-96 overflow-y-auto">
                 {notifications.slice(0, 10).map((notification) => (
                   <div
                     key={notification.id}
-                    className="flex items-start justify-between p-3 bg-gray-50 rounded-lg"
+                    className="flex items-start justify-between p-3 bg-muted/50 rounded-lg"
                   >
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-900">{notification.title}</p>
-                      <p className="text-sm text-gray-600">{notification.message}</p>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="font-semibold text-foreground">{notification.title}</p>
+                      <p className="text-sm text-muted-foreground">{notification.message}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
                         {format(new Date(notification.created_date), 'MMM d, yyyy • h:mm a')}
                       </p>
                     </div>
@@ -268,7 +268,7 @@ export default function NotificationSettings() {
                       size="icon"
                       onClick={() => deleteNotificationMutation.mutate(notification.id)}
                     >
-                      <Trash2 className="w-4 h-4 text-red-600" />
+                      <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
                     </Button>
                   </div>
                 ))}

@@ -92,22 +92,22 @@ export default function RatingDialog({ isOpen, onClose, ride, userRole }) {
         <div className="space-y-6 py-4">
           {/* Driver/Passenger Info */}
           <div className="text-center">
-            <div className="w-20 h-20 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center mx-auto mb-3">
+            <div className="w-20 h-20 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center mx-auto mb-3">
               <span className="text-3xl text-white font-bold">
                 {(userRole === 'driver' ? ride.passenger_email : ride.driver_email)?.charAt(0).toUpperCase()}
               </span>
             </div>
-            <p className="font-semibold text-gray-900">
+            <p className="font-semibold text-foreground">
               {userRole === 'driver' ? ride.passenger_email : ride.driver_email}
             </p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               {ride.pickup_location?.substring(0, 30)}... → {ride.dropoff_location?.substring(0, 30)}...
             </p>
           </div>
 
           {/* Star Rating */}
           <div className="text-center">
-            <p className="text-sm text-gray-600 mb-3">How was your experience?</p>
+            <p className="text-sm text-muted-foreground mb-3">How was your experience?</p>
             <div className="flex items-center justify-center gap-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <motion.button
@@ -134,7 +134,7 @@ export default function RatingDialog({ isOpen, onClose, ride, userRole }) {
               <motion.p
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-lg font-semibold text-[#15B46A] mt-2"
+                className="text-lg font-semibold text-brand mt-2"
               >
                 {ratingLabels[hoveredRating || rating]}
               </motion.p>
@@ -143,7 +143,7 @@ export default function RatingDialog({ isOpen, onClose, ride, userRole }) {
 
           {/* Comment */}
           <div>
-            <label className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+            <label className="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
               <MessageCircle className="w-4 h-4" />
               Additional Comments (Optional)
             </label>
@@ -163,14 +163,14 @@ export default function RatingDialog({ isOpen, onClose, ride, userRole }) {
               animate={{ opacity: 1, height: "auto" }}
               className="flex flex-wrap gap-2 justify-center"
             >
-              <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium flex items-center gap-1">
+              <span className="px-3 py-1 bg-green-100 dark:bg-green-500/15 text-green-700 rounded-full text-xs font-medium flex items-center gap-1">
                 <ThumbsUp className="w-3 h-3" />
                 Professional
               </span>
-              <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+              <span className="px-3 py-1 bg-blue-100 dark:bg-blue-500/15 text-blue-700 rounded-full text-xs font-medium">
                 Clean Vehicle
               </span>
-              <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
+              <span className="px-3 py-1 bg-purple-100 dark:bg-purple-500/15 text-purple-700 rounded-full text-xs font-medium">
                 On Time
               </span>
             </motion.div>
@@ -180,7 +180,7 @@ export default function RatingDialog({ isOpen, onClose, ride, userRole }) {
           <Button
             onClick={handleSubmit}
             disabled={rating === 0 || reviewMutation.isPending}
-            className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] h-12 text-lg font-semibold"
+            className="w-full bg-gradient-to-r from-brand to-brand-dark hover:from-[#0F9456] hover:to-[#15B46A] h-12 text-lg font-semibold"
           >
             {reviewMutation.isPending ? (
               <>
@@ -192,7 +192,7 @@ export default function RatingDialog({ isOpen, onClose, ride, userRole }) {
             )}
           </Button>
 
-          <p className="text-xs text-gray-500 text-center">
+          <p className="text-xs text-muted-foreground text-center">
             Your feedback helps us improve the service
           </p>
         </div>

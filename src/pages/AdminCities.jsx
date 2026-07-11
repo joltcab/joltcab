@@ -187,10 +187,10 @@ export default function AdminCities() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Cities</h1>
-          <p className="text-gray-600 mt-1">Manage cities and their configurations</p>
+          <h1 className="text-3xl font-bold text-foreground">Cities</h1>
+          <p className="text-muted-foreground mt-1">Manage cities and their configurations</p>
         </div>
-        <Button onClick={() => handleOpenDialog()} className="bg-[#15B46A]">
+        <Button onClick={() => handleOpenDialog()} className="bg-brand">
           <Plus className="w-4 h-4 mr-2" />
           Add City
         </Button>
@@ -200,7 +200,7 @@ export default function AdminCities() {
       <Card>
         <CardContent className="pt-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
             <Input
               placeholder="Search cities..."
               value={searchTerm}
@@ -215,15 +215,15 @@ export default function AdminCities() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-[#15B46A]" />
+            <Building2 className="w-5 h-5 text-brand" />
             Cities List ({filteredCities.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="inline-block w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
-              <p className="mt-4 text-gray-600">Loading cities...</p>
+              <div className="inline-block w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
+              <p className="mt-4 text-muted-foreground">Loading cities...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -248,22 +248,22 @@ export default function AdminCities() {
                         key={city.id}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="hover:bg-gray-50"
+                        className="hover:bg-muted/50"
                       >
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-gray-400" />
+                            <Building2 className="w-4 h-4 text-muted-foreground" />
                             <div>
                               <div>{city.name}</div>
                               {city.city_code && (
-                                <div className="text-xs text-gray-500">{city.city_code}</div>
+                                <div className="text-xs text-muted-foreground">{city.city_code}</div>
                               )}
                             </div>
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">
-                            <Globe className="w-4 h-4 text-gray-400" />
+                            <Globe className="w-4 h-4 text-muted-foreground" />
                             {country?.name || 'N/A'}
                           </div>
                         </TableCell>
@@ -285,19 +285,19 @@ export default function AdminCities() {
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
                             {city.airport_business && (
-                              <Badge className="text-xs bg-purple-100 text-purple-800">Airport</Badge>
+                              <Badge className="text-xs bg-purple-100 dark:bg-purple-500/15 text-purple-800">Airport</Badge>
                             )}
                             {city.zone_business && (
-                              <Badge className="text-xs bg-blue-100 text-blue-800">Zones</Badge>
+                              <Badge className="text-xs bg-blue-100 dark:bg-blue-500/15 text-blue-800">Zones</Badge>
                             )}
                             {city.city_business && (
-                              <Badge className="text-xs bg-orange-100 text-orange-800">Inter-City</Badge>
+                              <Badge className="text-xs bg-orange-100 dark:bg-orange-500/15 text-orange-800">Inter-City</Badge>
                             )}
                           </div>
                         </TableCell>
                         <TableCell>
                           {city.business_status ? (
-                            <Badge className="bg-green-100 text-green-800">
+                            <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">
                               <CheckCircle className="w-3 h-3 mr-1" />
                               Active
                             </Badge>
@@ -321,7 +321,7 @@ export default function AdminCities() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDelete(city.id)}
-                              className="text-red-600 hover:text-red-700"
+                              className="text-red-600 dark:text-red-400 hover:text-red-700"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -336,7 +336,7 @@ export default function AdminCities() {
               {filteredCities.length === 0 && (
                 <div className="text-center py-12">
                   <Building2 className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-600">No cities found</p>
+                  <p className="text-muted-foreground">No cities found</p>
                 </div>
               )}
             </div>
@@ -435,7 +435,7 @@ export default function AdminCities() {
                 <div className="flex items-center justify-between pt-4 border-t">
                   <div>
                     <Label>Business Status</Label>
-                    <p className="text-sm text-gray-500">Enable operations in this city</p>
+                    <p className="text-sm text-muted-foreground">Enable operations in this city</p>
                   </div>
                   <Switch
                     checked={formData.business_status}
@@ -504,7 +504,7 @@ export default function AdminCities() {
                   />
                 </div>
 
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   Click on the map to set city coordinates
                 </p>
               </TabsContent>
@@ -515,7 +515,7 @@ export default function AdminCities() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label>Cash Payment</Label>
-                      <p className="text-sm text-gray-500">Allow cash payments</p>
+                      <p className="text-sm text-muted-foreground">Allow cash payments</p>
                     </div>
                     <Switch
                       checked={formData.is_payment_mode_cash}
@@ -526,7 +526,7 @@ export default function AdminCities() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label>Card Payment</Label>
-                      <p className="text-sm text-gray-500">Allow card payments</p>
+                      <p className="text-sm text-muted-foreground">Allow card payments</p>
                     </div>
                     <Switch
                       checked={formData.is_payment_mode_card}
@@ -565,7 +565,7 @@ export default function AdminCities() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label>Airport Service</Label>
-                      <p className="text-sm text-gray-500">Enable airport pickup/dropoff</p>
+                      <p className="text-sm text-muted-foreground">Enable airport pickup/dropoff</p>
                     </div>
                     <Switch
                       checked={formData.airport_business}
@@ -576,7 +576,7 @@ export default function AdminCities() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label>Zone Pricing</Label>
-                      <p className="text-sm text-gray-500">Enable zone-based pricing</p>
+                      <p className="text-sm text-muted-foreground">Enable zone-based pricing</p>
                     </div>
                     <Switch
                       checked={formData.zone_business}
@@ -587,7 +587,7 @@ export default function AdminCities() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label>Inter-City Trips</Label>
-                      <p className="text-sm text-gray-500">Allow trips to other cities</p>
+                      <p className="text-sm text-muted-foreground">Allow trips to other cities</p>
                     </div>
                     <Switch
                       checked={formData.city_business}
@@ -598,7 +598,7 @@ export default function AdminCities() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label>Use City Boundaries</Label>
-                      <p className="text-sm text-gray-500">Use polygon instead of radius</p>
+                      <p className="text-sm text-muted-foreground">Use polygon instead of radius</p>
                     </div>
                     <Switch
                       checked={formData.is_use_city_boundary}
@@ -613,7 +613,7 @@ export default function AdminCities() {
               <Button type="button" variant="outline" onClick={handleCloseDialog}>
                 Cancel
               </Button>
-              <Button type="submit" className="bg-[#15B46A]" disabled={saveMutation.isPending}>
+              <Button type="submit" className="bg-brand" disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? 'Saving...' : editingCity ? 'Update City' : 'Create City'}
               </Button>
             </DialogFooter>

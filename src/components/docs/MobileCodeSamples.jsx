@@ -690,10 +690,10 @@ const styles = StyleSheet.create({
   return (
     <div className="space-y-6 p-6">
       <div className="flex items-center gap-3 mb-6">
-        <Code className="w-8 h-8 text-[#15B46A]" />
+        <Code className="w-8 h-8 text-brand" />
         <div>
           <h1 className="text-2xl font-bold">Mobile App Code Samples</h1>
-          <p className="text-gray-600">Copy-paste ready code for your React Native app</p>
+          <p className="text-muted-foreground">Copy-paste ready code for your React Native app</p>
         </div>
       </div>
 

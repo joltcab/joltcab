@@ -101,7 +101,7 @@ export default function Verify2FA() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#15B46A] to-[#0F9456] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -109,13 +109,13 @@ export default function Verify2FA() {
       >
         <Card className="shadow-2xl">
           <CardHeader className="text-center pb-6">
-            <div className="w-16 h-16 bg-[#15B46A]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Shield className="w-8 h-8 text-[#15B46A]" />
+            <div className="w-16 h-16 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Shield className="w-8 h-8 text-brand" />
             </div>
             <CardTitle className="text-2xl font-bold">Verify Your Identity</CardTitle>
-            <p className="text-gray-600 mt-2">
+            <p className="text-muted-foreground mt-2">
               We've sent a verification code to<br />
-              <span className="font-semibold text-gray-900">{email}</span>
+              <span className="font-semibold text-foreground">{email}</span>
             </p>
           </CardHeader>
 
@@ -125,7 +125,7 @@ export default function Verify2FA() {
               <Button
                 type="button"
                 variant={method === 'email' ? 'default' : 'outline'}
-                className={`flex-1 ${method === 'email' ? 'bg-[#15B46A]' : ''}`}
+                className={`flex-1 ${method === 'email' ? 'bg-brand' : ''}`}
                 onClick={() => setMethod('email')}
               >
                 <Mail className="w-4 h-4 mr-2" />
@@ -134,7 +134,7 @@ export default function Verify2FA() {
               <Button
                 type="button"
                 variant={method === 'sms' ? 'default' : 'outline'}
-                className={`flex-1 ${method === 'sms' ? 'bg-[#15B46A]' : ''}`}
+                className={`flex-1 ${method === 'sms' ? 'bg-brand' : ''}`}
                 onClick={() => setMethod('sms')}
               >
                 <MessageSquare className="w-4 h-4 mr-2" />
@@ -160,13 +160,13 @@ export default function Verify2FA() {
 
               {error && (
                 <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
-                  <p className="text-sm text-red-600">{error}</p>
+                  <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
                 </div>
               )}
 
               <Button
                 type="submit"
-                className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+                className="w-full bg-brand hover:bg-brand-dark"
                 disabled={loading || code.length !== 6}
               >
                 {loading ? (
@@ -181,14 +181,14 @@ export default function Verify2FA() {
             </form>
 
             <div className="text-center space-y-3">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Didn't receive the code?
               </p>
               <Button
                 variant="ghost"
                 onClick={handleResend}
                 disabled={resendCooldown > 0 || loading}
-                className="text-[#15B46A] hover:text-[#0F9456]"
+                className="text-brand hover:text-[#0F9456]"
               >
                 <RefreshCcw className="w-4 h-4 mr-2" />
                 {resendCooldown > 0 
@@ -205,7 +205,7 @@ export default function Verify2FA() {
                   localStorage.removeItem('pending_2fa_email');
                   window.location.href = createPageUrl('PassengerAuth');
                 }}
-                className="text-gray-600"
+                className="text-muted-foreground"
               >
                 Back to Login
               </Button>

@@ -54,7 +54,7 @@ export default function Events() {
     const eventDate = moment(event.event_date);
     const endDate = event.end_date ? moment(event.end_date) : eventDate;
     
-    if (now.isAfter(endDate)) return { label: 'Past', color: 'bg-gray-500' };
+    if (now.isAfter(endDate)) return { label: 'Past', color: 'bg-muted/500' };
     if (now.isBetween(eventDate, endDate)) return { label: 'Happening Now', color: 'bg-red-500' };
     if (eventDate.diff(now, 'days') <= 7) return { label: 'This Week', color: 'bg-orange-500' };
     return { label: 'Upcoming', color: 'bg-green-500' };
@@ -67,7 +67,7 @@ export default function Events() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -91,7 +91,7 @@ export default function Events() {
             {/* Search Bar */}
             <div className="max-w-2xl mx-auto">
               <div className="relative">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -111,8 +111,8 @@ export default function Events() {
             {/* Time Filter */}
             <Card className="border-0 shadow-lg">
               <CardContent className="p-6">
-                <h3 className="font-bold text-lg mb-4 text-gray-900 flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-purple-600" />
+                <h3 className="font-bold text-lg mb-4 text-foreground flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                   When
                 </h3>
                 <div className="space-y-2">
@@ -123,7 +123,7 @@ export default function Events() {
                       className={`w-full text-left px-4 py-3 rounded-lg transition-all capitalize ${
                         timeFilter === filter
                           ? 'bg-purple-600 text-white shadow-lg'
-                          : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                          : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                       }`}
                     >
                       {filter.replace('_', ' ')}
@@ -136,14 +136,14 @@ export default function Events() {
             {/* Categories */}
             <Card className="border-0 shadow-lg">
               <CardContent className="p-6">
-                <h3 className="font-bold text-lg mb-4 text-gray-900">Categories</h3>
+                <h3 className="font-bold text-lg mb-4 text-foreground">Categories</h3>
                 <div className="space-y-2">
                   <button
                     onClick={() => setSelectedCategory("all")}
                     className={`w-full text-left px-4 py-3 rounded-lg transition-all ${
                       selectedCategory === "all"
                         ? 'bg-purple-600 text-white shadow-lg'
-                        : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                        : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                     }`}
                   >
                     📚 All Categories
@@ -155,7 +155,7 @@ export default function Events() {
                       className={`w-full text-left px-4 py-3 rounded-lg transition-all ${
                         selectedCategory === category.id
                           ? 'bg-purple-600 text-white shadow-lg'
-                          : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                          : 'bg-muted/50 text-muted-foreground hover:bg-muted'
                       }`}
                     >
                       {category.icon} {category.name}
@@ -171,11 +171,11 @@ export default function Events() {
             {filteredEvents.length === 0 ? (
               <Card className="border-0 shadow-lg">
                 <CardContent className="p-12 text-center">
-                  <div className="w-20 h-20 bg-gray-100 rounded-full mx-auto flex items-center justify-center mb-4">
-                    <Calendar className="w-10 h-10 text-gray-400" />
+                  <div className="w-20 h-20 bg-muted rounded-full mx-auto flex items-center justify-center mb-4">
+                    <Calendar className="w-10 h-10 text-muted-foreground" />
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">No events found</h3>
-                  <p className="text-gray-600">Try adjusting your search or filters</p>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">No events found</h3>
+                  <p className="text-muted-foreground">Try adjusting your search or filters</p>
                 </CardContent>
               </Card>
             ) : (
@@ -221,59 +221,59 @@ export default function Events() {
                           <CardContent className={`p-6 ${event.featured_image ? 'md:col-span-2' : 'md:col-span-3'}`}>
                             <div className="flex items-start justify-between mb-4">
                               <div className="flex-1">
-                                <Badge className="bg-purple-100 text-purple-700 mb-3">
+                                <Badge className="bg-purple-100 dark:bg-purple-500/15 text-purple-700 mb-3">
                                   {getCategoryName(event.category_id)}
                                 </Badge>
-                                <h3 className="text-2xl font-bold text-gray-900 mb-2 group-hover:text-purple-600 transition-colors">
+                                <h3 className="text-2xl font-bold text-foreground mb-2 group-hover:text-purple-600 dark:text-purple-400 transition-colors">
                                   {event.title}
                                 </h3>
                               </div>
                             </div>
 
                             <div className="grid md:grid-cols-2 gap-4 mb-4">
-                              <div className="flex items-center gap-2 text-gray-700">
-                                <Calendar className="w-5 h-5 text-purple-600 flex-shrink-0" />
+                              <div className="flex items-center gap-2 text-muted-foreground">
+                                <Calendar className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0" />
                                 <div>
                                   <p className="font-semibold">
                                     {moment(event.event_date).format('MMM DD, YYYY')}
                                   </p>
-                                  <p className="text-sm text-gray-500">
+                                  <p className="text-sm text-muted-foreground">
                                     {moment(event.event_date).format('h:mm A')}
                                   </p>
                                 </div>
                               </div>
 
                               {event.location && (
-                                <div className="flex items-center gap-2 text-gray-700">
-                                  <MapPin className="w-5 h-5 text-purple-600 flex-shrink-0" />
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                  <MapPin className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0" />
                                   <p className="text-sm">{event.location}</p>
                                 </div>
                               )}
 
                               {event.max_attendees && (
-                                <div className="flex items-center gap-2 text-gray-700">
-                                  <Users className="w-5 h-5 text-purple-600" />
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                  <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                                   <p className="text-sm">
                                     {event.current_attendees || 0} / {event.max_attendees} attendees
                                   </p>
                                 </div>
                               )}
 
-                              <div className="flex items-center gap-2 text-gray-700">
-                                <DollarSign className="w-5 h-5 text-purple-600" />
+                              <div className="flex items-center gap-2 text-muted-foreground">
+                                <DollarSign className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                                 <p className="font-semibold">
                                   {event.ticket_price === 0 ? 'Free' : `$${event.ticket_price}`}
                                 </p>
                               </div>
                             </div>
 
-                            <p className="text-gray-600 line-clamp-2 mb-4">
+                            <p className="text-muted-foreground line-clamp-2 mb-4">
                               {event.description?.replace(/<[^>]*>/g, '').substring(0, 150)}...
                             </p>
 
                             <Button
                               variant="outline"
-                              className="border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white"
+                              className="border-purple-600 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white"
                               disabled={soldOut}
                             >
                               {soldOut ? 'Event Full' : 'View Details'}

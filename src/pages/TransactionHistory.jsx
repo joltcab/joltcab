@@ -64,24 +64,24 @@ export default function TransactionHistory() {
   const getTransactionIcon = (type) => {
     const isIncoming = ['deposit', 'ride_payment', 'refund'].includes(type);
     return isIncoming ? (
-      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-        <ArrowDownRight className="w-5 h-5 text-green-600" />
+      <div className="w-10 h-10 bg-green-100 dark:bg-green-500/15 rounded-full flex items-center justify-center">
+        <ArrowDownRight className="w-5 h-5 text-green-600 dark:text-green-400" />
       </div>
     ) : (
-      <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-        <ArrowUpRight className="w-5 h-5 text-red-600" />
+      <div className="w-10 h-10 bg-red-100 dark:bg-red-500/15 rounded-full flex items-center justify-center">
+        <ArrowUpRight className="w-5 h-5 text-red-600 dark:text-red-400" />
       </div>
     );
   };
 
   const getStatusColor = (status) => {
     const colors = {
-      completed: "bg-green-100 text-green-800",
+      completed: "bg-green-100 dark:bg-green-500/15 text-green-800",
       pending: "bg-yellow-100 text-yellow-800",
-      failed: "bg-red-100 text-red-800",
-      refunded: "bg-blue-100 text-blue-800",
+      failed: "bg-red-100 dark:bg-red-500/15 text-red-800",
+      refunded: "bg-blue-100 dark:bg-blue-500/15 text-blue-800",
     };
-    return colors[status] || "bg-gray-100 text-gray-800";
+    return colors[status] || "bg-muted text-gray-800";
   };
 
   const exportToCSV = () => {
@@ -113,7 +113,7 @@ export default function TransactionHistory() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+        <Loader2 className="w-12 h-12 text-brand animate-spin" />
       </div>
     );
   }
@@ -125,7 +125,7 @@ export default function TransactionHistory() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+          className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
         >
           <h1 className="text-3xl font-bold mb-2">Transaction History</h1>
           <p className="text-white/90">Track all your payments and earnings</p>
@@ -150,13 +150,13 @@ export default function TransactionHistory() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Total Received</p>
-                  <p className="text-2xl font-bold text-green-600 mt-1">
+                  <p className="text-sm text-muted-foreground">Total Received</p>
+                  <p className="text-2xl font-bold text-green-600 dark:text-green-400 mt-1">
                     ${stats.totalIn.toFixed(2)}
                   </p>
                 </div>
-                <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                  <TrendingUp className="w-6 h-6 text-green-600" />
+                <div className="w-12 h-12 bg-green-100 dark:bg-green-500/15 rounded-xl flex items-center justify-center">
+                  <TrendingUp className="w-6 h-6 text-green-600 dark:text-green-400" />
                 </div>
               </div>
             </CardContent>
@@ -166,13 +166,13 @@ export default function TransactionHistory() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Total Sent</p>
-                  <p className="text-2xl font-bold text-red-600 mt-1">
+                  <p className="text-sm text-muted-foreground">Total Sent</p>
+                  <p className="text-2xl font-bold text-red-600 dark:text-red-400 mt-1">
                     ${stats.totalOut.toFixed(2)}
                   </p>
                 </div>
-                <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
-                  <TrendingDown className="w-6 h-6 text-red-600" />
+                <div className="w-12 h-12 bg-red-100 dark:bg-red-500/15 rounded-xl flex items-center justify-center">
+                  <TrendingDown className="w-6 h-6 text-red-600 dark:text-red-400" />
                 </div>
               </div>
             </CardContent>
@@ -182,7 +182,7 @@ export default function TransactionHistory() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600">Pending</p>
+                  <p className="text-sm text-muted-foreground">Pending</p>
                   <p className="text-2xl font-bold text-yellow-600 mt-1">
                     ${stats.pending.toFixed(2)}
                   </p>
@@ -223,14 +223,14 @@ export default function TransactionHistory() {
 
             {isLoading ? (
               <div className="text-center py-12">
-                <Loader2 className="w-12 h-12 mx-auto mb-4 text-[#15B46A] animate-spin" />
-                <p className="text-gray-600">Loading transactions...</p>
+                <Loader2 className="w-12 h-12 mx-auto mb-4 text-brand animate-spin" />
+                <p className="text-muted-foreground">Loading transactions...</p>
               </div>
             ) : filteredTransactions.length === 0 ? (
               <div className="text-center py-12">
                 <DollarSign className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-                <p className="text-lg font-semibold text-gray-900 mb-2">No transactions yet</p>
-                <p className="text-gray-600">Your transaction history will appear here</p>
+                <p className="text-lg font-semibold text-foreground mb-2">No transactions yet</p>
+                <p className="text-muted-foreground">Your transaction history will appear here</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -243,18 +243,18 @@ export default function TransactionHistory() {
                       exit={{ opacity: 0, y: -20 }}
                       transition={{ delay: index * 0.05 }}
                     >
-                      <div className="flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors">
+                      <div className="flex items-center justify-between p-4 bg-muted/50 hover:bg-muted rounded-xl transition-colors">
                         <div className="flex items-center gap-4">
                           {getTransactionIcon(transaction.type)}
                           <div>
-                            <p className="font-semibold text-gray-900 capitalize">
+                            <p className="font-semibold text-foreground capitalize">
                               {transaction.type.replace('_', ' ')}
                             </p>
                             {transaction.description && (
-                              <p className="text-sm text-gray-600">{transaction.description}</p>
+                              <p className="text-sm text-muted-foreground">{transaction.description}</p>
                             )}
                             <div className="flex items-center gap-2 mt-1">
-                              <p className="text-xs text-gray-500">
+                              <p className="text-xs text-muted-foreground">
                                 {format(new Date(transaction.created_date), 'MMM d, yyyy • h:mm a')}
                               </p>
                               {transaction.payment_method && (
@@ -269,8 +269,8 @@ export default function TransactionHistory() {
                         <div className="text-right">
                           <p className={`text-xl font-bold ${
                             ['deposit', 'ride_payment', 'refund'].includes(transaction.type)
-                              ? 'text-green-600'
-                              : 'text-red-600'
+                              ? 'text-green-600 dark:text-green-400'
+                              : 'text-red-600 dark:text-red-400'
                           }`}>
                             {['deposit', 'ride_payment', 'refund'].includes(transaction.type) ? '+' : '-'}
                             ${transaction.amount.toFixed(2)}

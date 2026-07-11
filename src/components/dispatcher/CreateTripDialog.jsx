@@ -158,7 +158,7 @@ export default function CreateTripDialog({ open, onClose, dispatcherEmail, onSuc
           )}
 
           {/* Passenger Selection */}
-          <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
+          <div className="space-y-4 p-4 bg-muted/50 rounded-lg">
             <h3 className="font-semibold flex items-center gap-2">
               <User className="w-5 h-5" />
               Passenger Information
@@ -183,7 +183,7 @@ export default function CreateTripDialog({ open, onClose, dispatcherEmail, onSuc
               </Select>
             </div>
 
-            <div className="text-center text-sm text-gray-500">OR</div>
+            <div className="text-center text-sm text-muted-foreground">OR</div>
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
@@ -209,7 +209,7 @@ export default function CreateTripDialog({ open, onClose, dispatcherEmail, onSuc
           <div className="space-y-4">
             <div>
               <Label className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-green-600" />
+                <MapPin className="w-4 h-4 text-green-600 dark:text-green-400" />
                 Pickup Location *
               </Label>
               <AddressAutocomplete
@@ -228,7 +228,7 @@ export default function CreateTripDialog({ open, onClose, dispatcherEmail, onSuc
 
             <div>
               <Label className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-red-600" />
+                <MapPin className="w-4 h-4 text-red-600 dark:text-red-400" />
                 Dropoff Location *
               </Label>
               <AddressAutocomplete
@@ -318,7 +318,7 @@ export default function CreateTripDialog({ open, onClose, dispatcherEmail, onSuc
             <Button
               type="submit"
               disabled={createTripMutation.isPending}
-              className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]"
+              className="flex-1 bg-brand hover:bg-brand-dark"
             >
               {createTripMutation.isPending ? (
                 <>

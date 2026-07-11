@@ -58,7 +58,7 @@ export default function PerformanceMonitor() {
       {/* Alerts */}
       {alerts.length > 0 && (
         <Alert className="border-orange-500 bg-orange-50">
-          <AlertTriangle className="text-orange-600" />
+          <AlertTriangle className="text-orange-600 dark:text-orange-400" />
           <AlertDescription>
             <div className="space-y-1">
               {alerts.slice(-3).map(alert => (
@@ -77,14 +77,14 @@ export default function PerformanceMonitor() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Avg Response Time</p>
+                <p className="text-sm text-muted-foreground">Avg Response Time</p>
                 <p className="text-2xl font-bold">
                   {metrics.apiResponseTime.length > 0 
                     ? (metrics.apiResponseTime.reduce((a, b) => a + b.responseTime, 0) / metrics.apiResponseTime.length).toFixed(0)
                     : 0}ms
                 </p>
               </div>
-              <Clock className="w-8 h-8 text-blue-600" />
+              <Clock className="w-8 h-8 text-blue-600 dark:text-blue-400" />
             </div>
           </CardContent>
         </Card>
@@ -93,10 +93,10 @@ export default function PerformanceMonitor() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Active Connections</p>
+                <p className="text-sm text-muted-foreground">Active Connections</p>
                 <p className="text-2xl font-bold">{metrics.activeConnections}</p>
               </div>
-              <Activity className="w-8 h-8 text-green-600" />
+              <Activity className="w-8 h-8 text-green-600 dark:text-green-400" />
             </div>
           </CardContent>
         </Card>
@@ -105,10 +105,10 @@ export default function PerformanceMonitor() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Queries/Sec</p>
+                <p className="text-sm text-muted-foreground">Queries/Sec</p>
                 <p className="text-2xl font-bold">{metrics.queriesPerSecond}</p>
               </div>
-              <Database className="w-8 h-8 text-purple-600" />
+              <Database className="w-8 h-8 text-purple-600 dark:text-purple-400" />
             </div>
           </CardContent>
         </Card>
@@ -117,10 +117,10 @@ export default function PerformanceMonitor() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Error Rate</p>
+                <p className="text-sm text-muted-foreground">Error Rate</p>
                 <p className="text-2xl font-bold">{metrics.errorRate.toFixed(2)}%</p>
               </div>
-              <AlertTriangle className="w-8 h-8 text-red-600" />
+              <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
             </div>
           </CardContent>
         </Card>
@@ -157,7 +157,7 @@ export default function PerformanceMonitor() {
                 <span>Used</span>
                 <span className="font-semibold">{metrics.memoryUsage.toFixed(1)}%</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-4">
+              <div className="w-full bg-muted rounded-full h-4">
                 <div
                   className="bg-blue-600 h-4 rounded-full transition-all"
                   style={{ width: `${metrics.memoryUsage}%` }}
@@ -177,7 +177,7 @@ export default function PerformanceMonitor() {
                 <span>Used</span>
                 <span className="font-semibold">{metrics.cpuUsage.toFixed(1)}%</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-4">
+              <div className="w-full bg-muted rounded-full h-4">
                 <div
                   className="bg-green-600 h-4 rounded-full transition-all"
                   style={{ width: `${metrics.cpuUsage}%` }}

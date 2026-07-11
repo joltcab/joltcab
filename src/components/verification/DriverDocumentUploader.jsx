@@ -163,20 +163,20 @@ export default function DriverDocumentUploader({ userEmail, onComplete }) {
   const getStatusIcon = (status) => {
     switch (status) {
       case "approved":
-        return <CheckCircle className="w-5 h-5 text-green-600" />;
+        return <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />;
       case "rejected":
-        return <XCircle className="w-5 h-5 text-red-600" />;
+        return <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />;
       case "pending":
         return <Clock className="w-5 h-5 text-yellow-600" />;
       default:
-        return <Upload className="w-5 h-5 text-gray-400" />;
+        return <Upload className="w-5 h-5 text-muted-foreground" />;
     }
   };
 
   const getStatusBadge = (status) => {
     const styles = {
-      approved: "bg-green-100 text-green-800 border-green-200",
-      rejected: "bg-red-100 text-red-800 border-red-200",
+      approved: "bg-green-100 dark:bg-green-500/15 text-green-800 border-green-200",
+      rejected: "bg-red-100 dark:bg-red-500/15 text-red-800 border-red-200",
       pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
     };
 
@@ -213,7 +213,7 @@ export default function DriverDocumentUploader({ userEmail, onComplete }) {
   return (
     <div className="space-y-6">
       {/* Progress Overview */}
-      <Card className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white">
+      <Card className="bg-gradient-to-r from-brand to-brand-dark text-white">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -237,19 +237,19 @@ export default function DriverDocumentUploader({ userEmail, onComplete }) {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                <AlertCircle className="w-6 h-6 text-blue-600" />
+              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-500/15 rounded-full flex items-center justify-center">
+                <AlertCircle className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-gray-900">Overall Status</h4>
-                <p className="text-sm text-gray-600 capitalize">
+                <h4 className="font-semibold text-foreground">Overall Status</h4>
+                <p className="text-sm text-muted-foreground capitalize">
                   {verificationData.verification_status.replace("_", " ")}
                 </p>
               </div>
               <Badge
                 className={
                   verificationData.verification_status === "verified"
-                    ? "bg-green-100 text-green-800"
+                    ? "bg-green-100 dark:bg-green-500/15 text-green-800"
                     : "bg-yellow-100 text-yellow-800"
                 }
               >
@@ -279,8 +279,8 @@ export default function DriverDocumentUploader({ userEmail, onComplete }) {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                        <Icon className="w-5 h-5 text-gray-600" />
+                      <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center">
+                        <Icon className="w-5 h-5 text-muted-foreground" />
                       </div>
                       <div>
                         <CardTitle className="text-lg">{docType.label}</CardTitle>
@@ -296,13 +296,13 @@ export default function DriverDocumentUploader({ userEmail, onComplete }) {
                 </CardHeader>
 
                 <CardContent className="space-y-4">
-                  <p className="text-sm text-gray-600">{docType.description}</p>
+                  <p className="text-sm text-muted-foreground">{docType.description}</p>
 
                   {/* Upload Progress */}
                   {isUploading && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-600">Uploading...</span>
+                        <span className="text-muted-foreground">Uploading...</span>
                         <span className="font-semibold">{progress}%</span>
                       </div>
                       <Progress value={progress} className="h-2" />
@@ -313,7 +313,7 @@ export default function DriverDocumentUploader({ userEmail, onComplete }) {
                   {doc && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-gray-600">Status:</span>
+                        <span className="text-sm text-muted-foreground">Status:</span>
                         {getStatusBadge(status)}
                       </div>
 
@@ -406,7 +406,7 @@ export default function DriverDocumentUploader({ userEmail, onComplete }) {
         >
           <Button
             onClick={onComplete}
-            className="w-full bg-[#15B46A] hover:bg-[#0F9456] py-6 text-lg"
+            className="w-full bg-brand hover:bg-brand-dark py-6 text-lg"
           >
             <CheckCircle className="w-5 h-5 mr-2" />
             Continue to Next Step

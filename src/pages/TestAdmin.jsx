@@ -82,7 +82,7 @@ export default function TestAdmin() {
       addResult("Creando tipos de servicio...", "loading");
       const serviceTypes = await Promise.all([
         base44.entities.ServiceType.create({
-          name: "JoltCab X",
+          name: "SubeUp X",
           service_type: "Normal",
           description: "Affordable everyday rides",
           max_space: 4,
@@ -90,7 +90,7 @@ export default function TestAdmin() {
           default_selected: true
         }),
         base44.entities.ServiceType.create({
-          name: "JoltCab XL",
+          name: "SubeUp XL",
           service_type: "Normal",
           description: "Extra space for groups",
           max_space: 6,
@@ -98,7 +98,7 @@ export default function TestAdmin() {
           default_selected: false
         }),
         base44.entities.ServiceType.create({
-          name: "JoltCab Premium",
+          name: "SubeUp Premium",
           service_type: "Business",
           description: "Luxury rides with professional drivers",
           max_space: 4,
@@ -169,7 +169,7 @@ export default function TestAdmin() {
       await Promise.all([
         base44.entities.SystemConfiguration.create({
           config_key: "appName",
-          config_value: "JoltCab",
+          config_value: "SubeUp",
           config_category: "general"
         }),
         base44.entities.SystemConfiguration.create({
@@ -216,9 +216,9 @@ export default function TestAdmin() {
         <Card>
           <CardHeader>
             <CardTitle className="text-3xl font-bold text-center">
-              🧪 Prueba del Sistema JoltCab
+              🧪 Prueba del Sistema SubeUp
             </CardTitle>
-            <p className="text-center text-gray-600 mt-2">
+            <p className="text-center text-muted-foreground mt-2">
               Inserta datos de prueba para verificar que todo funciona correctamente
             </p>
           </CardHeader>
@@ -228,7 +228,7 @@ export default function TestAdmin() {
                 onClick={insertTestData}
                 disabled={loading}
                 size="lg"
-                className="bg-[#15B46A] hover:bg-[#0F9456] text-white px-8 py-6 text-lg"
+                className="bg-brand hover:bg-brand-dark text-white px-8 py-6 text-lg"
               >
                 {loading ? (
                   <>
@@ -268,13 +268,13 @@ export default function TestAdmin() {
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-xl p-4">
                 <p className="text-red-800 font-semibold">Error:</p>
-                <p className="text-red-600 text-sm mt-1">{error}</p>
+                <p className="text-red-600 dark:text-red-400 text-sm mt-1">{error}</p>
               </div>
             )}
 
             <div className="border-t pt-6">
-              <h3 className="font-semibold text-gray-900 mb-3">Próximos pasos:</h3>
-              <ol className="list-decimal list-inside space-y-2 text-sm text-gray-600">
+              <h3 className="font-semibold text-foreground mb-3">Próximos pasos:</h3>
+              <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
                 <li>Los datos de prueba serán insertados en el sistema</li>
                 <li>Ve al Admin Panel para verificar que todo esté correcto</li>
                 <li>Revisa las secciones: Países, Ciudades, Tipos de Servicio, etc.</li>

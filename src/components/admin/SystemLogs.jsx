@@ -46,10 +46,10 @@ export default function SystemLogs() {
 
   const getLevelBadge = (level) => {
     const configs = {
-      error: { bg: "bg-red-100 text-red-800", icon: AlertCircle },
+      error: { bg: "bg-red-100 dark:bg-red-500/15 text-red-800", icon: AlertCircle },
       warning: { bg: "bg-yellow-100 text-yellow-800", icon: AlertTriangle },
-      info: { bg: "bg-blue-100 text-blue-800", icon: Info },
-      success: { bg: "bg-green-100 text-green-800", icon: CheckCircle },
+      info: { bg: "bg-blue-100 dark:bg-blue-500/15 text-blue-800", icon: Info },
+      success: { bg: "bg-green-100 dark:bg-green-500/15 text-green-800", icon: CheckCircle },
     };
     return configs[level] || configs.info;
   };
@@ -80,8 +80,8 @@ export default function SystemLogs() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Logs</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                <p className="text-sm text-muted-foreground">Total Logs</p>
+                <p className="text-2xl font-bold text-foreground">{stats.total}</p>
               </div>
               <FileText className="w-8 h-8 text-blue-500" />
             </div>
@@ -92,8 +92,8 @@ export default function SystemLogs() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Errors</p>
-                <p className="text-2xl font-bold text-red-600">{stats.errors}</p>
+                <p className="text-sm text-muted-foreground">Errors</p>
+                <p className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.errors}</p>
               </div>
               <AlertCircle className="w-8 h-8 text-red-500" />
             </div>
@@ -104,7 +104,7 @@ export default function SystemLogs() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Warnings</p>
+                <p className="text-sm text-muted-foreground">Warnings</p>
                 <p className="text-2xl font-bold text-yellow-600">{stats.warnings}</p>
               </div>
               <AlertTriangle className="w-8 h-8 text-yellow-500" />
@@ -116,8 +116,8 @@ export default function SystemLogs() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Info</p>
-                <p className="text-2xl font-bold text-blue-600">{stats.info}</p>
+                <p className="text-sm text-muted-foreground">Info</p>
+                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.info}</p>
               </div>
               <Info className="w-8 h-8 text-blue-500" />
             </div>
@@ -156,7 +156,7 @@ export default function SystemLogs() {
           
           <div className="flex gap-4 mt-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Search logs..."
                 value={searchTerm}
@@ -197,7 +197,7 @@ export default function SystemLogs() {
         <CardContent>
           <div className="space-y-2 max-h-[600px] overflow-y-auto">
             {filteredLogs.length === 0 ? (
-              <div className="text-center py-12 text-gray-500">
+              <div className="text-center py-12 text-muted-foreground">
                 <FileText className="w-16 h-16 mx-auto mb-4 text-gray-300" />
                 <p>No logs found</p>
               </div>
@@ -209,15 +209,15 @@ export default function SystemLogs() {
                 return (
                   <div
                     key={log.id}
-                    className="border border-gray-200 rounded-lg p-3 hover:border-blue-300 hover:shadow-sm transition-all font-mono text-sm"
+                    className="border border-border rounded-lg p-3 hover:border-blue-300 hover:shadow-sm transition-all font-mono text-sm"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3 flex-1">
                         <LevelIcon className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
-                          log.level === 'error' ? 'text-red-600' :
+                          log.level === 'error' ? 'text-red-600 dark:text-red-400' :
                           log.level === 'warning' ? 'text-yellow-600' :
-                          log.level === 'success' ? 'text-green-600' :
-                          'text-blue-600'
+                          log.level === 'success' ? 'text-green-600 dark:text-green-400' :
+                          'text-blue-600 dark:text-blue-400'
                         }`} />
                         
                         <div className="flex-1">
@@ -226,20 +226,20 @@ export default function SystemLogs() {
                               {log.level.toUpperCase()}
                             </Badge>
                             <Badge variant="outline">{log.type}</Badge>
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs text-muted-foreground">
                               {new Date(log.timestamp).toLocaleString()}
                             </span>
                           </div>
                           
-                          <p className="text-gray-900 mb-1">{log.message}</p>
+                          <p className="text-foreground mb-1">{log.message}</p>
                           
                           {log.details && (
-                            <pre className="text-xs text-gray-600 bg-gray-50 p-2 rounded mt-2 overflow-x-auto">
+                            <pre className="text-xs text-muted-foreground bg-muted/50 p-2 rounded mt-2 overflow-x-auto">
                               {JSON.stringify(log.details, null, 2)}
                             </pre>
                           )}
                           
-                          <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                          <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                             {log.user && <span>User: {log.user}</span>}
                             {log.ip && <span>IP: {log.ip}</span>}
                             {log.endpoint && <span>Endpoint: {log.endpoint}</span>}

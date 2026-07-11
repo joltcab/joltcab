@@ -60,8 +60,8 @@ export default function AdminReferrals() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Referral Program</h1>
-        <p className="text-gray-600 mt-1">Track and manage user referrals</p>
+        <h1 className="text-3xl font-bold text-foreground">Referral Program</h1>
+        <p className="text-muted-foreground mt-1">Track and manage user referrals</p>
       </div>
 
       {/* Stats Cards */}
@@ -70,8 +70,8 @@ export default function AdminReferrals() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Referrals</p>
-                <p className="text-2xl font-bold text-gray-900">{totalReferrals}</p>
+                <p className="text-sm text-muted-foreground">Total Referrals</p>
+                <p className="text-2xl font-bold text-foreground">{totalReferrals}</p>
               </div>
               <UserPlus className="w-10 h-10 text-blue-500" />
             </div>
@@ -82,10 +82,10 @@ export default function AdminReferrals() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Active Referrers</p>
-                <p className="text-2xl font-bold text-gray-900">{activeReferrers}</p>
+                <p className="text-sm text-muted-foreground">Active Referrers</p>
+                <p className="text-2xl font-bold text-foreground">{activeReferrers}</p>
               </div>
-              <Users className="w-10 h-10 text-[#15B46A]" />
+              <Users className="w-10 h-10 text-brand" />
             </div>
           </CardContent>
         </Card>
@@ -94,8 +94,8 @@ export default function AdminReferrals() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Bonus Given</p>
-                <p className="text-2xl font-bold text-gray-900">${totalBonusGiven.toFixed(2)}</p>
+                <p className="text-sm text-muted-foreground">Total Bonus Given</p>
+                <p className="text-2xl font-bold text-foreground">${totalBonusGiven.toFixed(2)}</p>
               </div>
               <DollarSign className="w-10 h-10 text-yellow-500" />
             </div>
@@ -106,8 +106,8 @@ export default function AdminReferrals() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Avg per Referrer</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-muted-foreground">Avg per Referrer</p>
+                <p className="text-2xl font-bold text-foreground">
                   {activeReferrers > 0 ? (totalReferrals / activeReferrers).toFixed(1) : '0'}
                 </p>
               </div>
@@ -121,7 +121,7 @@ export default function AdminReferrals() {
       <Card>
         <CardContent className="pt-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
             <Input
               placeholder="Search by name, email, or referral code..."
               value={searchTerm}
@@ -136,15 +136,15 @@ export default function AdminReferrals() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Gift className="w-5 h-5 text-[#15B46A]" />
+            <Gift className="w-5 h-5 text-brand" />
             Referral Activity ({filteredUsers.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="inline-block w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
-              <p className="mt-4 text-gray-600">Loading referral data...</p>
+              <div className="inline-block w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
+              <p className="mt-4 text-muted-foreground">Loading referral data...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -166,12 +166,12 @@ export default function AdminReferrals() {
                       key={user.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="hover:bg-gray-50"
+                      className="hover:bg-muted/50"
                     >
                       <TableCell>
                         <div>
                           <div className="font-medium">{user.full_name}</div>
-                          <div className="text-sm text-gray-500">{user.email}</div>
+                          <div className="text-sm text-muted-foreground">{user.email}</div>
                         </div>
                       </TableCell>
                       <TableCell>
@@ -192,7 +192,7 @@ export default function AdminReferrals() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge className="bg-[#15B46A] text-white">
+                        <Badge className="bg-brand text-white">
                           <DollarSign className="w-3 h-3 mr-1" />
                           {(user.referral_earnings || 0).toFixed(2)}
                         </Badge>
@@ -201,17 +201,17 @@ export default function AdminReferrals() {
                         {user.referred_by ? (
                           <div className="flex items-center gap-1">
                             <Award className="w-4 h-4 text-purple-500" />
-                            <span className="text-sm text-gray-600">
+                            <span className="text-sm text-muted-foreground">
                               {users.find(u => u.referral_code === user.referred_by)?.full_name || user.referred_by}
                             </span>
                           </div>
                         ) : (
-                          <span className="text-gray-400">—</span>
+                          <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
                       <TableCell>
                         {(user.successful_referrals || 0) > 0 ? (
-                          <Badge className="bg-green-100 text-green-800">
+                          <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">
                             <CheckCircle className="w-3 h-3 mr-1" />
                             Active
                           </Badge>
@@ -227,7 +227,7 @@ export default function AdminReferrals() {
               {filteredUsers.length === 0 && (
                 <div className="text-center py-12">
                   <Gift className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-600">No users found</p>
+                  <p className="text-muted-foreground">No users found</p>
                 </div>
               )}
             </div>
@@ -255,25 +255,25 @@ export default function AdminReferrals() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.05 }}
-                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg"
+                  className="flex items-center justify-between p-4 bg-muted/50 rounded-lg"
                 >
                   <div className="flex items-center gap-4">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
                       index === 0 ? 'bg-yellow-400 text-white' :
                       index === 1 ? 'bg-gray-300 text-white' :
                       index === 2 ? 'bg-amber-600 text-white' :
-                      'bg-gray-200 text-gray-600'
+                      'bg-muted text-muted-foreground'
                     }`}>
                       {index + 1}
                     </div>
                     <div>
                       <div className="font-semibold">{user.full_name}</div>
-                      <div className="text-sm text-gray-500">{user.email}</div>
+                      <div className="text-sm text-muted-foreground">{user.email}</div>
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold text-[#15B46A]">{user.successful_referrals} referrals</div>
-                    <div className="text-sm text-gray-500">${(user.referral_earnings || 0).toFixed(2)} earned</div>
+                    <div className="font-bold text-brand">{user.successful_referrals} referrals</div>
+                    <div className="text-sm text-muted-foreground">${(user.referral_earnings || 0).toFixed(2)} earned</div>
                   </div>
                 </motion.div>
               ))}

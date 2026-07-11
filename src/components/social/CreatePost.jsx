@@ -67,7 +67,7 @@ export default function CreatePost({ user }) {
           {user.profile_image ? (
             <img src={user.profile_image} className="w-10 h-10 rounded-full object-cover" />
           ) : (
-            <div className="w-10 h-10 rounded-full bg-[#15B46A] flex items-center justify-center text-white font-semibold">
+            <div className="w-10 h-10 rounded-full bg-brand flex items-center justify-center text-white font-semibold">
               {user.full_name?.[0]}
             </div>
           )}
@@ -144,7 +144,7 @@ export default function CreatePost({ user }) {
               <Button
                 onClick={handleSubmit}
                 disabled={!content.trim() || createPostMutation.isPending}
-                className="bg-[#15B46A] hover:bg-[#0F9456]"
+                className="bg-brand hover:bg-brand-dark"
               >
                 {createPostMutation.isPending ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

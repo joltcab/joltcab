@@ -11,6 +11,8 @@ import {
   ArrowLeft, Loader2, Eye, EyeOff, CheckCircle, Handshake
 } from "lucide-react";
 import { motion } from "framer-motion";
+import SubeUpLogo from "@/components/brand/SubeUpLogo";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 
 export default function Register() {
   const [selectedRole, setSelectedRole] = useState(null);
@@ -55,12 +57,10 @@ export default function Register() {
   };
 
   const handleGoogleSignUp = () => {
-    // Guardar el rol seleccionado en localStorage
-    localStorage.setItem('joltcab_pending_role', selectedRole);
-    localStorage.setItem('joltcab_pending_data', JSON.stringify(formData));
+    localStorage.setItem('subeup_pending_role', selectedRole);
+    localStorage.setItem('subeup_pending_data', JSON.stringify(formData));
     
     setLoading(true);
-    // Redirigir al login de Google
     base44.auth.redirectToLogin(window.location.href);
   };
 
@@ -91,9 +91,8 @@ export default function Register() {
     setLoading(true);
     setMessage({ type: '', text: '' });
 
-    // Por ahora, guardar datos y redirigir a Google
-    localStorage.setItem('joltcab_pending_role', selectedRole);
-    localStorage.setItem('joltcab_pending_data', JSON.stringify(formData));
+    localStorage.setItem('subeup_pending_role', selectedRole);
+    localStorage.setItem('subeup_pending_data', JSON.stringify(formData));
     
     setMessage({ 
       type: 'error', 
@@ -109,18 +108,18 @@ export default function Register() {
       description: "Book rides and travel with ease",
       icon: Users,
       color: "from-blue-500 to-blue-600",
-      bgColor: "bg-blue-50",
-      borderColor: "border-blue-200",
+      bgColor: "bg-blue-50 dark:bg-blue-500/10",
+      borderColor: "border-blue-200 dark:border-blue-500/30",
       features: ["Fair pricing", "Safe trips", "24/7 support"]
     },
     {
       id: "driver",
       title: "Driver",
-      description: "Earn money driving with JoltCab",
+      description: "Earn money driving with SubeUp",
       icon: Car,
       color: "from-green-500 to-green-600",
-      bgColor: "bg-green-50",
-      borderColor: "border-green-200",
+      bgColor: "bg-green-50 dark:bg-green-500/10",
+      borderColor: "border-green-200 dark:border-green-500/30",
       features: ["Higher earnings", "Flexible hours", "Instant payouts"]
     },
     {
@@ -129,8 +128,8 @@ export default function Register() {
       description: "Manage company transportation",
       icon: Briefcase,
       color: "from-purple-500 to-purple-600",
-      bgColor: "bg-purple-50",
-      borderColor: "border-purple-200",
+      bgColor: "bg-purple-50 dark:bg-purple-500/10",
+      borderColor: "border-purple-200 dark:border-purple-500/30",
       features: ["Centralized billing", "Trip reports", "Priority support"]
     },
     {
@@ -139,8 +138,8 @@ export default function Register() {
       description: "Provide rides for your guests",
       icon: Hotel,
       color: "from-orange-500 to-orange-600",
-      bgColor: "bg-orange-50",
-      borderColor: "border-orange-200",
+      bgColor: "bg-orange-50 dark:bg-orange-500/10",
+      borderColor: "border-orange-200 dark:border-orange-500/30",
       features: ["Guest satisfaction", "Commission program", "Premium service"]
     },
     {
@@ -149,8 +148,8 @@ export default function Register() {
       description: "Dispatch and coordinate rides",
       icon: Radio,
       color: "from-red-500 to-red-600",
-      bgColor: "bg-red-50",
-      borderColor: "border-red-200",
+      bgColor: "bg-red-50 dark:bg-red-500/10",
+      borderColor: "border-red-200 dark:border-red-500/30",
       features: ["Real-time tracking", "Fleet management", "Revenue reports"]
     },
     {
@@ -159,31 +158,33 @@ export default function Register() {
       description: "Manage multiple drivers and vehicles",
       icon: Handshake,
       color: "from-indigo-500 to-indigo-600",
-      bgColor: "bg-indigo-50",
-      borderColor: "border-indigo-200",
+      bgColor: "bg-indigo-50 dark:bg-indigo-500/10",
+      borderColor: "border-indigo-200 dark:border-indigo-500/30",
       features: ["Multi-driver management", "Fleet analytics", "Commission control"]
     }
   ];
 
   if (!selectedRole) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 py-12 px-4">
+      <div className="min-h-screen bg-background py-12 px-4 relative">
+        <div className="absolute top-6 right-6">
+          <ThemeToggle />
+        </div>
+
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center mb-12"
           >
-            <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
-              alt="JoltCab"
-              className="h-20 w-20 mx-auto rounded-2xl shadow-lg mb-6"
-            />
-            <h1 className="text-4xl font-bold text-gray-900 mb-4">
-              Join JoltCab Today
+            <div className="flex justify-center mb-6">
+              <SubeUpLogo size="xl" variant="light" />
+            </div>
+            <h1 className="text-4xl font-bold text-foreground mb-4">
+              Join SubeUp Today
             </h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Choose how you want to use JoltCab
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Choose how you want to use SubeUp
             </p>
           </motion.div>
 
@@ -198,7 +199,7 @@ export default function Register() {
                   transition={{ delay: index * 0.1 }}
                 >
                   <Card 
-                    className={`cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 border-2 ${type.borderColor} ${type.bgColor}`}
+                    className={`cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 border-2 ${type.borderColor} ${type.bgColor} bg-card`}
                     onClick={() => setSelectedRole(type.id)}
                   >
                     <CardContent className="p-6">
@@ -206,18 +207,18 @@ export default function Register() {
                         <Icon className="w-8 h-8 text-white" />
                       </div>
                       
-                      <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                      <h3 className="text-2xl font-bold text-foreground mb-2">
                         {type.title}
                       </h3>
                       
-                      <p className="text-gray-600 mb-4">
+                      <p className="text-muted-foreground mb-4">
                         {type.description}
                       </p>
 
                       <ul className="space-y-2 mb-4">
                         {type.features.map((feature, idx) => (
-                          <li key={idx} className="flex items-center gap-2 text-sm text-gray-700">
-                            <CheckCircle className="w-4 h-4 text-green-600" />
+                          <li key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
                             {feature}
                           </li>
                         ))}
@@ -237,11 +238,11 @@ export default function Register() {
           </div>
 
           <div className="text-center">
-            <p className="text-gray-600 mb-4">
+            <p className="text-muted-foreground mb-4">
               Already have an account?{" "}
               <a 
                 href={createPageUrl("UniversalLogin")} 
-                className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
+                className="text-brand hover:text-brand-dark font-semibold"
               >
                 Sign In
               </a>
@@ -256,7 +257,11 @@ export default function Register() {
   const Icon = currentType.icon;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
+      <div className="absolute top-6 right-6">
+        <ThemeToggle />
+      </div>
+
       <div className="w-full max-w-md">
         <Button
           variant="ghost"
@@ -268,23 +273,23 @@ export default function Register() {
           Back to Options
         </Button>
 
-        <Card className="shadow-2xl">
+        <Card className="shadow-2xl border-border">
           <CardHeader className="text-center pb-6">
             <div className={`mx-auto w-16 h-16 bg-gradient-to-br ${currentType.color} rounded-full flex items-center justify-center mb-4`}>
               <Icon className="w-8 h-8 text-white" />
             </div>
-            <CardTitle className="text-3xl font-bold text-gray-900">
+            <CardTitle className="text-3xl font-bold text-foreground">
               {currentType.title} Sign Up
             </CardTitle>
-            <p className="text-gray-600 mt-2">{currentType.description}</p>
+            <p className="text-muted-foreground mt-2">{currentType.description}</p>
           </CardHeader>
 
           <CardContent>
             {message.text && (
               <Alert className={`mb-6 ${
                 message.type === 'success' 
-                  ? 'bg-green-50 border-green-200 text-green-800' 
-                  : 'bg-red-50 border-red-200 text-red-800'
+                  ? 'bg-green-500/10 border-green-500/30 text-green-700 dark:text-green-400' 
+                  : 'bg-destructive/10 border-destructive/30 text-destructive'
               }`}>
                 <AlertDescription>{message.text}</AlertDescription>
               </Alert>
@@ -294,7 +299,7 @@ export default function Register() {
             <Button 
               onClick={handleGoogleSignUp}
               size="lg" 
-              className="w-full bg-white hover:bg-gray-50 text-gray-900 border-2 border-gray-300 font-semibold shadow-lg py-6 text-lg mb-4"
+              className="w-full bg-card hover:bg-muted text-foreground border-2 border-border font-semibold shadow-lg py-6 text-lg mb-4"
               disabled={loading}
             >
               {loading ? (
@@ -317,10 +322,10 @@ export default function Register() {
 
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300"></div>
+                <div className="w-full border-t border-border"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">Or continue with email</span>
+                <span className="px-2 bg-card text-muted-foreground">Or continue with email</span>
               </div>
             </div>
 
@@ -385,7 +390,7 @@ export default function Register() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     disabled={loading}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -410,7 +415,7 @@ export default function Register() {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     disabled={loading}
                   >
                     {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -439,23 +444,23 @@ export default function Register() {
             </form>
 
             <div className="mt-6 text-center">
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 Already have an account?{" "}
                 <a 
                   href={createPageUrl("UniversalLogin")} 
-                  className="text-[#15B46A] hover:text-[#0F9456] font-semibold"
+                  className="text-brand hover:text-brand-dark font-semibold"
                 >
                   Sign In
                 </a>
               </p>
             </div>
 
-            <div className="mt-6 pt-6 border-t border-gray-200">
-              <p className="text-xs text-gray-500 text-center">
-                By creating an account, you agree to JoltCab's{" "}
-                <a href="#" className="text-[#15B46A] hover:underline">Terms of Service</a>
+            <div className="mt-6 pt-6 border-t border-border">
+              <p className="text-xs text-muted-foreground text-center">
+                By creating an account, you agree to SubeUp's{" "}
+                <a href="#" className="text-brand hover:underline">Terms of Service</a>
                 {" "}and{" "}
-                <a href="#" className="text-[#15B46A] hover:underline">Privacy Policy</a>
+                <a href="#" className="text-brand hover:underline">Privacy Policy</a>
               </p>
             </div>
           </CardContent>

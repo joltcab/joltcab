@@ -50,7 +50,7 @@ export default function WhatsAppSection({ t }) {
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   className="flex items-start gap-3"
                 >
-                  <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <div className="w-6 h-6 bg-card rounded-full flex items-center justify-center flex-shrink-0 mt-1">
                     <Check className="w-4 h-4 text-brand-dark" />
                   </div>
                   <div>
@@ -63,7 +63,7 @@ export default function WhatsAppSection({ t }) {
 
             <Button
               size="lg"
-              className="rounded-full bg-white text-foreground hover:bg-gray-100 px-10 py-6 text-lg shadow-2xl"
+              className="rounded-full bg-card text-foreground hover:bg-muted px-10 py-6 text-lg shadow-2xl"
               onClick={() => window.open("https://wa.me/14707484747?text=Hello%20SubeUp,%20I%20need%20a%20ride", "_blank")}
             >
               <MessageCircle className="w-5 h-5 mr-2" />
@@ -85,7 +85,7 @@ export default function WhatsAppSection({ t }) {
           >
             <div className="relative">
               <div className="w-full max-w-sm mx-auto">
-                <div className="bg-white rounded-[3rem] p-4 shadow-2xl">
+                <div className="bg-card rounded-[3rem] p-4 shadow-2xl">
                   <div className="bg-gradient-to-br from-muted to-muted/50 rounded-[2.5rem] p-8 min-h-[600px] flex flex-col">
                     <div className="space-y-4">
                       <div className="bg-card rounded-2xl rounded-tl-sm p-4 shadow-md max-w-[80%]">

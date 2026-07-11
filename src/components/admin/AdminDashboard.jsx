@@ -137,7 +137,7 @@ export default function AdminDashboard() {
   if (isLoading || !stats) {
     return (
       <div className="flex items-center justify-center p-12">
-        <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -149,7 +149,7 @@ export default function AdminDashboard() {
       icon: Users,
       color: "bg-blue-500",
       bgLight: "bg-blue-50",
-      textColor: "text-blue-600"
+      textColor: "text-blue-600 dark:text-blue-400"
     },
     {
       title: "Total Drivers",
@@ -157,7 +157,7 @@ export default function AdminDashboard() {
       icon: Car,
       color: "bg-green-500",
       bgLight: "bg-green-50",
-      textColor: "text-green-600"
+      textColor: "text-green-600 dark:text-green-400"
     },
     {
       title: "Online Drivers",
@@ -174,7 +174,7 @@ export default function AdminDashboard() {
       icon: Globe,
       color: "bg-purple-500",
       bgLight: "bg-purple-50",
-      textColor: "text-purple-600"
+      textColor: "text-purple-600 dark:text-purple-400"
     },
     {
       title: "Cities",
@@ -182,7 +182,7 @@ export default function AdminDashboard() {
       icon: MapPin,
       color: "bg-orange-500",
       bgLight: "bg-orange-50",
-      textColor: "text-orange-600"
+      textColor: "text-orange-600 dark:text-orange-400"
     },
     {
       title: "Today's Requests",
@@ -190,7 +190,7 @@ export default function AdminDashboard() {
       icon: Clock,
       color: "bg-indigo-500",
       bgLight: "bg-indigo-50",
-      textColor: "text-indigo-600"
+      textColor: "text-indigo-600 dark:text-indigo-400"
     },
   ];
 
@@ -199,22 +199,22 @@ export default function AdminDashboard() {
       title: "Total Trips",
       value: stats.totalTrips,
       icon: Car,
-      color: "bg-gray-500",
-      textColor: "text-gray-600"
+      color: "bg-muted/500",
+      textColor: "text-muted-foreground"
     },
     {
       title: "Completed",
       value: stats.completedTrips,
       icon: CheckCircle,
       color: "bg-green-500",
-      textColor: "text-green-600"
+      textColor: "text-green-600 dark:text-green-400"
     },
     {
       title: "Running",
       value: stats.runningTrips,
       icon: Clock,
       color: "bg-blue-500",
-      textColor: "text-blue-600",
+      textColor: "text-blue-600 dark:text-blue-400",
       badge: "Active"
     },
     {
@@ -222,14 +222,14 @@ export default function AdminDashboard() {
       value: stats.cancelledByPassenger,
       icon: XCircle,
       color: "bg-red-500",
-      textColor: "text-red-600"
+      textColor: "text-red-600 dark:text-red-400"
     },
     {
       title: "Cancelled by Drivers",
       value: stats.cancelledByDriver,
       icon: XCircle,
       color: "bg-orange-500",
-      textColor: "text-orange-600"
+      textColor: "text-orange-600 dark:text-orange-400"
     },
     {
       title: "Cancelled by System",
@@ -273,7 +273,7 @@ export default function AdminDashboard() {
                   <p className={`text-3xl font-bold ${card.textColor} mb-1`}>
                     {card.value.toLocaleString()}
                   </p>
-                  <p className="text-sm text-gray-600">{card.title}</p>
+                  <p className="text-sm text-muted-foreground">{card.title}</p>
                 </CardContent>
               </Card>
             </motion.div>
@@ -296,16 +296,16 @@ export default function AdminDashboard() {
               return (
                 <div
                   key={index}
-                  className="text-center p-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors"
+                  className="text-center p-4 rounded-xl bg-muted/50 hover:bg-muted transition-colors"
                 >
                   <Icon className={`w-8 h-8 ${card.textColor} mx-auto mb-2`} />
                   <p className={`text-2xl font-bold ${card.textColor} mb-1`}>
                     {card.value.toLocaleString()}
                   </p>
-                  <p className="text-xs text-gray-600">{card.title}</p>
+                  <p className="text-xs text-muted-foreground">{card.title}</p>
                   {card.badge && (
                     <div className="mt-2">
-                      <span className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded-full">
+                      <span className="text-xs bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 px-2 py-1 rounded-full">
                         {card.badge}
                       </span>
                     </div>
@@ -330,29 +330,29 @@ export default function AdminDashboard() {
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Total Revenue</p>
-                  <p className="text-3xl font-bold text-green-600">
+                  <p className="text-sm text-muted-foreground mb-1">Total Revenue</p>
+                  <p className="text-3xl font-bold text-green-600 dark:text-green-400">
                     ${stats.totalPayments.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
                 </div>
-                <TrendingUp className="w-12 h-12 text-green-600 opacity-50" />
+                <TrendingUp className="w-12 h-12 text-green-600 dark:text-green-400 opacity-50" />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 bg-blue-50 rounded-xl">
-                  <p className="text-xs text-gray-600 mb-1">Admin Earnings</p>
-                  <p className="text-xl font-bold text-blue-600">
+                  <p className="text-xs text-muted-foreground mb-1">Admin Earnings</p>
+                  <p className="text-xl font-bold text-blue-600 dark:text-blue-400">
                     ${stats.adminEarnings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
-                  <p className="text-xs text-gray-500 mt-1">15% Commission</p>
+                  <p className="text-xs text-muted-foreground mt-1">15% Commission</p>
                 </div>
 
                 <div className="p-4 bg-purple-50 rounded-xl">
-                  <p className="text-xs text-gray-600 mb-1">Driver Earnings</p>
-                  <p className="text-xl font-bold text-purple-600">
+                  <p className="text-xs text-muted-foreground mb-1">Driver Earnings</p>
+                  <p className="text-xl font-bold text-purple-600 dark:text-purple-400">
                     ${stats.driverEarnings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
-                  <p className="text-xs text-gray-500 mt-1">85% of Total</p>
+                  <p className="text-xs text-muted-foreground mt-1">85% of Total</p>
                 </div>
               </div>
             </div>
@@ -373,13 +373,13 @@ export default function AdminDashboard() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                      <span className="text-sm text-gray-700">Card</span>
+                      <span className="text-sm text-muted-foreground">Card</span>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-bold text-gray-900">
+                      <p className="text-lg font-bold text-foreground">
                         ${stats.cardPayments.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         {stats.cardPaymentsPer.toFixed(1)}%
                       </p>
                     </div>
@@ -388,13 +388,13 @@ export default function AdminDashboard() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                      <span className="text-sm text-gray-700">Cash</span>
+                      <span className="text-sm text-muted-foreground">Cash</span>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-bold text-gray-900">
+                      <p className="text-lg font-bold text-foreground">
                         ${stats.cashPayments.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         {stats.cashPaymentsPer.toFixed(1)}%
                       </p>
                     </div>
@@ -403,13 +403,13 @@ export default function AdminDashboard() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-                      <span className="text-sm text-gray-700">Wallet</span>
+                      <span className="text-sm text-muted-foreground">Wallet</span>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-bold text-gray-900">
+                      <p className="text-lg font-bold text-foreground">
                         ${stats.walletPayments.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         {stats.walletPaymentsPer.toFixed(1)}%
                       </p>
                     </div>
@@ -437,7 +437,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
             ) : (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-muted-foreground">
                 <CreditCard className="w-12 h-12 mx-auto mb-3 text-gray-300" />
                 <p>No payment data yet</p>
               </div>

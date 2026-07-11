@@ -310,7 +310,7 @@ export default function TestingSuite() {
 
   const copyTestCredentials = () => {
     const credentials = `
-JoltCab Test Credentials
+SubeUp Test Credentials
 ========================
 
 Passenger:
@@ -357,7 +357,7 @@ Password: Test123!
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+        <Loader2 className="w-12 h-12 text-brand animate-spin" />
       </div>
     );
   }
@@ -367,9 +367,9 @@ Password: Test123!
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">🧪 Testing Suite</h1>
-          <p className="text-gray-600">
-            Comprehensive testing tools for JoltCab application
+          <h1 className="text-3xl font-bold text-foreground mb-2">🧪 Testing Suite</h1>
+          <p className="text-muted-foreground">
+            Comprehensive testing tools for SubeUp application
           </p>
         </div>
         <div className="flex gap-3">
@@ -384,7 +384,7 @@ Password: Test123!
           <Button
             onClick={runAllCriticalTests}
             disabled={runningTest}
-            className="bg-[#15B46A] hover:bg-[#0F9456] gap-2"
+            className="bg-brand hover:bg-brand-dark gap-2"
           >
             <Zap className="w-4 h-4" />
             Run All Critical Tests
@@ -420,46 +420,46 @@ Password: Test123!
                     return (
                       <div
                         key={test.id}
-                        className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                        className="flex items-center justify-between p-4 bg-muted/50 rounded-lg hover:bg-muted transition-colors"
                       >
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-semibold text-gray-900">
+                            <h4 className="font-semibold text-foreground">
                               {test.name}
                             </h4>
                             {test.critical && (
-                              <Badge className="bg-red-100 text-red-800 text-xs">
+                              <Badge className="bg-red-100 dark:bg-red-500/15 text-red-800 text-xs">
                                 Critical
                               </Badge>
                             )}
                             {status && (
                               <Badge className={
                                 status.status === 'success' 
-                                  ? 'bg-green-100 text-green-800'
-                                  : 'bg-red-100 text-red-800'
+                                  ? 'bg-green-100 dark:bg-green-500/15 text-green-800'
+                                  : 'bg-red-100 dark:bg-red-500/15 text-red-800'
                               }>
                                 {status.status === 'success' ? 'Passed' : 'Failed'}
                               </Badge>
                             )}
                           </div>
-                          <p className="text-sm text-gray-600">
+                          <p className="text-sm text-muted-foreground">
                             {test.description}
                           </p>
                           
                           {/* Test Result */}
                           {status && (
-                            <div className="mt-2 p-3 bg-white rounded border">
+                            <div className="mt-2 p-3 bg-card rounded border">
                               <div className="flex items-start gap-2 mb-2">
                                 {status.status === 'success' ? (
-                                  <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5" />
+                                  <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5" />
                                 ) : (
-                                  <XCircle className="w-4 h-4 text-red-600 mt-0.5" />
+                                  <XCircle className="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5" />
                                 )}
                                 <div className="flex-1">
-                                  <p className="text-sm font-medium text-gray-900">
+                                  <p className="text-sm font-medium text-foreground">
                                     {status.message}
                                   </p>
-                                  <p className="text-xs text-gray-500 mt-1">
+                                  <p className="text-xs text-muted-foreground mt-1">
                                     Duration: {status.duration} • {new Date(status.timestamp).toLocaleString()}
                                   </p>
                                 </div>
@@ -467,10 +467,10 @@ Password: Test123!
                               
                               {status.data && (
                                 <details className="mt-2">
-                                  <summary className="text-xs text-gray-600 cursor-pointer hover:text-gray-900">
+                                  <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
                                     View Details
                                   </summary>
-                                  <pre className="mt-2 p-2 bg-gray-50 rounded text-xs overflow-auto max-h-40">
+                                  <pre className="mt-2 p-2 bg-muted/50 rounded text-xs overflow-auto max-h-40">
                                     {JSON.stringify(status.data, null, 2)}
                                   </pre>
                                 </details>
@@ -525,31 +525,31 @@ Password: Test123!
         <CardContent>
           <div className="grid md:grid-cols-3 gap-4 font-mono text-sm">
             <div>
-              <p className="text-gray-400 mb-1">Passenger</p>
+              <p className="text-muted-foreground mb-1">Passenger</p>
               <p>passenger@test.joltcab.com</p>
             </div>
             <div>
-              <p className="text-gray-400 mb-1">Driver</p>
+              <p className="text-muted-foreground mb-1">Driver</p>
               <p>driver@test.joltcab.com</p>
             </div>
             <div>
-              <p className="text-gray-400 mb-1">Corporate</p>
+              <p className="text-muted-foreground mb-1">Corporate</p>
               <p>corporate@test.joltcab.com</p>
             </div>
             <div>
-              <p className="text-gray-400 mb-1">Hotel</p>
+              <p className="text-muted-foreground mb-1">Hotel</p>
               <p>hotel@test.joltcab.com</p>
             </div>
             <div>
-              <p className="text-gray-400 mb-1">Dispatcher</p>
+              <p className="text-muted-foreground mb-1">Dispatcher</p>
               <p>dispatcher@test.joltcab.com</p>
             </div>
             <div>
-              <p className="text-gray-400 mb-1">Admin</p>
+              <p className="text-muted-foreground mb-1">Admin</p>
               <p>admin@test.joltcab.com</p>
             </div>
           </div>
-          <p className="text-gray-400 mt-4 text-sm">
+          <p className="text-muted-foreground mt-4 text-sm">
             Password for all accounts: <span className="text-white font-semibold">Test123!</span>
           </p>
         </CardContent>
@@ -558,7 +558,7 @@ Password: Test123!
       {/* Info */}
       <Card className="bg-blue-50 border-blue-200">
         <CardContent className="p-4 flex gap-3">
-          <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
           <div className="text-sm text-blue-900">
             <p className="font-semibold mb-1">Testing Best Practices</p>
             <ul className="list-disc list-inside space-y-1 text-blue-800">

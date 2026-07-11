@@ -30,10 +30,10 @@ export default function CarRental() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          <h1 className="text-4xl font-bold text-foreground mb-4">
             Car Rental Packages
           </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Rent a car with a driver for hours. Perfect for city tours, shopping trips, or business meetings.
           </p>
         </div>
@@ -99,7 +99,7 @@ export default function CarRental() {
         <Card className="mb-8 bg-blue-50 border-blue-200">
           <CardContent className="p-6">
             <div className="flex items-start gap-3">
-              <Info className="w-5 h-5 text-blue-600 mt-0.5" />
+              <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
               <div>
                 <h3 className="font-semibold text-blue-900 mb-2">How It Works</h3>
                 <ul className="text-sm text-blue-800 space-y-1">
@@ -121,7 +121,7 @@ export default function CarRental() {
           />
         ) : (
           <Card>
-            <CardContent className="p-12 text-center text-gray-500">
+            <CardContent className="p-12 text-center text-muted-foreground">
               <Clock className="w-16 h-16 mx-auto mb-4 opacity-50" />
               <p className="text-lg">Please select a city and vehicle type to see available packages</p>
             </CardContent>

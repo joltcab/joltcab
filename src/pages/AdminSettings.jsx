@@ -570,7 +570,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label>SMS Notification</Label>
-                    <p className="text-sm text-gray-500">Send SMS notifications to users</p>
+                    <p className="text-sm text-muted-foreground">Send SMS notifications to users</p>
                   </div>
                   <Switch
                     checked={notificationSettings.sms_notification}
@@ -581,7 +581,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label>Email Notification</Label>
-                    <p className="text-sm text-gray-500">Send email notifications</p>
+                    <p className="text-sm text-muted-foreground">Send email notifications</p>
                   </div>
                   <Switch
                     checked={notificationSettings.email_notification}
@@ -592,7 +592,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label>User Path Tracking</Label>
-                    <p className="text-sm text-gray-500">Track user location path</p>
+                    <p className="text-sm text-muted-foreground">Track user location path</p>
                   </div>
                   <Switch
                     checked={notificationSettings.userPath}
@@ -603,7 +603,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label>Provider Path Tracking</Label>
-                    <p className="text-sm text-gray-500">Track provider location path</p>
+                    <p className="text-sm text-muted-foreground">Track provider location path</p>
                   </div>
                   <Switch
                     checked={notificationSettings.providerPath}
@@ -614,7 +614,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label>Referral Profit on Card Payment</Label>
-                    <p className="text-sm text-gray-500">Cut referral bonus from card payments</p>
+                    <p className="text-sm text-muted-foreground">Cut referral bonus from card payments</p>
                   </div>
                   <Switch
                     checked={notificationSettings.get_referral_profit_on_card_payment}
@@ -625,7 +625,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label>Referral Profit on Cash Payment</Label>
-                    <p className="text-sm text-gray-500">Cut referral bonus from cash payments</p>
+                    <p className="text-sm text-muted-foreground">Cut referral bonus from cash payments</p>
                   </div>
                   <Switch
                     checked={notificationSettings.get_referral_profit_on_cash_payment}
@@ -636,7 +636,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label>User Email Verification</Label>
-                    <p className="text-sm text-gray-500">Require email verification for users</p>
+                    <p className="text-sm text-muted-foreground">Require email verification for users</p>
                   </div>
                   <Switch
                     checked={notificationSettings.userEmailVerification}
@@ -647,7 +647,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label>Provider Email Verification</Label>
-                    <p className="text-sm text-gray-500">Require email verification for providers</p>
+                    <p className="text-sm text-muted-foreground">Require email verification for providers</p>
                   </div>
                   <Switch
                     checked={notificationSettings.providerEmailVerification}
@@ -658,7 +658,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label>User SMS Verification</Label>
-                    <p className="text-sm text-gray-500">Send SMS verification code to users</p>
+                    <p className="text-sm text-muted-foreground">Send SMS verification code to users</p>
                   </div>
                   <Switch
                     checked={notificationSettings.userSms}
@@ -669,7 +669,7 @@ export default function AdminSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label>Provider SMS Verification</Label>
-                    <p className="text-sm text-gray-500">Send SMS verification code to providers</p>
+                    <p className="text-sm text-muted-foreground">Send SMS verification code to providers</p>
                   </div>
                   <Switch
                     checked={notificationSettings.providerSms}
@@ -684,7 +684,7 @@ export default function AdminSettings() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label>Enable Tips</Label>
-                        <p className="text-sm text-gray-500">Allow tips for trips</p>
+                        <p className="text-sm text-muted-foreground">Allow tips for trips</p>
                       </div>
                       <Switch
                         checked={notificationSettings.is_tip}
@@ -695,7 +695,7 @@ export default function AdminSettings() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label>Enable Tolls</Label>
-                        <p className="text-sm text-gray-500">Allow toll charges</p>
+                        <p className="text-sm text-muted-foreground">Allow toll charges</p>
                       </div>
                       <Switch
                         checked={notificationSettings.is_toll}
@@ -706,7 +706,7 @@ export default function AdminSettings() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label>Android User App Force Update</Label>
-                        <p className="text-sm text-gray-500">Force update for Android user app</p>
+                        <p className="text-sm text-muted-foreground">Force update for Android user app</p>
                       </div>
                       <Switch
                         checked={notificationSettings.android_user_app_force_update}
@@ -717,7 +717,7 @@ export default function AdminSettings() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label>Android Provider App Force Update</Label>
-                        <p className="text-sm text-gray-500">Force update for Android provider app</p>
+                        <p className="text-sm text-muted-foreground">Force update for Android provider app</p>
                       </div>
                       <Switch
                         checked={notificationSettings.android_provider_app_force_update}
@@ -728,7 +728,7 @@ export default function AdminSettings() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label>iOS User App Force Update</Label>
-                        <p className="text-sm text-gray-500">Force update for iOS user app</p>
+                        <p className="text-sm text-muted-foreground">Force update for iOS user app</p>
                       </div>
                       <Switch
                         checked={notificationSettings.ios_user_app_force_update}
@@ -739,7 +739,7 @@ export default function AdminSettings() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label>iOS Provider App Force Update</Label>
-                        <p className="text-sm text-gray-500">Force update for iOS provider app</p>
+                        <p className="text-sm text-muted-foreground">Force update for iOS provider app</p>
                       </div>
                       <Switch
                         checked={notificationSettings.ios_provider_app_force_update}
@@ -750,7 +750,7 @@ export default function AdminSettings() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label>Provider Initiate Trip</Label>
-                        <p className="text-sm text-gray-500">Allow providers to initiate trips</p>
+                        <p className="text-sm text-muted-foreground">Allow providers to initiate trips</p>
                       </div>
                       <Switch
                         checked={notificationSettings.is_provider_initiate_trip}
@@ -761,7 +761,7 @@ export default function AdminSettings() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label>Twilio Call Masking</Label>
-                        <p className="text-sm text-gray-500">Mask phone numbers with Twilio</p>
+                        <p className="text-sm text-muted-foreground">Mask phone numbers with Twilio</p>
                       </div>
                       <Switch
                         checked={notificationSettings.twilio_call_masking}
@@ -772,7 +772,7 @@ export default function AdminSettings() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label>Show Estimation in Provider App</Label>
-                        <p className="text-sm text-gray-500">Show fare estimation to providers</p>
+                        <p className="text-sm text-muted-foreground">Show fare estimation to providers</p>
                       </div>
                       <Switch
                         checked={notificationSettings.is_show_estimation_in_provider_app}
@@ -783,7 +783,7 @@ export default function AdminSettings() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label>Show Estimation in User App</Label>
-                        <p className="text-sm text-gray-500">Show fare estimation to users</p>
+                        <p className="text-sm text-muted-foreground">Show fare estimation to users</p>
                       </div>
                       <Switch
                         checked={notificationSettings.is_show_estimation_in_user_app}
@@ -816,7 +816,7 @@ export default function AdminSettings() {
               <div className="space-y-4">
                 <div>
                   <Label>Logo Image</Label>
-                  <p className="text-sm text-gray-500 mb-2">Recommended: 200 x 60 px, PNG format</p>
+                  <p className="text-sm text-muted-foreground mb-2">Recommended: 200 x 60 px, PNG format</p>
                   <Input
                     type="file"
                     accept="image/png"
@@ -831,7 +831,7 @@ export default function AdminSettings() {
 
                 <div>
                   <Label>Title Image</Label>
-                  <p className="text-sm text-gray-500 mb-2">Recommended: 32 x 32 px, PNG format</p>
+                  <p className="text-sm text-muted-foreground mb-2">Recommended: 32 x 32 px, PNG format</p>
                   <Input
                     type="file"
                     accept="image/png"
@@ -846,7 +846,7 @@ export default function AdminSettings() {
 
                 <div>
                   <Label>Mail Title Image</Label>
-                  <p className="text-sm text-gray-500 mb-2">Recommended: 600 x 200 px, PNG format</p>
+                  <p className="text-sm text-muted-foreground mb-2">Recommended: 600 x 200 px, PNG format</p>
                   <Input
                     type="file"
                     accept="image/png"
@@ -861,7 +861,7 @@ export default function AdminSettings() {
 
                 <div>
                   <Label>Authorized Signature</Label>
-                  <p className="text-sm text-gray-500 mb-2">Recommended: 200 x 80 px, PNG format</p>
+                  <p className="text-sm text-muted-foreground mb-2">Recommended: 200 x 80 px, PNG format</p>
                   <Input
                     type="file"
                     accept="image/png"
@@ -876,7 +876,7 @@ export default function AdminSettings() {
 
                 <div>
                   <Label>User Panel Logo</Label>
-                  <p className="text-sm text-gray-500 mb-2">Recommended: 150 x 150 px, PNG format</p>
+                  <p className="text-sm text-muted-foreground mb-2">Recommended: 150 x 150 px, PNG format</p>
                   <Input
                     type="file"
                     accept="image/png"

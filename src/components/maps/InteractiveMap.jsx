@@ -151,10 +151,10 @@ export default function InteractiveMap({
 
   if (!isLoaded) {
     return (
-      <Card style={{ height }} className="flex items-center justify-center bg-gray-50">
+      <Card style={{ height }} className="flex items-center justify-center bg-muted/50">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading map...</p>
+          <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading map...</p>
         </div>
       </Card>
     );
@@ -169,7 +169,7 @@ export default function InteractiveMap({
         {showUserLocation && userLocation && (
           <Button
             size="icon"
-            className="bg-white text-gray-700 hover:bg-gray-50 shadow-lg"
+            className="bg-card text-muted-foreground hover:bg-muted/50 shadow-lg"
             onClick={handleRecenter}
           >
             <Navigation className="w-4 h-4" />
@@ -177,14 +177,14 @@ export default function InteractiveMap({
         )}
         <Button
           size="icon"
-          className="bg-white text-gray-700 hover:bg-gray-50 shadow-lg"
+          className="bg-card text-muted-foreground hover:bg-muted/50 shadow-lg"
           onClick={handleZoomIn}
         >
           <Plus className="w-4 h-4" />
         </Button>
         <Button
           size="icon"
-          className="bg-white text-gray-700 hover:bg-gray-50 shadow-lg"
+          className="bg-card text-muted-foreground hover:bg-muted/50 shadow-lg"
           onClick={handleZoomOut}
         >
           <Minus className="w-4 h-4" />

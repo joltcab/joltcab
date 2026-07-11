@@ -52,12 +52,18 @@ export default function DriverDashboard() {
     { icon: TrendingUp, label: "Rating", value: "4.8", color: "bg-orange-500" }
   ];
 
+  const quickLinks = [
+    { icon: DollarSign, label: "Earnings", desc: "View detailed earnings", href: "DriverEarnings", bg: "bg-green-100 dark:bg-green-500/15", text: "text-green-600 dark:text-green-400" },
+    { icon: Car, label: "Trip History", desc: "View completed trips", href: "RideHistory", bg: "bg-blue-100 dark:bg-blue-500/15", text: "text-blue-600 dark:text-blue-400" },
+    { icon: Car, label: "Vehicle", desc: "Manage vehicle", href: "VehicleManagement", bg: "bg-purple-100 dark:bg-purple-500/15", text: "text-purple-600 dark:text-purple-400" }
+  ];
+
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#15B46A] mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
@@ -75,8 +81,8 @@ export default function DriverDashboard() {
       <div className="space-y-8 p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-3xl font-bold text-gray-900">Welcome, {user.full_name || user.email}!</h2>
-            <p className="text-gray-600 mt-1">Ready to earn today?</p>
+            <h2 className="text-3xl font-bold text-foreground">Welcome, {user.full_name || user.email}!</h2>
+            <p className="text-muted-foreground mt-1">Ready to earn today?</p>
           </div>
           {driverProfile && (
             <OnlineToggle 
@@ -90,15 +96,15 @@ export default function DriverDashboard() {
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <Card key={index}>
+              <Card key={index} className="bg-card">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className={`${stat.color} p-3 rounded-xl`}>
                       <Icon className="w-6 h-6 text-white" />
                     </div>
                   </div>
-                  <p className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</p>
-                  <p className="text-sm text-gray-600">{stat.label}</p>
+                  <p className="text-2xl font-bold text-foreground mb-1">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
                 </CardContent>
               </Card>
             );
@@ -108,47 +114,24 @@ export default function DriverDashboard() {
         <ActiveRideTracker userEmail={user.email} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("DriverEarnings")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-green-100 p-4 rounded-xl">
-                  <DollarSign className="w-6 h-6 text-green-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Earnings</h3>
-                  <p className="text-sm text-gray-600">View detailed earnings</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("RideHistory")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-blue-100 p-4 rounded-xl">
-                  <Car className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Trip History</h3>
-                  <p className="text-sm text-gray-600">View completed trips</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("VehicleManagement")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-purple-100 p-4 rounded-xl">
-                  <Car className="w-6 h-6 text-purple-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Vehicle</h3>
-                  <p className="text-sm text-gray-600">Manage vehicle</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          {quickLinks.map((link, index) => {
+            const Icon = link.icon;
+            return (
+              <Card key={index} className="hover:shadow-lg transition-all cursor-pointer bg-card" onClick={() => window.location.href = createPageUrl(link.href)}>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className={`${link.bg} p-4 rounded-xl`}>
+                      <Icon className={`w-6 h-6 ${link.text}`} />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-foreground">{link.label}</h3>
+                      <p className="text-sm text-muted-foreground">{link.desc}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
 

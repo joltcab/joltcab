@@ -407,7 +407,7 @@ export default function DriverRegister() {
         return (
           <>
             <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">Documents & Selfie</h2>
-            <p className="text-sm text-gray-600 text-center mb-4">Upload clear images of your documents and a selfie</p>
+            <p className="text-sm text-muted-foreground text-center mb-4">Upload clear images of your documents and a selfie</p>
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* License Front */}
@@ -450,9 +450,9 @@ export default function DriverRegister() {
               </div>
 
               {/* Selfie */}
-              <div className="space-y-2 mt-6 p-4 border rounded-md bg-gray-50">
+              <div className="space-y-2 mt-6 p-4 border rounded-md bg-muted/50">
                 <Label className="text-lg font-semibold block mb-2">Selfie Verification</Label>
-                <p className="text-sm text-gray-600 mb-3">
+                <p className="text-sm text-muted-foreground mb-3">
                   Take a selfie holding your ID next to your face
                 </p>
                 
@@ -468,17 +468,17 @@ export default function DriverRegister() {
                   />
                   
                   {uploadingDocs.selfie && (
-                    <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                    <Loader2 className="w-5 h-5 animate-spin text-blue-600 dark:text-blue-400" />
                   )}
                   
                   {documents.selfie && !uploadingDocs.selfie && (
-                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                    <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
                   )}
                 </div>
 
                 {selfiePreview && (
                   <div className="mt-4">
-                    <p className="text-sm text-gray-700 mb-2">Preview:</p>
+                    <p className="text-sm text-muted-foreground mb-2">Preview:</p>
                     <img 
                       src={selfiePreview} 
                       alt="Selfie preview" 
@@ -496,7 +496,7 @@ export default function DriverRegister() {
                   disabled={loading} 
                 />
                 <Label htmlFor="terms" className="text-sm font-medium">
-                  I agree to the <a href="#" className="underline text-blue-600">Terms and Conditions</a>
+                  I agree to the <a href="#" className="underline text-blue-600 dark:text-blue-400">Terms and Conditions</a>
                 </Label>
               </div>
             </div>
@@ -514,28 +514,28 @@ export default function DriverRegister() {
   ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-2xl w-full space-y-8 p-10 bg-white shadow-lg rounded-xl">
+    <div className="min-h-screen flex items-center justify-center bg-muted/50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-2xl w-full space-y-8 p-10 bg-card shadow-lg rounded-xl">
         <div>
-          <h1 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          <h1 className="mt-6 text-center text-3xl font-extrabold text-foreground">
             Driver Registration
           </h1>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className="mt-2 text-center text-sm text-muted-foreground">
             Join us as a driver in a few simple steps
           </p>
         </div>
 
         {/* Step Indicator */}
-        <div className="flex justify-between items-center py-4 px-2 bg-gray-100 rounded-md">
+        <div className="flex justify-between items-center py-4 px-2 bg-muted rounded-md">
           {steps.map((step, index) => (
             <div 
               key={index} 
               className={`flex flex-col items-center flex-1 text-center ${
-                index + 1 === currentStep ? "text-blue-600 font-bold" : "text-gray-500"
+                index + 1 === currentStep ? "text-blue-600 dark:text-blue-400 font-bold" : "text-muted-foreground"
               }`}
             >
               <step.icon className={`h-6 w-6 mb-1 ${
-                index + 1 === currentStep ? "text-blue-600" : "text-gray-400"
+                index + 1 === currentStep ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"
               }`} />
               <span className="text-xs sm:text-sm">
                 Step {index + 1}: {step.title}
@@ -546,7 +546,7 @@ export default function DriverRegister() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div className="p-3 text-sm text-red-700 bg-red-100 rounded-md border border-red-200">
+            <div className="p-3 text-sm text-red-700 bg-red-100 dark:bg-red-500/15 rounded-md border border-red-200">
               {error}
             </div>
           )}
@@ -620,10 +620,10 @@ function DocumentUploadField({ id, label, isUploading, isUploaded, onChange }) {
           className="flex-1"
         />
         {isUploading && (
-          <Loader2 className="w-5 h-5 animate-spin text-blue-600 flex-shrink-0" />
+          <Loader2 className="w-5 h-5 animate-spin text-blue-600 dark:text-blue-400 flex-shrink-0" />
         )}
         {isUploaded && !isUploading && (
-          <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+          <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
         )}
       </div>
     </div>

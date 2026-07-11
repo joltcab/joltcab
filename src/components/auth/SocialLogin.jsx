@@ -33,7 +33,7 @@ export default function SocialLogin({ onSuccess, onError, buttonText = "Continue
       <Button
         type="button"
         variant="outline"
-        className="w-full h-12 text-base border-2 hover:bg-gray-50"
+        className="w-full h-12 text-base border-2 hover:bg-muted/50"
         onClick={() => handleSocialLogin('google')}
         disabled={loading}
       >
@@ -66,7 +66,7 @@ export default function SocialLogin({ onSuccess, onError, buttonText = "Continue
       <Button
         type="button"
         variant="outline"
-        className="w-full h-12 text-base border-2 hover:bg-gray-50"
+        className="w-full h-12 text-base border-2 hover:bg-muted/50"
         onClick={() => handleSocialLogin('apple')}
         disabled={loading}
       >
@@ -84,7 +84,7 @@ export default function SocialLogin({ onSuccess, onError, buttonText = "Continue
       <Button
         type="button"
         variant="outline"
-        className="w-full h-12 text-base border-2 hover:bg-gray-50"
+        className="w-full h-12 text-base border-2 hover:bg-muted/50"
         onClick={() => handleSocialLogin('facebook')}
         disabled={loading}
       >
@@ -103,10 +103,10 @@ export default function SocialLogin({ onSuccess, onError, buttonText = "Continue
 
       <div className="relative my-6">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-gray-300"></div>
+          <div className="w-full border-t border-border"></div>
         </div>
         <div className="relative flex justify-center text-sm">
-          <span className="px-4 bg-white text-gray-500">Or continue with email</span>
+          <span className="px-4 bg-card text-muted-foreground">Or continue with email</span>
         </div>
       </div>
     </div>

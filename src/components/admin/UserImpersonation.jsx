@@ -146,26 +146,26 @@ export default function UserImpersonation() {
         <Card className="border-2 border-green-500 bg-green-50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-green-900">
-              <Shield className="w-6 h-6 text-green-600" />
+              <Shield className="w-6 h-6 text-green-600 dark:text-green-400" />
               Active Impersonation Session
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-3">
-              <div className="flex items-center justify-between p-4 bg-white rounded-lg">
+              <div className="flex items-center justify-between p-4 bg-card rounded-lg">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Accessing User</p>
-                  <p className="text-lg font-semibold text-gray-900">
+                  <p className="text-sm text-muted-foreground mb-1">Accessing User</p>
+                  <p className="text-lg font-semibold text-foreground">
                     {activeSession.target_user_email}
                   </p>
                 </div>
                 <Badge className="bg-green-500">Active</Badge>
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-white rounded-lg">
+              <div className="flex items-center justify-between p-4 bg-card rounded-lg">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Session Expires In</p>
-                  <p className="text-lg font-semibold text-orange-600">
+                  <p className="text-sm text-muted-foreground mb-1">Session Expires In</p>
+                  <p className="text-lg font-semibold text-orange-600 dark:text-orange-400">
                     {getTimeRemaining(activeSession.session_expires_at)}
                   </p>
                 </div>
@@ -173,9 +173,9 @@ export default function UserImpersonation() {
               </div>
 
               {activeSession.reason && (
-                <div className="p-4 bg-white rounded-lg">
-                  <p className="text-sm text-gray-600 mb-1">Reason</p>
-                  <p className="text-sm text-gray-900">{activeSession.reason}</p>
+                <div className="p-4 bg-card rounded-lg">
+                  <p className="text-sm text-muted-foreground mb-1">Reason</p>
+                  <p className="text-sm text-foreground">{activeSession.reason}</p>
                 </div>
               )}
             </div>
@@ -191,7 +191,7 @@ export default function UserImpersonation() {
 
               <Button
                 variant="outline"
-                className="text-red-600 border-red-600 hover:bg-red-50"
+                className="text-red-600 dark:text-red-400 border-red-600 hover:bg-red-50"
                 onClick={handleEndAccess}
                 disabled={endAccessMutation.isPending}
               >
@@ -220,7 +220,7 @@ export default function UserImpersonation() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <UserCog className="w-6 h-6 text-[#15B46A]" />
+            <UserCog className="w-6 h-6 text-brand" />
             User Account Access
           </CardTitle>
         </CardHeader>
@@ -289,7 +289,7 @@ export default function UserImpersonation() {
                 </div>
 
                 <Button
-                  className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+                  className="w-full bg-brand hover:bg-brand-dark"
                   onClick={handleRequestAccess}
                   disabled={!targetEmail || requestAccessMutation.isPending}
                 >
@@ -331,7 +331,7 @@ export default function UserImpersonation() {
               >
                 <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
-                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                    <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
                     <p className="font-semibold text-green-900">Verification Code Sent</p>
                   </div>
                   <p className="text-sm text-green-800">
@@ -355,7 +355,7 @@ export default function UserImpersonation() {
                     onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))}
                     className="text-center text-2xl tracking-widest mt-1"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Ask the user to provide you with the code they received
                   </p>
                 </div>
@@ -373,7 +373,7 @@ export default function UserImpersonation() {
                   </Button>
 
                   <Button
-                    className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]"
+                    className="flex-1 bg-brand hover:bg-brand-dark"
                     onClick={handleVerifyCode}
                     disabled={verificationCode.length !== 6 || verifyAccessMutation.isPending}
                   >
@@ -398,7 +398,7 @@ export default function UserImpersonation() {
           {(requestAccessMutation.isError || verifyAccessMutation.isError) && (
             <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
               <div className="flex items-center gap-2">
-                <AlertCircle className="w-5 h-5 text-red-600" />
+                <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
                 <p className="text-sm font-semibold text-red-900">Error</p>
               </div>
               <p className="text-sm text-red-800 mt-1">

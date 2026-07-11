@@ -154,10 +154,10 @@ export default function AdminPromoCodes() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Promo Codes</h1>
-          <p className="text-gray-600 mt-1">Manage discount codes and promotions</p>
+          <h1 className="text-3xl font-bold text-foreground">Promo Codes</h1>
+          <p className="text-muted-foreground mt-1">Manage discount codes and promotions</p>
         </div>
-        <Button onClick={() => handleOpenDialog()} className="bg-[#15B46A]">
+        <Button onClick={() => handleOpenDialog()} className="bg-brand">
           <Plus className="w-4 h-4 mr-2" />
           Add Promo Code
         </Button>
@@ -167,7 +167,7 @@ export default function AdminPromoCodes() {
       <Card>
         <CardContent className="pt-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
             <Input
               placeholder="Search promo codes..."
               value={searchTerm}
@@ -182,15 +182,15 @@ export default function AdminPromoCodes() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Gift className="w-5 h-5 text-[#15B46A]" />
+            <Gift className="w-5 h-5 text-brand" />
             Promo Codes ({filteredPromoCodes.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="inline-block w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
-              <p className="mt-4 text-gray-600">Loading promo codes...</p>
+              <div className="inline-block w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
+              <p className="mt-4 text-muted-foreground">Loading promo codes...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -212,16 +212,16 @@ export default function AdminPromoCodes() {
                       key={promo.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="hover:bg-gray-50"
+                      className="hover:bg-muted/50"
                     >
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-2">
-                          <Gift className="w-4 h-4 text-[#15B46A]" />
+                          <Gift className="w-4 h-4 text-brand" />
                           <span className="font-mono font-bold">{promo.code}</span>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge className="bg-purple-100 text-purple-800">
+                        <Badge className="bg-purple-100 dark:bg-purple-500/15 text-purple-800">
                           {promo.discount_type === 'percentage' ? (
                             <>
                               <Percent className="w-3 h-3 mr-1" />
@@ -235,31 +235,31 @@ export default function AdminPromoCodes() {
                           )}
                         </Badge>
                         {promo.max_discount_amount > 0 && (
-                          <div className="text-xs text-gray-500 mt-1">
+                          <div className="text-xs text-muted-foreground mt-1">
                             Max: ${promo.max_discount_amount}
                           </div>
                         )}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
-                          <Users className="w-4 h-4 text-gray-400" />
+                          <Users className="w-4 h-4 text-muted-foreground" />
                           <span className="text-sm">
                             {promo.current_usage || 0} / {promo.total_usage_limit}
                           </span>
                         </div>
-                        <div className="text-xs text-gray-500 mt-1">
+                        <div className="text-xs text-muted-foreground mt-1">
                           {promo.max_usage_per_user}x per user
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1 text-sm">
-                          <Calendar className="w-4 h-4 text-gray-400" />
+                          <Calendar className="w-4 h-4 text-muted-foreground" />
                           <div>
                             {promo.valid_from && new Date(promo.valid_from).toLocaleDateString()}
                             {promo.valid_until && (
                               <>
                                 <br />
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs text-muted-foreground">
                                   to {new Date(promo.valid_until).toLocaleDateString()}
                                 </span>
                               </>
@@ -283,7 +283,7 @@ export default function AdminPromoCodes() {
                       </TableCell>
                       <TableCell>
                         {promo.business_status ? (
-                          <Badge className="bg-green-100 text-green-800">
+                          <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">
                             <CheckCircle className="w-3 h-3 mr-1" />
                             Active
                           </Badge>
@@ -307,7 +307,7 @@ export default function AdminPromoCodes() {
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDelete(promo.id)}
-                            className="text-red-600 hover:text-red-700"
+                            className="text-red-600 dark:text-red-400 hover:text-red-700"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -321,7 +321,7 @@ export default function AdminPromoCodes() {
               {filteredPromoCodes.length === 0 && (
                 <div className="text-center py-12">
                   <Gift className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-600">No promo codes found</p>
+                  <p className="text-muted-foreground">No promo codes found</p>
                 </div>
               )}
             </div>
@@ -448,7 +448,7 @@ export default function AdminPromoCodes() {
               <div className="flex items-center justify-between">
                 <div>
                   <Label>First Ride Only</Label>
-                  <p className="text-sm text-gray-500">Only for new users' first ride</p>
+                  <p className="text-sm text-muted-foreground">Only for new users' first ride</p>
                 </div>
                 <Switch
                   checked={formData.first_ride_only}
@@ -459,7 +459,7 @@ export default function AdminPromoCodes() {
               <div className="flex items-center justify-between">
                 <div>
                   <Label>Business Status</Label>
-                  <p className="text-sm text-gray-500">Enable this promo code</p>
+                  <p className="text-sm text-muted-foreground">Enable this promo code</p>
                 </div>
                 <Switch
                   checked={formData.business_status}
@@ -472,7 +472,7 @@ export default function AdminPromoCodes() {
               <Button type="button" variant="outline" onClick={handleCloseDialog}>
                 Cancel
               </Button>
-              <Button type="submit" className="bg-[#15B46A]" disabled={saveMutation.isPending}>
+              <Button type="submit" className="bg-brand" disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? 'Saving...' : editingPromo ? 'Update Code' : 'Create Code'}
               </Button>
             </DialogFooter>

@@ -107,7 +107,7 @@ export default function Admin() {
             <Shield className="w-10 h-10 text-white" />
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">Admin Access</h1>
-          <p className="text-gray-400">JoltCab Administration Portal</p>
+          <p className="text-muted-foreground">SubeUp Administration Portal</p>
         </div>
 
         <Card className="border-red-900 bg-gray-800/50 backdrop-blur-sm shadow-2xl">
@@ -160,7 +160,7 @@ export default function Admin() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
                     disabled={loggingIn}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

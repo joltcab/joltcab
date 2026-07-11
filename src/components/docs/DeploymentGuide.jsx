@@ -27,11 +27,11 @@ export default function DeploymentGuide() {
           { task: "Set up customer support system", critical: false },
           { task: "Plan marketing launch", critical: false }
         ].map((item, index) => (
-          <div key={index} className="flex items-center gap-3 p-3 bg-white rounded-lg border">
+          <div key={index} className="flex items-center gap-3 p-3 bg-card rounded-lg border">
             <input type="checkbox" className="w-5 h-5" />
             <span className={item.critical ? "font-semibold" : ""}>
               {item.task}
-              {item.critical && <span className="text-red-600 ml-2">*</span>}
+              {item.critical && <span className="text-red-600 dark:text-red-400 ml-2">*</span>}
             </span>
           </div>
         ))}
@@ -98,7 +98,7 @@ SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
 SMTP_PASSWORD=your-app-password
 SENDER_EMAIL=noreply@joltcab.com
-SENDER_NAME=JoltCab
+SENDER_NAME=SubeUp
 
 # Option 2: SendGrid
 SENDGRID_API_KEY=SG...
@@ -123,16 +123,16 @@ FIREBASE_CLIENT_EMAIL=...
 
       <h2>2️⃣ Configure Stripe Webhook</h2>
 
-      <div className="bg-white p-4 rounded-lg border my-4">
+      <div className="bg-card p-4 rounded-lg border my-4">
         <h3 className="font-bold mb-2">Step 1: Get Webhook URL</h3>
         <p className="text-sm">Your webhook URL is:</p>
-        <code className="bg-gray-100 px-2 py-1 rounded text-sm">
+        <code className="bg-muted px-2 py-1 rounded text-sm">
           https://your-app.base44.app/functions/stripeWebhook
         </code>
 
         <h3 className="font-bold mt-4 mb-2">Step 2: Add in Stripe Dashboard</h3>
         <ol className="text-sm space-y-2">
-          <li>1. Go to <a href="https://dashboard.stripe.com/webhooks" target="_blank" rel="noopener" className="text-blue-600">Stripe Webhooks</a></li>
+          <li>1. Go to <a href="https://dashboard.stripe.com/webhooks" target="_blank" rel="noopener" className="text-blue-600 dark:text-blue-400">Stripe Webhooks</a></li>
           <li>2. Click "Add endpoint"</li>
           <li>3. Paste your webhook URL</li>
           <li>4. Select events to listen:
@@ -206,9 +206,9 @@ POST /functions/seedSMSTemplates
         <li>Go to <strong>Admin Panel → Service Types</strong></li>
         <li>Create service types:
           <ul>
-            <li>JoltCab X (Economy)</li>
-            <li>JoltCab XL (SUV)</li>
-            <li>JoltCab Black (Premium)</li>
+            <li>SubeUp X (Economy)</li>
+            <li>SubeUp XL (SUV)</li>
+            <li>SubeUp Black (Premium)</li>
           </ul>
         </li>
       </ol>
@@ -309,7 +309,7 @@ POST /functions/seedSMSTemplates
           "✅ First blog post published",
           "✅ Analytics tracking (Google Analytics) added"
         ].map((item, index) => (
-          <div key={index} className="flex items-center gap-3 p-3 bg-white rounded-lg border">
+          <div key={index} className="flex items-center gap-3 p-3 bg-card rounded-lg border">
             <input type="checkbox" className="w-5 h-5" />
             <span>{item}</span>
           </div>
@@ -365,10 +365,10 @@ POST /functions/seedSMSTemplates
         <li><strong>1000+ rides/day:</strong> Contact Base44 for enterprise plan</li>
       </ul>
 
-      <div className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white p-6 rounded-lg mt-8">
+      <div className="bg-gradient-to-r from-brand to-brand-dark text-white p-6 rounded-lg mt-8">
         <h3 className="text-2xl font-bold text-white mb-2">🎉 You're Ready to Launch!</h3>
         <p className="text-white/90">
-          Follow this guide step-by-step and you'll have JoltCab live in less than a day.
+          Follow this guide step-by-step and you'll have SubeUp live in less than a day.
         </p>
         <p className="text-white/90 mt-2">
           Good luck with your launch! 🚀

@@ -20,7 +20,7 @@ export default function WhatsAppButton() {
       className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 animate-pulse"
       style={{ backgroundColor: general.primary_color || '#F5C518' }}
     >
-      <MessageCircle className="w-7 h-7 text-gray-900" />
+      <MessageCircle className="w-7 h-7 text-foreground" />
     </button>
   );
 }

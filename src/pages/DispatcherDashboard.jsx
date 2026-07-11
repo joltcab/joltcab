@@ -47,17 +47,22 @@ export default function DispatcherDashboard() {
     { icon: TrendingUp, label: "Completed", value: "145", color: "bg-orange-500" }
   ];
 
+  const quickLinks = [
+    { icon: MapPin, label: "Trip Management", desc: "Manage all trips", href: "TripManagement", bg: "bg-blue-100 dark:bg-blue-500/15", text: "text-blue-600 dark:text-blue-400" },
+    { icon: Users, label: "Drivers", desc: "Manage drivers", href: "ProviderManagement", bg: "bg-green-100 dark:bg-green-500/15", text: "text-green-600 dark:text-green-400" },
+    { icon: Radio, label: "Support", desc: "Get assistance", href: "Support", bg: "bg-purple-100 dark:bg-purple-500/15", text: "text-purple-600 dark:text-purple-400" }
+  ];
+
   return (
     <>
       <DashboardHeader title="Dispatcher Dashboard" user={user} />
       
       <div className="space-y-8 p-6">
-        {/* Logout Button - Extra Visible */}
         <div className="flex justify-end">
           <Button
             onClick={handleLogout}
             variant="outline"
-            className="border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white font-semibold"
+            className="border-2 border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground font-semibold"
           >
             <LogOut className="w-4 h-4 mr-2" />
             Sign Out
@@ -65,23 +70,23 @@ export default function DispatcherDashboard() {
         </div>
 
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Dispatcher Dashboard</h2>
-          <p className="text-gray-600 mt-1">Coordinate and manage rides</p>
+          <h2 className="text-3xl font-bold text-foreground">Dispatcher Dashboard</h2>
+          <p className="text-muted-foreground mt-1">Coordinate and manage rides</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <Card key={index}>
+              <Card key={index} className="bg-card">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className={`${stat.color} p-3 rounded-xl`}>
                       <Icon className="w-6 h-6 text-white" />
                     </div>
                   </div>
-                  <p className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</p>
-                  <p className="text-sm text-gray-600">{stat.label}</p>
+                  <p className="text-2xl font-bold text-foreground mb-1">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
                 </CardContent>
               </Card>
             );
@@ -89,47 +94,24 @@ export default function DispatcherDashboard() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("TripManagement")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-blue-100 p-4 rounded-xl">
-                  <MapPin className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Trip Management</h3>
-                  <p className="text-sm text-gray-600">Manage all trips</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("ProviderManagement")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-green-100 p-4 rounded-xl">
-                  <Users className="w-6 h-6 text-green-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Drivers</h3>
-                  <p className="text-sm text-gray-600">Manage drivers</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-all cursor-pointer" onClick={() => window.location.href = createPageUrl("Support")}>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-purple-100 p-4 rounded-xl">
-                  <Radio className="w-6 h-6 text-purple-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900">Support</h3>
-                  <p className="text-sm text-gray-600">Get assistance</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          {quickLinks.map((link, index) => {
+            const Icon = link.icon;
+            return (
+              <Card key={index} className="hover:shadow-lg transition-all cursor-pointer bg-card" onClick={() => window.location.href = createPageUrl(link.href)}>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className={`${link.bg} p-4 rounded-xl`}>
+                      <Icon className={`w-6 h-6 ${link.text}`} />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-foreground">{link.label}</h3>
+                      <p className="text-sm text-muted-foreground">{link.desc}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
 

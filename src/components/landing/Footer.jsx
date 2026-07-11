@@ -54,7 +54,7 @@ export default function Footer({ language }) {
             <div className="mb-4">
               <SubeUpLogo size="md" variant="dark" />
             </div>
-            <p className="text-gray-400 leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               The ride-hailing platform where you negotiate your fare.
             </p>
           </div>
@@ -65,7 +65,7 @@ export default function Footer({ language }) {
               <h3 className="font-bold text-lg mb-4">{t.contactInfo}</h3>
               <ul className="space-y-3">
                 {footer.contact_info?.email && (
-                  <li className="flex items-center gap-2 text-gray-400">
+                  <li className="flex items-center gap-2 text-muted-foreground">
                     <Mail className="w-4 h-4 text-brand" />
                     <a href={`mailto:${footer.contact_info.email}`} className="hover:text-white transition-colors">
                       {footer.contact_info.email}
@@ -73,7 +73,7 @@ export default function Footer({ language }) {
                   </li>
                 )}
                 {footer.contact_info?.phone && (
-                  <li className="flex items-center gap-2 text-gray-400">
+                  <li className="flex items-center gap-2 text-muted-foreground">
                     <Phone className="w-4 h-4 text-brand" />
                     <a href={`tel:${footer.contact_info.phone}`} className="hover:text-white transition-colors">
                       {footer.contact_info.phone}
@@ -81,7 +81,7 @@ export default function Footer({ language }) {
                   </li>
                 )}
                 {footer.contact_info?.address && (
-                  <li className="flex items-start gap-2 text-gray-400">
+                  <li className="flex items-start gap-2 text-muted-foreground">
                     <MapPin className="w-4 h-4 text-brand mt-1" />
                     <span>{footer.contact_info.address}</span>
                   </li>
@@ -95,22 +95,22 @@ export default function Footer({ language }) {
             <h3 className="font-bold text-lg mb-4">{t.company}</h3>
             <ul className="space-y-3">
               <li>
-                <a href="#about" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#about" className="text-muted-foreground hover:text-white transition-colors">
                   {t.about}
                 </a>
               </li>
               <li>
-                <a href="#careers" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#careers" className="text-muted-foreground hover:text-white transition-colors">
                   {t.careers}
                 </a>
               </li>
               <li>
-                <a href="#press" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#press" className="text-muted-foreground hover:text-white transition-colors">
                   {t.press}
                 </a>
               </li>
               <li>
-                <a href="/blog" className="text-gray-400 hover:text-white transition-colors">
+                <a href="/blog" className="text-muted-foreground hover:text-white transition-colors">
                   {t.blog}
                 </a>
               </li>
@@ -122,17 +122,17 @@ export default function Footer({ language }) {
             <h3 className="font-bold text-lg mb-4">{t.legal}</h3>
             <ul className="space-y-3">
               <li>
-                <a href="#terms" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#terms" className="text-muted-foreground hover:text-white transition-colors">
                   {t.terms}
                 </a>
               </li>
               <li>
-                <a href="#privacy" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#privacy" className="text-muted-foreground hover:text-white transition-colors">
                   {t.privacy}
                 </a>
               </li>
               <li>
-                <a href="#cookies" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#cookies" className="text-muted-foreground hover:text-white transition-colors">
                   {t.cookies}
                 </a>
               </li>
@@ -190,7 +190,7 @@ export default function Footer({ language }) {
         )}
 
         {/* Bottom */}
-        <div className="pt-8 border-t border-gray-800 text-center text-gray-400">
+        <div className="pt-8 border-t border-gray-800 text-center text-muted-foreground">
           <p>{footer.footer_text}</p>
         </div>
       </div>

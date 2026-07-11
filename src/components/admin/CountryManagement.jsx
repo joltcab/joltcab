@@ -278,7 +278,7 @@ export default function CountryManagement() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -286,7 +286,7 @@ export default function CountryManagement() {
   return (
     <div className="space-y-6 p-6">
       {/* Panel con botón centrado */}
-      <div className="bg-white rounded-lg shadow p-6">
+      <div className="bg-card rounded-lg shadow p-6">
         <div className="flex justify-center">
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
@@ -313,7 +313,7 @@ export default function CountryManagement() {
                     <Label>Select Country from World Map *</Label>
                     
                     {loadingWorldCountries ? (
-                      <div className="flex items-center justify-center p-4 border rounded-md text-sm text-gray-600">
+                      <div className="flex items-center justify-center p-4 border rounded-md text-sm text-muted-foreground">
                         <Loader2 className="w-4 h-4 animate-spin mr-2" />
                         Loading countries...
                       </div>
@@ -474,15 +474,15 @@ export default function CountryManagement() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {countries.length === 0 ? (
           <div className="col-span-full">
-            <div className="bg-white rounded-lg shadow p-12 text-center">
+            <div className="bg-card rounded-lg shadow p-12 text-center">
               <Globe className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-gray-600 mb-4">No countries configured yet</p>
+              <p className="text-muted-foreground mb-4">No countries configured yet</p>
             </div>
           </div>
         ) : (
           countries.map((country) => (
             <div key={country.id} className="col-span-1">
-              <div className="bg-white rounded-lg shadow border border-gray-200">
+              <div className="bg-card rounded-lg shadow border border-border">
                 <div className="p-6 text-center">
                   <div className="mb-4">
                     {country.flag_url ? (
@@ -493,46 +493,46 @@ export default function CountryManagement() {
                       />
                     ) : (
                       <div className="flex items-center justify-center" style={{ height: '65px' }}>
-                        <Globe className="w-12 h-12 text-gray-400" />
+                        <Globe className="w-12 h-12 text-muted-foreground" />
                       </div>
                     )}
                   </div>
-                  <div className="font-bold text-lg text-gray-900">{country.name}</div>
+                  <div className="font-bold text-lg text-foreground">{country.name}</div>
                 </div>
 
                 <div className="px-4 pb-4">
-                  <ul className="border-b border-gray-200 mb-4">
-                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                      <span className="text-gray-700">Currency</span>
-                      <Badge variant="secondary" className="bg-gray-200 text-gray-800">{country.currency}</Badge>
+                  <ul className="border-b border-border mb-4">
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-border">
+                      <span className="text-muted-foreground">Currency</span>
+                      <Badge variant="secondary" className="bg-muted text-gray-800">{country.currency}</Badge>
                     </li>
-                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                      <span className="text-gray-700">Sign</span>
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-border">
+                      <span className="text-muted-foreground">Sign</span>
                       <Badge className="bg-[#f0ad4e] text-white hover:bg-[#ec971f]">{country.currency_sign}</Badge>
                     </li>
-                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                      <span className="text-gray-700">Country Code</span>
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-border">
+                      <span className="text-muted-foreground">Country Code</span>
                       <Badge className="bg-[#5bc0de] text-white hover:bg-[#31b0d5]">{country.country_code}</Badge>
                     </li>
-                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                      <span className="text-gray-700">Country Business</span>
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-border">
+                      <span className="text-muted-foreground">Country Business</span>
                       {country.business_status ? (
                         <Badge className="bg-[#5cb85c] text-white hover:bg-[#4cae4c]">ON</Badge>
                       ) : (
                         <Badge className="bg-[#f0ad4e] text-white hover:bg-[#ec971f]">OFF</Badge>
                       )}
                     </li>
-                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                      <span className="text-gray-700">Referral Bonus to User</span>
-                      <Badge variant="secondary" className="bg-gray-200 text-gray-800">{country.bonus_to_user}</Badge>
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-border">
+                      <span className="text-muted-foreground">Referral Bonus to User</span>
+                      <Badge variant="secondary" className="bg-muted text-gray-800">{country.bonus_to_user}</Badge>
                     </li>
-                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                      <span className="text-gray-700">Bonus to User Referral</span>
-                      <Badge variant="secondary" className="bg-gray-200 text-gray-800">{country.bonus_to_referral}</Badge>
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-border">
+                      <span className="text-muted-foreground">Bonus to User Referral</span>
+                      <Badge variant="secondary" className="bg-muted text-gray-800">{country.bonus_to_referral}</Badge>
                     </li>
-                    <li className="flex justify-between items-center py-2 px-3 border-t border-gray-200">
-                      <span className="text-gray-700">User Referral Max Use</span>
-                      <Badge variant="secondary" className="bg-gray-200 text-gray-800">{country.referral_max_usage}</Badge>
+                    <li className="flex justify-between items-center py-2 px-3 border-t border-border">
+                      <span className="text-muted-foreground">User Referral Max Use</span>
+                      <Badge variant="secondary" className="bg-muted text-gray-800">{country.referral_max_usage}</Badge>
                     </li>
                   </ul>
 

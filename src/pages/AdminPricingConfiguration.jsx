@@ -215,10 +215,10 @@ export default function AdminPricingConfiguration() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Pricing Configuration</h1>
-          <p className="text-gray-600 mt-1">Manage pricing for services across cities</p>
+          <h1 className="text-3xl font-bold text-foreground">Pricing Configuration</h1>
+          <p className="text-muted-foreground mt-1">Manage pricing for services across cities</p>
         </div>
-        <Button onClick={() => handleOpenDialog()} className="bg-[#15B46A]">
+        <Button onClick={() => handleOpenDialog()} className="bg-brand">
           <Plus className="w-4 h-4 mr-2" />
           Add Pricing Config
         </Button>
@@ -228,7 +228,7 @@ export default function AdminPricingConfiguration() {
       <Card>
         <CardContent className="pt-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
             <Input
               placeholder="Search by service type or city..."
               value={searchTerm}
@@ -243,15 +243,15 @@ export default function AdminPricingConfiguration() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="w-5 h-5 text-[#15B46A]" />
+            <DollarSign className="w-5 h-5 text-brand" />
             Pricing Configurations ({filteredConfigs.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="inline-block w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
-              <p className="mt-4 text-gray-600">Loading configurations...</p>
+              <div className="inline-block w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
+              <p className="mt-4 text-muted-foreground">Loading configurations...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -281,20 +281,20 @@ export default function AdminPricingConfiguration() {
                         key={config.id}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="hover:bg-gray-50"
+                        className="hover:bg-muted/50"
                       >
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Car className="w-4 h-4 text-gray-400" />
+                            <Car className="w-4 h-4 text-muted-foreground" />
                             <span className="font-medium">{serviceType?.name || 'N/A'}</span>
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-gray-400" />
+                            <Building2 className="w-4 h-4 text-muted-foreground" />
                             <div>
                               <div className="font-medium">{city?.name || 'N/A'}</div>
-                              <div className="text-xs text-gray-500">{country?.name || ''}</div>
+                              <div className="text-xs text-muted-foreground">{country?.name || ''}</div>
                             </div>
                           </div>
                         </TableCell>
@@ -304,7 +304,7 @@ export default function AdminPricingConfiguration() {
                         <TableCell>${config.price_per_unit_distance}/km</TableCell>
                         <TableCell>${config.price_per_unit_time}/min</TableCell>
                         <TableCell>
-                          <Badge className="bg-blue-100 text-blue-800">
+                          <Badge className="bg-blue-100 dark:bg-blue-500/15 text-blue-800">
                             ${config.min_fare}
                           </Badge>
                         </TableCell>
@@ -317,18 +317,18 @@ export default function AdminPricingConfiguration() {
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
                             {config.is_surge_hours && (
-                              <Badge className="text-xs bg-orange-100 text-orange-800">
+                              <Badge className="text-xs bg-orange-100 dark:bg-orange-500/15 text-orange-800">
                                 <Zap className="w-3 h-3 mr-1" />
                                 Surge
                               </Badge>
                             )}
                             {config.is_zone && (
-                              <Badge className="text-xs bg-purple-100 text-purple-800">
+                              <Badge className="text-xs bg-purple-100 dark:bg-purple-500/15 text-purple-800">
                                 Zone
                               </Badge>
                             )}
                             {config.car_rental_business && (
-                              <Badge className="text-xs bg-green-100 text-green-800">
+                              <Badge className="text-xs bg-green-100 dark:bg-green-500/15 text-green-800">
                                 Rental
                               </Badge>
                             )}
@@ -336,7 +336,7 @@ export default function AdminPricingConfiguration() {
                         </TableCell>
                         <TableCell>
                           {config.business_status ? (
-                            <Badge className="bg-green-100 text-green-800">Active</Badge>
+                            <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">Active</Badge>
                           ) : (
                             <Badge variant="destructive">Inactive</Badge>
                           )}
@@ -354,7 +354,7 @@ export default function AdminPricingConfiguration() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDelete(config.id)}
-                              className="text-red-600 hover:text-red-700"
+                              className="text-red-600 dark:text-red-400 hover:text-red-700"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -369,7 +369,7 @@ export default function AdminPricingConfiguration() {
               {filteredConfigs.length === 0 && (
                 <div className="text-center py-12">
                   <DollarSign className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-600">No pricing configurations found</p>
+                  <p className="text-muted-foreground">No pricing configurations found</p>
                 </div>
               )}
             </div>
@@ -478,7 +478,7 @@ export default function AdminPricingConfiguration() {
                     min="0"
                     max="100"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Provider gets {formData.provider_profit}%, Platform gets {100 - formData.provider_profit}%
                   </p>
                 </div>
@@ -629,7 +629,7 @@ export default function AdminPricingConfiguration() {
                       value={formData.tax}
                       onChange={(e) => setFormData({...formData, tax: Number(e.target.value)})}
                     />
-                    <p className="text-xs text-gray-500 mt-1">General platform tax</p>
+                    <p className="text-xs text-muted-foreground mt-1">General platform tax</p>
                   </div>
                 </div>
               </TabsContent>
@@ -639,7 +639,7 @@ export default function AdminPricingConfiguration() {
                 <div className="flex items-center justify-between">
                   <div>
                     <Label>Enable Surge Pricing</Label>
-                    <p className="text-sm text-gray-500">Increase prices during peak hours</p>
+                    <p className="text-sm text-muted-foreground">Increase prices during peak hours</p>
                   </div>
                   <Switch
                     checked={formData.is_surge_hours}
@@ -660,7 +660,7 @@ export default function AdminPricingConfiguration() {
                     {formData.surge_times.length === 0 ? (
                       <div className="text-center py-8 border-2 border-dashed rounded-lg">
                         <Clock className="w-12 h-12 text-gray-300 mx-auto mb-2" />
-                        <p className="text-gray-500">No surge time slots configured</p>
+                        <p className="text-muted-foreground">No surge time slots configured</p>
                       </div>
                     ) : (
                       <div className="space-y-3">
@@ -707,7 +707,7 @@ export default function AdminPricingConfiguration() {
                                     variant="ghost"
                                     size="icon"
                                     onClick={() => removeSurgeTime(index)}
-                                    className="text-red-600"
+                                    className="text-red-600 dark:text-red-400"
                                   >
                                     <Trash2 className="w-4 h-4" />
                                   </Button>
@@ -728,7 +728,7 @@ export default function AdminPricingConfiguration() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label>Zone-Based Pricing</Label>
-                      <p className="text-sm text-gray-500">Fixed prices between zones</p>
+                      <p className="text-sm text-muted-foreground">Fixed prices between zones</p>
                     </div>
                     <Switch
                       checked={formData.is_zone}
@@ -739,7 +739,7 @@ export default function AdminPricingConfiguration() {
                   <div className="flex items-center justify-between">
                     <div>
                       <Label>Car Rental Business</Label>
-                      <p className="text-sm text-gray-500">Enable hourly/daily rentals</p>
+                      <p className="text-sm text-muted-foreground">Enable hourly/daily rentals</p>
                     </div>
                     <Switch
                       checked={formData.car_rental_business}
@@ -750,7 +750,7 @@ export default function AdminPricingConfiguration() {
                   <div className="flex items-center justify-between pt-4 border-t">
                     <div>
                       <Label>Business Status</Label>
-                      <p className="text-sm text-gray-500">Enable this pricing configuration</p>
+                      <p className="text-sm text-muted-foreground">Enable this pricing configuration</p>
                     </div>
                     <Switch
                       checked={formData.business_status}
@@ -780,7 +780,7 @@ export default function AdminPricingConfiguration() {
               <Button type="button" variant="outline" onClick={handleCloseDialog}>
                 Cancel
               </Button>
-              <Button type="submit" className="bg-[#15B46A]" disabled={saveMutation.isPending}>
+              <Button type="submit" className="bg-brand" disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? 'Saving...' : editingConfig ? 'Update Configuration' : 'Create Configuration'}
               </Button>
             </DialogFooter>

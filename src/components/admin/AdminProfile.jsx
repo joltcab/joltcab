@@ -59,8 +59,8 @@ export default function AdminProfile({ user, onUpdate }) {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Admin Profile</h2>
-        <p className="text-gray-600 dark:text-gray-400">Manage your personal information</p>
+        <h2 className="text-3xl font-bold text-foreground dark:text-white mb-2">Admin Profile</h2>
+        <p className="text-muted-foreground dark:text-muted-foreground">Manage your personal information</p>
       </div>
 
       {success && (
@@ -81,13 +81,13 @@ export default function AdminProfile({ user, onUpdate }) {
             <div className="flex items-center gap-6">
               <Avatar className="w-24 h-24">
                 <AvatarImage src={formData.profile_image} />
-                <AvatarFallback className="bg-gradient-to-br from-[#15B46A] to-[#0F9456] text-white text-2xl">
+                <AvatarFallback className="bg-gradient-to-br from-brand to-brand-dark text-white text-2xl">
                   {formData.full_name?.charAt(0) || user?.email?.charAt(0) || 'A'}
                 </AvatarFallback>
               </Avatar>
               <div>
                 <Label htmlFor="profile-image" className="cursor-pointer">
-                  <div className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors">
+                  <div className="flex items-center gap-2 px-4 py-2 bg-muted dark:bg-gray-700 hover:bg-muted dark:hover:bg-gray-600 rounded-lg transition-colors">
                     <Camera className="w-4 h-4" />
                     Upload Photo
                   </div>
@@ -99,7 +99,7 @@ export default function AdminProfile({ user, onUpdate }) {
                     onChange={handleImageUpload}
                   />
                 </Label>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-2">
                   JPG, PNG or GIF (max. 2MB)
                 </p>
               </div>
@@ -128,9 +128,9 @@ export default function AdminProfile({ user, onUpdate }) {
                 <Input
                   value={user?.email}
                   disabled
-                  className="bg-gray-100 dark:bg-gray-600 dark:text-gray-400"
+                  className="bg-muted dark:bg-gray-600 dark:text-muted-foreground"
                 />
-                <p className="text-xs text-gray-500 dark:text-gray-400">Email cannot be changed</p>
+                <p className="text-xs text-muted-foreground dark:text-muted-foreground">Email cannot be changed</p>
               </div>
 
               <div className="space-y-2">
@@ -174,26 +174,26 @@ export default function AdminProfile({ user, onUpdate }) {
             </div>
 
             {/* Account Info */}
-            <div className="pt-6 border-t border-gray-200 dark:border-gray-700">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Account Information</h3>
+            <div className="pt-6 border-t border-border dark:border-gray-700">
+              <h3 className="text-lg font-semibold text-foreground dark:text-white mb-4">Account Information</h3>
               <div className="grid md:grid-cols-2 gap-4">
-                <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Role</p>
-                  <p className="text-lg font-semibold text-gray-900 dark:text-white capitalize">{user?.role}</p>
+                <div className="bg-muted/50 dark:bg-gray-700 p-4 rounded-lg">
+                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">Role</p>
+                  <p className="text-lg font-semibold text-foreground dark:text-white capitalize">{user?.role}</p>
                 </div>
-                <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Status</p>
+                <div className="bg-muted/50 dark:bg-gray-700 p-4 rounded-lg">
+                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">Status</p>
                   <p className="text-lg font-semibold text-green-600 dark:text-green-400 capitalize">{user?.status}</p>
                 </div>
-                <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Member Since</p>
-                  <p className="text-lg font-semibold text-gray-900 dark:text-white">
+                <div className="bg-muted/50 dark:bg-gray-700 p-4 rounded-lg">
+                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">Member Since</p>
+                  <p className="text-lg font-semibold text-foreground dark:text-white">
                     {new Date(user?.created_date).toLocaleDateString()}
                   </p>
                 </div>
-                <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">User ID</p>
-                  <p className="text-sm font-mono text-gray-900 dark:text-white truncate">{user?.id}</p>
+                <div className="bg-muted/50 dark:bg-gray-700 p-4 rounded-lg">
+                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">User ID</p>
+                  <p className="text-sm font-mono text-foreground dark:text-white truncate">{user?.id}</p>
                 </div>
               </div>
             </div>
@@ -203,7 +203,7 @@ export default function AdminProfile({ user, onUpdate }) {
               <Button
                 type="submit"
                 disabled={updateProfileMutation.isPending}
-                className="bg-[#15B46A] hover:bg-[#0F9456] px-8"
+                className="bg-brand hover:bg-brand-dark px-8"
               >
                 {updateProfileMutation.isPending ? (
                   <>

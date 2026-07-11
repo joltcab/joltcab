@@ -59,17 +59,17 @@ export default function BackendDiagnostic() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'pass': return 'text-green-600 bg-green-100';
-      case 'fail': return 'text-red-600 bg-red-100';
+      case 'pass': return 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-500/15';
+      case 'fail': return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-500/15';
       case 'warning': return 'text-yellow-600 bg-yellow-100';
-      default: return 'text-gray-600 bg-gray-100';
+      default: return 'text-muted-foreground bg-muted';
     }
   };
 
   const getStatusIcon = (status) => {
     switch (status) {
-      case 'pass': return <CheckCircle className="w-5 h-5 text-green-600" />;
-      case 'fail': return <XCircle className="w-5 h-5 text-red-600" />;
+      case 'pass': return <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />;
+      case 'fail': return <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />;
       case 'warning': return <AlertTriangle className="w-5 h-5 text-yellow-600" />;
       default: return null;
     }
@@ -80,13 +80,13 @@ export default function BackendDiagnostic() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Backend Diagnostic</h2>
-          <p className="text-gray-600">Comprehensive backend health check</p>
+          <h2 className="text-2xl font-bold text-foreground">Backend Diagnostic</h2>
+          <p className="text-muted-foreground">Comprehensive backend health check</p>
         </div>
         <Button
           onClick={runDiagnostic}
           disabled={loading}
-          className="bg-[#15B46A] hover:bg-[#0F9456]"
+          className="bg-brand hover:bg-brand-dark"
         >
           {loading ? (
             <>
@@ -107,7 +107,7 @@ export default function BackendDiagnostic() {
         <Card className="border-red-500 bg-red-50">
           <CardContent className="p-6">
             <div className="flex items-start gap-3">
-              <XCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+              <XCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
               <div>
                 <h3 className="font-semibold text-red-900 mb-2">Diagnostic Failed</h3>
                 <p className="text-red-700 text-sm whitespace-pre-wrap">{error}</p>
@@ -135,26 +135,26 @@ export default function BackendDiagnostic() {
                 <div>
                   <div className="flex items-center gap-3 mb-2">
                     {getStatusIcon(results.overall_status)}
-                    <h3 className="text-2xl font-bold text-gray-900">
+                    <h3 className="text-2xl font-bold text-foreground">
                       Overall Status: {results.overall_status.toUpperCase()}
                     </h3>
                   </div>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-muted-foreground">
                     Tested at {new Date(results.timestamp).toLocaleString()}
                   </p>
                 </div>
                 <div className="grid grid-cols-3 gap-6">
                   <div className="text-center">
-                    <p className="text-3xl font-bold text-green-600">{results.summary.passed}</p>
-                    <p className="text-sm text-gray-600">Passed</p>
+                    <p className="text-3xl font-bold text-green-600 dark:text-green-400">{results.summary.passed}</p>
+                    <p className="text-sm text-muted-foreground">Passed</p>
                   </div>
                   <div className="text-center">
                     <p className="text-3xl font-bold text-yellow-600">{results.summary.warnings}</p>
-                    <p className="text-sm text-gray-600">Warnings</p>
+                    <p className="text-sm text-muted-foreground">Warnings</p>
                   </div>
                   <div className="text-center">
-                    <p className="text-3xl font-bold text-red-600">{results.summary.failed}</p>
-                    <p className="text-sm text-gray-600">Failed</p>
+                    <p className="text-3xl font-bold text-red-600 dark:text-red-400">{results.summary.failed}</p>
+                    <p className="text-sm text-muted-foreground">Failed</p>
                   </div>
                 </div>
               </div>
@@ -166,18 +166,18 @@ export default function BackendDiagnostic() {
             {results.tests.map((test, index) => (
               <Card key={index} className="overflow-hidden">
                 <div
-                  className="p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+                  className="p-4 cursor-pointer hover:bg-muted/50 transition-colors"
                   onClick={() => toggleTest(index)}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       {expandedTests.includes(index) ? (
-                        <ChevronDown className="w-5 h-5 text-gray-400" />
+                        <ChevronDown className="w-5 h-5 text-muted-foreground" />
                       ) : (
-                        <ChevronRight className="w-5 h-5 text-gray-400" />
+                        <ChevronRight className="w-5 h-5 text-muted-foreground" />
                       )}
                       {getStatusIcon(test.status)}
-                      <h3 className="font-semibold text-gray-900">{test.name}</h3>
+                      <h3 className="font-semibold text-foreground">{test.name}</h3>
                     </div>
                     <Badge className={getStatusColor(test.status)}>
                       {test.status.toUpperCase()}
@@ -193,19 +193,19 @@ export default function BackendDiagnostic() {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.2 }}
                     >
-                      <div className="border-t bg-gray-50 p-4">
+                      <div className="border-t bg-muted/50 p-4">
                         <div className="space-y-2">
                           {test.details.map((detail, detailIndex) => (
                             <div
                               key={detailIndex}
-                              className="flex items-start gap-3 p-3 bg-white rounded-lg"
+                              className="flex items-start gap-3 p-3 bg-card rounded-lg"
                             >
                               {getStatusIcon(detail.status)}
                               <div className="flex-1">
-                                <p className="font-medium text-gray-900">
+                                <p className="font-medium text-foreground">
                                   {detail.entity || detail.function || detail.config || detail.role || detail.admin || detail.template || detail.variable || detail.item || detail.api}
                                 </p>
-                                <p className="text-sm text-gray-600 mt-1">
+                                <p className="text-sm text-muted-foreground mt-1">
                                   {detail.message}
                                 </p>
                               </div>
@@ -254,16 +254,16 @@ export default function BackendDiagnostic() {
       {!results && !loading && !error && (
         <Card className="p-12 text-center">
           <Search className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          <h3 className="text-xl font-semibold text-foreground mb-2">
             Backend Diagnostic Tool
           </h3>
-          <p className="text-gray-600 mb-6">
+          <p className="text-muted-foreground mb-6">
             Run a comprehensive check of your backend infrastructure
           </p>
           <Button
             onClick={runDiagnostic}
             size="lg"
-            className="bg-[#15B46A] hover:bg-[#0F9456]"
+            className="bg-brand hover:bg-brand-dark"
           >
             <Search className="w-5 h-5 mr-2" />
             Start Diagnostic

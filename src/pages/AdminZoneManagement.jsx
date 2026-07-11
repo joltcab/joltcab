@@ -139,7 +139,7 @@ export default function AdminZoneManagement() {
     return (
       <Card>
         <CardContent className="p-12 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand" />
         </CardContent>
       </Card>
     );
@@ -150,7 +150,7 @@ export default function AdminZoneManagement() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Map className="w-5 h-5 text-[#15B46A]" />
+            <Map className="w-5 h-5 text-brand" />
             Zone Management
           </CardTitle>
         </CardHeader>
@@ -176,7 +176,7 @@ export default function AdminZoneManagement() {
             <>
               {/* Zone Form */}
               {!showDrawer && (
-                <Card className="p-4 bg-gray-50 dark:bg-gray-800">
+                <Card className="p-4 bg-muted/50 dark:bg-gray-800">
                   <div className="space-y-4">
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
@@ -226,7 +226,7 @@ export default function AdminZoneManagement() {
 
                     <Button
                       onClick={() => setShowDrawer(true)}
-                      className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+                      className="w-full bg-brand hover:bg-brand-dark"
                       disabled={!zoneFormData.name}
                     >
                       <Map className="w-4 h-4 mr-2" />
@@ -259,18 +259,18 @@ export default function AdminZoneManagement() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <div 
-                              className="w-8 h-8 rounded-lg border-2 border-gray-300"
+                              className="w-8 h-8 rounded-lg border-2 border-border"
                               style={{ backgroundColor: zone.color }}
                             />
                             <div>
                               <p className="font-semibold">{zone.name}</p>
                               <div className="flex gap-2 mt-1">
                                 {zone.is_airport && (
-                                  <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                  <Badge variant="secondary" className="bg-blue-100 dark:bg-blue-500/15 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                                     Airport
                                   </Badge>
                                 )}
-                                <Badge className={zone.business_status ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'}>
+                                <Badge className={zone.business_status ? 'bg-green-100 dark:bg-green-500/15 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-red-100 dark:bg-red-500/15 text-red-800 dark:bg-red-900 dark:text-red-200'}>
                                   {zone.business_status ? 'Active' : 'Inactive'}
                                 </Badge>
                               </div>
@@ -288,7 +288,7 @@ export default function AdminZoneManagement() {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="text-red-600 hover:text-red-700"
+                              className="text-red-600 dark:text-red-400 hover:text-red-700"
                               onClick={() => handleDeleteZone(zone.id)}
                             >
                               <Trash2 className="w-4 h-4 mr-1" />
@@ -303,17 +303,17 @@ export default function AdminZoneManagement() {
               )}
 
               {zones.length === 0 && !showDrawer && (
-                <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                <div className="text-center py-12 bg-muted/50 dark:bg-gray-900 rounded-lg">
                   <Map className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-600 dark:text-gray-400 mb-4">No zones created yet for this city</p>
-                  <p className="text-sm text-gray-500">Fill in the zone details above and click "Draw Zone on Map"</p>
+                  <p className="text-muted-foreground dark:text-muted-foreground mb-4">No zones created yet for this city</p>
+                  <p className="text-sm text-muted-foreground">Fill in the zone details above and click "Draw Zone on Map"</p>
                 </div>
               )}
             </>
           )}
 
           {!selectedCity && (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <Map className="w-16 h-16 text-gray-300 mx-auto mb-4" />
               <p>Select a city to manage zones</p>
             </div>

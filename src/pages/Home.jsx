@@ -454,7 +454,7 @@ export default function Home() {
   const t = translations[language] || translations.en;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-card">
       <WhatsAppButton />
       
       {showAdminLink && (

@@ -56,14 +56,14 @@ export default function DJAnnouncer() {
   const templates = {
     announcements: {
       general: [
-        "¡Atención pasajeros de JoltCab! Recuerda que con nosotros TÚ decides el precio. ¡Negocia y ahorra! 💚",
-        "¡Bienvenidos a JoltCab, la revolución del transporte! Donde el precio justo es para todos. 🚖✨",
-        "¿Cansado de precios abusivos? Con JoltCab propones TU precio y los conductores responden. ¡Es así de simple!",
+        "¡Atención pasajeros de SubeUp! Recuerda que con nosotros TÚ decides el precio. ¡Negocia y ahorra! 💚",
+        "¡Bienvenidos a SubeUp, la revolución del transporte! Donde el precio justo es para todos. 🚖✨",
+        "¿Cansado de precios abusivos? Con SubeUp propones TU precio y los conductores responden. ¡Es así de simple!",
       ],
       sport: [
-        "¡GOL GOL GOL! ¡Y JoltCab te lleva al estadio! Reserva tu viaje y negocia el mejor precio. ⚽🔥",
-        "¡Aficionados! No te pierdas el partido. JoltCab te lleva y te trae. ¡Propón tu precio ahora! 🏆",
-        "¡El partido está por comenzar! Usa JoltCab y negocia tu tarifa para llegar a tiempo. 🎯",
+        "¡GOL GOL GOL! ¡Y SubeUp te lleva al estadio! Reserva tu viaje y negocia el mejor precio. ⚽🔥",
+        "¡Aficionados! No te pierdas el partido. SubeUp te lleva y te trae. ¡Propón tu precio ahora! 🏆",
+        "¡El partido está por comenzar! Usa SubeUp y negocia tu tarifa para llegar a tiempo. 🎯",
       ],
       promo: [
         "¡MEGA PROMO! Usa el código JOLT20 y obtén 20% de descuento en tu próximo viaje. ¡Válido hoy! 🎁",
@@ -78,48 +78,48 @@ export default function DJAnnouncer() {
       weather: [
         "☀️ El clima está perfecto hoy. Temperatura de 24°C y cielo despejado. ¡Día ideal para viajar!",
         "🌧️ Se pronostican lluvias esta tarde. Recuerda llevar paraguas y manejar con precaución.",
-        "❄️ Temperaturas bajas esta noche. Abrígate bien y viaja seguro con JoltCab.",
+        "❄️ Temperaturas bajas esta noche. Abrígate bien y viaja seguro con SubeUp.",
       ],
       news: [
-        "📰 JoltCab alcanza 100,000 viajes completados este mes. ¡Gracias por confiar en nosotros!",
-        "🎉 Nueva ciudad disponible: JoltCab llega a Miami. ¡Descarga la app y viaja ya!",
-        "🏅 JoltCab gana premio a Mejor App de Transporte 2024. ¡Seguimos mejorando para ti!",
+        "📰 SubeUp alcanza 100,000 viajes completados este mes. ¡Gracias por confiar en nosotros!",
+        "🎉 Nueva ciudad disponible: SubeUp llega a Miami. ¡Descarga la app y viaja ya!",
+        "🏅 SubeUp gana premio a Mejor App de Transporte 2024. ¡Seguimos mejorando para ti!",
       ],
     },
     jingles: {
       general: [
-        "JoltCab, tu precio, tu viaje, tu decisión. ¡JoltCab!",
-        "Negocia, ahorra, viaja. JoltCab, la forma inteligente de moverte.",
-        "JoltCab: Donde tú mandas. Tu precio, tu elección.",
+        "SubeUp, tu precio, tu viaje, tu decisión. ¡SubeUp!",
+        "Negocia, ahorra, viaja. SubeUp, la forma inteligente de moverte.",
+        "SubeUp: Donde tú mandas. Tu precio, tu elección.",
       ],
       sport: [
-        "¡A la cancha con JoltCab! Tu equipo, tu pasión, tu precio.",
-        "JoltCab te lleva al partido. ¡Gol de ahorro garantizado!",
-        "Fanático del deporte, fanático de JoltCab. ¡Vamos juntos!",
+        "¡A la cancha con SubeUp! Tu equipo, tu pasión, tu precio.",
+        "SubeUp te lleva al partido. ¡Gol de ahorro garantizado!",
+        "Fanático del deporte, fanático de SubeUp. ¡Vamos juntos!",
       ],
       promo: [
-        "¡JoltCab tiene promos! Descuentos que te van a encantar.",
-        "Más viajes, menos gastos. Promos JoltCab todos los días.",
-        "¿Quieres ahorrar? JoltCab tiene el código perfecto para ti.",
+        "¡SubeUp tiene promos! Descuentos que te van a encantar.",
+        "Más viajes, menos gastos. Promos SubeUp todos los días.",
+        "¿Quieres ahorrar? SubeUp tiene el código perfecto para ti.",
       ],
     },
     swipers: {
       general: [
-        "JoltCab: Tu precio, tu viaje.",
-        "Negocia y ahorra con JoltCab.",
-        "JoltCab, la app que escucha.",
-        "Tu decides, JoltCab conecta.",
-        "Viaja inteligente, viaja JoltCab.",
+        "SubeUp: Tu precio, tu viaje.",
+        "Negocia y ahorra con SubeUp.",
+        "SubeUp, la app que escucha.",
+        "Tu decides, SubeUp conecta.",
+        "Viaja inteligente, viaja SubeUp.",
       ],
       sport: [
-        "¡Al estadio con JoltCab!",
-        "JoltCab, pasión por el deporte.",
-        "Tu equipo, tu viaje, JoltCab.",
+        "¡Al estadio con SubeUp!",
+        "SubeUp, pasión por el deporte.",
+        "Tu equipo, tu viaje, SubeUp.",
       ],
       promo: [
-        "¡Promos JoltCab hoy!",
+        "¡Promos SubeUp hoy!",
         "Descuentos que molan.",
-        "Ahorra más con JoltCab.",
+        "Ahorra más con SubeUp.",
       ],
     },
   };
@@ -289,13 +289,13 @@ export default function DJAnnouncer() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Megaphone className="w-5 h-5 text-purple-600" />
+                  <Megaphone className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                   Crear Anuncio Completo
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     📝 Título del Anuncio
                   </label>
                   <Input
@@ -306,7 +306,7 @@ export default function DJAnnouncer() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     🎯 Categoría
                   </label>
                   <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -330,7 +330,7 @@ export default function DJAnnouncer() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     🎙️ Voz del Locutor
                   </label>
                   <Select value={selectedVoice} onValueChange={setSelectedVoice}>
@@ -342,7 +342,7 @@ export default function DJAnnouncer() {
                         <SelectItem key={voice.id} value={voice.id}>
                           <div>
                             <p className="font-semibold">{voice.name}</p>
-                            <p className="text-xs text-gray-500">{voice.description}</p>
+                            <p className="text-xs text-muted-foreground">{voice.description}</p>
                           </div>
                         </SelectItem>
                       ))}
@@ -351,7 +351,7 @@ export default function DJAnnouncer() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     📢 Contenido del Anuncio
                   </label>
                   <Textarea
@@ -361,7 +361,7 @@ export default function DJAnnouncer() {
                     className="min-h-40 text-base"
                   />
                   <div className="flex justify-between items-center mt-2">
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted-foreground">
                       {announcement.length} caracteres • ~{Math.ceil(announcement.length / 15)}s de audio
                     </p>
                   </div>
@@ -393,9 +393,9 @@ export default function DJAnnouncer() {
                       className="w-16 h-12"
                     >
                       {playing ? (
-                        <VolumeX className="w-5 h-5 text-red-600" />
+                        <VolumeX className="w-5 h-5 text-red-600 dark:text-red-400" />
                       ) : (
-                        <Volume2 className="w-5 h-5 text-green-600" />
+                        <Volume2 className="w-5 h-5 text-green-600 dark:text-green-400" />
                       )}
                     </Button>
                   )}
@@ -447,7 +447,7 @@ export default function DJAnnouncer() {
                   >
                     <div className="flex items-start justify-between">
                       <p className="text-sm text-gray-800 flex-1">{template}</p>
-                      <Copy className="w-4 h-4 text-gray-400 group-hover:text-purple-600 transition-colors ml-2" />
+                      <Copy className="w-4 h-4 text-muted-foreground group-hover:text-purple-600 dark:text-purple-400 transition-colors ml-2" />
                     </div>
                   </button>
                 ))}
@@ -462,13 +462,13 @@ export default function DJAnnouncer() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Music className="w-5 h-5 text-green-600" />
+                  <Music className="w-5 h-5 text-green-600 dark:text-green-400" />
                   Crear Jingle Corto
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     📝 Título del Jingle
                   </label>
                   <Input
@@ -479,7 +479,7 @@ export default function DJAnnouncer() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     🎯 Categoría
                   </label>
                   <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -503,7 +503,7 @@ export default function DJAnnouncer() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     🎤 Voz
                   </label>
                   <Select value={selectedVoice} onValueChange={setSelectedVoice}>
@@ -521,7 +521,7 @@ export default function DJAnnouncer() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     🎵 Texto del Jingle (corto y pegajoso)
                   </label>
                   <Textarea
@@ -531,7 +531,7 @@ export default function DJAnnouncer() {
                     className="min-h-32 text-base"
                     maxLength={200}
                   />
-                  <p className="text-xs text-gray-500 mt-2">
+                  <p className="text-xs text-muted-foreground mt-2">
                     {announcement.length}/200 caracteres
                   </p>
                 </div>
@@ -562,9 +562,9 @@ export default function DJAnnouncer() {
                       className="w-16 h-12"
                     >
                       {playing ? (
-                        <VolumeX className="w-5 h-5 text-red-600" />
+                        <VolumeX className="w-5 h-5 text-red-600 dark:text-red-400" />
                       ) : (
-                        <Volume2 className="w-5 h-5 text-green-600" />
+                        <Volume2 className="w-5 h-5 text-green-600 dark:text-green-400" />
                       )}
                     </Button>
                   )}
@@ -623,13 +623,13 @@ export default function DJAnnouncer() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-orange-600" />
+                  <Zap className="w-5 h-5 text-orange-600 dark:text-orange-400" />
                   Crear Swiper (Transición Rápida)
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     📝 Título
                   </label>
                   <Input
@@ -640,7 +640,7 @@ export default function DJAnnouncer() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     🎯 Categoría
                   </label>
                   <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -664,7 +664,7 @@ export default function DJAnnouncer() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     🎤 Voz
                   </label>
                   <Select value={selectedVoice} onValueChange={setSelectedVoice}>
@@ -682,17 +682,17 @@ export default function DJAnnouncer() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">
+                  <label className="text-sm font-semibold text-muted-foreground mb-2 block">
                     ⚡ Frase Corta (Máx 50 caracteres)
                   </label>
                   <Input
-                    placeholder="Ej: JoltCab: Tu precio, tu viaje"
+                    placeholder="Ej: SubeUp: Tu precio, tu viaje"
                     value={announcement}
                     onChange={(e) => setAnnouncement(e.target.value)}
                     maxLength={50}
                     className="text-base"
                   />
-                  <p className="text-xs text-gray-500 mt-2">
+                  <p className="text-xs text-muted-foreground mt-2">
                     {announcement.length}/50 caracteres
                   </p>
                 </div>
@@ -723,9 +723,9 @@ export default function DJAnnouncer() {
                       className="w-16 h-12"
                     >
                       {playing ? (
-                        <VolumeX className="w-5 h-5 text-red-600" />
+                        <VolumeX className="w-5 h-5 text-red-600 dark:text-red-400" />
                       ) : (
-                        <Volume2 className="w-5 h-5 text-green-600" />
+                        <Volume2 className="w-5 h-5 text-green-600 dark:text-green-400" />
                       )}
                     </Button>
                   )}
@@ -783,7 +783,7 @@ export default function DJAnnouncer() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Save className="w-5 h-5 text-blue-600" />
+            <Save className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             Biblioteca ({savedAnnouncements.length})
           </CardTitle>
         </CardHeader>
@@ -791,7 +791,7 @@ export default function DJAnnouncer() {
           {savedAnnouncements.length === 0 ? (
             <div className="text-center py-12">
               <Mic className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No hay anuncios guardados aún</p>
+              <p className="text-muted-foreground">No hay anuncios guardados aún</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -801,15 +801,15 @@ export default function DJAnnouncer() {
                 return (
                   <div
                     key={saved.id}
-                    className="p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors border-2 border-gray-200"
+                    className="p-4 bg-muted/50 rounded-xl hover:bg-muted transition-colors border-2 border-border"
                   >
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-2">
-                        <div className={`w-10 h-10 ${cat?.color || 'bg-gray-500'} rounded-lg flex items-center justify-center`}>
+                        <div className={`w-10 h-10 ${cat?.color || 'bg-muted/500'} rounded-lg flex items-center justify-center`}>
                           <CatIcon className="w-5 h-5 text-white" />
                         </div>
                         <div>
-                          <p className="font-semibold text-gray-900 text-sm">{saved.title}</p>
+                          <p className="font-semibold text-foreground text-sm">{saved.title}</p>
                           <Badge variant="outline" className="text-xs mt-1">
                             {saved.type}
                           </Badge>
@@ -817,13 +817,13 @@ export default function DJAnnouncer() {
                       </div>
                       <button
                         onClick={() => deleteSavedAnnouncement(saved.id)}
-                        className="text-red-400 hover:text-red-600"
+                        className="text-red-400 hover:text-red-600 dark:text-red-400"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                     
-                    <p className="text-xs text-gray-600 mb-3 line-clamp-2">
+                    <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
                       {saved.text}
                     </p>
 

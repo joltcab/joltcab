@@ -113,7 +113,7 @@ export default function BasicSettings() {
     
     const configsToSave = [
       // General
-      { key: 'appName', value: settings.appName || 'JoltCab', category: 'general' },
+      { key: 'appName', value: settings.appName || 'SubeUp', category: 'general' },
       { key: 'adminEmail', value: settings.adminEmail || '', category: 'general' },
       { key: 'adminPhone', value: settings.adminPhone || '', category: 'general' },
       { key: 'contactEmail', value: settings.contactEmail || '', category: 'general' },
@@ -179,8 +179,8 @@ export default function BasicSettings() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
-        <span className="ml-3 text-gray-600">Loading settings...</span>
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
+        <span className="ml-3 text-muted-foreground">Loading settings...</span>
       </div>
     );
   }
@@ -195,14 +195,14 @@ export default function BasicSettings() {
       
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Basic Settings</h2>
-          <p className="text-gray-600 mt-1">Configure your app's basic settings</p>
+          <h2 className="text-3xl font-bold text-foreground">Basic Settings</h2>
+          <p className="text-muted-foreground mt-1">Configure your app's basic settings</p>
         </div>
         <div className="flex gap-2">
           <Button 
             onClick={() => setShowSetupWizard(true)}
             variant="outline"
-            className="border-[#15B46A] text-[#15B46A] hover:bg-[#15B46A] hover:text-white"
+            className="border-brand text-brand hover:bg-brand hover:text-white"
           >
             <Rocket className="w-4 h-4 mr-2" />
             Quick Setup
@@ -210,7 +210,7 @@ export default function BasicSettings() {
           <Button 
             onClick={handleSave} 
             disabled={saving} 
-            className="bg-[#15B46A] hover:bg-[#0F9456]"
+            className="bg-brand hover:bg-brand-dark"
           >
             {saving ? (
               <>
@@ -234,7 +234,7 @@ export default function BasicSettings() {
 
       {saved && (
         <Alert className="bg-green-50 border-green-200">
-          <Check className="w-4 h-4 text-green-600" />
+          <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
           <AlertDescription className="text-green-800">
             Settings saved successfully!
           </AlertDescription>
@@ -242,7 +242,7 @@ export default function BasicSettings() {
       )}
 
       <Tabs defaultValue="general" className="space-y-6">
-        <TabsList className="bg-white">
+        <TabsList className="bg-card">
           <TabsTrigger value="general">
             <Settings className="w-4 h-4 mr-2" />
             General
@@ -281,7 +281,7 @@ export default function BasicSettings() {
                   <Input 
                     value={settings.appName || ''} 
                     onChange={(e) => updateSetting('appName', e.target.value)} 
-                    placeholder="JoltCab"
+                    placeholder="SubeUp"
                   />
                 </div>
                 <div className="space-y-2">
@@ -322,7 +322,7 @@ export default function BasicSettings() {
                     min="1"
                     max="100"
                   />
-                  <p className="text-xs text-gray-500">Radius for finding nearby drivers</p>
+                  <p className="text-xs text-muted-foreground">Radius for finding nearby drivers</p>
                 </div>
                 <div className="space-y-2">
                   <Label>Provider Timeout (seconds)</Label>
@@ -333,7 +333,7 @@ export default function BasicSettings() {
                     min="10"
                     max="120"
                   />
-                  <p className="text-xs text-gray-500">Time before ride request expires</p>
+                  <p className="text-xs text-muted-foreground">Time before ride request expires</p>
                 </div>
               </div>
             </CardContent>
@@ -388,7 +388,7 @@ export default function BasicSettings() {
                     </SelectContent>
                   </Select>
                   {selectedCountryId && filteredCities.length === 0 && (
-                    <p className="text-xs text-orange-600">No cities available for this country. Please add cities first.</p>
+                    <p className="text-xs text-orange-600 dark:text-orange-400">No cities available for this country. Please add cities first.</p>
                   )}
                 </div>
 
@@ -398,7 +398,7 @@ export default function BasicSettings() {
                     value={settings.default_currency || ''} 
                     readOnly 
                     placeholder="Auto-filled from country"
-                    className="bg-gray-50"
+                    className="bg-muted/50"
                   />
                 </div>
                 
@@ -408,7 +408,7 @@ export default function BasicSettings() {
                     value={settings.default_currency_sign || ''} 
                     readOnly 
                     placeholder="Auto-filled from country"
-                    className="bg-gray-50"
+                    className="bg-muted/50"
                   />
                 </div>
 
@@ -418,7 +418,7 @@ export default function BasicSettings() {
                     value={settings.default_timezone || ''} 
                     readOnly 
                     placeholder="Auto-filled from city"
-                    className="bg-gray-50"
+                    className="bg-muted/50"
                   />
                 </div>
 
@@ -431,7 +431,7 @@ export default function BasicSettings() {
                       value={settings.default_lat || ''} 
                       readOnly 
                       placeholder="Latitude"
-                      className="bg-gray-50"
+                      className="bg-muted/50"
                     />
                     <Input 
                       type="number" 
@@ -439,10 +439,10 @@ export default function BasicSettings() {
                       value={settings.default_lng || ''} 
                       readOnly 
                       placeholder="Longitude"
-                      className="bg-gray-50"
+                      className="bg-muted/50"
                     />
                   </div>
-                  <p className="text-xs text-gray-500">Auto-filled from selected city</p>
+                  <p className="text-xs text-muted-foreground">Auto-filled from selected city</p>
                 </div>
               </div>
             </CardContent>
@@ -617,8 +617,8 @@ export default function BasicSettings() {
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between py-4 border-b">
                 <div>
-                  <p className="font-semibold text-gray-900">SMS Notifications</p>
-                  <p className="text-sm text-gray-600">Send SMS notifications to users</p>
+                  <p className="font-semibold text-foreground">SMS Notifications</p>
+                  <p className="text-sm text-muted-foreground">Send SMS notifications to users</p>
                 </div>
                 <Switch 
                   checked={settings.smsNotifications || false} 
@@ -628,8 +628,8 @@ export default function BasicSettings() {
               
               <div className="flex items-center justify-between py-4 border-b">
                 <div>
-                  <p className="font-semibold text-gray-900">Email Notifications</p>
-                  <p className="text-sm text-gray-600">Send email notifications to users</p>
+                  <p className="font-semibold text-foreground">Email Notifications</p>
+                  <p className="text-sm text-muted-foreground">Send email notifications to users</p>
                 </div>
                 <Switch 
                   checked={settings.emailNotifications || false} 
@@ -639,8 +639,8 @@ export default function BasicSettings() {
               
               <div className="flex items-center justify-between py-4 border-b">
                 <div>
-                  <p className="font-semibold text-gray-900">Push Notifications</p>
-                  <p className="text-sm text-gray-600">Send push notifications to mobile apps</p>
+                  <p className="font-semibold text-foreground">Push Notifications</p>
+                  <p className="text-sm text-muted-foreground">Send push notifications to mobile apps</p>
                 </div>
                 <Switch 
                   checked={settings.pushNotifications || false} 
@@ -650,8 +650,8 @@ export default function BasicSettings() {
               
               <div className="flex items-center justify-between py-4">
                 <div>
-                  <p className="font-semibold text-gray-900">User Email Verification</p>
-                  <p className="text-sm text-gray-600">Require email verification for new users</p>
+                  <p className="font-semibold text-foreground">User Email Verification</p>
+                  <p className="text-sm text-muted-foreground">Require email verification for new users</p>
                 </div>
                 <Switch 
                   checked={settings.userEmailVerification || false} 
@@ -682,7 +682,7 @@ export default function BasicSettings() {
                         <Image className="w-4 h-4 mr-2" />
                         Upload New Logo
                       </Button>
-                      <p className="text-xs text-gray-500 mt-2">Recommended: 250x250px, PNG format</p>
+                      <p className="text-xs text-muted-foreground mt-2">Recommended: 250x250px, PNG format</p>
                     </div>
                   </div>
                 </div>
@@ -690,7 +690,7 @@ export default function BasicSettings() {
                 <div>
                   <Label className="mb-2 block">Favicon</Label>
                   <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 rounded border flex items-center justify-center bg-gray-50">
+                    <div className="h-12 w-12 rounded border flex items-center justify-center bg-muted/50">
                       <span className="text-2xl">🚕</span>
                     </div>
                     <div>
@@ -698,7 +698,7 @@ export default function BasicSettings() {
                         <Image className="w-4 h-4 mr-2" />
                         Upload Favicon
                       </Button>
-                      <p className="text-xs text-gray-500 mt-2">Recommended: 45x45px, PNG format</p>
+                      <p className="text-xs text-muted-foreground mt-2">Recommended: 45x45px, PNG format</p>
                     </div>
                   </div>
                 </div>
@@ -706,16 +706,16 @@ export default function BasicSettings() {
                 <div>
                   <Label className="mb-2 block">Primary Color</Label>
                   <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 rounded-lg bg-[#15B46A] border-2 border-gray-300"></div>
+                    <div className="h-12 w-12 rounded-lg bg-brand border-2 border-border"></div>
                     <Input 
                       type="color" 
                       defaultValue="#15B46A" 
                       className="w-24 h-12"
                       disabled 
                     />
-                    <span className="text-sm text-gray-600">#15B46A</span>
+                    <span className="text-sm text-muted-foreground">#15B46A</span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-2">Theme customization coming soon</p>
+                  <p className="text-xs text-muted-foreground mt-2">Theme customization coming soon</p>
                 </div>
               </div>
             </CardContent>

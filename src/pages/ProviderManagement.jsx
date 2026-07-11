@@ -356,7 +356,7 @@ export default function ProviderManagement() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="w-16 h-16 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-16 h-16 border-4 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -514,7 +514,7 @@ export default function ProviderManagement() {
                     <TableCell>
                       <div>
                         <p className="font-medium">{provider.first_name} {provider.last_name}</p>
-                        <p className="text-xs text-gray-500">{format(new Date(provider.created_at), 'MMM dd, yyyy')}</p>
+                        <p className="text-xs text-muted-foreground">{format(new Date(provider.created_at), 'MMM dd, yyyy')}</p>
                       </div>
                     </TableCell>
                     <TableCell>{provider.email}</TableCell>
@@ -531,7 +531,7 @@ export default function ProviderManagement() {
                     <TableCell>
                       <div className="flex flex-col gap-1">
                         {provider.is_approved === 1 && (
-                          <Badge className="bg-green-100 text-green-800">Approved</Badge>
+                          <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">Approved</Badge>
                         )}
                         {provider.is_declined === 1 && (
                           <Badge variant="destructive">Declined</Badge>
@@ -540,7 +540,7 @@ export default function ProviderManagement() {
                           <Badge variant="secondary">Unverified</Badge>
                         )}
                         {provider.is_provide_service === 1 && (
-                          <Badge className="bg-blue-100 text-blue-800">Online</Badge>
+                          <Badge className="bg-blue-100 dark:bg-blue-500/15 text-blue-800">Online</Badge>
                         )}
                       </div>
                     </TableCell>
@@ -586,14 +586,14 @@ export default function ProviderManagement() {
                             <>
                               <DropdownMenuItem 
                                 onClick={() => approveMutation.mutate(provider.email)}
-                                className="text-green-600"
+                                className="text-green-600 dark:text-green-400"
                               >
                                 <CheckCircle className="w-4 h-4 mr-2" />
                                 Approve
                               </DropdownMenuItem>
                               <DropdownMenuItem 
                                 onClick={() => declineMutation.mutate(provider.email)}
-                                className="text-red-600"
+                                className="text-red-600 dark:text-red-400"
                               >
                                 <XCircle className="w-4 h-4 mr-2" />
                                 Decline
@@ -611,7 +611,7 @@ export default function ProviderManagement() {
 
           {/* Pagination */}
           <div className="flex items-center justify-between border-t p-4">
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-muted-foreground">
               Showing {((providersData.currentPage - 1) * filters.pageSize) + 1} to{' '}
               {Math.min(providersData.currentPage * filters.pageSize, providersData.total)} of{' '}
               {providersData.total} providers
@@ -663,7 +663,7 @@ export default function ProviderManagement() {
           <div className="space-y-4">
             <div>
               <Label>Current Balance</Label>
-              <p className="text-2xl font-bold text-[#15B46A]">
+              <p className="text-2xl font-bold text-brand">
                 ${selectedProvider?.wallet_amount?.toFixed(2) || '0.00'}
               </p>
             </div>

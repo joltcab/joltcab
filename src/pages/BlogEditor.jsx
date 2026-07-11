@@ -173,13 +173,13 @@ export default function BlogEditor() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-muted/50 py-8">
       <div className="max-w-6xl mx-auto px-4">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -192,10 +192,10 @@ export default function BlogEditor() {
               Back to Admin
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">
+              <h1 className="text-3xl font-bold text-foreground">
                 {postId ? 'Edit Post' : 'Create New Post'}
               </h1>
-              <p className="text-gray-600 text-sm mt-1">
+              <p className="text-muted-foreground text-sm mt-1">
                 {formData.status === 'published' ? 'Published' : 'Draft'}
               </p>
             </div>
@@ -211,7 +211,7 @@ export default function BlogEditor() {
               Save Draft
             </Button>
             <Button
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
               onClick={() => handleSave('published')}
               disabled={saving}
             >
@@ -245,7 +245,7 @@ export default function BlogEditor() {
                     onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
                     placeholder="url-friendly-slug"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {window.location.origin}/blog/{formData.slug || 'your-post-slug'}
                   </p>
                 </div>
@@ -301,7 +301,7 @@ export default function BlogEditor() {
                     className="w-full px-3 py-2 border rounded-lg resize-none"
                     rows={3}
                   />
-                  <p className="text-xs text-gray-500 mt-1">{formData.seo_description?.length || 0}/160 characters</p>
+                  <p className="text-xs text-muted-foreground mt-1">{formData.seo_description?.length || 0}/160 characters</p>
                 </div>
                 <div>
                   <Label>Keywords</Label>
@@ -341,8 +341,8 @@ export default function BlogEditor() {
                   </div>
                 ) : (
                   <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                    <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                    <p className="text-sm text-gray-600 mb-4">Upload featured image</p>
+                    <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground mb-4">Upload featured image</p>
                     <input
                       type="file"
                       accept="image/*"

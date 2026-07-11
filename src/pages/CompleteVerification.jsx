@@ -97,7 +97,7 @@ export default function CompleteVerification() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+        <Loader2 className="w-12 h-12 text-brand animate-spin" />
       </div>
     );
   }
@@ -111,11 +111,11 @@ export default function CompleteVerification() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-12"
         >
-          <h1 className="text-4xl font-bold text-gray-900 mb-3">
+          <h1 className="text-4xl font-bold text-foreground mb-3">
             Complete Your Driver Verification
           </h1>
-          <p className="text-lg text-gray-600">
-            Follow these steps to start earning with JoltCab
+          <p className="text-lg text-muted-foreground">
+            Follow these steps to start earning with SubeUp
           </p>
         </motion.div>
 
@@ -123,9 +123,9 @@ export default function CompleteVerification() {
         <div className="mb-12">
           <div className="flex items-center justify-between relative">
             {/* Progress Line */}
-            <div className="absolute top-5 left-0 right-0 h-1 bg-gray-200 -z-10">
+            <div className="absolute top-5 left-0 right-0 h-1 bg-muted -z-10">
               <motion.div
-                className="h-full bg-[#15B46A]"
+                className="h-full bg-brand"
                 initial={{ width: "0%" }}
                 animate={{ width: `${(currentStep / (STEPS.length - 1)) * 100}%` }}
                 transition={{ duration: 0.5 }}
@@ -138,8 +138,8 @@ export default function CompleteVerification() {
                 <motion.div
                   className={`w-10 h-10 rounded-full flex items-center justify-center ${
                     index <= currentStep
-                      ? "bg-[#15B46A] text-white"
-                      : "bg-gray-200 text-gray-400"
+                      ? "bg-brand text-white"
+                      : "bg-muted text-muted-foreground"
                   }`}
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
@@ -152,8 +152,8 @@ export default function CompleteVerification() {
                   )}
                 </motion.div>
                 <div className="mt-3 text-center hidden md:block">
-                  <p className="text-sm font-semibold text-gray-900">{step.title}</p>
-                  <p className="text-xs text-gray-500 max-w-[120px]">{step.description}</p>
+                  <p className="text-sm font-semibold text-foreground">{step.title}</p>
+                  <p className="text-xs text-muted-foreground max-w-[120px]">{step.description}</p>
                 </div>
               </div>
             ))}
@@ -187,10 +187,10 @@ export default function CompleteVerification() {
                 <div className="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
                   <AlertCircle className="w-10 h-10 text-yellow-600" />
                 </div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                <h2 className="text-2xl font-bold text-foreground mb-4">
                   Background Check in Progress
                 </h2>
-                <p className="text-gray-600 mb-8 max-w-md mx-auto">
+                <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   We're verifying your documents and conducting a background check. This
                   typically takes 1-2 business days. We'll notify you via email once complete.
                 </p>
@@ -211,23 +211,23 @@ export default function CompleteVerification() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
             >
-              <Card className="p-12 text-center bg-gradient-to-br from-[#15B46A] to-[#0F9456] text-white">
+              <Card className="p-12 text-center bg-gradient-to-br from-brand to-brand-dark text-white">
                 <motion.div
-                  className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6"
+                  className="w-24 h-24 bg-card rounded-full flex items-center justify-center mx-auto mb-6"
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ delay: 0.2, type: "spring" }}
                 >
-                  <CheckCircle className="w-12 h-12 text-[#15B46A]" />
+                  <CheckCircle className="w-12 h-12 text-brand" />
                 </motion.div>
                 <h2 className="text-3xl font-bold mb-4">Congratulations! 🎉</h2>
                 <p className="text-white/90 text-lg mb-8 max-w-md mx-auto">
-                  You're approved to drive with JoltCab! Start accepting rides and earning money
+                  You're approved to drive with SubeUp! Start accepting rides and earning money
                   now.
                 </p>
                 <Button
                   size="lg"
-                  className="bg-white text-[#15B46A] hover:bg-gray-100"
+                  className="bg-card text-brand hover:bg-muted"
                   onClick={() => window.location.href = createPageUrl("DriverDashboard")}
                 >
                   Go to Dashboard

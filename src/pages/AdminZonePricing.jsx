@@ -177,10 +177,10 @@ export default function AdminZonePricing() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Zone Pricing</h1>
-          <p className="text-gray-600 mt-1">Fixed prices between specific zones</p>
+          <h1 className="text-3xl font-bold text-foreground">Zone Pricing</h1>
+          <p className="text-muted-foreground mt-1">Fixed prices between specific zones</p>
         </div>
-        <Button onClick={() => handleOpenDialog()} className="bg-[#15B46A]">
+        <Button onClick={() => handleOpenDialog()} className="bg-brand">
           <Plus className="w-4 h-4 mr-2" />
           Add Zone Price
         </Button>
@@ -191,7 +191,7 @@ export default function AdminZonePricing() {
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
               <Input
                 placeholder="Search zones..."
                 value={searchTerm}
@@ -235,15 +235,15 @@ export default function AdminZonePricing() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Navigation className="w-5 h-5 text-[#15B46A]" />
+            <Navigation className="w-5 h-5 text-brand" />
             Zone to Zone Prices ({filteredPrices.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="inline-block w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
-              <p className="mt-4 text-gray-600">Loading zone prices...</p>
+              <div className="inline-block w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
+              <p className="mt-4 text-muted-foreground">Loading zone prices...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -272,45 +272,45 @@ export default function AdminZonePricing() {
                         key={price.id}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="hover:bg-gray-50"
+                        className="hover:bg-muted/50"
                       >
                         <TableCell>
                           <div className="flex items-center gap-2">
                             {fromZone?.is_airport ? (
                               <Plane className="w-4 h-4 text-purple-500" />
                             ) : (
-                              <MapPin className="w-4 h-4 text-[#15B46A]" />
+                              <MapPin className="w-4 h-4 text-brand" />
                             )}
                             <span className="font-medium">{fromZone?.name || 'N/A'}</span>
                           </div>
                         </TableCell>
                         <TableCell className="text-center">
-                          <ArrowRight className="w-5 h-5 text-gray-400 mx-auto" />
+                          <ArrowRight className="w-5 h-5 text-muted-foreground mx-auto" />
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             {toZone?.is_airport ? (
                               <Plane className="w-4 h-4 text-purple-500" />
                             ) : (
-                              <MapPin className="w-4 h-4 text-[#15B46A]" />
+                              <MapPin className="w-4 h-4 text-brand" />
                             )}
                             <span className="font-medium">{toZone?.name || 'N/A'}</span>
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Car className="w-4 h-4 text-gray-400" />
+                            <Car className="w-4 h-4 text-muted-foreground" />
                             {serviceType?.name || 'N/A'}
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-gray-400" />
+                            <Building2 className="w-4 h-4 text-muted-foreground" />
                             {city?.name || 'N/A'}
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge className="bg-[#15B46A] text-white text-base px-3 py-1">
+                          <Badge className="bg-brand text-white text-base px-3 py-1">
                             <DollarSign className="w-4 h-4 mr-1" />
                             {price.amount.toFixed(2)}
                           </Badge>
@@ -328,7 +328,7 @@ export default function AdminZonePricing() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDelete(price.id)}
-                              className="text-red-600 hover:text-red-700"
+                              className="text-red-600 dark:text-red-400 hover:text-red-700"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -343,8 +343,8 @@ export default function AdminZonePricing() {
               {filteredPrices.length === 0 && (
                 <div className="text-center py-12">
                   <Navigation className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-600">No zone prices found</p>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-muted-foreground">No zone prices found</p>
+                  <p className="text-sm text-muted-foreground mt-1">
                     Create fixed prices between zones (e.g., Airport to Downtown)
                   </p>
                 </div>
@@ -385,7 +385,7 @@ export default function AdminZonePricing() {
                   })}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Select which service type and city this pricing applies to
               </p>
             </div>
@@ -445,7 +445,7 @@ export default function AdminZonePricing() {
                     placeholder="25.00"
                     required
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     This price will override the distance/time calculation for trips between these zones
                   </p>
                 </div>
@@ -466,7 +466,7 @@ export default function AdminZonePricing() {
               <Button type="button" variant="outline" onClick={handleCloseDialog}>
                 Cancel
               </Button>
-              <Button type="submit" className="bg-[#15B46A]" disabled={saveMutation.isPending}>
+              <Button type="submit" className="bg-brand" disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? 'Saving...' : editingPrice ? 'Update Price' : 'Create Price'}
               </Button>
             </DialogFooter>

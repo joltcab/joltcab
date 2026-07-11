@@ -87,7 +87,7 @@ export default function VerificationPending() {
     if (verificationStatus === 'verified' && backgroundCheckStatus === 'approved') {
       return {
         icon: CheckCircle2,
-        color: 'text-green-600',
+        color: 'text-green-600 dark:text-green-400',
         bg: 'bg-green-50',
         title: '✅ Verification Complete!',
         message: 'Your account has been fully verified. You can now start accepting rides!',
@@ -99,7 +99,7 @@ export default function VerificationPending() {
     if (verificationStatus === 'rejected') {
       return {
         icon: XCircle,
-        color: 'text-red-600',
+        color: 'text-red-600 dark:text-red-400',
         bg: 'bg-red-50',
         title: '❌ Verification Rejected',
         message: 'Unfortunately, your application was not approved. Please contact support for more information.',
@@ -111,7 +111,7 @@ export default function VerificationPending() {
     if (backgroundCheckStatus === 'in_progress') {
       return {
         icon: Clock,
-        color: 'text-blue-600',
+        color: 'text-blue-600 dark:text-blue-400',
         bg: 'bg-blue-50',
         title: '🔍 Background Check in Progress',
         message: 'All documents approved! We are now conducting your background check. This usually takes 24-48 hours.',
@@ -132,7 +132,7 @@ export default function VerificationPending() {
 
     return {
       icon: AlertCircle,
-      color: 'text-orange-600',
+      color: 'text-orange-600 dark:text-orange-400',
       bg: 'bg-orange-50',
       title: '📝 Action Required',
       message: 'Please complete your verification by uploading all required documents. Make sure they are clear and valid.',
@@ -146,8 +146,8 @@ export default function VerificationPending() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+      <div className="flex items-center justify-center min-h-screen bg-muted/50">
+        <Loader2 className="w-12 h-12 text-brand animate-spin" />
       </div>
     );
   }
@@ -163,13 +163,13 @@ export default function VerificationPending() {
         >
           <img
             src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-            alt="JoltCab"
+            alt="SubeUp"
             className="h-20 w-20 mx-auto rounded-2xl shadow-lg mb-4"
           />
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
             Driver Verification
           </h1>
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             Welcome, {user?.full_name || user?.email}
           </p>
         </motion.div>
@@ -185,17 +185,17 @@ export default function VerificationPending() {
               <div className="flex items-start gap-4">
                 <StatusIcon className={`w-12 h-12 ${statusInfo.color} flex-shrink-0`} />
                 <div className="flex-1">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  <h2 className="text-2xl font-bold text-foreground mb-2">
                     {statusInfo.title}
                   </h2>
-                  <p className="text-gray-700 text-lg mb-4">
+                  <p className="text-muted-foreground text-lg mb-4">
                     {statusInfo.message}
                   </p>
                   {statusInfo.action && (
                     <Button
                       size="lg"
                       onClick={statusInfo.actionFn}
-                      className="bg-[#15B46A] hover:bg-[#0F9456]"
+                      className="bg-brand hover:bg-brand-dark"
                     >
                       {statusInfo.action}
                       <ArrowRight className="w-5 h-5 ml-2" />
@@ -230,10 +230,10 @@ export default function VerificationPending() {
             <CardContent>
               <div className="space-y-3">
                 <div className="flex justify-between text-sm mb-2">
-                  <span className="text-gray-600">
+                  <span className="text-muted-foreground">
                     {approvedDocs.length} of {requiredDocs.length} documents approved
                   </span>
-                  <span className="font-semibold text-[#15B46A]">
+                  <span className="font-semibold text-brand">
                     {Math.round(completionPercentage)}%
                   </span>
                 </div>
@@ -258,9 +258,9 @@ export default function VerificationPending() {
                 const statusConfig = {
                   approved: {
                     icon: CheckCircle2,
-                    color: 'text-green-600',
+                    color: 'text-green-600 dark:text-green-400',
                     bg: 'bg-green-50',
-                    badge: 'bg-green-100 text-green-800',
+                    badge: 'bg-green-100 dark:bg-green-500/15 text-green-800',
                     label: 'Approved'
                   },
                   pending: {
@@ -272,16 +272,16 @@ export default function VerificationPending() {
                   },
                   rejected: {
                     icon: XCircle,
-                    color: 'text-red-600',
+                    color: 'text-red-600 dark:text-red-400',
                     bg: 'bg-red-50',
-                    badge: 'bg-red-100 text-red-800',
+                    badge: 'bg-red-100 dark:bg-red-500/15 text-red-800',
                     label: 'Rejected'
                   },
                   missing: {
                     icon: AlertCircle,
-                    color: 'text-gray-400',
-                    bg: 'bg-gray-50',
-                    badge: 'bg-gray-100 text-gray-800',
+                    color: 'text-muted-foreground',
+                    bg: 'bg-muted/50',
+                    badge: 'bg-muted text-gray-800',
                     label: 'Not Uploaded'
                   }
                 };
@@ -297,11 +297,11 @@ export default function VerificationPending() {
                     <div className="flex items-center gap-3">
                       <Icon className={`w-6 h-6 ${config.color}`} />
                       <div>
-                        <p className="font-semibold text-gray-900">
+                        <p className="font-semibold text-foreground">
                           {docStatus.label}
                         </p>
                         {docStatus.rejectionReason && (
-                          <p className="text-sm text-red-600 mt-1">
+                          <p className="text-sm text-red-600 dark:text-red-400 mt-1">
                             Reason: {docStatus.rejectionReason}
                           </p>
                         )}
@@ -318,7 +318,7 @@ export default function VerificationPending() {
                             setSelectedDocType(docStatus.type);
                             setShowUploader(true);
                           }}
-                          className="bg-[#15B46A] hover:bg-[#0F9456]"
+                          className="bg-brand hover:bg-brand-dark"
                         >
                           <Upload className="w-4 h-4 mr-2" />
                           Upload
@@ -341,7 +341,7 @@ export default function VerificationPending() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-[#15B46A]" />
+                <Shield className="w-5 h-5 text-brand" />
                 Verification Process
               </CardTitle>
             </CardHeader>
@@ -375,7 +375,7 @@ export default function VerificationPending() {
                 ].map((step, index) => (
                   <div key={step.step} className="flex items-start gap-4">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                      step.completed ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600'
+                      step.completed ? 'bg-green-500 text-white' : 'bg-muted text-muted-foreground'
                     }`}>
                       {step.completed ? (
                         <CheckCircle2 className="w-5 h-5" />
@@ -384,10 +384,10 @@ export default function VerificationPending() {
                       )}
                     </div>
                     <div>
-                      <h4 className={`font-semibold ${step.completed ? 'text-green-600' : 'text-gray-900'}`}>
+                      <h4 className={`font-semibold ${step.completed ? 'text-green-600 dark:text-green-400' : 'text-foreground'}`}>
                         {step.title}
                       </h4>
-                      <p className="text-sm text-gray-600">{step.description}</p>
+                      <p className="text-sm text-muted-foreground">{step.description}</p>
                     </div>
                   </div>
                 ))}
@@ -410,7 +410,7 @@ export default function VerificationPending() {
               </p>
               <Button
                 variant="outline"
-                className="border-blue-300 text-blue-900 hover:bg-blue-100"
+                className="border-blue-300 text-blue-900 hover:bg-blue-100 dark:bg-blue-500/15"
                 onClick={() => window.location.href = '/pages/Support'}
               >
                 Contact Support
@@ -423,10 +423,10 @@ export default function VerificationPending() {
       {/* Document Uploader Dialog */}
       {showUploader && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-card rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex justify-between items-center mb-6">
-                <h3 className="text-2xl font-bold text-gray-900">
+                <h3 className="text-2xl font-bold text-foreground">
                   Upload Documents
                 </h3>
                 <Button

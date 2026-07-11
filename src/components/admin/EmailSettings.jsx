@@ -23,7 +23,7 @@ export default function EmailSettings() {
     smtp_user: '',
     smtp_password: '',
     sender_email: '',
-    sender_name: 'JoltCab',
+    sender_name: 'SubeUp',
     use_ssl: false,
     is_active: true
   });
@@ -44,7 +44,7 @@ export default function EmailSettings() {
         smtp_user: settings.smtp_user || '',
         smtp_password: '', // Don't load password
         sender_email: settings.sender_email || '',
-        sender_name: settings.sender_name || 'JoltCab',
+        sender_name: settings.sender_name || 'SubeUp',
         use_ssl: settings.use_ssl || false,
         is_active: settings.is_active !== false
       });
@@ -112,7 +112,7 @@ export default function EmailSettings() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Mail className="w-6 h-6 text-[#15B46A]" />
+                <Mail className="w-6 h-6 text-brand" />
                 {t('menu.email_settings')}
               </CardTitle>
             </CardHeader>
@@ -159,7 +159,7 @@ export default function EmailSettings() {
                     value={formData.smtp_password}
                     onChange={(e) => setFormData({ ...formData, smtp_password: e.target.value })}
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     For Gmail, use an App-Specific Password
                   </p>
                 </div>
@@ -178,7 +178,7 @@ export default function EmailSettings() {
                   <div>
                     <Label>Sender Name *</Label>
                     <Input
-                      placeholder="JoltCab"
+                      placeholder="SubeUp"
                       value={formData.sender_name}
                       onChange={(e) => setFormData({ ...formData, sender_name: e.target.value })}
                       required
@@ -186,10 +186,10 @@ export default function EmailSettings() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                   <div>
                     <p className="font-semibold">Use SSL</p>
-                    <p className="text-sm text-gray-600">Enable SSL instead of TLS</p>
+                    <p className="text-sm text-muted-foreground">Enable SSL instead of TLS</p>
                   </div>
                   <Switch
                     checked={formData.use_ssl}
@@ -197,10 +197,10 @@ export default function EmailSettings() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                   <div>
                     <p className="font-semibold">Email System Active</p>
-                    <p className="text-sm text-gray-600">Enable/disable email sending</p>
+                    <p className="text-sm text-muted-foreground">Enable/disable email sending</p>
                   </div>
                   <Switch
                     checked={formData.is_active}
@@ -210,7 +210,7 @@ export default function EmailSettings() {
 
                 <Button
                   type="submit"
-                  className="w-full bg-[#15B46A] hover:bg-[#0F9456] h-12"
+                  className="w-full bg-brand hover:bg-brand-dark h-12"
                   disabled={updateMutation.isPending}
                 >
                   {updateMutation.isPending ? (
@@ -275,7 +275,7 @@ export default function EmailSettings() {
                 >
                   {testStatus === 'success' ? (
                     <>
-                      <CheckCircle className="w-6 h-6 text-green-600" />
+                      <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
                       <div>
                         <p className="font-semibold text-green-900">Test email sent successfully!</p>
                         <p className="text-sm text-green-700">Check your inbox</p>
@@ -283,7 +283,7 @@ export default function EmailSettings() {
                     </>
                   ) : (
                     <>
-                      <XCircle className="w-6 h-6 text-red-600" />
+                      <XCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
                       <div>
                         <p className="font-semibold text-red-900">Failed to send test email</p>
                         <p className="text-sm text-red-700">Please check your SMTP settings</p>

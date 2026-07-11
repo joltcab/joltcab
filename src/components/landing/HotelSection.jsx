@@ -30,7 +30,7 @@ export default function HotelSection({ t }) {
               >
                 <div className="flex items-center gap-3">
                   <div className="text-center">
-                    <p className="text-3xl font-bold text-orange-600">5★</p>
+                    <p className="text-3xl font-bold text-orange-600 dark:text-orange-400">5★</p>
                     <p className="text-sm text-muted-foreground">Satisfaction</p>
                   </div>
                 </div>
@@ -47,7 +47,7 @@ export default function HotelSection({ t }) {
             className="order-1 lg:order-2"
           >
             <div className="inline-block mb-4">
-              <span className="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold">
+              <span className="bg-orange-100 dark:bg-orange-500/15 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold">
                 {t.badge}
               </span>
             </div>
@@ -70,8 +70,8 @@ export default function HotelSection({ t }) {
                     transition={{ duration: 0.5, delay: index * 0.1 }}
                     className="flex items-start gap-4"
                   >
-                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-6 h-6 text-orange-600" />
+                    <div className="w-12 h-12 bg-orange-100 dark:bg-orange-500/15 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-6 h-6 text-orange-600 dark:text-orange-400" />
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-foreground mb-1">

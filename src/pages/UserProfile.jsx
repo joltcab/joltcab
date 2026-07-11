@@ -155,16 +155,16 @@ export default function UserProfile() {
 
   const getRoleBadgeColor = (role) => {
     const colors = {
-      user: "bg-blue-100 text-blue-800",
-      passenger: "bg-blue-100 text-blue-800",
-      driver: "bg-green-100 text-green-800",
-      corporate: "bg-purple-100 text-purple-800",
+      user: "bg-blue-100 dark:bg-blue-500/15 text-blue-800",
+      passenger: "bg-blue-100 dark:bg-blue-500/15 text-blue-800",
+      driver: "bg-green-100 dark:bg-green-500/15 text-green-800",
+      corporate: "bg-purple-100 dark:bg-purple-500/15 text-purple-800",
       hotel: "bg-pink-100 text-pink-800",
       dispatcher: "bg-yellow-100 text-yellow-800",
-      partner: "bg-indigo-100 text-indigo-800",
-      admin: "bg-red-100 text-red-800",
+      partner: "bg-indigo-100 dark:bg-indigo-500/15 text-indigo-800",
+      admin: "bg-red-100 dark:bg-red-500/15 text-red-800",
     };
-    return colors[role] || "bg-gray-100 text-gray-800";
+    return colors[role] || "bg-muted text-gray-800";
   };
 
   if (!profileEmail) {
@@ -173,7 +173,7 @@ export default function UserProfile() {
         <Card className="max-w-md w-full">
           <CardContent className="p-12 text-center">
             <User className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-600">No user email provided</p>
+            <p className="text-muted-foreground">No user email provided</p>
           </CardContent>
         </Card>
       </div>
@@ -183,7 +183,7 @@ export default function UserProfile() {
   if (!user) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-6">
-        <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -209,12 +209,12 @@ export default function UserProfile() {
           animate={{ opacity: 1, y: 0 }}
           className="relative"
         >
-          <div className="h-64 bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl" />
+          <div className="h-64 bg-gradient-to-r from-brand to-brand-dark rounded-3xl" />
           
           {/* Profile Image */}
           <div className="absolute -bottom-20 left-8">
             <div className="relative">
-              <div className="w-40 h-40 rounded-full border-8 border-white bg-white overflow-hidden shadow-xl">
+              <div className="w-40 h-40 rounded-full border-8 border-white bg-card overflow-hidden shadow-xl">
                 {user.profile_image ? (
                   <img
                     src={user.profile_image}
@@ -222,7 +222,7 @@ export default function UserProfile() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-[#15B46A] to-[#0F9456] flex items-center justify-center">
+                  <div className="w-full h-full bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center">
                     <User className="w-20 h-20 text-white" />
                   </div>
                 )}
@@ -238,7 +238,7 @@ export default function UserProfile() {
         <div className="pt-24 px-8">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-4xl font-bold text-gray-900 mb-2">{user.full_name}</h1>
+              <h1 className="text-4xl font-bold text-foreground mb-2">{user.full_name}</h1>
               <Badge className={`${getRoleBadgeColor(user.role)} text-sm px-3 py-1 capitalize`}>
                 {user.role}
               </Badge>
@@ -248,7 +248,7 @@ export default function UserProfile() {
               <div className="flex gap-2">
                 <Button
                   variant={followData ? "outline" : "default"}
-                  className={followData ? "" : "bg-[#15B46A] hover:bg-[#0F9456]"}
+                  className={followData ? "" : "bg-brand hover:bg-brand-dark"}
                   onClick={() => followMutation.mutate()}
                   disabled={followMutation.isPending}
                 >
@@ -281,11 +281,11 @@ export default function UserProfile() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <Card>
               <CardContent className="p-6 text-center">
-                <Calendar className="w-8 h-8 text-[#15B46A] mx-auto mb-2" />
-                <p className="text-2xl font-bold text-gray-900">
+                <Calendar className="w-8 h-8 text-brand mx-auto mb-2" />
+                <p className="text-2xl font-bold text-foreground">
                   {user.created_date ? format(new Date(user.created_date), "MMM yyyy") : "N/A"}
                 </p>
-                <p className="text-sm text-gray-600">Member Since</p>
+                <p className="text-sm text-muted-foreground">Member Since</p>
               </CardContent>
             </Card>
 
@@ -293,17 +293,17 @@ export default function UserProfile() {
               <>
                 <Card>
                   <CardContent className="p-6 text-center">
-                    <Car className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-                    <p className="text-2xl font-bold text-gray-900">{ridesStats.total}</p>
-                    <p className="text-sm text-gray-600">Total Trips</p>
+                    <Car className="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-foreground">{ridesStats.total}</p>
+                    <p className="text-sm text-muted-foreground">Total Trips</p>
                   </CardContent>
                 </Card>
 
                 <Card>
                   <CardContent className="p-6 text-center">
-                    <Award className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                    <p className="text-2xl font-bold text-gray-900">{ridesStats.completed}</p>
-                    <p className="text-sm text-gray-600">Completed</p>
+                    <Award className="w-8 h-8 text-green-600 dark:text-green-400 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-foreground">{ridesStats.completed}</p>
+                    <p className="text-sm text-muted-foreground">Completed</p>
                   </CardContent>
                 </Card>
               </>
@@ -313,8 +313,8 @@ export default function UserProfile() {
               <Card>
                 <CardContent className="p-6 text-center">
                   <Star className="w-8 h-8 text-yellow-600 mx-auto mb-2" />
-                  <p className="text-2xl font-bold text-gray-900">{ridesStats.rating.toFixed(1)}</p>
-                  <p className="text-sm text-gray-600">Rating</p>
+                  <p className="text-2xl font-bold text-foreground">{ridesStats.rating.toFixed(1)}</p>
+                  <p className="text-sm text-muted-foreground">Rating</p>
                 </CardContent>
               </Card>
             )}
@@ -324,27 +324,27 @@ export default function UserProfile() {
             {/* About Card */}
             <Card>
               <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <User className="w-5 h-5 text-[#15B46A]" />
+                <h3 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+                  <User className="w-5 h-5 text-brand" />
                   About
                 </h3>
                 <div className="space-y-3">
                   {user.email && (
-                    <div className="flex items-center gap-3 text-gray-600">
+                    <div className="flex items-center gap-3 text-muted-foreground">
                       <Mail className="w-5 h-5" />
                       <span>{user.email}</span>
                     </div>
                   )}
 
                   {user.phone && (
-                    <div className="flex items-center gap-3 text-gray-600">
+                    <div className="flex items-center gap-3 text-muted-foreground">
                       <Phone className="w-5 h-5" />
                       <span>{user.phone}</span>
                     </div>
                   )}
 
                   {user.city && (
-                    <div className="flex items-center gap-3 text-gray-600">
+                    <div className="flex items-center gap-3 text-muted-foreground">
                       <MapPin className="w-5 h-5" />
                       <span>
                         {user.city}
@@ -360,8 +360,8 @@ export default function UserProfile() {
             {roleProfile && (
               <Card>
                 <CardContent className="p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <RoleIcon className="w-5 h-5 text-[#15B46A]" />
+                  <h3 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+                    <RoleIcon className="w-5 h-5 text-brand" />
                     {user.role === "driver" && "Driver Info"}
                     {user.role === "corporate" && "Company Info"}
                     {user.role === "hotel" && "Hotel Info"}
@@ -372,22 +372,22 @@ export default function UserProfile() {
                     {user.role === "driver" && (
                       <>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Vehicle:</span>
+                          <span className="text-muted-foreground">Vehicle:</span>
                           <span className="font-medium">
                             {roleProfile.vehicle_make} {roleProfile.vehicle_model}
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Service Type:</span>
+                          <span className="text-muted-foreground">Service Type:</span>
                           <span className="font-medium">{roleProfile.service_type_name || "N/A"}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Total Trips:</span>
+                          <span className="text-muted-foreground">Total Trips:</span>
                           <span className="font-medium">{roleProfile.total_trips || 0}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Status:</span>
-                          <Badge className={roleProfile.is_online ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
+                          <span className="text-muted-foreground">Status:</span>
+                          <Badge className={roleProfile.is_online ? "bg-green-100 dark:bg-green-500/15 text-green-800" : "bg-muted text-gray-800"}>
                             {roleProfile.is_online ? "Online" : "Offline"}
                           </Badge>
                         </div>
@@ -397,20 +397,20 @@ export default function UserProfile() {
                     {user.role === "corporate" && (
                       <>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Company:</span>
+                          <span className="text-muted-foreground">Company:</span>
                           <span className="font-medium">{roleProfile.company_name}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Contact:</span>
+                          <span className="text-muted-foreground">Contact:</span>
                           <span className="font-medium">{roleProfile.contact_name}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Employees:</span>
+                          <span className="text-muted-foreground">Employees:</span>
                           <span className="font-medium">{roleProfile.employee_count || "N/A"}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Status:</span>
-                          <Badge className={roleProfile.status === "active" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
+                          <span className="text-muted-foreground">Status:</span>
+                          <Badge className={roleProfile.status === "active" ? "bg-green-100 dark:bg-green-500/15 text-green-800" : "bg-yellow-100 text-yellow-800"}>
                             {roleProfile.status}
                           </Badge>
                         </div>
@@ -420,23 +420,23 @@ export default function UserProfile() {
                     {user.role === "hotel" && (
                       <>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Hotel:</span>
+                          <span className="text-muted-foreground">Hotel:</span>
                           <span className="font-medium">{roleProfile.hotel_name}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Contact:</span>
+                          <span className="text-muted-foreground">Contact:</span>
                           <span className="font-medium">{roleProfile.contact_name}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Rating:</span>
+                          <span className="text-muted-foreground">Rating:</span>
                           <span className="font-medium flex items-center gap-1">
                             {roleProfile.star_rating}
                             <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Status:</span>
-                          <Badge className={roleProfile.status === "active" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
+                          <span className="text-muted-foreground">Status:</span>
+                          <Badge className={roleProfile.status === "active" ? "bg-green-100 dark:bg-green-500/15 text-green-800" : "bg-yellow-100 text-yellow-800"}>
                             {roleProfile.status}
                           </Badge>
                         </div>
@@ -446,16 +446,16 @@ export default function UserProfile() {
                     {user.role === "dispatcher" && (
                       <>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Name:</span>
+                          <span className="text-muted-foreground">Name:</span>
                           <span className="font-medium">{roleProfile.dispatcher_name}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Total Dispatched:</span>
+                          <span className="text-muted-foreground">Total Dispatched:</span>
                           <span className="font-medium">{roleProfile.total_dispatched || 0}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Status:</span>
-                          <Badge className={roleProfile.status === "active" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
+                          <span className="text-muted-foreground">Status:</span>
+                          <Badge className={roleProfile.status === "active" ? "bg-green-100 dark:bg-green-500/15 text-green-800" : "bg-yellow-100 text-yellow-800"}>
                             {roleProfile.status}
                           </Badge>
                         </div>

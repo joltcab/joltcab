@@ -41,7 +41,7 @@ export default function DispatcherSection({ t }) {
                     transition={{ duration: 0.5, delay: index * 0.1 }}
                     className="flex items-start gap-4"
                   >
-                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center flex-shrink-0">
                       <Icon className="w-6 h-6 text-foreground" />
                     </div>
                     <div>

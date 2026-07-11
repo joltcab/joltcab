@@ -91,7 +91,7 @@ export default function PreDeploymentChecklist() {
           <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
         );
       default:
-        return <AlertCircle className="w-5 h-5 text-gray-500" />;
+        return <AlertCircle className="w-5 h-5 text-muted-foreground" />;
     }
   };
 
@@ -112,14 +112,14 @@ export default function PreDeploymentChecklist() {
         <CardTitle>Pre-Deployment Checklist</CardTitle>
         <div className="mt-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-muted-foreground">
               {passedChecks} of {totalChecks} checks passed
             </span>
-            <span className="text-sm font-semibold text-gray-900">
+            <span className="text-sm font-semibold text-foreground">
               {progress.toFixed(0)}%
             </span>
           </div>
-          <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
@@ -132,9 +132,9 @@ export default function PreDeploymentChecklist() {
         <div className="space-y-6">
           {checks.map((category, catIndex) => (
             <div key={catIndex} className="space-y-3">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+              <h3 className="font-semibold text-foreground flex items-center gap-2">
                 {category.category}
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-muted-foreground">
                   ({category.items.filter(i => i.status === "passed").length}/{category.items.length})
                 </span>
               </h3>
@@ -146,19 +146,19 @@ export default function PreDeploymentChecklist() {
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: (catIndex * 0.1) + (itemIndex * 0.05) }}
-                    className="flex items-center justify-between p-3 rounded-lg border border-gray-200"
+                    className="flex items-center justify-between p-3 rounded-lg border border-border"
                   >
                     <div className="flex items-center gap-3">
                       {getStatusIcon(item.status)}
                       <div>
-                        <p className="text-sm font-medium text-gray-900">
+                        <p className="text-sm font-medium text-foreground">
                           {item.name}
                           {!item.required && (
-                            <span className="ml-2 text-xs text-gray-500">(Optional)</span>
+                            <span className="ml-2 text-xs text-muted-foreground">(Optional)</span>
                           )}
                         </p>
                         {item.status === "failed" && item.required && (
-                          <p className="text-xs text-red-600 mt-1">
+                          <p className="text-xs text-red-600 dark:text-red-400 mt-1">
                             ⚠️ Required for deployment
                           </p>
                         )}
@@ -184,7 +184,7 @@ export default function PreDeploymentChecklist() {
           {allPassed ? (
             <>
               <div className="flex items-center gap-3 mb-4">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
                 <div>
                   <h4 className="text-lg font-bold text-green-900">
                     🎉 Ready for Deployment!

@@ -176,7 +176,7 @@ export default function QuickSetup() {
   const setupServiceTypes = async () => {
     const serviceTypes = [
       {
-        name: "JoltCab X",
+        name: "SubeUp X",
         service_type: "Normal",
         business_status: true,
         default_selected: true,
@@ -184,7 +184,7 @@ export default function QuickSetup() {
         max_space: 4,
       },
       {
-        name: "JoltCab XL",
+        name: "SubeUp XL",
         service_type: "Normal",
         business_status: true,
         default_selected: false,
@@ -192,7 +192,7 @@ export default function QuickSetup() {
         max_space: 6,
       },
       {
-        name: "JoltCab Black",
+        name: "SubeUp Black",
         service_type: "Business",
         business_status: true,
         default_selected: false,
@@ -200,7 +200,7 @@ export default function QuickSetup() {
         max_space: 4,
       },
       {
-        name: "JoltCab Plus",
+        name: "SubeUp Plus",
         service_type: "Normal",
         business_status: true,
         default_selected: false,
@@ -314,21 +314,21 @@ export default function QuickSetup() {
       title: 'Countries',
       description: 'Setup base countries (USA, Canada, Mexico)',
       icon: Globe,
-      color: 'text-blue-600',
+      color: 'text-blue-600 dark:text-blue-400',
     },
     {
       id: 'cities',
       title: 'Cities',
       description: 'Setup major cities (Atlanta, Miami, NYC, LA)',
       icon: MapPin,
-      color: 'text-green-600',
+      color: 'text-green-600 dark:text-green-400',
     },
     {
       id: 'serviceTypes',
       title: 'Service Types',
       description: 'Setup vehicle types (X, XL, Black, Plus)',
       icon: Car,
-      color: 'text-purple-600',
+      color: 'text-purple-600 dark:text-purple-400',
     },
     {
       id: 'priceConfigs',
@@ -342,7 +342,7 @@ export default function QuickSetup() {
       title: 'Promo Codes',
       description: 'Setup promotional codes (WELCOME10, etc.)',
       icon: Tag,
-      color: 'text-red-600',
+      color: 'text-red-600 dark:text-red-400',
     },
   ];
 
@@ -352,7 +352,7 @@ export default function QuickSetup() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+        <Loader2 className="w-12 h-12 text-brand animate-spin" />
       </div>
     );
   }
@@ -364,15 +364,15 @@ export default function QuickSetup() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+          className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
         >
           <h1 className="text-3xl font-bold mb-2">Quick Setup</h1>
-          <p className="text-white/90">Initialize your JoltCab system with demo data</p>
+          <p className="text-white/90">Initialize your SubeUp system with demo data</p>
           <div className="mt-4">
             <div className="flex items-center gap-2">
               <div className="flex-1 bg-white/20 rounded-full h-2">
                 <div 
-                  className="bg-white h-2 rounded-full transition-all duration-500"
+                  className="bg-card h-2 rounded-full transition-all duration-500"
                   style={{ width: `${(completedCount / setupSteps.length) * 100}%` }}
                 />
               </div>
@@ -384,16 +384,16 @@ export default function QuickSetup() {
         {/* Status Alert */}
         {allComplete ? (
           <Alert className="bg-green-50 border-green-200">
-            <CheckCircle className="h-4 w-4 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
             <AlertDescription className="text-green-900">
               <strong>Setup Complete!</strong> Your system is ready to use. You can now configure integrations in the Admin Panel.
             </AlertDescription>
           </Alert>
         ) : (
           <Alert className="bg-blue-50 border-blue-200">
-            <AlertCircle className="h-4 w-4 text-blue-600" />
+            <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <AlertDescription className="text-blue-900">
-              <strong>Welcome!</strong> Complete these steps to initialize your JoltCab system with demo data.
+              <strong>Welcome!</strong> Complete these steps to initialize your SubeUp system with demo data.
             </AlertDescription>
           </Alert>
         )}
@@ -404,7 +404,7 @@ export default function QuickSetup() {
             onClick={runFullSetup}
             disabled={setupMutation.isPending}
             size="lg"
-            className="w-full h-16 bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-lg shadow-xl"
+            className="w-full h-16 bg-gradient-to-r from-brand to-brand-dark hover:from-[#0F9456] hover:to-[#15B46A] text-lg shadow-xl"
           >
             {setupMutation.isPending ? (
               <>
@@ -439,25 +439,25 @@ export default function QuickSetup() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                          isComplete ? 'bg-green-100' : 'bg-gray-100'
+                          isComplete ? 'bg-green-100 dark:bg-green-500/15' : 'bg-muted'
                         }`}>
                           {isRunning ? (
-                            <Loader2 className="w-6 h-6 animate-spin text-[#15B46A]" />
+                            <Loader2 className="w-6 h-6 animate-spin text-brand" />
                           ) : isComplete ? (
-                            <CheckCircle className="w-6 h-6 text-green-600" />
+                            <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
                           ) : (
                             <Icon className={`w-6 h-6 ${step.color}`} />
                           )}
                         </div>
 
                         <div>
-                          <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                          <h3 className="font-bold text-foreground flex items-center gap-2">
                             {step.title}
                             {isComplete && (
-                              <Badge className="bg-green-100 text-green-800">Complete</Badge>
+                              <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">Complete</Badge>
                             )}
                           </h3>
-                          <p className="text-sm text-gray-600">{step.description}</p>
+                          <p className="text-sm text-muted-foreground">{step.description}</p>
                         </div>
                       </div>
 
@@ -466,7 +466,7 @@ export default function QuickSetup() {
                           onClick={() => setupMutation.mutate(step.id)}
                           disabled={setupMutation.isPending}
                           variant="outline"
-                          className="border-[#15B46A] text-[#15B46A] hover:bg-[#15B46A] hover:text-white"
+                          className="border-brand text-brand hover:bg-brand hover:text-white"
                         >
                           {isRunning ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -488,49 +488,49 @@ export default function QuickSetup() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Settings className="w-5 h-5 text-[#15B46A]" />
+                <Settings className="w-5 h-5 text-brand" />
                 Next Steps
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 bg-[#15B46A] text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                <div className="w-6 h-6 bg-brand text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
                   1
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900">Configure Google Maps API</p>
-                  <p className="text-sm text-gray-600">Go to Admin Panel → Integration Settings → Maps</p>
+                  <p className="font-semibold text-foreground">Configure Google Maps API</p>
+                  <p className="text-sm text-muted-foreground">Go to Admin Panel → Integration Settings → Maps</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 bg-[#15B46A] text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                <div className="w-6 h-6 bg-brand text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
                   2
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900">Setup Payment Gateway (Stripe)</p>
-                  <p className="text-sm text-gray-600">Go to Admin Panel → Integration Settings → Payments</p>
+                  <p className="font-semibold text-foreground">Setup Payment Gateway (Stripe)</p>
+                  <p className="text-sm text-muted-foreground">Go to Admin Panel → Integration Settings → Payments</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 bg-[#15B46A] text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                <div className="w-6 h-6 bg-brand text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
                   3
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900">Invite Test Users</p>
-                  <p className="text-sm text-gray-600">Dashboard → Data → User → Invite Users</p>
+                  <p className="font-semibold text-foreground">Invite Test Users</p>
+                  <p className="text-sm text-muted-foreground">Dashboard → Data → User → Invite Users</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 bg-[#15B46A] text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                <div className="w-6 h-6 bg-brand text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
                   4
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900">Run System Test</p>
-                  <p className="text-sm text-gray-600">
-                    <a href="/pages/SystemTest" className="text-[#15B46A] hover:underline">
+                  <p className="font-semibold text-foreground">Run System Test</p>
+                  <p className="text-sm text-muted-foreground">
+                    <a href="/pages/SystemTest" className="text-brand hover:underline">
                       Go to System Test →
                     </a>
                   </p>
@@ -540,7 +540,7 @@ export default function QuickSetup() {
               <div className="pt-4 border-t">
                 <Button
                   onClick={() => window.location.href = '/pages/AdminPanel'}
-                  className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+                  className="w-full bg-brand hover:bg-brand-dark"
                 >
                   Go to Admin Panel
                 </Button>

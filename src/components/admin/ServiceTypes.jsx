@@ -339,7 +339,7 @@ export default function ServiceTypes() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -351,12 +351,12 @@ export default function ServiceTypes() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Service Types</h2>
-          <p className="text-gray-600 mt-1">Manage vehicle types and service categories</p>
+          <h2 className="text-3xl font-bold text-foreground">Service Types</h2>
+          <p className="text-muted-foreground mt-1">Manage vehicle types and service categories</p>
         </div>
         <Button
           onClick={() => handleOpenDialog()}
-          className="bg-[#15B46A] hover:bg-[#0F9456]"
+          className="bg-brand hover:bg-brand-dark"
         >
           <Plus className="w-5 h-5 mr-2" />
           Add Service Type
@@ -367,7 +367,7 @@ export default function ServiceTypes() {
       <Card>
         <CardContent className="pt-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
             <Input
               placeholder="Search service types..."
               value={searchTerm}
@@ -384,7 +384,7 @@ export default function ServiceTypes() {
           <Card>
             <CardContent className="py-12 text-center">
               <Car className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500 text-lg">No service types found</p>
+              <p className="text-muted-foreground text-lg">No service types found</p>
               <Button
                 onClick={() => handleOpenDialog()}
                 variant="outline"
@@ -407,18 +407,18 @@ export default function ServiceTypes() {
                   <div className="flex items-start gap-6">
                     {/* Icon & Pin Preview */}
                     <div className="flex gap-3">
-                      <div className="w-20 h-20 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden">
+                      <div className="w-20 h-20 bg-muted rounded-xl flex items-center justify-center overflow-hidden">
                         {type.icon_url ? (
                           <img src={type.icon_url} alt={type.name} className="w-full h-full object-contain" />
                         ) : (
-                          <Car className="w-10 h-10 text-gray-400" />
+                          <Car className="w-10 h-10 text-muted-foreground" />
                         )}
                       </div>
-                      <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden">
+                      <div className="w-16 h-16 bg-muted rounded-xl flex items-center justify-center overflow-hidden">
                         {type.map_pin_url ? (
                           <img src={type.map_pin_url} alt={`${type.name} pin`} className="w-full h-full object-contain" />
                         ) : (
-                          <ImageIcon className="w-8 h-8 text-gray-400" />
+                          <ImageIcon className="w-8 h-8 text-muted-foreground" />
                         )}
                       </div>
                     </div>
@@ -428,7 +428,7 @@ export default function ServiceTypes() {
                       <div className="flex items-start justify-between mb-3">
                         <div>
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-xl font-bold text-gray-900">{type.name}</h3>
+                            <h3 className="text-xl font-bold text-foreground">{type.name}</h3>
                             {type.default_selected && (
                               <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
                                 <Star className="w-3 h-3 mr-1 fill-yellow-500" />
@@ -443,7 +443,7 @@ export default function ServiceTypes() {
                             </Badge>
                           </div>
                           {type.description && (
-                            <p className="text-gray-600">{type.description}</p>
+                            <p className="text-muted-foreground">{type.description}</p>
                           )}
                         </div>
 
@@ -475,7 +475,7 @@ export default function ServiceTypes() {
                             variant="ghost"
                             size="icon"
                             onClick={() => handleDelete(type.id)}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            className="text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -485,12 +485,12 @@ export default function ServiceTypes() {
                       {/* Stats */}
                       <div className="flex items-center gap-6 text-sm">
                         <div className="flex items-center gap-2">
-                          <span className="text-gray-500">Max Passengers:</span>
-                          <span className="font-semibold text-gray-900">{type.max_space || 4}</span>
+                          <span className="text-muted-foreground">Max Passengers:</span>
+                          <span className="font-semibold text-foreground">{type.max_space || 4}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-gray-500">Priority:</span>
-                          <span className="font-semibold text-gray-900">#{type.priority || 1}</span>
+                          <span className="text-muted-foreground">Priority:</span>
+                          <span className="font-semibold text-foreground">#{type.priority || 1}</span>
                         </div>
                         {!type.default_selected && (
                           <Button
@@ -531,7 +531,7 @@ export default function ServiceTypes() {
                   id="name"
                   value={formData.name}
                   onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="e.g., JoltCab X, JoltCab XL"
+                  placeholder="e.g., SubeUp X, SubeUp XL"
                   required
                 />
               </div>
@@ -588,7 +588,7 @@ export default function ServiceTypes() {
                   onChange={(e) => setFormData(prev => ({ ...prev, priority: parseInt(e.target.value) }))}
                   required
                 />
-                <p className="text-xs text-gray-500 mt-1">Lower number = higher priority</p>
+                <p className="text-xs text-muted-foreground mt-1">Lower number = higher priority</p>
               </div>
             </div>
 
@@ -596,17 +596,17 @@ export default function ServiceTypes() {
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <Label>Service Icon (80x80px recommended)</Label>
-                <div className="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-4">
+                <div className="mt-2 border-2 border-dashed border-border rounded-lg p-4">
                   {formData.icon_url ? (
                     <div className="relative">
-                      <div className="w-20 h-20 mx-auto mb-2 border border-gray-200 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center">
+                      <div className="w-20 h-20 mx-auto mb-2 border border-border rounded-lg overflow-hidden bg-muted/50 flex items-center justify-center">
                         <img
                           src={formData.icon_url}
                           alt="Service icon"
                           className="max-w-full max-h-full object-contain"
                         />
                       </div>
-                      <p className="text-xs text-center text-gray-500 mb-2">Icon Preview</p>
+                      <p className="text-xs text-center text-muted-foreground mb-2">Icon Preview</p>
                       <Button
                         type="button"
                         variant="outline"
@@ -619,8 +619,8 @@ export default function ServiceTypes() {
                     </div>
                   ) : (
                     <div className="text-center">
-                      <Upload className="w-10 h-10 text-gray-400 mx-auto mb-2" />
-                      <p className="text-sm text-gray-600 mb-3">
+                      <Upload className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground mb-3">
                         Upload 80x80px image
                       </p>
                       <input
@@ -655,24 +655,24 @@ export default function ServiceTypes() {
                     </div>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Accepts: PNG, JPG, SVG • Max 5MB
                 </p>
               </div>
 
               <div>
                 <Label>Map Pin Icon (60x60px recommended)</Label>
-                <div className="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-4">
+                <div className="mt-2 border-2 border-dashed border-border rounded-lg p-4">
                   {formData.map_pin_url ? (
                     <div className="relative">
-                      <div className="w-16 h-16 mx-auto mb-2 border border-gray-200 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center">
+                      <div className="w-16 h-16 mx-auto mb-2 border border-border rounded-lg overflow-hidden bg-muted/50 flex items-center justify-center">
                         <img
                           src={formData.map_pin_url}
                           alt="Map pin"
                           className="max-w-full max-h-full object-contain"
                         />
                       </div>
-                      <p className="text-xs text-center text-gray-500 mb-2">Pin Preview</p>
+                      <p className="text-xs text-center text-muted-foreground mb-2">Pin Preview</p>
                       <Button
                         type="button"
                         variant="outline"
@@ -685,8 +685,8 @@ export default function ServiceTypes() {
                     </div>
                   ) : (
                     <div className="text-center">
-                      <ImageIcon className="w-10 h-10 text-gray-400 mx-auto mb-2" />
-                      <p className="text-sm text-gray-600 mb-3">
+                      <ImageIcon className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground mb-3">
                         Upload 60x60px image
                       </p>
                       <input
@@ -721,7 +721,7 @@ export default function ServiceTypes() {
                     </div>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Accepts: PNG, JPG, SVG • Max 5MB
                 </p>
               </div>
@@ -729,10 +729,10 @@ export default function ServiceTypes() {
 
             {/* Switches */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+              <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                 <div>
                   <Label>Business Status</Label>
-                  <p className="text-sm text-gray-600">Enable this service type for bookings</p>
+                  <p className="text-sm text-muted-foreground">Enable this service type for bookings</p>
                 </div>
                 <Switch
                   checked={formData.business_status}
@@ -740,10 +740,10 @@ export default function ServiceTypes() {
                 />
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+              <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                 <div>
                   <Label>Default Selection</Label>
-                  <p className="text-sm text-gray-600">Set as default service type</p>
+                  <p className="text-sm text-muted-foreground">Set as default service type</p>
                 </div>
                 <Switch
                   checked={formData.default_selected}
@@ -754,7 +754,7 @@ export default function ServiceTypes() {
 
             {/* Alert */}
             <Alert className="bg-blue-50 border-blue-200">
-              <AlertCircle className="w-4 h-4 text-blue-600" />
+              <AlertCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <AlertDescription className="text-blue-900 text-sm">
                 Make sure to upload clear, high-quality images. The service icon is displayed during booking,
                 while the map pin shows the vehicle's location on the map. Images that don't match recommended dimensions will be resized.
@@ -772,7 +772,7 @@ export default function ServiceTypes() {
               </Button>
               <Button
                 type="submit"
-                className="bg-[#15B46A] hover:bg-[#0F9456]"
+                className="bg-brand hover:bg-brand-dark"
                 disabled={createMutation.isPending || updateMutation.isPending}
               >
                 {(createMutation.isPending || updateMutation.isPending) ? (

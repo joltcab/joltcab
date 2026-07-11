@@ -93,7 +93,7 @@ const exportAllData = async () => {
   const exportData = {
     version: '1.0',
     exportDate: new Date().toISOString(),
-    appName: 'JoltCab',
+    appName: 'SubeUp',
     entities: {}
   };
 
@@ -254,12 +254,12 @@ volumes:
 
   const setupVPS = `#!/bin/bash
 # ============================================
-# JoltCab - Setup VPS Hetzner (Ubuntu 22.04)
+# SubeUp - Setup VPS Hetzner (Ubuntu 22.04)
 # ============================================
 
 set -e
 
-echo "🚀 JoltCab - Setup Hetzner VPS"
+echo "🚀 SubeUp - Setup Hetzner VPS"
 echo "================================"
 
 # Update system
@@ -329,7 +329,7 @@ echo "4. Configura SSL: certbot --nginx -d api.tudominio.com"
   // ============================================================
 
   const initDbSql = `-- ============================================
--- JoltCab Database Schema
+-- SubeUp Database Schema
 -- ============================================
 
 -- Enable extensions
@@ -519,7 +519,7 @@ SELECT 'Database schema created successfully!' as message;`;
   // ============================================================
 
   const envFile = `# ============================================
-# JoltCab - Environment Variables
+# SubeUp - Environment Variables
 # ============================================
 
 # Database
@@ -800,8 +800,8 @@ importData(filename).catch(err => {
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header */}
-        <Card className="border-[#15B46A] shadow-2xl">
-          <CardHeader className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white">
+        <Card className="border-brand shadow-2xl">
+          <CardHeader className="bg-gradient-to-r from-brand to-brand-dark text-white">
             <CardTitle className="text-4xl flex items-center gap-3">
               <Server className="w-10 h-10" />
               Migración Completa a Hetzner VPS
@@ -814,7 +814,7 @@ importData(filename).catch(err => {
 
         {/* Alert de Seguridad */}
         <Alert className="border-red-500 bg-red-50">
-          <AlertTriangle className="h-5 w-5 text-red-600" />
+          <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
           <AlertDescription className="text-red-800">
             <strong>⚠️ IMPORTANTE:</strong> Nunca compartas tus claves API públicamente. 
             Guarda todos los archivos con claves en un lugar seguro (.env, backups, etc.).
@@ -836,11 +836,11 @@ importData(filename).catch(err => {
             return (
               <Card key={step.num} className="text-center">
                 <CardContent className="pt-6">
-                  <div className="w-12 h-12 mx-auto mb-3 bg-[#15B46A]/10 rounded-full flex items-center justify-center">
-                    <Icon className="w-6 h-6 text-[#15B46A]" />
+                  <div className="w-12 h-12 mx-auto mb-3 bg-brand/10 rounded-full flex items-center justify-center">
+                    <Icon className="w-6 h-6 text-brand" />
                   </div>
-                  <div className="text-2xl font-bold text-[#15B46A] mb-1">{step.num}</div>
-                  <div className="text-xs text-gray-600">{step.title}</div>
+                  <div className="text-2xl font-bold text-brand mb-1">{step.num}</div>
+                  <div className="text-xs text-muted-foreground">{step.title}</div>
                 </CardContent>
               </Card>
             );
@@ -864,7 +864,7 @@ importData(filename).catch(err => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Database className="w-6 h-6 text-[#15B46A]" />
+                  <Database className="w-6 h-6 text-brand" />
                   Paso 1: Exportar Todos los Datos de base44
                 </CardTitle>
               </CardHeader>
@@ -873,7 +873,7 @@ importData(filename).catch(err => {
                   <AlertDescription className="text-blue-800">
                     <strong>📋 Instrucciones:</strong>
                     <ol className="list-decimal ml-5 mt-2 space-y-1">
-                      <li>Abre la consola del navegador (F12) en tu app JoltCab</li>
+                      <li>Abre la consola del navegador (F12) en tu app SubeUp</li>
                       <li>Copia y pega el script completo abajo</li>
                       <li>Presiona Enter y espera (puede tardar 2-3 minutos)</li>
                       <li>Se descargará un archivo JSON automáticamente</li>
@@ -886,7 +886,7 @@ importData(filename).catch(err => {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="absolute top-2 right-2 text-gray-400 hover:text-white"
+                    className="absolute top-2 right-2 text-muted-foreground hover:text-white"
                     onClick={() => copyToClipboard(exportDataScript, 'export')}
                   >
                     {copied === 'export' ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -897,7 +897,7 @@ importData(filename).catch(err => {
                 <div className="flex gap-3">
                   <Button
                     onClick={() => downloadFile('01-export-data.js', exportDataScript)}
-                    className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]"
+                    className="flex-1 bg-brand hover:bg-brand-dark"
                   >
                     <Download className="w-4 h-4 mr-2" />
                     Descargar Script
@@ -918,7 +918,7 @@ importData(filename).catch(err => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Server className="w-6 h-6 text-[#15B46A]" />
+                  <Server className="w-6 h-6 text-brand" />
                   Paso 2: Crear VPS en Hetzner
                 </CardTitle>
               </CardHeader>
@@ -947,7 +947,7 @@ importData(filename).catch(err => {
                   </AlertDescription>
                 </Alert>
 
-                <div className="bg-gray-50 p-4 rounded-lg border">
+                <div className="bg-muted/50 p-4 rounded-lg border">
                   <h4 className="font-bold mb-2">💰 Costos Mensuales:</h4>
                   <div className="space-y-1 text-sm">
                     <div className="flex justify-between">
@@ -960,17 +960,17 @@ importData(filename).catch(err => {
                     </div>
                     <div className="flex justify-between">
                       <span>Cloudflare Pages (Frontend):</span>
-                      <span className="font-bold text-green-600">$0 (gratis)</span>
+                      <span className="font-bold text-green-600 dark:text-green-400">$0 (gratis)</span>
                     </div>
                     <div className="border-t pt-2 mt-2 flex justify-between font-bold text-lg">
                       <span>Total:</span>
-                      <span className="text-[#15B46A]">~$55/mes</span>
+                      <span className="text-brand">~$55/mes</span>
                     </div>
                   </div>
                 </div>
 
                 <Alert className="bg-green-50 border-green-200">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
                   <AlertDescription className="text-green-800">
                     <strong>✅ Ahorro vs base44:</strong> ~$45/mes (45% más barato)
                   </AlertDescription>
@@ -984,7 +984,7 @@ importData(filename).catch(err => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Terminal className="w-6 h-6 text-[#15B46A]" />
+                  <Terminal className="w-6 h-6 text-brand" />
                   Paso 3: Setup Inicial del VPS
                 </CardTitle>
               </CardHeader>
@@ -1003,7 +1003,7 @@ importData(filename).catch(err => {
 
                 <div>
                   <h4 className="font-bold mb-2">📥 Script de Setup Automático:</h4>
-                  <p className="text-sm text-gray-600 mb-3">
+                  <p className="text-sm text-muted-foreground mb-3">
                     Este script instala Docker, Docker Compose, Nginx, Certbot y configura el firewall.
                   </p>
                 </div>
@@ -1012,7 +1012,7 @@ importData(filename).catch(err => {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="absolute top-2 right-2 text-gray-400 hover:text-white"
+                    className="absolute top-2 right-2 text-muted-foreground hover:text-white"
                     onClick={() => copyToClipboard(setupVPS, 'setup')}
                   >
                     {copied === 'setup' ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -1023,7 +1023,7 @@ importData(filename).catch(err => {
                 <div className="flex gap-3">
                   <Button
                     onClick={() => downloadFile('02-setup-vps.sh', setupVPS)}
-                    className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]"
+                    className="flex-1 bg-brand hover:bg-brand-dark"
                   >
                     <Download className="w-4 h-4 mr-2" />
                     Descargar setup.sh
@@ -1035,9 +1035,9 @@ importData(filename).catch(err => {
                     <strong>📋 Para ejecutar:</strong>
                     <ol className="list-decimal ml-5 mt-2">
                       <li>Descarga el archivo <code>setup.sh</code></li>
-                      <li>Sube al VPS: <code className="bg-white px-1">scp setup.sh root@TU_IP:/root/</code></li>
-                      <li>Conéctate al VPS: <code className="bg-white px-1">ssh root@TU_IP</code></li>
-                      <li>Ejecuta: <code className="bg-white px-1">chmod +x setup.sh && ./setup.sh</code></li>
+                      <li>Sube al VPS: <code className="bg-card px-1">scp setup.sh root@TU_IP:/root/</code></li>
+                      <li>Conéctate al VPS: <code className="bg-card px-1">ssh root@TU_IP</code></li>
+                      <li>Ejecuta: <code className="bg-card px-1">chmod +x setup.sh && ./setup.sh</code></li>
                       <li>Espera 5-10 minutos ☕</li>
                     </ol>
                   </AlertDescription>
@@ -1051,7 +1051,7 @@ importData(filename).catch(err => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Copy className="w-6 h-6 text-[#15B46A]" />
+                  <Copy className="w-6 h-6 text-brand" />
                   Paso 4: Descargar y Subir Archivos de Configuración
                 </CardTitle>
               </CardHeader>
@@ -1067,7 +1067,7 @@ importData(filename).catch(err => {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="absolute top-2 right-2 text-gray-400 hover:text-white"
+                      className="absolute top-2 right-2 text-muted-foreground hover:text-white"
                       onClick={() => copyToClipboard(dockerCompose, 'docker')}
                     >
                       {copied === 'docker' ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -1091,7 +1091,7 @@ importData(filename).catch(err => {
                     .env (Variables de Entorno)
                   </h4>
                   <Alert className="bg-red-50 border-red-200 mb-3">
-                    <AlertTriangle className="h-4 w-4 text-red-600" />
+                    <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
                     <AlertDescription className="text-red-800 text-sm">
                       <strong>🔒 MUY IMPORTANTE:</strong> Reemplaza TODOS los valores con tus credenciales reales. 
                       Nunca compartas este archivo públicamente.
@@ -1101,7 +1101,7 @@ importData(filename).catch(err => {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="absolute top-2 right-2 text-gray-400 hover:text-white"
+                      className="absolute top-2 right-2 text-muted-foreground hover:text-white"
                       onClick={() => copyToClipboard(envFile, 'env')}
                     >
                       {copied === 'env' ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -1124,14 +1124,14 @@ importData(filename).catch(err => {
                     <Badge className="bg-blue-500">3</Badge>
                     nginx.conf
                   </h4>
-                  <p className="text-sm text-gray-600 mb-2">
+                  <p className="text-sm text-muted-foreground mb-2">
                     <strong>⚠️ Reemplaza:</strong> <code className="bg-yellow-100 px-1">api.tudominio.com</code> con tu dominio real
                   </p>
                   <div className="bg-gray-900 text-gray-100 p-4 rounded-lg relative max-h-64 overflow-y-auto">
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="absolute top-2 right-2 text-gray-400 hover:text-white"
+                      className="absolute top-2 right-2 text-muted-foreground hover:text-white"
                       onClick={() => copyToClipboard(nginxConf, 'nginx')}
                     >
                       {copied === 'nginx' ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -1158,7 +1158,7 @@ importData(filename).catch(err => {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="absolute top-2 right-2 text-gray-400 hover:text-white"
+                      className="absolute top-2 right-2 text-muted-foreground hover:text-white"
                       onClick={() => copyToClipboard(initDbSql, 'initdb')}
                     >
                       {copied === 'initdb' ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -1195,7 +1195,7 @@ scp init-db.sql root@TU_IP:/opt/joltcab/</pre>
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <CheckCircle className="w-6 h-6 text-[#15B46A]" />
+                  <CheckCircle className="w-6 h-6 text-brand" />
                   Paso 5: Iniciar Servicios
                 </CardTitle>
               </CardHeader>
@@ -1227,7 +1227,7 @@ docker-compose ps
                   </AlertDescription>
                 </Alert>
 
-                <div className="bg-gray-50 p-4 rounded-lg border">
+                <div className="bg-muted/50 p-4 rounded-lg border">
                   <h4 className="font-bold mb-3">✅ Checklist:</h4>
                   <div className="space-y-2">
                     {[
@@ -1237,7 +1237,7 @@ docker-compose ps
                       'Nginx corriendo (puerto 80/443)'
                     ].map((item, i) => (
                       <div key={i} className="flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-[#15B46A]" />
+                        <CheckCircle className="w-4 h-4 text-brand" />
                         <span className="text-sm">{item}</span>
                       </div>
                     ))}
@@ -1245,13 +1245,13 @@ docker-compose ps
                 </div>
 
                 <Alert className="bg-green-50 border-green-200">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
                   <AlertDescription className="text-green-800">
                     <strong>✅ Si no hay errores en los logs, ¡todo está funcionando!</strong>
                     <p className="mt-2 text-sm">
-                      Prueba: <code className="bg-white px-1">curl http://localhost:3000/health</code>
+                      Prueba: <code className="bg-card px-1">curl http://localhost:3000/health</code>
                       <br />
-                      Deberías ver: <code className="bg-white px-1">{"{"}"status":"ok"{"}"}</code>
+                      Deberías ver: <code className="bg-card px-1">{"{"}"status":"ok"{"}"}</code>
                     </p>
                   </AlertDescription>
                 </Alert>
@@ -1261,9 +1261,9 @@ docker-compose ps
                   <AlertDescription className="text-yellow-800">
                     <strong>⚠️ Si algo falla:</strong>
                     <ul className="list-disc ml-5 mt-2 space-y-1 text-sm">
-                      <li>Revisa logs: <code className="bg-white px-1">docker-compose logs backend</code></li>
-                      <li>Verifica .env: <code className="bg-white px-1">cat .env</code></li>
-                      <li>Reinicia servicios: <code className="bg-white px-1">docker-compose restart</code></li>
+                      <li>Revisa logs: <code className="bg-card px-1">docker-compose logs backend</code></li>
+                      <li>Verifica .env: <code className="bg-card px-1">cat .env</code></li>
+                      <li>Reinicia servicios: <code className="bg-card px-1">docker-compose restart</code></li>
                     </ul>
                   </AlertDescription>
                 </Alert>
@@ -1276,7 +1276,7 @@ docker-compose ps
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Database className="w-6 h-6 text-[#15B46A]" />
+                  <Database className="w-6 h-6 text-brand" />
                   Paso 6: Importar Datos desde base44
                 </CardTitle>
               </CardHeader>
@@ -1298,7 +1298,7 @@ docker-compose ps
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="absolute top-2 right-2 text-gray-400 hover:text-white"
+                      className="absolute top-2 right-2 text-muted-foreground hover:text-white"
                       onClick={() => copyToClipboard(importDataScript, 'import')}
                     >
                       {copied === 'import' ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -1335,9 +1335,9 @@ docker-compose exec backend node import-data.js joltcab-export-*.json
                   </AlertDescription>
                 </Alert>
 
-                <div className="bg-gray-50 p-4 rounded-lg border">
+                <div className="bg-muted/50 p-4 rounded-lg border">
                   <h4 className="font-bold mb-3">📊 Progreso de Importación:</h4>
-                  <p className="text-sm text-gray-600 mb-2">
+                  <p className="text-sm text-muted-foreground mb-2">
                     Verás mensajes como:
                   </p>
                   <pre className="bg-black text-green-400 p-3 rounded text-xs">
@@ -1353,7 +1353,7 @@ docker-compose exec backend node import-data.js joltcab-export-*.json
                 </div>
 
                 <Alert className="bg-green-50 border-green-200">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
                   <AlertDescription className="text-green-800">
                     <strong>✅ Verificar que se importó correctamente:</strong>
                     <pre className="mt-2 bg-black text-green-400 p-2 rounded text-xs">
@@ -1373,7 +1373,7 @@ docker-compose exec backend node import-data.js joltcab-export-*.json
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <CheckCircle className="w-6 h-6 text-[#15B46A]" />
+                  <CheckCircle className="w-6 h-6 text-brand" />
                   Paso 7: Configurar Dominio y SSL - ¡Go Live!
                 </CardTitle>
               </CardHeader>
@@ -1386,7 +1386,7 @@ docker-compose exec backend node import-data.js joltcab-export-*.json
                     <AlertDescription className="text-blue-800">
                       <strong>🌐 En tu proveedor de dominio (GoDaddy, Namecheap, Cloudflare, etc.):</strong>
                       <div className="mt-3 space-y-2">
-                        <div className="bg-white p-3 rounded">
+                        <div className="bg-card p-3 rounded">
                           <p className="font-mono text-sm">
                             <strong>Tipo:</strong> A Record<br />
                             <strong>Name:</strong> api<br />
@@ -1394,7 +1394,7 @@ docker-compose exec backend node import-data.js joltcab-export-*.json
                             <strong>TTL:</strong> 300
                           </p>
                         </div>
-                        <div className="bg-white p-3 rounded">
+                        <div className="bg-card p-3 rounded">
                           <p className="font-mono text-sm">
                             <strong>Tipo:</strong> A Record<br />
                             <strong>Name:</strong> @<br />
@@ -1444,7 +1444,7 @@ certbot --nginx -d api.tudominio.com -d tudominio.com
                         <li>Connect to Git → Selecciona tu repositorio (GitHub/GitLab)</li>
                         <li>
                           <strong>Build settings:</strong>
-                          <div className="bg-white p-2 mt-2 rounded">
+                          <div className="bg-card p-2 mt-2 rounded">
                             <p className="font-mono text-xs">
                               Framework: React<br />
                               Build command: npm run build<br />
@@ -1455,7 +1455,7 @@ certbot --nginx -d api.tudominio.com -d tudominio.com
                         </li>
                         <li>
                           <strong>Environment variables:</strong>
-                          <div className="bg-white p-2 mt-2 rounded">
+                          <div className="bg-card p-2 mt-2 rounded">
                             <p className="font-mono text-xs">
                               VITE_API_URL=https://api.tudominio.com<br />
                               VITE_WS_URL=wss://api.tudominio.com
@@ -1481,13 +1481,13 @@ certbot --nginx -d api.tudominio.com -d tudominio.com
                       { test: 'Login', cmd: 'Iniciar sesión con un usuario', expected: 'Dashboard carga' },
                       { test: 'Crear ride', cmd: 'Solicitar un viaje', expected: 'Viaje creado' }
                     ].map((item, i) => (
-                      <div key={i} className="bg-gray-50 p-3 rounded border">
+                      <div key={i} className="bg-muted/50 p-3 rounded border">
                         <div className="flex items-start gap-3">
-                          <Badge className="bg-[#15B46A]">{i + 1}</Badge>
+                          <Badge className="bg-brand">{i + 1}</Badge>
                           <div className="flex-1">
                             <p className="font-bold text-sm">{item.test}</p>
-                            <p className="text-xs text-gray-600 mt-1 font-mono">{item.cmd}</p>
-                            <p className="text-xs text-green-600 mt-1">✅ Esperado: {item.expected}</p>
+                            <p className="text-xs text-muted-foreground mt-1 font-mono">{item.cmd}</p>
+                            <p className="text-xs text-green-600 dark:text-green-400 mt-1">✅ Esperado: {item.expected}</p>
                           </div>
                         </div>
                       </div>
@@ -1497,14 +1497,14 @@ certbot --nginx -d api.tudominio.com -d tudominio.com
 
                 {/* Success */}
                 <Alert className="bg-gradient-to-r from-green-50 to-green-100 border-green-300">
-                  <CheckCircle className="h-6 w-6 text-green-600" />
+                  <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
                   <AlertDescription>
                     <div className="text-green-900">
                       <h3 className="font-bold text-xl mb-2">🎉 ¡Felicitaciones!</h3>
                       <p className="mb-3">
-                        Has migrado exitosamente JoltCab de base44 a Hetzner VPS.
+                        Has migrado exitosamente SubeUp de base44 a Hetzner VPS.
                       </p>
-                      <div className="bg-white p-4 rounded-lg space-y-2">
+                      <div className="bg-card p-4 rounded-lg space-y-2">
                         <p className="text-sm">
                           <strong>💰 Ahorro mensual:</strong> ~$45 (45% más barato)
                         </p>
@@ -1541,25 +1541,25 @@ certbot --nginx -d api.tudominio.com -d tudominio.com
                 {/* Support */}
                 <div>
                   <h4 className="font-bold mb-3 text-lg">🆘 ¿Necesitas Ayuda?</h4>
-                  <div className="bg-gray-50 p-4 rounded border">
+                  <div className="bg-muted/50 p-4 rounded border">
                     <p className="text-sm mb-3">
                       Si encuentras problemas durante la migración:
                     </p>
                     <ul className="space-y-2 text-sm">
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-[#15B46A]" />
+                        <CheckCircle className="w-4 h-4 text-brand" />
                         Revisa los logs de Docker
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-[#15B46A]" />
+                        <CheckCircle className="w-4 h-4 text-brand" />
                         Verifica que .env tenga todas las credenciales correctas
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-[#15B46A]" />
+                        <CheckCircle className="w-4 h-4 text-brand" />
                         Comprueba que el firewall permita los puertos 80/443
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-[#15B46A]" />
+                        <CheckCircle className="w-4 h-4 text-brand" />
                         Reinicia los servicios con <code>docker-compose restart</code>
                       </li>
                     </ul>

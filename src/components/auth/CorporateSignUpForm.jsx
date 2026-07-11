@@ -116,7 +116,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
         await base44.functions.invoke('sendNotification', {
           user_email: formData.email.trim(),
           type: 'info',
-          title: '🎉 Welcome to JoltCab Corporate!',
+          title: '🎉 Welcome to SubeUp Corporate!',
           message: 'Your corporate account has been created. Our team will review your application and contact you soon.',
           action_url: '/pages/CorporateDashboard',
           channels: ['email']
@@ -167,16 +167,16 @@ export default function CorporateSignUpForm({ onSuccess }) {
   if (success) {
     return (
       <div className="text-center py-12">
-        <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-          <CheckCircle className="w-12 h-12 text-green-600" />
+        <div className="w-20 h-20 bg-green-100 dark:bg-green-500/15 rounded-full flex items-center justify-center mx-auto mb-6">
+          <CheckCircle className="w-12 h-12 text-green-600 dark:text-green-400" />
         </div>
-        <h3 className="text-3xl font-bold text-gray-900 mb-3">
+        <h3 className="text-3xl font-bold text-foreground mb-3">
           🎉 Registration Successful!
         </h3>
-        <p className="text-gray-600 text-lg mb-4">
+        <p className="text-muted-foreground text-lg mb-4">
           Your corporate account has been created
         </p>
-        <div className="flex items-center justify-center gap-2 text-[#15B46A]">
+        <div className="flex items-center justify-center gap-2 text-brand">
           <Loader2 className="w-5 h-5 animate-spin" />
           <span>Redirecting to your dashboard...</span>
         </div>
@@ -200,7 +200,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
             <div className="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center">
               <User className="w-6 h-6 text-white" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900">Personal Information</h3>
+            <h3 className="text-xl font-bold text-foreground">Personal Information</h3>
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
@@ -217,7 +217,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.full_name ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.full_name && <p className="text-xs text-red-600 mt-1">{validationErrors.full_name}</p>}
+              {validationErrors.full_name && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{validationErrors.full_name}</p>}
             </div>
 
             <div>
@@ -234,7 +234,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.email ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.email && <p className="text-xs text-red-600 mt-1">{validationErrors.email}</p>}
+              {validationErrors.email && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{validationErrors.email}</p>}
             </div>
 
             <div>
@@ -251,7 +251,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.phone ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.phone && <p className="text-xs text-red-600 mt-1">{validationErrors.phone}</p>}
+              {validationErrors.phone && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{validationErrors.phone}</p>}
             </div>
 
             <div>
@@ -269,7 +269,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 required
                 minLength={6}
               />
-              {validationErrors.password && <p className="text-xs text-red-600 mt-1">{validationErrors.password}</p>}
+              {validationErrors.password && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{validationErrors.password}</p>}
             </div>
 
             <div className="md:col-span-2">
@@ -286,7 +286,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.confirmPassword ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.confirmPassword && <p className="text-xs text-red-600 mt-1">{validationErrors.confirmPassword}</p>}
+              {validationErrors.confirmPassword && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{validationErrors.confirmPassword}</p>}
             </div>
           </div>
         </div>
@@ -297,7 +297,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
             <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
               <Building2 className="w-6 h-6 text-white" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900">Company Information</h3>
+            <h3 className="text-xl font-bold text-foreground">Company Information</h3>
           </div>
           
           <div className="grid md:grid-cols-2 gap-4">
@@ -314,7 +314,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.company_name ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.company_name && <p className="text-xs text-red-600 mt-1">{validationErrors.company_name}</p>}
+              {validationErrors.company_name && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{validationErrors.company_name}</p>}
             </div>
 
             <div>
@@ -330,7 +330,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.contact_name ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.contact_name && <p className="text-xs text-red-600 mt-1">{validationErrors.contact_name}</p>}
+              {validationErrors.contact_name && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{validationErrors.contact_name}</p>}
             </div>
 
             <div>
@@ -347,7 +347,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
                 className={`h-12 ${validationErrors.company_phone ? 'border-red-500' : ''}`}
                 required
               />
-              {validationErrors.company_phone && <p className="text-xs text-red-600 mt-1">{validationErrors.company_phone}</p>}
+              {validationErrors.company_phone && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{validationErrors.company_phone}</p>}
             </div>
 
             <div>
@@ -404,7 +404,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
         </div>
 
         {/* Terms */}
-        <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-xl">
+        <div className="flex items-start gap-3 p-4 bg-muted/50 rounded-xl">
           <Checkbox
             id="acceptTerms"
             checked={formData.acceptTerms}
@@ -413,25 +413,25 @@ export default function CorporateSignUpForm({ onSuccess }) {
           />
           <Label htmlFor="acceptTerms" className="text-sm leading-relaxed cursor-pointer flex-1">
             I accept the{" "}
-            <a href="#" className="text-[#15B46A] hover:underline font-semibold">
+            <a href="#" className="text-brand hover:underline font-semibold">
               Terms and Conditions
             </a>{" "}
             and{" "}
-            <a href="#" className="text-[#15B46A] hover:underline font-semibold">
+            <a href="#" className="text-brand hover:underline font-semibold">
               Privacy Policy
             </a>
             . I understand that my account will be reviewed before activation.
           </Label>
         </div>
         {validationErrors.acceptTerms && (
-          <p className="text-sm text-red-600 -mt-4">{validationErrors.acceptTerms}</p>
+          <p className="text-sm text-red-600 dark:text-red-400 -mt-4">{validationErrors.acceptTerms}</p>
         )}
 
         {/* Submit */}
         <Button
           type="submit"
           size="lg"
-          className="w-full h-14 bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all"
+          className="w-full h-14 bg-gradient-to-r from-brand to-brand-dark hover:from-[#0F9456] hover:to-[#15B46A] text-white text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all"
           disabled={loading}
         >
           {loading ? (

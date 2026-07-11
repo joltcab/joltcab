@@ -127,7 +127,7 @@ export default function PartnerEarnings() {
   if (!user || !profile) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-green-600 animate-spin" />
+        <Loader2 className="w-12 h-12 text-green-600 dark:text-green-400 animate-spin" />
       </div>
     );
   }
@@ -141,8 +141,8 @@ export default function PartnerEarnings() {
         className="flex items-center justify-between"
       >
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Earnings & Commission</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-3xl font-bold text-foreground">Earnings & Commission</h1>
+          <p className="text-muted-foreground mt-1">
             Track your fleet's earnings and your commission
           </p>
         </div>
@@ -170,13 +170,13 @@ export default function PartnerEarnings() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-gray-600">Total Revenue</p>
-              <DollarSign className="w-5 h-5 text-gray-400" />
+              <p className="text-sm text-muted-foreground">Total Revenue</p>
+              <DollarSign className="w-5 h-5 text-muted-foreground" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">
+            <p className="text-3xl font-bold text-foreground">
               ${totalRevenue.toFixed(2)}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               From {filteredRides.length} rides
             </p>
           </CardContent>
@@ -185,13 +185,13 @@ export default function PartnerEarnings() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-gray-600">Your Commission</p>
+              <p className="text-sm text-muted-foreground">Your Commission</p>
               <TrendingUp className="w-5 h-5 text-green-500" />
             </div>
-            <p className="text-3xl font-bold text-green-600">
+            <p className="text-3xl font-bold text-green-600 dark:text-green-400">
               ${partnerCommission.toFixed(2)}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               {commissionRate}% of revenue
             </p>
           </CardContent>
@@ -200,13 +200,13 @@ export default function PartnerEarnings() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-gray-600">Driver Earnings</p>
+              <p className="text-sm text-muted-foreground">Driver Earnings</p>
               <DollarSign className="w-5 h-5 text-blue-500" />
             </div>
-            <p className="text-3xl font-bold text-blue-600">
+            <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">
               ${driverEarnings.toFixed(2)}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               {100 - commissionRate}% of revenue
             </p>
           </CardContent>
@@ -215,13 +215,13 @@ export default function PartnerEarnings() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-gray-600">Avg Per Ride</p>
+              <p className="text-sm text-muted-foreground">Avg Per Ride</p>
               <Calendar className="w-5 h-5 text-purple-500" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">
+            <p className="text-3xl font-bold text-foreground">
               ${filteredRides.length > 0 ? (totalRevenue / filteredRides.length).toFixed(2) : '0.00'}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               ${filteredRides.length > 0 ? (partnerCommission / filteredRides.length).toFixed(2) : '0.00'} commission/ride
             </p>
           </CardContent>
@@ -236,12 +236,12 @@ export default function PartnerEarnings() {
         <CardContent>
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 text-green-600 animate-spin" />
+              <Loader2 className="w-8 h-8 text-green-600 dark:text-green-400 animate-spin" />
             </div>
           ) : Object.keys(earningsByDriver).length === 0 ? (
             <div className="text-center py-12">
               <DollarSign className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No earnings data</p>
+              <p className="text-muted-foreground">No earnings data</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -267,10 +267,10 @@ export default function PartnerEarnings() {
                         <TableCell className="font-semibold">
                           ${data.revenue.toFixed(2)}
                         </TableCell>
-                        <TableCell className="text-green-600 font-semibold">
+                        <TableCell className="text-green-600 dark:text-green-400 font-semibold">
                           ${data.commission.toFixed(2)}
                         </TableCell>
-                        <TableCell className="text-blue-600 font-semibold">
+                        <TableCell className="text-blue-600 dark:text-blue-400 font-semibold">
                           ${(data.revenue - data.commission).toFixed(2)}
                         </TableCell>
                       </TableRow>

@@ -33,13 +33,13 @@ export default function AppearanceManager() {
       
       setHeaderSettings({
         logo_url: header.logo_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png',
-        site_name: header.site_name || 'JoltCab',
+        site_name: header.site_name || 'SubeUp',
         tagline: header.tagline || 'Your ride, your price',
         menu_items: header.menu_items || []
       });
       
       setFooterSettings({
-        footer_text: footer.footer_text || `© ${new Date().getFullYear()} JoltCab. All rights reserved.`,
+        footer_text: footer.footer_text || `© ${new Date().getFullYear()} SubeUp. All rights reserved.`,
         contact_info: footer.contact_info || {},
         social_links: footer.social_links || {}
       });
@@ -123,8 +123,8 @@ export default function AppearanceManager() {
       {/* Header with Preview Button */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Appearance Settings</h2>
-          <p className="text-gray-600 dark:text-gray-400 mt-1">Customize your website's look and feel</p>
+          <h2 className="text-3xl font-bold text-foreground dark:text-white">Appearance Settings</h2>
+          <p className="text-muted-foreground dark:text-muted-foreground mt-1">Customize your website's look and feel</p>
         </div>
 
         <Button
@@ -170,13 +170,13 @@ export default function AppearanceManager() {
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Logo Preview */}
-              <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+              <div className="bg-muted/50 dark:bg-gray-800 p-6 rounded-lg">
                 <Label className="text-sm font-semibold mb-3 block">Current Logo Preview</Label>
                 <div className="flex items-center gap-4">
                   <img 
                     src={headerSettings.logo_url} 
                     alt="Logo" 
-                    className="h-20 w-20 object-contain rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white p-2" 
+                    className="h-20 w-20 object-contain rounded-lg border-2 border-border dark:border-gray-700 bg-card p-2" 
                   />
                   <div className="flex-1">
                     <Button
@@ -197,7 +197,7 @@ export default function AppearanceManager() {
                         </>
                       )}
                     </Button>
-                    <p className="text-xs text-gray-500 mt-2">Recommended: Square image, 200x200px</p>
+                    <p className="text-xs text-muted-foreground mt-2">Recommended: Square image, 200x200px</p>
                   </div>
                 </div>
                 <input
@@ -215,10 +215,10 @@ export default function AppearanceManager() {
                 <Input
                   value={headerSettings.site_name || ''}
                   onChange={(e) => setHeaderSettings(prev => ({ ...prev, site_name: e.target.value }))}
-                  placeholder="JoltCab"
+                  placeholder="SubeUp"
                   className="mt-2"
                 />
-                <p className="text-xs text-gray-500 mt-1">This appears next to your logo</p>
+                <p className="text-xs text-muted-foreground mt-1">This appears next to your logo</p>
               </div>
 
               {/* Tagline */}
@@ -230,7 +230,7 @@ export default function AppearanceManager() {
                   placeholder="Your ride, your price"
                   className="mt-2"
                 />
-                <p className="text-xs text-gray-500 mt-1">Short description of your service</p>
+                <p className="text-xs text-muted-foreground mt-1">Short description of your service</p>
               </div>
 
               {/* Menu Items */}
@@ -248,13 +248,13 @@ export default function AppearanceManager() {
                 </div>
                 
                 {(headerSettings.menu_items || []).length === 0 ? (
-                  <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg text-center">
-                    <p className="text-sm text-gray-500">No menu items yet. Click "Add Item" to create one.</p>
+                  <div className="bg-muted/50 dark:bg-gray-800 p-4 rounded-lg text-center">
+                    <p className="text-sm text-muted-foreground">No menu items yet. Click "Add Item" to create one.</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {(headerSettings.menu_items || []).map((item, idx) => (
-                      <div key={idx} className="flex gap-3 items-start bg-gray-50 dark:bg-gray-800 p-3 rounded-lg">
+                      <div key={idx} className="flex gap-3 items-start bg-muted/50 dark:bg-gray-800 p-3 rounded-lg">
                         <div className="flex-1 grid grid-cols-2 gap-3">
                           <Input
                             placeholder="Label (e.g., Services)"
@@ -271,7 +271,7 @@ export default function AppearanceManager() {
                           size="icon"
                           variant="ghost"
                           onClick={() => removeMenuItem(idx)}
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          className="text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
@@ -285,7 +285,7 @@ export default function AppearanceManager() {
               <div className="flex justify-end gap-3 pt-4 border-t">
                 {saved === 'header' && (
                   <Alert className="flex-1 bg-green-50 border-green-200">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                     <AlertDescription className="text-green-800">
                       Header settings saved! Refresh your site to see changes.
                     </AlertDescription>
@@ -294,7 +294,7 @@ export default function AppearanceManager() {
                 <Button
                   onClick={() => handleSave('header', headerSettings)}
                   disabled={saving === 'header'}
-                  className="bg-[#15B46A] hover:bg-[#0F9456]"
+                  className="bg-brand hover:bg-brand-dark"
                 >
                   {saving === 'header' ? (
                     <>
@@ -327,7 +327,7 @@ export default function AppearanceManager() {
                 <Input
                   value={footerSettings.footer_text || ''}
                   onChange={(e) => setFooterSettings(prev => ({ ...prev, footer_text: e.target.value }))}
-                  placeholder={`© ${new Date().getFullYear()} JoltCab. All rights reserved.`}
+                  placeholder={`© ${new Date().getFullYear()} SubeUp. All rights reserved.`}
                   className="mt-2"
                 />
               </div>
@@ -434,7 +434,7 @@ export default function AppearanceManager() {
               <div className="flex justify-end gap-3 pt-4 border-t">
                 {saved === 'footer' && (
                   <Alert className="flex-1 bg-green-50 border-green-200">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                     <AlertDescription className="text-green-800">
                       Footer settings saved! Refresh your site to see changes.
                     </AlertDescription>
@@ -443,7 +443,7 @@ export default function AppearanceManager() {
                 <Button
                   onClick={() => handleSave('footer', footerSettings)}
                   disabled={saving === 'footer'}
-                  className="bg-[#15B46A] hover:bg-[#0F9456]"
+                  className="bg-brand hover:bg-brand-dark"
                 >
                   {saving === 'footer' ? (
                     <>
@@ -488,7 +488,7 @@ export default function AppearanceManager() {
                       className="flex-1"
                     />
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">Main brand color used for buttons and accents</p>
+                  <p className="text-xs text-muted-foreground mt-1">Main brand color used for buttons and accents</p>
                 </div>
                 <div>
                   <Label>Secondary Color</Label>
@@ -506,12 +506,12 @@ export default function AppearanceManager() {
                       className="flex-1"
                     />
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">Secondary color for gradients and hover effects</p>
+                  <p className="text-xs text-muted-foreground mt-1">Secondary color for gradients and hover effects</p>
                 </div>
               </div>
 
               {/* Color Preview */}
-              <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+              <div className="bg-muted/50 dark:bg-gray-800 p-6 rounded-lg">
                 <Label className="text-sm font-semibold mb-3 block">Color Preview</Label>
                 <div className="flex gap-4">
                   <div 
@@ -542,7 +542,7 @@ export default function AppearanceManager() {
                 <div className="flex items-center justify-between">
                   <div>
                     <Label className="text-base font-semibold">WhatsApp Floating Button</Label>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    <p className="text-sm text-muted-foreground dark:text-muted-foreground mt-1">
                       Show a floating WhatsApp button on all pages for instant customer support
                     </p>
                   </div>
@@ -561,7 +561,7 @@ export default function AppearanceManager() {
                       placeholder="+14707484747"
                       className="mt-2"
                     />
-                    <p className="text-xs text-gray-500 mt-1">Include country code (e.g., +1 for USA)</p>
+                    <p className="text-xs text-muted-foreground mt-1">Include country code (e.g., +1 for USA)</p>
                   </div>
                 )}
               </div>
@@ -570,7 +570,7 @@ export default function AppearanceManager() {
               <div className="flex justify-end gap-3 pt-4 border-t">
                 {saved === 'general' && (
                   <Alert className="flex-1 bg-green-50 border-green-200">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                     <AlertDescription className="text-green-800">
                       General settings saved! Refresh your site to see changes.
                     </AlertDescription>
@@ -579,7 +579,7 @@ export default function AppearanceManager() {
                 <Button
                   onClick={() => handleSave('general', generalSettings)}
                   disabled={saving === 'general'}
-                  className="bg-[#15B46A] hover:bg-[#0F9456]"
+                  className="bg-brand hover:bg-brand-dark"
                 >
                   {saving === 'general' ? (
                     <>

@@ -18,7 +18,7 @@ export default function BusinessSection({ t }) {
             transition={{ duration: 0.6 }}
           >
             <div className="inline-block mb-4">
-              <span className="bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-semibold">
+              <span className="bg-blue-100 dark:bg-blue-500/15 text-blue-700 px-4 py-2 rounded-full text-sm font-semibold">
                 {t.badge}
               </span>
             </div>
@@ -41,8 +41,8 @@ export default function BusinessSection({ t }) {
                     transition={{ duration: 0.5, delay: index * 0.1 }}
                     className="flex items-start gap-4"
                   >
-                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-6 h-6 text-blue-600" />
+                    <div className="w-12 h-12 bg-blue-100 dark:bg-blue-500/15 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-foreground mb-1">
@@ -83,7 +83,7 @@ export default function BusinessSection({ t }) {
                 className="absolute top-10 -right-10 bg-card p-5 rounded-2xl shadow-xl"
               >
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-blue-600">-35%</p>
+                  <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">-35%</p>
                   <p className="text-sm text-muted-foreground">Transport savings</p>
                 </div>
               </motion.div>

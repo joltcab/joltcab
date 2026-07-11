@@ -60,7 +60,7 @@ export default function Hero({ t }) {
             >
               <Button
                 size="lg"
-                className="rounded-full bg-brand hover:bg-brand-dark text-gray-900 font-bold px-8 py-6 text-lg shadow-xl shadow-brand/30 hover:shadow-2xl hover:shadow-brand/40 transition-all"
+                className="rounded-full bg-brand hover:bg-brand-dark text-foreground font-bold px-8 py-6 text-lg shadow-xl shadow-brand/30 hover:shadow-2xl hover:shadow-brand/40 transition-all"
                 onClick={() => window.open("https://wa.me/14707484747?text=Hello%20SubeUp,%20I%20need%20a%20ride", "_blank")}
               >
                 <MessageCircle className="w-5 h-5 mr-2" />

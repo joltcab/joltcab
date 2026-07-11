@@ -11,8 +11,8 @@ export default function ContentManagement() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold text-gray-900">Content Management</h2>
-        <p className="text-gray-600 mt-1">Manage your blog posts, events, and custom pages</p>
+        <h2 className="text-3xl font-bold text-foreground">Content Management</h2>
+        <p className="text-muted-foreground mt-1">Manage your blog posts, events, and custom pages</p>
       </div>
 
       <Tabs defaultValue="blog" className="w-full">

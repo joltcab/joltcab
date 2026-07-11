@@ -84,7 +84,7 @@ export default function DriverPayments() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+        className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -196,7 +196,7 @@ function WalletSection({ wallet, user }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-gradient-to-br from-[#15B46A] to-[#0F9456] text-white">
+      <Card className="bg-gradient-to-br from-brand to-brand-dark text-white">
         <CardContent className="p-8">
           <div className="flex items-center justify-between">
             <div>
@@ -213,7 +213,7 @@ function WalletSection({ wallet, user }) {
 
           <Button
             onClick={() => setShowAddDialog(true)}
-            className="mt-6 bg-white text-[#15B46A] hover:bg-gray-100 w-full"
+            className="mt-6 bg-card text-brand hover:bg-muted w-full"
           >
             <Plus className="w-5 h-5 mr-2" />
             Add Funds
@@ -272,7 +272,7 @@ function WalletSection({ wallet, user }) {
               </Button>
               <Button
                 onClick={handleAddFunds}
-                className="bg-[#15B46A] hover:bg-[#0F9456]"
+                className="bg-brand hover:bg-brand-dark"
                 disabled={addFundsMutation.isPending}
               >
                 {addFundsMutation.isPending ? "Processing..." : "Add Funds"}
@@ -321,10 +321,10 @@ function CardsSection({ paymentMethods, user, queryClient }) {
         <Card>
           <CardContent className="p-12 text-center">
             <CreditCard className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold text-foreground mb-2">
               No cards added yet
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-muted-foreground mb-6">
               Cards can be added through the Stripe dashboard or during checkout
             </p>
           </CardContent>
@@ -335,22 +335,22 @@ function CardsSection({ paymentMethods, user, queryClient }) {
             <Card key={card.id} className="relative">
               <CardContent className="p-6">
                 {card.is_default && (
-                  <Badge className="absolute top-4 right-4 bg-[#15B46A]">
+                  <Badge className="absolute top-4 right-4 bg-brand">
                     <CheckCircle className="w-3 h-3 mr-1" />
                     Default
                   </Badge>
                 )}
 
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-lg flex items-center justify-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-brand to-brand-dark rounded-lg flex items-center justify-center">
                     <CreditCard className="w-6 h-6 text-white" />
                   </div>
 
                   <div className="flex-1">
-                    <p className="font-semibold text-gray-900 capitalize">
+                    <p className="font-semibold text-foreground capitalize">
                       {card.brand} •••• {card.last4}
                     </p>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                       {card.is_default ? "Default card" : "Backup card"}
                     </p>
 
@@ -367,7 +367,7 @@ function CardsSection({ paymentMethods, user, queryClient }) {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="text-red-600"
+                        className="text-red-600 dark:text-red-400"
                         onClick={() => handleDelete(card.id)}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -422,10 +422,10 @@ function BankDetailsSection({ driverProfile, user, queryClient }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Building2 className="w-5 h-5 text-[#15B46A]" />
+          <Building2 className="w-5 h-5 text-brand" />
           Bank Account Details
         </CardTitle>
-        <p className="text-sm text-gray-600 mt-2">
+        <p className="text-sm text-muted-foreground mt-2">
           Add your bank details to receive your driver earnings
         </p>
       </CardHeader>
@@ -433,7 +433,7 @@ function BankDetailsSection({ driverProfile, user, queryClient }) {
       <CardContent>
         {showSuccess && (
           <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-green-600" />
+            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
             <p className="text-sm text-green-800">Bank details saved successfully!</p>
           </div>
         )}
@@ -462,7 +462,7 @@ function BankDetailsSection({ driverProfile, user, queryClient }) {
                 }
                 required
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 9-digit routing number
               </p>
             </div>
@@ -478,7 +478,7 @@ function BankDetailsSection({ driverProfile, user, queryClient }) {
                 }
                 required
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Your account number is encrypted and secure
               </p>
             </div>
@@ -486,7 +486,7 @@ function BankDetailsSection({ driverProfile, user, queryClient }) {
 
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex gap-3">
-              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-blue-800">
                 <p className="font-semibold mb-1">Why do we need this?</p>
                 <ul className="list-disc list-inside space-y-1">
@@ -501,7 +501,7 @@ function BankDetailsSection({ driverProfile, user, queryClient }) {
           <div className="flex justify-end gap-3 pt-4">
             <Button
               type="submit"
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
               disabled={updateBankMutation.isPending}
             >
               {updateBankMutation.isPending ? "Saving..." : "Save Bank Details"}
@@ -531,14 +531,14 @@ function RecentTransactions({ userEmail }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <div className="w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   if (transactions.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8 text-muted-foreground">
         <DollarSign className="w-12 h-12 mx-auto mb-2 text-gray-300" />
         <p>No transactions yet</p>
       </div>
@@ -550,20 +550,20 @@ function RecentTransactions({ userEmail }) {
       {transactions.map((tx) => (
         <div
           key={tx.id}
-          className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+          className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
         >
           <div>
-            <p className="font-medium text-gray-900 capitalize">
+            <p className="font-medium text-foreground capitalize">
               {tx.type.replace("_", " ")}
             </p>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               {new Date(tx.created_date).toLocaleDateString()}
             </p>
           </div>
           <div className="text-right">
             <p
               className={`font-semibold ${
-                tx.amount >= 0 ? "text-green-600" : "text-red-600"
+                tx.amount >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
               }`}
             >
               {tx.amount >= 0 ? "+" : ""}${Math.abs(tx.amount).toFixed(2)}

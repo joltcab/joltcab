@@ -135,19 +135,19 @@ export default function FinancialOverview({ stats }) {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                <DollarSign className="w-6 h-6 text-green-600" />
+              <div className="w-12 h-12 bg-green-100 dark:bg-green-500/15 rounded-xl flex items-center justify-center">
+                <DollarSign className="w-6 h-6 text-green-600 dark:text-green-400" />
               </div>
-              <Badge className={revenueChange >= 0 ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>
+              <Badge className={revenueChange >= 0 ? "bg-green-100 dark:bg-green-500/15 text-green-800" : "bg-red-100 dark:bg-red-500/15 text-red-800"}>
                 {revenueChange >= 0 ? <TrendingUp className="w-3 h-3 mr-1" /> : <TrendingDown className="w-3 h-3 mr-1" />}
                 {Math.abs(revenueChange)}%
               </Badge>
             </div>
-            <p className="text-3xl font-bold text-gray-900 mb-1">
+            <p className="text-3xl font-bold text-foreground mb-1">
               ${todayRevenue.toFixed(2)}
             </p>
-            <p className="text-sm text-gray-600">Today's Revenue</p>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-sm text-muted-foreground">Today's Revenue</p>
+            <p className="text-xs text-muted-foreground mt-2">
               Yesterday: ${yesterdayRevenue.toFixed(2)}
             </p>
           </CardContent>
@@ -156,15 +156,15 @@ export default function FinancialOverview({ stats }) {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                <CreditCard className="w-6 h-6 text-blue-600" />
+              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-500/15 rounded-xl flex items-center justify-center">
+                <CreditCard className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
             </div>
-            <p className="text-3xl font-bold text-gray-900 mb-1">
+            <p className="text-3xl font-bold text-foreground mb-1">
               ${totalRevenue.toFixed(2)}
             </p>
-            <p className="text-sm text-gray-600">Total Revenue</p>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-sm text-muted-foreground">Total Revenue</p>
+            <p className="text-xs text-muted-foreground mt-2">
               {completedTransactions.length} transactions
             </p>
           </CardContent>
@@ -173,15 +173,15 @@ export default function FinancialOverview({ stats }) {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-                <Wallet className="w-6 h-6 text-purple-600" />
+              <div className="w-12 h-12 bg-purple-100 dark:bg-purple-500/15 rounded-xl flex items-center justify-center">
+                <Wallet className="w-6 h-6 text-purple-600 dark:text-purple-400" />
               </div>
             </div>
-            <p className="text-3xl font-bold text-gray-900 mb-1">
+            <p className="text-3xl font-bold text-foreground mb-1">
               ${(totalRevenue / completedTransactions.length || 0).toFixed(2)}
             </p>
-            <p className="text-sm text-gray-600">Avg Transaction</p>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-sm text-muted-foreground">Avg Transaction</p>
+            <p className="text-xs text-muted-foreground mt-2">
               Per completed transaction
             </p>
           </CardContent>
@@ -190,15 +190,15 @@ export default function FinancialOverview({ stats }) {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
-                <TrendingUp className="w-6 h-6 text-orange-600" />
+              <div className="w-12 h-12 bg-orange-100 dark:bg-orange-500/15 rounded-xl flex items-center justify-center">
+                <TrendingUp className="w-6 h-6 text-orange-600 dark:text-orange-400" />
               </div>
             </div>
-            <p className="text-3xl font-bold text-gray-900 mb-1">
+            <p className="text-3xl font-bold text-foreground mb-1">
               {transactions.filter(t => t.status === 'pending').length}
             </p>
-            <p className="text-sm text-gray-600">Pending Payments</p>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-sm text-muted-foreground">Pending Payments</p>
+            <p className="text-xs text-muted-foreground mt-2">
               Awaiting confirmation
             </p>
           </CardContent>
@@ -286,8 +286,8 @@ export default function FinancialOverview({ stats }) {
                     style={{ backgroundColor: method.color }}
                   ></div>
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{method.name}</p>
-                    <p className="text-xs text-gray-600">${method.value.toFixed(2)}</p>
+                    <p className="text-sm font-medium text-foreground">{method.name}</p>
+                    <p className="text-xs text-muted-foreground">${method.value.toFixed(2)}</p>
                   </div>
                 </div>
               ))}
@@ -337,23 +337,23 @@ export default function FinancialOverview({ stats }) {
             {completedTransactions.slice(0, 10).map((transaction) => (
               <div
                 key={transaction.id}
-                className="flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-blue-300 hover:shadow-sm transition-all"
+                className="flex items-center justify-between p-4 border border-border rounded-xl hover:border-blue-300 hover:shadow-sm transition-all"
               >
                 <div className="flex items-center gap-4">
                   <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                    transaction.type === 'ride_payment' ? 'bg-green-100' :
-                    transaction.type === 'deposit' ? 'bg-blue-100' :
-                    'bg-purple-100'
+                    transaction.type === 'ride_payment' ? 'bg-green-100 dark:bg-green-500/15' :
+                    transaction.type === 'deposit' ? 'bg-blue-100 dark:bg-blue-500/15' :
+                    'bg-purple-100 dark:bg-purple-500/15'
                   }`}>
                     <DollarSign className={`w-5 h-5 ${
-                      transaction.type === 'ride_payment' ? 'text-green-600' :
-                      transaction.type === 'deposit' ? 'text-blue-600' :
-                      'text-purple-600'
+                      transaction.type === 'ride_payment' ? 'text-green-600 dark:text-green-400' :
+                      transaction.type === 'deposit' ? 'text-blue-600 dark:text-blue-400' :
+                      'text-purple-600 dark:text-purple-400'
                     }`} />
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-900">{transaction.description || transaction.type}</p>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <p className="font-semibold text-foreground">{transaction.description || transaction.type}</p>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <span>{transaction.user_email}</span>
                       <span>•</span>
                       <span>{new Date(transaction.created_date).toLocaleString()}</span>
@@ -361,7 +361,7 @@ export default function FinancialOverview({ stats }) {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-lg font-bold text-green-600">
+                  <p className="text-lg font-bold text-green-600 dark:text-green-400">
                     ${transaction.amount.toFixed(2)}
                   </p>
                   <Badge variant="outline" className="text-xs">

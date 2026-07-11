@@ -102,7 +102,7 @@ export default function AddressAutocomplete({
   if (!isLoaded) {
     return (
       <div className="relative">
-        <MapPin className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+        <MapPin className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
         <Input
           placeholder={placeholder}
           disabled
@@ -115,7 +115,7 @@ export default function AddressAutocomplete({
 
   return (
     <div className="relative">
-      <MapPin className="absolute left-3 top-3 w-4 h-4 text-gray-400 pointer-events-none z-10" />
+      <MapPin className="absolute left-3 top-3 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
       <Input
         ref={inputRef}
         defaultValue={displayValue}

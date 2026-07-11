@@ -144,11 +144,11 @@ export default function ArchitectureAnalysis() {
 
   const getPriorityColor = (priority) => {
     const colors = {
-      critical: "bg-red-100 text-red-800 border-red-200",
-      high: "bg-orange-100 text-orange-800 border-orange-200",
+      critical: "bg-red-100 dark:bg-red-500/15 text-red-800 border-red-200",
+      high: "bg-orange-100 dark:bg-orange-500/15 text-orange-800 border-orange-200",
       important: "bg-yellow-100 text-yellow-800 border-yellow-200",
-      medium: "bg-blue-100 text-blue-800 border-blue-200",
-      low: "bg-gray-100 text-gray-800 border-gray-200",
+      medium: "bg-blue-100 dark:bg-blue-500/15 text-blue-800 border-blue-200",
+      low: "bg-muted text-gray-800 border-border",
     };
     return colors[priority] || colors.medium;
   };
@@ -185,7 +185,7 @@ export default function ArchitectureAnalysis() {
               <Card>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-600 capitalize">
+                    <span className="text-sm font-medium text-muted-foreground capitalize">
                       {key.replace(/([A-Z])/g, ' $1').trim()}
                     </span>
                     {data.percentage >= 70 ? (
@@ -197,10 +197,10 @@ export default function ArchitectureAnalysis() {
                     )}
                   </div>
                   <div className="text-3xl font-bold mb-1">{data.percentage}%</div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     {data.new} de {data.old} componentes
                   </div>
-                  <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
+                  <div className="mt-2 w-full bg-muted rounded-full h-2">
                     <div
                       className={`h-2 rounded-full ${
                         data.percentage >= 70 ? 'bg-green-500' :
@@ -290,7 +290,7 @@ export default function ArchitectureAnalysis() {
                               {item.priority}
                             </Badge>
                           </div>
-                          <p className="text-sm text-gray-700">{item.desc}</p>
+                          <p className="text-sm text-muted-foreground">{item.desc}</p>
                         </div>
                         {getPriorityIcon(item.priority)}
                       </div>
@@ -320,7 +320,7 @@ export default function ArchitectureAnalysis() {
                   <CardContent>
                     <ul className="space-y-2">
                       {category.functions.map((func, index) => (
-                        <li key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                        <li key={index} className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
                           <XCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
                           <span className="text-sm">{func}</span>
                         </li>
@@ -335,7 +335,7 @@ export default function ArchitectureAnalysis() {
 
         {/* Summary Alert */}
         <Alert className="bg-gradient-to-r from-purple-50 to-indigo-50 border-purple-200">
-          <Brain className="w-5 h-5 text-purple-600" />
+          <Brain className="w-5 h-5 text-purple-600 dark:text-purple-400" />
           <AlertDescription className="ml-2">
             <div className="space-y-2">
               <p className="font-semibold text-purple-900">📊 Resumen Ejecutivo:</p>

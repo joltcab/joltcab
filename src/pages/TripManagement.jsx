@@ -326,7 +326,7 @@ export default function TripManagement() {
   if (isLoading || !tripsData) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="w-16 h-16 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-16 h-16 border-4 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -398,7 +398,7 @@ export default function TripManagement() {
                 </Select>
 
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
                     placeholder="Search..."
                     value={filters.searchValue}
@@ -478,7 +478,7 @@ export default function TripManagement() {
                 <ChevronLeft className="w-4 h-4" />
               </Button>
               
-              <span className="text-sm text-gray-600">
+              <span className="text-sm text-muted-foreground">
                 Page {tripsData.currentPage} of {tripsData.totalPages}
               </span>
 
@@ -552,7 +552,7 @@ export default function TripManagement() {
                     <TableCell>{getStatusBadge(trip)}</TableCell>
                     <TableCell>${trip.total}</TableCell>
                     <TableCell>
-                      <Badge className={trip.payment_mode === 1 ? 'bg-gray-500' : 'bg-blue-500'}>
+                      <Badge className={trip.payment_mode === 1 ? 'bg-muted/500' : 'bg-blue-500'}>
                         {trip.payment_mode === 1 ? 'Cash' : 'Card'}
                       </Badge>
                     </TableCell>
@@ -592,7 +592,7 @@ export default function TripManagement() {
                           {trip.is_trip_cancelled === 0 && trip.is_trip_completed === 0 && (
                             <DropdownMenuItem 
                               onClick={() => cancelTripMutation.mutate({ tripId: trip.id })}
-                              className="text-red-600"
+                              className="text-red-600 dark:text-red-400"
                             >
                               <XCircle className="w-4 h-4 mr-2" />
                               Cancel Trip
@@ -601,7 +601,7 @@ export default function TripManagement() {
                           {trip.is_trip_cancelled === 0 && trip.is_trip_completed === 0 && trip.is_provider_status === 6 && (
                             <DropdownMenuItem 
                               onClick={() => completeTripMutation.mutate({ tripId: trip.id })}
-                              className="text-green-600"
+                              className="text-green-600 dark:text-green-400"
                             >
                               <CheckCircle className="w-4 h-4 mr-2" />
                               Complete Trip

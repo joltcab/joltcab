@@ -103,7 +103,7 @@ export default function AIChat({ role }) {
         help: "I can assist with ride management, earnings tracking, document uploads, and any driver-related questions.",
       },
       corporate: {
-        greeting: "Welcome to JoltCab Corporate! I can help you manage your team's transportation needs.",
+        greeting: "Welcome to SubeUp Corporate! I can help you manage your team's transportation needs.",
         booking: "You can book rides for your team members through the 'Book for Team' feature.",
         reports: "Monthly reports are available in your dashboard with detailed expense tracking.",
         help: "I can assist with team management, bookings, invoicing, and corporate account settings.",
@@ -233,7 +233,7 @@ export default function AIChat({ role }) {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full shadow-2xl flex items-center justify-center text-white z-50 hover:shadow-green-500/50 transition-all"
+        className="fixed bottom-6 right-6 w-16 h-16 bg-gradient-to-br from-brand to-brand-dark rounded-full shadow-2xl flex items-center justify-center text-white z-50 hover:shadow-green-500/50 transition-all"
       >
         {isOpen ? <X className="w-7 h-7" /> : <MessageCircle className="w-7 h-7" />}
       </motion.button>
@@ -248,20 +248,20 @@ export default function AIChat({ role }) {
             className="fixed bottom-24 right-6 w-96 h-[600px] z-50 shadow-2xl"
           >
             <Card className="h-full flex flex-col">
-              <CardHeader className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white">
+              <CardHeader className="bg-gradient-to-r from-brand to-brand-dark text-white">
                 <CardTitle className="flex items-center gap-2">
                   <Bot className="w-5 h-5" />
-                  JoltCab AI Assistant 🎙️
+                  SubeUp AI Assistant 🎙️
                 </CardTitle>
                 <p className="text-xs text-white/80 capitalize">{role} Support</p>
               </CardHeader>
 
               <CardContent className="flex-1 overflow-y-auto p-4 space-y-4">
                 {messages.length === 0 ? (
-                  <div className="text-center text-gray-500 mt-8">
-                    <Bot className="w-12 h-12 mx-auto mb-4 text-[#15B46A]" />
+                  <div className="text-center text-muted-foreground mt-8">
+                    <Bot className="w-12 h-12 mx-auto mb-4 text-brand" />
                     <p className="text-sm">Start a conversation!</p>
-                    <p className="text-xs mt-2">Ask me anything about JoltCab</p>
+                    <p className="text-xs mt-2">Ask me anything about SubeUp</p>
                     <p className="text-xs mt-1">🎙️ Click the speaker to hear my responses</p>
                   </div>
                 ) : (
@@ -274,19 +274,19 @@ export default function AIChat({ role }) {
                         className={`flex gap-3 ${msg.sender === "user" ? "flex-row-reverse" : ""}`}
                       >
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                          msg.sender === "user" ? "bg-[#15B46A]" : "bg-gray-200"
+                          msg.sender === "user" ? "bg-brand" : "bg-muted"
                         }`}>
                           {msg.sender === "user" ? (
                             <User className="w-5 h-5 text-white" />
                           ) : (
-                            <Bot className="w-5 h-5 text-gray-700" />
+                            <Bot className="w-5 h-5 text-muted-foreground" />
                           )}
                         </div>
                         <div className="flex-1">
                           <div className={`max-w-[85%] rounded-2xl p-3 ${
                             msg.sender === "user"
-                              ? "bg-[#15B46A] text-white rounded-tr-none ml-auto"
-                              : "bg-gray-100 text-gray-900 rounded-tl-none"
+                              ? "bg-brand text-white rounded-tr-none ml-auto"
+                              : "bg-muted text-foreground rounded-tl-none"
                           }`}>
                             <p className="text-sm leading-relaxed">{msg.content}</p>
                           </div>
@@ -297,7 +297,7 @@ export default function AIChat({ role }) {
                               {loadingAudio[msg.id] ? (
                                 <button
                                   disabled
-                                  className="flex items-center gap-1 text-xs text-gray-400 px-2 py-1 rounded bg-gray-100"
+                                  className="flex items-center gap-1 text-xs text-muted-foreground px-2 py-1 rounded bg-muted"
                                 >
                                   <Loader2 className="w-3 h-3 animate-spin" />
                                   <span>Generating...</span>
@@ -305,7 +305,7 @@ export default function AIChat({ role }) {
                               ) : playingAudio[msg.id] ? (
                                 <button
                                   onClick={() => handleStopAudio(msg.id)}
-                                  className="flex items-center gap-1 text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded bg-red-50 hover:bg-red-100 transition-colors"
+                                  className="flex items-center gap-1 text-xs text-red-600 dark:text-red-400 hover:text-red-700 px-2 py-1 rounded bg-red-50 hover:bg-red-100 dark:bg-red-500/15 transition-colors"
                                 >
                                   <VolumeX className="w-3 h-3" />
                                   <span>Stop</span>
@@ -313,7 +313,7 @@ export default function AIChat({ role }) {
                               ) : (
                                 <button
                                   onClick={() => handlePlayAudio(msg.id, msg.content)}
-                                  className="flex items-center gap-1 text-xs text-[#15B46A] hover:text-[#0F9456] px-2 py-1 rounded bg-green-50 hover:bg-green-100 transition-colors"
+                                  className="flex items-center gap-1 text-xs text-brand hover:text-[#0F9456] px-2 py-1 rounded bg-green-50 hover:bg-green-100 dark:bg-green-500/15 transition-colors"
                                 >
                                   <Volume2 className="w-3 h-3" />
                                   <span>Play</span>
@@ -343,7 +343,7 @@ export default function AIChat({ role }) {
                   <Button
                     onClick={handleSend}
                     disabled={!message.trim() || sendMessageMutation.isPending}
-                    className="bg-[#15B46A] hover:bg-[#0F9456] rounded-full w-12 h-12 p-0"
+                    className="bg-brand hover:bg-brand-dark rounded-full w-12 h-12 p-0"
                   >
                     {sendMessageMutation.isPending ? (
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

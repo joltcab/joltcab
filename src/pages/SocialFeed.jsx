@@ -65,18 +65,18 @@ export default function SocialFeed() {
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-muted/50">
       {/* Header */}
-      <div className="bg-white border-b sticky top-0 z-40 shadow-sm">
+      <div className="bg-card border-b sticky top-0 z-40 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-[#15B46A]">JoltCab Social</h1>
+            <h1 className="text-2xl font-bold text-brand">SubeUp Social</h1>
             
             <div className="flex items-center gap-4">
               <Button
@@ -126,13 +126,13 @@ export default function SocialFeed() {
                 {user.profile_image ? (
                   <img src={user.profile_image} className="w-12 h-12 rounded-full object-cover" />
                 ) : (
-                  <div className="w-12 h-12 rounded-full bg-[#15B46A] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center">
                     <User className="w-6 h-6 text-white" />
                   </div>
                 )}
                 <div>
-                  <p className="font-semibold text-gray-900">{user.full_name}</p>
-                  <p className="text-sm text-gray-500 capitalize">{user.role}</p>
+                  <p className="font-semibold text-foreground">{user.full_name}</p>
+                  <p className="text-sm text-muted-foreground capitalize">{user.role}</p>
                 </div>
               </div>
 
@@ -146,7 +146,7 @@ export default function SocialFeed() {
             </Card>
 
             <Card className="p-4">
-              <h3 className="font-semibold text-gray-900 mb-3">Quick Links</h3>
+              <h3 className="font-semibold text-foreground mb-3">Quick Links</h3>
               <div className="space-y-2">
                 <Button
                   variant="ghost"
@@ -199,11 +199,11 @@ export default function SocialFeed() {
               <TabsContent value={activeTab} className="space-y-4 mt-4">
                 {isLoading ? (
                   <div className="flex justify-center py-12">
-                    <div className="w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
+                    <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin" />
                   </div>
                 ) : posts.length === 0 ? (
                   <Card className="p-12 text-center">
-                    <p className="text-gray-500">No posts yet</p>
+                    <p className="text-muted-foreground">No posts yet</p>
                   </Card>
                 ) : (
                   posts.map((post, index) => (

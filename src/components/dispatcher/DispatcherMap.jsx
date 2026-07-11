@@ -32,7 +32,7 @@ export default function DispatcherMap({ rides }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Navigation className="w-5 h-5 text-[#15B46A]" />
+          <Navigation className="w-5 h-5 text-brand" />
           Live Rides Map
         </CardTitle>
       </CardHeader>

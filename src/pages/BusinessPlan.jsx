@@ -22,12 +22,12 @@ export default function BusinessPlan() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white"
+        className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white"
       >
         <div className="flex items-center gap-4 mb-4">
           <Rocket className="w-12 h-12" />
           <div>
-            <h1 className="text-3xl font-bold">JoltCab Business Plan</h1>
+            <h1 className="text-3xl font-bold">SubeUp Business Plan</h1>
             <p className="text-white/90 text-lg">Complete Strategy & Financial Projections</p>
           </div>
         </div>
@@ -72,7 +72,7 @@ export default function BusinessPlan() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Target className="w-5 h-5 text-[#15B46A]" />
+                <Target className="w-5 h-5 text-brand" />
                 Executive Summary
               </CardTitle>
             </CardHeader>
@@ -81,10 +81,10 @@ export default function BusinessPlan() {
               {/* Mission */}
               <div>
                 <h3 className="text-xl font-bold mb-3 flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-[#15B46A]" />
+                  <Zap className="w-5 h-5 text-brand" />
                   Mission Statement
                 </h3>
-                <p className="text-gray-700 leading-relaxed text-lg bg-gradient-to-r from-gray-50 to-white p-4 rounded-lg border-l-4 border-[#15B46A]">
+                <p className="text-muted-foreground leading-relaxed text-lg bg-gradient-to-r from-gray-50 to-white p-4 rounded-lg border-l-4 border-brand">
                   "Democratizar el transporte mediante transparencia, negociación justa y 
                   tecnología que beneficia tanto a conductores como pasajeros, 
                   enfocados en mercados emergentes de LATAM."
@@ -121,7 +121,7 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-3">✨ Nuestra Solución</h3>
                 <div className="grid md:grid-cols-3 gap-4">
                   <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-                    <CheckCircle className="w-8 h-8 text-green-600 mb-2" />
+                    <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400 mb-2" />
                     <h4 className="font-semibold text-green-900 mb-2">Negociación</h4>
                     <p className="text-sm text-green-800">
                       Pasajero propone precio, conductor acepta o contraoferta.
@@ -129,7 +129,7 @@ export default function BusinessPlan() {
                     </p>
                   </div>
                   <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-                    <CheckCircle className="w-8 h-8 text-green-600 mb-2" />
+                    <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400 mb-2" />
                     <h4 className="font-semibold text-green-900 mb-2">15% Comisión</h4>
                     <p className="text-sm text-green-800">
                       Casi 50% menos que Uber. Conductores ganan más,
@@ -137,7 +137,7 @@ export default function BusinessPlan() {
                     </p>
                   </div>
                   <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-                    <CheckCircle className="w-8 h-8 text-green-600 mb-2" />
+                    <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400 mb-2" />
                     <h4 className="font-semibold text-green-900 mb-2">B2B Focus</h4>
                     <p className="text-sm text-green-800">
                       Corporate accounts para revenue predecible y
@@ -152,28 +152,28 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-3">🏆 Ventaja Competitiva</h3>
                 <div className="space-y-3">
                   <div className="flex items-start gap-3 bg-blue-50 p-3 rounded-lg">
-                    <Award className="w-5 h-5 text-blue-600 mt-1 flex-shrink-0" />
+                    <Award className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" />
                     <div>
                       <h4 className="font-semibold text-blue-900">Lower Commission (15% vs 25-30%)</h4>
                       <p className="text-sm text-blue-800">Conductores ganan 15-20% más por viaje</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3 bg-blue-50 p-3 rounded-lg">
-                    <Award className="w-5 h-5 text-blue-600 mt-1 flex-shrink-0" />
+                    <Award className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" />
                     <div>
                       <h4 className="font-semibold text-blue-900">Price Negotiation</h4>
                       <p className="text-sm text-blue-800">Pasajeros evitan surge pricing, mayor satisfacción</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3 bg-blue-50 p-3 rounded-lg">
-                    <Award className="w-5 h-5 text-blue-600 mt-1 flex-shrink-0" />
+                    <Award className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" />
                     <div>
                       <h4 className="font-semibold text-blue-900">B2B Revenue Streams</h4>
                       <p className="text-sm text-blue-800">Corporate, Hotels, Partners = 40% del revenue total</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3 bg-blue-50 p-3 rounded-lg">
-                    <Award className="w-5 h-5 text-blue-600 mt-1 flex-shrink-0" />
+                    <Award className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" />
                     <div>
                       <h4 className="font-semibold text-blue-900">LATAM-First Design</h4>
                       <p className="text-sm text-blue-800">Cash, local partners, cultural fit</p>
@@ -189,22 +189,22 @@ export default function BusinessPlan() {
                   <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-lg">
                     <p className="text-sm text-purple-700 font-semibold">Monthly Rides</p>
                     <p className="text-3xl font-bold text-purple-900">10,000</p>
-                    <p className="text-xs text-purple-600">+50% MoM growth</p>
+                    <p className="text-xs text-purple-600 dark:text-purple-400">+50% MoM growth</p>
                   </div>
                   <div className="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg">
                     <p className="text-sm text-green-700 font-semibold">Revenue</p>
                     <p className="text-3xl font-bold text-green-900">$270K</p>
-                    <p className="text-xs text-green-600">Annual (Conservative)</p>
+                    <p className="text-xs text-green-600 dark:text-green-400">Annual (Conservative)</p>
                   </div>
                   <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg">
                     <p className="text-sm text-blue-700 font-semibold">Active Users</p>
                     <p className="text-3xl font-bold text-blue-900">2,500</p>
-                    <p className="text-xs text-blue-600">4 rides/user/month</p>
+                    <p className="text-xs text-blue-600 dark:text-blue-400">4 rides/user/month</p>
                   </div>
                   <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-4 rounded-lg">
                     <p className="text-sm text-orange-700 font-semibold">Break-even</p>
                     <p className="text-3xl font-bold text-orange-900">Month 6</p>
-                    <p className="text-xs text-orange-600">With $50K capital</p>
+                    <p className="text-xs text-orange-600 dark:text-orange-400">With $50K capital</p>
                   </div>
                 </div>
               </div>
@@ -218,7 +218,7 @@ export default function BusinessPlan() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <PieChart className="w-5 h-5 text-[#15B46A]" />
+                <PieChart className="w-5 h-5 text-brand" />
                 Market Analysis
               </CardTitle>
             </CardHeader>
@@ -236,7 +236,7 @@ export default function BusinessPlan() {
                       </div>
                       <p className="text-3xl font-bold text-blue-900">$12B</p>
                     </div>
-                    <p className="text-xs text-blue-600 mt-2">
+                    <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">
                       400M población urbana × $30 gasto/año en transporte
                     </p>
                   </div>
@@ -249,7 +249,7 @@ export default function BusinessPlan() {
                       </div>
                       <p className="text-3xl font-bold text-green-900">$1.2B</p>
                     </div>
-                    <p className="text-xs text-green-600 mt-2">
+                    <p className="text-xs text-green-600 dark:text-green-400 mt-2">
                       10% del TAM - 50 ciudades principales
                     </p>
                   </div>
@@ -262,7 +262,7 @@ export default function BusinessPlan() {
                       </div>
                       <p className="text-3xl font-bold text-purple-900">$24M</p>
                     </div>
-                    <p className="text-xs text-purple-600 mt-2">
+                    <p className="text-xs text-purple-600 dark:text-purple-400 mt-2">
                       2% del SAM - Enfoque en 5 ciudades principales
                     </p>
                   </div>
@@ -280,21 +280,21 @@ export default function BusinessPlan() {
                     { city: "Bogotá", pop: "11M", uber: "Alto", opportunity: "7/10", why: "Mercado enorme, transporte caótico, oportunidad B2B" },
                     { city: "Santiago", pop: "6.9M", uber: "Alto", opportunity: "7/10", why: "Economía fuerte, alto uso de apps, regulatory favorable" },
                   ].map((city, idx) => (
-                    <div key={idx} className="bg-white border rounded-lg p-4 hover:shadow-lg transition-shadow">
+                    <div key={idx} className="bg-card border rounded-lg p-4 hover:shadow-lg transition-shadow">
                       <div className="flex items-start justify-between mb-2">
                         <div>
                           <h4 className="font-bold text-lg">{idx + 1}. {city.city}</h4>
-                          <p className="text-sm text-gray-600">{city.pop} habitantes</p>
+                          <p className="text-sm text-muted-foreground">{city.pop} habitantes</p>
                         </div>
-                        <Badge className="bg-[#15B46A]">{city.opportunity}</Badge>
+                        <Badge className="bg-brand">{city.opportunity}</Badge>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-sm mb-2">
                         <div>
-                          <span className="text-gray-600">Competencia Uber:</span>
+                          <span className="text-muted-foreground">Competencia Uber:</span>
                           <span className="ml-2 font-semibold">{city.uber}</span>
                         </div>
                       </div>
-                      <p className="text-sm text-gray-700 italic">{city.why}</p>
+                      <p className="text-sm text-muted-foreground italic">{city.why}</p>
                     </div>
                   ))}
                 </div>
@@ -306,7 +306,7 @@ export default function BusinessPlan() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse">
                     <thead>
-                      <tr className="bg-gray-100">
+                      <tr className="bg-muted">
                         <th className="border p-2 text-left">Plataforma</th>
                         <th className="border p-2 text-left">Comisión</th>
                         <th className="border p-2 text-left">Surge Pricing</th>
@@ -318,34 +318,34 @@ export default function BusinessPlan() {
                     <tbody>
                       <tr>
                         <td className="border p-2 font-semibold">Uber</td>
-                        <td className="border p-2 text-red-600">25-30%</td>
-                        <td className="border p-2 text-red-600">Sí (agresivo)</td>
-                        <td className="border p-2 text-green-600">Sí (Uber for Business)</td>
-                        <td className="border p-2 text-red-600">No</td>
+                        <td className="border p-2 text-red-600 dark:text-red-400">25-30%</td>
+                        <td className="border p-2 text-red-600 dark:text-red-400">Sí (agresivo)</td>
+                        <td className="border p-2 text-green-600 dark:text-green-400">Sí (Uber for Business)</td>
+                        <td className="border p-2 text-red-600 dark:text-red-400">No</td>
                         <td className="border p-2 text-sm">Conductores insatisfechos, comisión alta</td>
                       </tr>
-                      <tr className="bg-gray-50">
+                      <tr className="bg-muted/50">
                         <td className="border p-2 font-semibold">DiDi</td>
-                        <td className="border p-2 text-orange-600">20-25%</td>
-                        <td className="border p-2 text-green-600">Moderado</td>
-                        <td className="border p-2 text-orange-600">Limitado</td>
-                        <td className="border p-2 text-red-600">No</td>
+                        <td className="border p-2 text-orange-600 dark:text-orange-400">20-25%</td>
+                        <td className="border p-2 text-green-600 dark:text-green-400">Moderado</td>
+                        <td className="border p-2 text-orange-600 dark:text-orange-400">Limitado</td>
+                        <td className="border p-2 text-red-600 dark:text-red-400">No</td>
                         <td className="border p-2 text-sm">Marca menos fuerte, problemas de seguridad</td>
                       </tr>
                       <tr>
                         <td className="border p-2 font-semibold">Cabify</td>
-                        <td className="border p-2 text-orange-600">20-25%</td>
-                        <td className="border p-2 text-green-600">No</td>
-                        <td className="border p-2 text-green-600">Sí (enfoque B2B)</td>
-                        <td className="border p-2 text-red-600">No</td>
+                        <td className="border p-2 text-orange-600 dark:text-orange-400">20-25%</td>
+                        <td className="border p-2 text-green-600 dark:text-green-400">No</td>
+                        <td className="border p-2 text-green-600 dark:text-green-400">Sí (enfoque B2B)</td>
+                        <td className="border p-2 text-red-600 dark:text-red-400">No</td>
                         <td className="border p-2 text-sm">Mercado limitado, menor supply de conductores</td>
                       </tr>
                       <tr className="bg-green-50 font-semibold">
-                        <td className="border p-2">JoltCab (Nosotros)</td>
-                        <td className="border p-2 text-green-600">15%</td>
-                        <td className="border p-2 text-green-600">No (negociación)</td>
-                        <td className="border p-2 text-green-600">Sí (multi-tier)</td>
-                        <td className="border p-2 text-green-600">✅ SÍ</td>
+                        <td className="border p-2">SubeUp (Nosotros)</td>
+                        <td className="border p-2 text-green-600 dark:text-green-400">15%</td>
+                        <td className="border p-2 text-green-600 dark:text-green-400">No (negociación)</td>
+                        <td className="border p-2 text-green-600 dark:text-green-400">Sí (multi-tier)</td>
+                        <td className="border p-2 text-green-600 dark:text-green-400">✅ SÍ</td>
                         <td className="border p-2 text-sm text-green-700">Nueva marca, necesita awareness</td>
                       </tr>
                     </tbody>
@@ -387,26 +387,26 @@ export default function BusinessPlan() {
                       strategy: "Traditional marketing, driver referrals"
                     }
                   ].map((seg, idx) => (
-                    <div key={idx} className="border rounded-lg p-4 hover:shadow-lg transition-shadow bg-white">
+                    <div key={idx} className="border rounded-lg p-4 hover:shadow-lg transition-shadow bg-card">
                       <div className="flex justify-between items-start mb-3">
                         <h4 className="font-bold text-lg">{seg.segment}</h4>
                         <Badge variant="outline">{seg.size}</Badge>
                       </div>
                       <div className="mb-3">
-                        <span className="text-sm text-gray-600">Value: </span>
-                        <span className="text-[#15B46A] font-bold">{seg.value}</span>
+                        <span className="text-sm text-muted-foreground">Value: </span>
+                        <span className="text-brand font-bold">{seg.value}</span>
                       </div>
                       <div className="mb-3">
-                        <p className="text-xs font-semibold text-gray-700 mb-1">Characteristics:</p>
-                        <ul className="text-sm text-gray-600 space-y-0.5">
+                        <p className="text-xs font-semibold text-muted-foreground mb-1">Characteristics:</p>
+                        <ul className="text-sm text-muted-foreground space-y-0.5">
                           {seg.characteristics.map((char, i) => (
                             <li key={i}>• {char}</li>
                           ))}
                         </ul>
                       </div>
                       <div className="pt-2 border-t">
-                        <p className="text-xs font-semibold text-gray-700 mb-1">Strategy:</p>
-                        <p className="text-sm text-gray-600">{seg.strategy}</p>
+                        <p className="text-xs font-semibold text-muted-foreground mb-1">Strategy:</p>
+                        <p className="text-sm text-muted-foreground">{seg.strategy}</p>
                       </div>
                     </div>
                   ))}
@@ -422,7 +422,7 @@ export default function BusinessPlan() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Rocket className="w-5 h-5 text-[#15B46A]" />
+                <Rocket className="w-5 h-5 text-brand" />
                 Go-to-Market Strategy
               </CardTitle>
             </CardHeader>
@@ -450,18 +450,18 @@ export default function BusinessPlan() {
                   <div>
                     <h4 className="font-bold mb-2 text-blue-900">🎯 Strategy:</h4>
                     <div className="grid md:grid-cols-2 gap-3">
-                      <div className="bg-white p-3 rounded-lg">
+                      <div className="bg-card p-3 rounded-lg">
                         <p className="font-semibold text-sm mb-1">Supply (Conductores):</p>
-                        <ul className="text-xs text-gray-700 space-y-0.5">
+                        <ul className="text-xs text-muted-foreground space-y-0.5">
                           <li>✓ Partner con 1 fleet local (15-20 conductores)</li>
                           <li>✓ 0% comisión primeros 2 meses</li>
                           <li>✓ $500 USD bonus por completar 50 viajes</li>
                           <li>✓ Training presencial</li>
                         </ul>
                       </div>
-                      <div className="bg-white p-3 rounded-lg">
+                      <div className="bg-card p-3 rounded-lg">
                         <p className="font-semibold text-sm mb-1">Demand (Pasajeros):</p>
-                        <ul className="text-xs text-gray-700 space-y-0.5">
+                        <ul className="text-xs text-muted-foreground space-y-0.5">
                           <li>✓ 100 early adopters (amigos, familia)</li>
                           <li>✓ 3 viajes gratis por usuario</li>
                           <li>✓ Volantes en oficinas</li>
@@ -473,7 +473,7 @@ export default function BusinessPlan() {
 
                   <div>
                     <h4 className="font-bold mb-2 text-blue-900">💰 Budget:</h4>
-                    <div className="bg-white p-3 rounded-lg">
+                    <div className="bg-card p-3 rounded-lg">
                       <ul className="text-sm text-blue-800 space-y-1">
                         <li>• Marketing: $2,000 (viajes gratis, volantes)</li>
                         <li>• Driver bonuses: $10,000</li>
@@ -486,19 +486,19 @@ export default function BusinessPlan() {
                   <div>
                     <h4 className="font-bold mb-2 text-blue-900">📊 Success Metrics:</h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-blue-900">500</p>
                         <p className="text-xs text-blue-700">Total Rides</p>
                       </div>
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-blue-900">15</p>
                         <p className="text-xs text-blue-700">Active Drivers</p>
                       </div>
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-blue-900">4.5+</p>
                         <p className="text-xs text-blue-700">Avg Rating</p>
                       </div>
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-blue-900">30%</p>
                         <p className="text-xs text-blue-700">Repeat Rate</p>
                       </div>
@@ -523,9 +523,9 @@ export default function BusinessPlan() {
                   <div>
                     <h4 className="font-bold mb-2 text-green-900">🎯 Strategy:</h4>
                     <div className="space-y-3">
-                      <div className="bg-white p-3 rounded-lg">
+                      <div className="bg-card p-3 rounded-lg">
                         <p className="font-semibold text-sm mb-2">B2C (Consumer):</p>
-                        <ul className="text-xs text-gray-700 space-y-1">
+                        <ul className="text-xs text-muted-foreground space-y-1">
                           <li>✓ Referral program: $5 for referrer + referee</li>
                           <li>✓ Instagram/TikTok ads targeting area</li>
                           <li>✓ Street teams en hora pico</li>
@@ -534,9 +534,9 @@ export default function BusinessPlan() {
                         </ul>
                       </div>
 
-                      <div className="bg-white p-3 rounded-lg">
+                      <div className="bg-card p-3 rounded-lg">
                         <p className="font-semibold text-sm mb-2">B2B (Corporate):</p>
-                        <ul className="text-xs text-gray-700 space-y-1">
+                        <ul className="text-xs text-muted-foreground space-y-1">
                           <li>✓ Direct outreach a 50 empresas en zona</li>
                           <li>✓ Ofrecer 1 mes gratis (50 viajes)</li>
                           <li>✓ Dedicated account manager</li>
@@ -545,9 +545,9 @@ export default function BusinessPlan() {
                         </ul>
                       </div>
 
-                      <div className="bg-white p-3 rounded-lg">
+                      <div className="bg-card p-3 rounded-lg">
                         <p className="font-semibold text-sm mb-2">Supply (Drivers):</p>
-                        <ul className="text-xs text-gray-700 space-y-1">
+                        <ul className="text-xs text-muted-foreground space-y-1">
                           <li>✓ Scale to 60 conductores</li>
                           <li>✓ Reducir comisión a 10% (sigue bajo vs Uber)</li>
                           <li>✓ Weekly driver meetups</li>
@@ -559,7 +559,7 @@ export default function BusinessPlan() {
 
                   <div>
                     <h4 className="font-bold mb-2 text-green-900">💰 Budget:</h4>
-                    <div className="bg-white p-3 rounded-lg">
+                    <div className="bg-card p-3 rounded-lg">
                       <ul className="text-sm text-green-800 space-y-1">
                         <li>• Marketing Digital: $8,000</li>
                         <li>• Street Marketing: $3,000</li>
@@ -574,19 +574,19 @@ export default function BusinessPlan() {
                   <div>
                     <h4 className="font-bold mb-2 text-green-900">📊 Success Metrics:</h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-green-900">5,000</p>
                         <p className="text-xs text-green-700">Rides/Month</p>
                       </div>
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-green-900">5</p>
                         <p className="text-xs text-green-700">Corporate Accounts</p>
                       </div>
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-green-900">$50K</p>
                         <p className="text-xs text-green-700">MRR</p>
                       </div>
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-green-900">50%</p>
                         <p className="text-xs text-green-700">D7 Retention</p>
                       </div>
@@ -614,9 +614,9 @@ export default function BusinessPlan() {
                   <div>
                     <h4 className="font-bold mb-2 text-purple-900">🎯 Strategy:</h4>
                     <div className="space-y-3">
-                      <div className="bg-white p-3 rounded-lg">
+                      <div className="bg-card p-3 rounded-lg">
                         <p className="font-semibold text-sm mb-2">Growth Channels:</p>
-                        <ul className="text-xs text-gray-700 space-y-1">
+                        <ul className="text-xs text-muted-foreground space-y-1">
                           <li>✓ TV/Radio ads (local)</li>
                           <li>✓ Out-of-home (billboards en zonas key)</li>
                           <li>✓ Partnership con universidades</li>
@@ -625,9 +625,9 @@ export default function BusinessPlan() {
                         </ul>
                       </div>
 
-                      <div className="bg-white p-3 rounded-lg">
+                      <div className="bg-card p-3 rounded-lg">
                         <p className="font-semibold text-sm mb-2">B2B Expansion:</p>
-                        <ul className="text-xs text-gray-700 space-y-1">
+                        <ul className="text-xs text-muted-foreground space-y-1">
                           <li>✓ Target 50 corporate accounts total</li>
                           <li>✓ Add Hotels partnership program</li>
                           <li>✓ Partner program (fleet owners)</li>
@@ -635,9 +635,9 @@ export default function BusinessPlan() {
                         </ul>
                       </div>
 
-                      <div className="bg-white p-3 rounded-lg">
+                      <div className="bg-card p-3 rounded-lg">
                         <p className="font-semibold text-sm mb-2">Product:</p>
-                        <ul className="text-xs text-gray-700 space-y-1">
+                        <ul className="text-xs text-muted-foreground space-y-1">
                           <li>✓ Launch native mobile apps (iOS + Android)</li>
                           <li>✓ Advanced features (scheduled rides, car rentals)</li>
                           <li>✓ Loyalty program</li>
@@ -649,7 +649,7 @@ export default function BusinessPlan() {
 
                   <div>
                     <h4 className="font-bold mb-2 text-purple-900">💰 Monthly Budget:</h4>
-                    <div className="bg-white p-3 rounded-lg">
+                    <div className="bg-card p-3 rounded-lg">
                       <ul className="text-sm text-purple-800 space-y-1">
                         <li>• Marketing: $20,000</li>
                         <li>• Sales Team (5 people): $15,000</li>
@@ -664,19 +664,19 @@ export default function BusinessPlan() {
                   <div>
                     <h4 className="font-bold mb-2 text-purple-900">📊 Success Metrics (Month 12):</h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-purple-900">30K</p>
                         <p className="text-xs text-purple-700">Rides/Month</p>
                       </div>
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-purple-900">$270K</p>
                         <p className="text-xs text-purple-700">Annual Revenue</p>
                       </div>
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-purple-900">2</p>
                         <p className="text-xs text-purple-700">Cities</p>
                       </div>
-                      <div className="bg-white p-2 rounded text-center">
+                      <div className="bg-card p-2 rounded text-center">
                         <p className="text-2xl font-bold text-purple-900">50</p>
                         <p className="text-xs text-purple-700">Corporate Accounts</p>
                       </div>
@@ -690,15 +690,15 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-4">📣 Marketing Tactics Detalladas</h3>
                 <div className="grid md:grid-cols-2 gap-4">
                   
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold mb-3 flex items-center gap-2">
-                      <Users className="w-5 h-5 text-[#15B46A]" />
+                      <Users className="w-5 h-5 text-brand" />
                       Digital Marketing
                     </h4>
                     <div className="space-y-2 text-sm">
                       <div>
                         <p className="font-semibold">Instagram/Facebook Ads:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• Targeting: 22-45 años, zona específica</li>
                           <li>• Budget: $50/día</li>
                           <li>• CTA: "Primer viaje gratis"</li>
@@ -707,7 +707,7 @@ export default function BusinessPlan() {
                       </div>
                       <div>
                         <p className="font-semibold">Google Ads:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• Keywords: "taxi cdmx", "uber alternativa"</li>
                           <li>• Budget: $30/día</li>
                           <li>• Landing page optimizada</li>
@@ -715,24 +715,24 @@ export default function BusinessPlan() {
                       </div>
                       <div>
                         <p className="font-semibold">TikTok:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• Organic content (drivers, passengers)</li>
-                          <li>• Challenges (#JoltCabChallenge)</li>
+                          <li>• Challenges (#SubeUpChallenge)</li>
                           <li>• Influencer collabs</li>
                         </ul>
                       </div>
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold mb-3 flex items-center gap-2">
-                      <MapPin className="w-5 h-5 text-[#15B46A]" />
+                      <MapPin className="w-5 h-5 text-brand" />
                       Guerrilla Marketing
                     </h4>
                     <div className="space-y-2 text-sm">
                       <div>
                         <p className="font-semibold">Street Teams:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• 5am-9am: Estaciones de metro</li>
                           <li>• 12pm-2pm: Zonas de oficinas</li>
                           <li>• Repartir códigos QR para descuento</li>
@@ -741,7 +741,7 @@ export default function BusinessPlan() {
                       </div>
                       <div>
                         <p className="font-semibold">Local Partnerships:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• Cafeterías: Flyers en mesas</li>
                           <li>• Gyms: Patrocinio eventos</li>
                           <li>• Restaurants: Cross-promotion</li>
@@ -749,7 +749,7 @@ export default function BusinessPlan() {
                       </div>
                       <div>
                         <p className="font-semibold">Events:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• Pop-up stands en eventos</li>
                           <li>• Sponsorship local events</li>
                           <li>• Free rides durante eventos</li>
@@ -758,15 +758,15 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold mb-3 flex items-center gap-2">
-                      <Building2 className="w-5 h-5 text-[#15B46A]" />
+                      <Building2 className="w-5 h-5 text-brand" />
                       B2B Sales Strategy
                     </h4>
                     <div className="space-y-2 text-sm">
                       <div>
                         <p className="font-semibold">Outreach:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• LinkedIn prospecting</li>
                           <li>• Cold email campaigns</li>
                           <li>• Referrals from existing clients</li>
@@ -775,7 +775,7 @@ export default function BusinessPlan() {
                       </div>
                       <div>
                         <p className="font-semibold">Pitch:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• ROI calculator (vs taxis/Uber)</li>
                           <li>• Case studies</li>
                           <li>• Free trial (50 rides)</li>
@@ -784,7 +784,7 @@ export default function BusinessPlan() {
                       </div>
                       <div>
                         <p className="font-semibold">Closing:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• Dedicated account manager</li>
                           <li>• Monthly QBRs</li>
                           <li>• Custom billing/reporting</li>
@@ -794,15 +794,15 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold mb-3 flex items-center gap-2">
-                      <Award className="w-5 h-5 text-[#15B46A]" />
+                      <Award className="w-5 h-5 text-brand" />
                       Referral Program
                     </h4>
                     <div className="space-y-2 text-sm">
                       <div>
                         <p className="font-semibold">Passenger Referral:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• $5 para quien refiere</li>
                           <li>• $5 para nuevo usuario</li>
                           <li>• Unlimited referrals</li>
@@ -811,7 +811,7 @@ export default function BusinessPlan() {
                       </div>
                       <div>
                         <p className="font-semibold">Driver Referral:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• $50 por nuevo conductor</li>
                           <li>• Bonus cuando completa 50 viajes</li>
                           <li>• Leaderboard mensual</li>
@@ -820,7 +820,7 @@ export default function BusinessPlan() {
                       </div>
                       <div>
                         <p className="font-semibold">Corporate Referral:</p>
-                        <ul className="text-xs text-gray-700 ml-4">
+                        <ul className="text-xs text-muted-foreground ml-4">
                           <li>• 1 mes gratis por referencia</li>
                           <li>• Partnership program</li>
                           <li>• Co-marketing opportunities</li>
@@ -841,7 +841,7 @@ export default function BusinessPlan() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-[#15B46A]" />
+                <BarChart3 className="w-5 h-5 text-brand" />
                 Financial Projections
               </CardTitle>
             </CardHeader>
@@ -852,21 +852,21 @@ export default function BusinessPlan() {
                 <Button
                   variant={selectedScenario === "conservative" ? "default" : "outline"}
                   onClick={() => setSelectedScenario("conservative")}
-                  className={selectedScenario === "conservative" ? "bg-[#15B46A]" : ""}
+                  className={selectedScenario === "conservative" ? "bg-brand" : ""}
                 >
                   Conservative
                 </Button>
                 <Button
                   variant={selectedScenario === "moderate" ? "default" : "outline"}
                   onClick={() => setSelectedScenario("moderate")}
-                  className={selectedScenario === "moderate" ? "bg-[#15B46A]" : ""}
+                  className={selectedScenario === "moderate" ? "bg-brand" : ""}
                 >
                   Moderate
                 </Button>
                 <Button
                   variant={selectedScenario === "optimistic" ? "default" : "outline"}
                   onClick={() => setSelectedScenario("optimistic")}
-                  className={selectedScenario === "optimistic" ? "bg-[#15B46A]" : ""}
+                  className={selectedScenario === "optimistic" ? "bg-brand" : ""}
                 >
                   Optimistic
                 </Button>
@@ -937,7 +937,7 @@ export default function BusinessPlan() {
                               <td className="text-right p-2">$85,000</td>
                               <td className="text-right p-2 font-bold">$135,000</td>
                             </tr>
-                            <tr className="border-b bg-green-100">
+                            <tr className="border-b bg-green-100 dark:bg-green-500/15">
                               <td className="p-2 font-bold">Total Revenue</td>
                               <td className="text-right p-2">$3,375</td>
                               <td className="text-right p-2">$26,875</td>
@@ -979,28 +979,28 @@ export default function BusinessPlan() {
                             </tr>
                             <tr className="bg-yellow-50 font-bold">
                               <td className="p-2">Net Profit/Loss</td>
-                              <td className="text-right p-2 text-red-600">-$12,125</td>
-                              <td className="text-right p-2 text-red-600">-$1,625</td>
-                              <td className="text-right p-2 text-green-600">+$40,750</td>
-                              <td className="text-right p-2 text-green-600">+$102,000</td>
-                              <td className="text-right p-2 font-bold text-green-600">+$129,000</td>
+                              <td className="text-right p-2 text-red-600 dark:text-red-400">-$12,125</td>
+                              <td className="text-right p-2 text-red-600 dark:text-red-400">-$1,625</td>
+                              <td className="text-right p-2 text-green-600 dark:text-green-400">+$40,750</td>
+                              <td className="text-right p-2 text-green-600 dark:text-green-400">+$102,000</td>
+                              <td className="text-right p-2 font-bold text-green-600 dark:text-green-400">+$129,000</td>
                             </tr>
                           </tbody>
                         </table>
                       </div>
 
                       <div className="mt-4 grid md:grid-cols-3 gap-3">
-                        <div className="bg-white p-3 rounded">
-                          <p className="text-xs text-gray-600">Break-even Month</p>
-                          <p className="text-2xl font-bold text-green-600">Month 6</p>
+                        <div className="bg-card p-3 rounded">
+                          <p className="text-xs text-muted-foreground">Break-even Month</p>
+                          <p className="text-2xl font-bold text-green-600 dark:text-green-400">Month 6</p>
                         </div>
-                        <div className="bg-white p-3 rounded">
-                          <p className="text-xs text-gray-600">ROI (with $50K investment)</p>
-                          <p className="text-2xl font-bold text-green-600">258%</p>
+                        <div className="bg-card p-3 rounded">
+                          <p className="text-xs text-muted-foreground">ROI (with $50K investment)</p>
+                          <p className="text-2xl font-bold text-green-600 dark:text-green-400">258%</p>
                         </div>
-                        <div className="bg-white p-3 rounded">
-                          <p className="text-xs text-gray-600">Profit Margin</p>
-                          <p className="text-2xl font-bold text-green-600">48%</p>
+                        <div className="bg-card p-3 rounded">
+                          <p className="text-xs text-muted-foreground">Profit Margin</p>
+                          <p className="text-2xl font-bold text-green-600 dark:text-green-400">48%</p>
                         </div>
                       </div>
                     </div>
@@ -1068,7 +1068,7 @@ export default function BusinessPlan() {
                               <td className="text-right p-2">$175,000</td>
                               <td className="text-right p-2 font-bold">$300,000</td>
                             </tr>
-                            <tr className="border-b bg-green-100">
+                            <tr className="border-b bg-green-100 dark:bg-green-500/15">
                               <td className="p-2 font-bold">Total Revenue</td>
                               <td className="text-right p-2">$11,750</td>
                               <td className="text-right p-2">$66,000</td>
@@ -1110,28 +1110,28 @@ export default function BusinessPlan() {
                             </tr>
                             <tr className="bg-yellow-50 font-bold">
                               <td className="p-2">Net Profit/Loss</td>
-                              <td className="text-right p-2 text-red-600">-$20,250</td>
-                              <td className="text-right p-2 text-red-600">-$2,000</td>
-                              <td className="text-right p-2 text-green-600">+$61,000</td>
-                              <td className="text-right p-2 text-green-600">+$224,000</td>
-                              <td className="text-right p-2 font-bold text-green-600">+$262,750</td>
+                              <td className="text-right p-2 text-red-600 dark:text-red-400">-$20,250</td>
+                              <td className="text-right p-2 text-red-600 dark:text-red-400">-$2,000</td>
+                              <td className="text-right p-2 text-green-600 dark:text-green-400">+$61,000</td>
+                              <td className="text-right p-2 text-green-600 dark:text-green-400">+$224,000</td>
+                              <td className="text-right p-2 font-bold text-green-600 dark:text-green-400">+$262,750</td>
                             </tr>
                           </tbody>
                         </table>
                       </div>
 
                       <div className="mt-4 grid md:grid-cols-3 gap-3">
-                        <div className="bg-white p-3 rounded">
-                          <p className="text-xs text-gray-600">Break-even Month</p>
-                          <p className="text-2xl font-bold text-green-600">Month 5</p>
+                        <div className="bg-card p-3 rounded">
+                          <p className="text-xs text-muted-foreground">Break-even Month</p>
+                          <p className="text-2xl font-bold text-green-600 dark:text-green-400">Month 5</p>
                         </div>
-                        <div className="bg-white p-3 rounded">
-                          <p className="text-xs text-gray-600">ROI (with $100K investment)</p>
-                          <p className="text-2xl font-bold text-green-600">263%</p>
+                        <div className="bg-card p-3 rounded">
+                          <p className="text-xs text-muted-foreground">ROI (with $100K investment)</p>
+                          <p className="text-2xl font-bold text-green-600 dark:text-green-400">263%</p>
                         </div>
-                        <div className="bg-white p-3 rounded">
-                          <p className="text-xs text-gray-600">Profit Margin</p>
-                          <p className="text-2xl font-bold text-green-600">38%</p>
+                        <div className="bg-card p-3 rounded">
+                          <p className="text-xs text-muted-foreground">Profit Margin</p>
+                          <p className="text-2xl font-bold text-green-600 dark:text-green-400">38%</p>
                         </div>
                       </div>
                     </div>
@@ -1199,7 +1199,7 @@ export default function BusinessPlan() {
                               <td className="text-right p-2">$510,000</td>
                               <td className="text-right p-2 font-bold">$850,000</td>
                             </tr>
-                            <tr className="border-b bg-purple-100">
+                            <tr className="border-b bg-purple-100 dark:bg-purple-500/15">
                               <td className="p-2 font-bold">Total Revenue</td>
                               <td className="text-right p-2">$29,400</td>
                               <td className="text-right p-2">$151,500</td>
@@ -1241,28 +1241,28 @@ export default function BusinessPlan() {
                             </tr>
                             <tr className="bg-yellow-50 font-bold">
                               <td className="p-2">Net Profit/Loss</td>
-                              <td className="text-right p-2 text-red-600">-$40,600</td>
-                              <td className="text-right p-2 text-green-600">+$13,500</td>
-                              <td className="text-right p-2 text-green-600">+$251,500</td>
-                              <td className="text-right p-2 text-green-600">+$763,000</td>
-                              <td className="text-right p-2 font-bold text-green-600">+$987,400</td>
+                              <td className="text-right p-2 text-red-600 dark:text-red-400">-$40,600</td>
+                              <td className="text-right p-2 text-green-600 dark:text-green-400">+$13,500</td>
+                              <td className="text-right p-2 text-green-600 dark:text-green-400">+$251,500</td>
+                              <td className="text-right p-2 text-green-600 dark:text-green-400">+$763,000</td>
+                              <td className="text-right p-2 font-bold text-green-600 dark:text-green-400">+$987,400</td>
                             </tr>
                           </tbody>
                         </table>
                       </div>
 
                       <div className="mt-4 grid md:grid-cols-3 gap-3">
-                        <div className="bg-white p-3 rounded">
-                          <p className="text-xs text-gray-600">Break-even Month</p>
-                          <p className="text-2xl font-bold text-green-600">Month 4</p>
+                        <div className="bg-card p-3 rounded">
+                          <p className="text-xs text-muted-foreground">Break-even Month</p>
+                          <p className="text-2xl font-bold text-green-600 dark:text-green-400">Month 4</p>
                         </div>
-                        <div className="bg-white p-3 rounded">
-                          <p className="text-xs text-gray-600">ROI (with $150K investment)</p>
-                          <p className="text-2xl font-bold text-green-600">658%</p>
+                        <div className="bg-card p-3 rounded">
+                          <p className="text-xs text-muted-foreground">ROI (with $150K investment)</p>
+                          <p className="text-2xl font-bold text-green-600 dark:text-green-400">658%</p>
                         </div>
-                        <div className="bg-white p-3 rounded">
-                          <p className="text-xs text-gray-600">Profit Margin</p>
-                          <p className="text-2xl font-bold text-green-600">53%</p>
+                        <div className="bg-card p-3 rounded">
+                          <p className="text-xs text-muted-foreground">Profit Margin</p>
+                          <p className="text-2xl font-bold text-green-600 dark:text-green-400">53%</p>
                         </div>
                       </div>
                     </div>
@@ -1278,21 +1278,21 @@ export default function BusinessPlan() {
                     <div>
                       <h4 className="font-bold mb-3 text-green-900">Per Ride Economics:</h4>
                       <div className="space-y-2 text-sm">
-                        <div className="flex justify-between bg-white p-2 rounded">
+                        <div className="flex justify-between bg-card p-2 rounded">
                           <span>Average Fare:</span>
                           <span className="font-semibold">$15.00</span>
                         </div>
-                        <div className="flex justify-between bg-white p-2 rounded">
+                        <div className="flex justify-between bg-card p-2 rounded">
                           <span>Driver Earnings (85%):</span>
-                          <span className="text-gray-600">-$12.75</span>
+                          <span className="text-muted-foreground">-$12.75</span>
                         </div>
-                        <div className="flex justify-between bg-white p-2 rounded">
-                          <span>JoltCab Commission (15%):</span>
-                          <span className="font-semibold text-green-600">$2.25</span>
+                        <div className="flex justify-between bg-card p-2 rounded">
+                          <span>SubeUp Commission (15%):</span>
+                          <span className="font-semibold text-green-600 dark:text-green-400">$2.25</span>
                         </div>
-                        <div className="flex justify-between bg-white p-2 rounded">
+                        <div className="flex justify-between bg-card p-2 rounded">
                           <span>Payment Processing (2.9% + $0.30):</span>
-                          <span className="text-red-600">-$0.74</span>
+                          <span className="text-red-600 dark:text-red-400">-$0.74</span>
                         </div>
                         <div className="flex justify-between bg-green-200 p-2 rounded font-bold">
                           <span>Net Revenue per Ride:</span>
@@ -1304,19 +1304,19 @@ export default function BusinessPlan() {
                     <div>
                       <h4 className="font-bold mb-3 text-green-900">Customer Acquisition:</h4>
                       <div className="space-y-2 text-sm">
-                        <div className="flex justify-between bg-white p-2 rounded">
+                        <div className="flex justify-between bg-card p-2 rounded">
                           <span>CAC (Passenger):</span>
                           <span className="font-semibold">$8.00</span>
                         </div>
-                        <div className="flex justify-between bg-white p-2 rounded">
+                        <div className="flex justify-between bg-card p-2 rounded">
                           <span>Avg Rides/Month:</span>
                           <span className="font-semibold">4</span>
                         </div>
-                        <div className="flex justify-between bg-white p-2 rounded">
+                        <div className="flex justify-between bg-card p-2 rounded">
                           <span>Revenue/Passenger/Month:</span>
-                          <span className="font-semibold text-green-600">$6.04</span>
+                          <span className="font-semibold text-green-600 dark:text-green-400">$6.04</span>
                         </div>
-                        <div className="flex justify-between bg-white p-2 rounded">
+                        <div className="flex justify-between bg-card p-2 rounded">
                           <span>Payback Period:</span>
                           <span className="font-semibold">1.3 months</span>
                         </div>
@@ -1339,7 +1339,7 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-4">💵 Funding Requirements & Use of Funds</h3>
                 <div className="grid md:grid-cols-3 gap-4">
                   
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold text-lg mb-3 text-blue-900">Bootstrap ($50K)</h4>
                     <div className="space-y-2 text-sm mb-4">
                       <div className="flex justify-between">
@@ -1363,13 +1363,13 @@ export default function BusinessPlan() {
                         <span>$2K (4%)</span>
                       </div>
                     </div>
-                    <p className="text-xs text-gray-600 italic">
+                    <p className="text-xs text-muted-foreground italic">
                       Conservative path, 1 city, slower growth
                     </p>
                     <Badge className="mt-2 bg-blue-500">6-8 months to profitability</Badge>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold text-lg mb-3 text-green-900">Seed Round ($150K)</h4>
                     <div className="space-y-2 text-sm mb-4">
                       <div className="flex justify-between">
@@ -1393,13 +1393,13 @@ export default function BusinessPlan() {
                         <span>$5K (3%)</span>
                       </div>
                     </div>
-                    <p className="text-xs text-gray-600 italic">
+                    <p className="text-xs text-muted-foreground italic">
                       Moderate growth, 2 cities, native apps
                     </p>
                     <Badge className="mt-2 bg-green-500">4-5 months to profitability</Badge>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold text-lg mb-3 text-purple-900">Series A ($500K+)</h4>
                     <div className="space-y-2 text-sm mb-4">
                       <div className="flex justify-between">
@@ -1423,7 +1423,7 @@ export default function BusinessPlan() {
                         <span>$25K (5%)</span>
                       </div>
                     </div>
-                    <p className="text-xs text-gray-600 italic">
+                    <p className="text-xs text-muted-foreground italic">
                       Aggressive expansion, 5+ cities, market dominance
                     </p>
                     <Badge className="mt-2 bg-purple-500">3-4 months to profitability</Badge>
@@ -1441,7 +1441,7 @@ export default function BusinessPlan() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Settings className="w-5 h-5 text-[#15B46A]" />
+                <Settings className="w-5 h-5 text-brand" />
                 Operations Plan
               </CardTitle>
             </CardHeader>
@@ -1457,9 +1457,9 @@ export default function BusinessPlan() {
                     <h4 className="font-bold text-lg mb-3 text-blue-900">Year 1 Team (Lean Startup)</h4>
                     
                     <div className="grid md:grid-cols-2 gap-4">
-                      <div className="bg-white p-4 rounded-lg">
+                      <div className="bg-card p-4 rounded-lg">
                         <h5 className="font-bold mb-2">Co-Founders (2)</h5>
-                        <ul className="text-sm space-y-1 text-gray-700">
+                        <ul className="text-sm space-y-1 text-muted-foreground">
                           <li>• CEO (Operations, Business Dev)</li>
                           <li>• CTO (Tech, Product)</li>
                           <li>• Salary: Equity only (first 6 months)</li>
@@ -1467,9 +1467,9 @@ export default function BusinessPlan() {
                         </ul>
                       </div>
 
-                      <div className="bg-white p-4 rounded-lg">
+                      <div className="bg-card p-4 rounded-lg">
                         <h5 className="font-bold mb-2">Contractors (Part-time)</h5>
-                        <ul className="text-sm space-y-1 text-gray-700">
+                        <ul className="text-sm space-y-1 text-muted-foreground">
                           <li>• Customer Support (1) - $800/month</li>
                           <li>• Marketing Manager (1) - $1,200/month</li>
                           <li>• B2B Sales (1) - $1,500/month + commission</li>
@@ -1488,27 +1488,27 @@ export default function BusinessPlan() {
                     <h4 className="font-bold text-lg mb-3 text-green-900">Year 2 Team (Growth Phase)</h4>
                     
                     <div className="grid md:grid-cols-3 gap-4">
-                      <div className="bg-white p-4 rounded-lg">
+                      <div className="bg-card p-4 rounded-lg">
                         <h5 className="font-bold mb-2">Leadership (3)</h5>
-                        <ul className="text-sm space-y-1 text-gray-700">
+                        <ul className="text-sm space-y-1 text-muted-foreground">
                           <li>• CEO</li>
                           <li>• CTO</li>
                           <li>• COO (Operations)</li>
                         </ul>
                       </div>
 
-                      <div className="bg-white p-4 rounded-lg">
+                      <div className="bg-card p-4 rounded-lg">
                         <h5 className="font-bold mb-2">Operations (5)</h5>
-                        <ul className="text-sm space-y-1 text-gray-700">
+                        <ul className="text-sm space-y-1 text-muted-foreground">
                           <li>• Ops Manager</li>
                           <li>• Support Team (2)</li>
                           <li>• Driver Relations (2)</li>
                         </ul>
                       </div>
 
-                      <div className="bg-white p-4 rounded-lg">
+                      <div className="bg-card p-4 rounded-lg">
                         <h5 className="font-bold mb-2">Growth (4)</h5>
-                        <ul className="text-sm space-y-1 text-gray-700">
+                        <ul className="text-sm space-y-1 text-muted-foreground">
                           <li>• Marketing Manager</li>
                           <li>• B2B Sales (2)</li>
                           <li>• Product Manager</li>
@@ -1528,12 +1528,12 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-4">🔄 Daily Operations Flow</h3>
                 
                 <div className="space-y-3">
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold mb-2 flex items-center gap-2">
-                      <Clock className="w-5 h-5 text-[#15B46A]" />
+                      <Clock className="w-5 h-5 text-brand" />
                       Morning (6am - 12pm)
                     </h4>
-                    <ul className="text-sm text-gray-700 space-y-1">
+                    <ul className="text-sm text-muted-foreground space-y-1">
                       <li>✓ Monitor overnight rides & issues</li>
                       <li>✓ Check driver availability & onboarding queue</li>
                       <li>✓ Review key metrics dashboard</li>
@@ -1542,12 +1542,12 @@ export default function BusinessPlan() {
                     </ul>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold mb-2 flex items-center gap-2">
-                      <Clock className="w-5 h-5 text-[#15B46A]" />
+                      <Clock className="w-5 h-5 text-brand" />
                       Afternoon (12pm - 6pm)
                     </h4>
-                    <ul className="text-sm text-gray-700 space-y-1">
+                    <ul className="text-sm text-muted-foreground space-y-1">
                       <li>✓ B2B sales calls & meetings</li>
                       <li>✓ Driver verification & approvals</li>
                       <li>✓ Marketing campaign execution</li>
@@ -1556,12 +1556,12 @@ export default function BusinessPlan() {
                     </ul>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold mb-2 flex items-center gap-2">
-                      <Clock className="w-5 h-5 text-[#15B46A]" />
+                      <Clock className="w-5 h-5 text-brand" />
                       Evening (6pm - 12am)
                     </h4>
-                    <ul className="text-sm text-gray-700 space-y-1">
+                    <ul className="text-sm text-muted-foreground space-y-1">
                       <li>✓ Peak hour support (6-9pm)</li>
                       <li>✓ Monitor live rides</li>
                       <li>✓ Process driver payouts</li>
@@ -1577,56 +1577,56 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-4">⚙️ Key Operational Processes</h3>
                 
                 <div className="grid md:grid-cols-2 gap-4">
-                  <div className="border rounded-lg p-4 bg-white">
-                    <h4 className="font-bold mb-3 text-[#15B46A]">Driver Onboarding (48hrs)</h4>
-                    <ol className="text-sm text-gray-700 space-y-2">
+                  <div className="border rounded-lg p-4 bg-card">
+                    <h4 className="font-bold mb-3 text-brand">Driver Onboarding (48hrs)</h4>
+                    <ol className="text-sm text-muted-foreground space-y-2">
                       <li className="flex gap-2">
                         <span className="font-bold">1.</span>
                         <div>
                           <p className="font-semibold">Application Submit</p>
-                          <p className="text-xs text-gray-600">Driver fills form online</p>
+                          <p className="text-xs text-muted-foreground">Driver fills form online</p>
                         </div>
                       </li>
                       <li className="flex gap-2">
                         <span className="font-bold">2.</span>
                         <div>
                           <p className="font-semibold">Document Upload</p>
-                          <p className="text-xs text-gray-600">License, insurance, registration</p>
+                          <p className="text-xs text-muted-foreground">License, insurance, registration</p>
                         </div>
                       </li>
                       <li className="flex gap-2">
                         <span className="font-bold">3.</span>
                         <div>
                           <p className="font-semibold">AI Verification</p>
-                          <p className="text-xs text-gray-600">Automated document check (2 hrs)</p>
+                          <p className="text-xs text-muted-foreground">Automated document check (2 hrs)</p>
                         </div>
                       </li>
                       <li className="flex gap-2">
                         <span className="font-bold">4.</span>
                         <div>
                           <p className="font-semibold">Background Check</p>
-                          <p className="text-xs text-gray-600">Criminal & driving history (24 hrs)</p>
+                          <p className="text-xs text-muted-foreground">Criminal & driving history (24 hrs)</p>
                         </div>
                       </li>
                       <li className="flex gap-2">
                         <span className="font-bold">5.</span>
                         <div>
                           <p className="font-semibold">Manual Review</p>
-                          <p className="text-xs text-gray-600">Admin final approval (4 hrs)</p>
+                          <p className="text-xs text-muted-foreground">Admin final approval (4 hrs)</p>
                         </div>
                       </li>
                       <li className="flex gap-2">
                         <span className="font-bold">6.</span>
                         <div>
                           <p className="font-semibold">Training & Activation</p>
-                          <p className="text-xs text-gray-600">Video training + first ride bonus</p>
+                          <p className="text-xs text-muted-foreground">Video training + first ride bonus</p>
                         </div>
                       </li>
                     </ol>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
-                    <h4 className="font-bold mb-3 text-[#15B46A]">Issue Resolution SLA</h4>
+                  <div className="border rounded-lg p-4 bg-card">
+                    <h4 className="font-bold mb-3 text-brand">Issue Resolution SLA</h4>
                     <div className="space-y-3">
                       <div className="bg-red-50 p-3 rounded">
                         <p className="font-semibold text-red-900 mb-1">P0 - Critical (15 min)</p>
@@ -1663,9 +1663,9 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
-                    <h4 className="font-bold mb-3 text-[#15B46A]">Weekly Payout Process</h4>
-                    <ol className="text-sm text-gray-700 space-y-2">
+                  <div className="border rounded-lg p-4 bg-card">
+                    <h4 className="font-bold mb-3 text-brand">Weekly Payout Process</h4>
+                    <ol className="text-sm text-muted-foreground space-y-2">
                       <li className="flex gap-2">
                         <span className="font-bold">Mon:</span>
                         <span>Calculate weekly earnings (automated)</span>
@@ -1692,9 +1692,9 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
-                    <h4 className="font-bold mb-3 text-[#15B46A]">Corporate Account Setup</h4>
-                    <ol className="text-sm text-gray-700 space-y-2">
+                  <div className="border rounded-lg p-4 bg-card">
+                    <h4 className="font-bold mb-3 text-brand">Corporate Account Setup</h4>
+                    <ol className="text-sm text-muted-foreground space-y-2">
                       <li>1. Sales call & demo (1 hr)</li>
                       <li>2. Custom proposal & pricing</li>
                       <li>3. Contract negotiation (1-2 weeks)</li>
@@ -1716,41 +1716,41 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-4">🖥️ Tech Infrastructure</h3>
                 
                 <div className="grid md:grid-cols-2 gap-4">
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold mb-3">Core Stack</h4>
                     <ul className="text-sm space-y-2">
                       <li className="flex items-start gap-2">
-                        <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
                         <div>
                           <p className="font-semibold">Frontend: React (Web) + React Native (Mobile)</p>
-                          <p className="text-xs text-gray-600">Shared codebase, fast iteration</p>
+                          <p className="text-xs text-muted-foreground">Shared codebase, fast iteration</p>
                         </div>
                       </li>
                       <li className="flex items-start gap-2">
-                        <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
                         <div>
                           <p className="font-semibold">Backend: Base44 + Deno Functions</p>
-                          <p className="text-xs text-gray-600">Serverless, auto-scaling</p>
+                          <p className="text-xs text-muted-foreground">Serverless, auto-scaling</p>
                         </div>
                       </li>
                       <li className="flex items-start gap-2">
-                        <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
                         <div>
                           <p className="font-semibold">Database: PostgreSQL (Base44)</p>
-                          <p className="text-xs text-gray-600">Managed, automatic backups</p>
+                          <p className="text-xs text-muted-foreground">Managed, automatic backups</p>
                         </div>
                       </li>
                       <li className="flex items-start gap-2">
-                        <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                        <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
                         <div>
                           <p className="font-semibold">Hosting: Vercel + Supabase</p>
-                          <p className="text-xs text-gray-600">99.9% uptime SLA</p>
+                          <p className="text-xs text-muted-foreground">99.9% uptime SLA</p>
                         </div>
                       </li>
                     </ul>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <h4 className="font-bold mb-3">Third-Party Services</h4>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between items-center">
@@ -1831,7 +1831,7 @@ export default function BusinessPlan() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-[#15B46A]" />
+                <Calendar className="w-5 h-5 text-brand" />
                 Product Roadmap
               </CardTitle>
             </CardHeader>
@@ -1839,12 +1839,12 @@ export default function BusinessPlan() {
               
               {/* Timeline Overview */}
               <div className="relative">
-                <div className="absolute left-4 top-0 bottom-0 w-1 bg-gradient-to-b from-[#15B46A] to-gray-300"></div>
+                <div className="absolute left-4 top-0 bottom-0 w-1 bg-gradient-to-b from-brand to-gray-300"></div>
                 
                 <div className="space-y-8">
                   {/* Q1 */}
                   <div className="relative pl-12">
-                    <div className="absolute left-0 w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                    <div className="absolute left-0 w-8 h-8 bg-brand rounded-full flex items-center justify-center text-white font-bold">
                       1
                     </div>
                     <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-lg border-l-4 border-blue-500">
@@ -1884,7 +1884,7 @@ export default function BusinessPlan() {
 
                   {/* Q2 */}
                   <div className="relative pl-12">
-                    <div className="absolute left-0 w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                    <div className="absolute left-0 w-8 h-8 bg-brand rounded-full flex items-center justify-center text-white font-bold">
                       2
                     </div>
                     <div className="bg-gradient-to-r from-green-50 to-green-100 p-6 rounded-lg border-l-4 border-green-500">
@@ -1924,7 +1924,7 @@ export default function BusinessPlan() {
 
                   {/* Q3 */}
                   <div className="relative pl-12">
-                    <div className="absolute left-0 w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                    <div className="absolute left-0 w-8 h-8 bg-brand rounded-full flex items-center justify-center text-white font-bold">
                       3
                     </div>
                     <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-lg border-l-4 border-purple-500">
@@ -1963,7 +1963,7 @@ export default function BusinessPlan() {
 
                   {/* Q4 */}
                   <div className="relative pl-12">
-                    <div className="absolute left-0 w-8 h-8 bg-[#15B46A] rounded-full flex items-center justify-center text-white font-bold">
+                    <div className="absolute left-0 w-8 h-8 bg-brand rounded-full flex items-center justify-center text-white font-bold">
                       4
                     </div>
                     <div className="bg-gradient-to-r from-orange-50 to-orange-100 p-6 rounded-lg border-l-4 border-orange-500">
@@ -2040,9 +2040,9 @@ export default function BusinessPlan() {
                     </ul>
                   </div>
 
-                  <div className="border-4 border-gray-500 rounded-lg p-4 bg-gray-50">
-                    <h4 className="font-bold mb-3 text-gray-900">💡 Nice to Have (Future)</h4>
-                    <ul className="text-sm space-y-1 text-gray-700">
+                  <div className="border-4 border-gray-500 rounded-lg p-4 bg-muted/50">
+                    <h4 className="font-bold mb-3 text-foreground">💡 Nice to Have (Future)</h4>
+                    <ul className="text-sm space-y-1 text-muted-foreground">
                       <li>• AI chatbot</li>
                       <li>• Subscription model</li>
                       <li>• WhatsApp booking</li>
@@ -2062,7 +2062,7 @@ export default function BusinessPlan() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <AlertCircle className="w-5 h-5 text-[#15B46A]" />
+                <AlertCircle className="w-5 h-5 text-brand" />
                 Risks & Mitigation Strategies
               </CardTitle>
             </CardHeader>
@@ -2073,12 +2073,12 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-4">🌍 Market Risks</h3>
                 
                 <div className="space-y-4">
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-red-900">Competition from Uber/DiDi</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Incumbents could lower prices or copy our features
                         </p>
                       </div>
@@ -2094,12 +2094,12 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-red-900">Chicken & Egg Problem</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Need drivers to attract passengers, need passengers to attract drivers
                         </p>
                       </div>
@@ -2115,12 +2115,12 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-orange-900">Regulatory Changes</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Government could impose new regulations or licenses
                         </p>
                       </div>
@@ -2143,12 +2143,12 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-4">⚙️ Operational Risks</h3>
                 
                 <div className="space-y-4">
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-red-900">Safety Incidents</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Driver or passenger safety issues could damage reputation
                         </p>
                       </div>
@@ -2166,12 +2166,12 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-orange-900">Payment Fraud</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Chargebacks, stolen cards, fake rides
                         </p>
                       </div>
@@ -2188,12 +2188,12 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-orange-900">Technical Downtime</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           App crashes, server outages during peak hours
                         </p>
                       </div>
@@ -2217,12 +2217,12 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-4">💰 Financial Risks</h3>
                 
                 <div className="space-y-4">
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-red-900">Running Out of Cash</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Burn rate too high, can't reach profitability
                         </p>
                       </div>
@@ -2239,12 +2239,12 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-orange-900">Unit Economics Don't Work</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           CAC too high, LTV too low, can't be profitable
                         </p>
                       </div>
@@ -2261,12 +2261,12 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-yellow-900">Pricing War with Uber</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Uber lowers prices, we can't compete
                         </p>
                       </div>
@@ -2289,12 +2289,12 @@ export default function BusinessPlan() {
                 <h3 className="text-xl font-bold mb-4">👥 Team Risks</h3>
                 
                 <div className="space-y-4">
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-red-900">Co-Founder Conflict</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Disagreements on strategy, equity, or direction
                         </p>
                       </div>
@@ -2311,12 +2311,12 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-orange-900">Can't Hire Fast Enough</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Growth outpaces hiring, quality suffers
                         </p>
                       </div>
@@ -2333,12 +2333,12 @@ export default function BusinessPlan() {
                     </div>
                   </div>
 
-                  <div className="border rounded-lg p-4 bg-white">
+                  <div className="border rounded-lg p-4 bg-card">
                     <div className="flex items-start gap-3 mb-3">
                       <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2 flex-shrink-0"></div>
                       <div>
                         <h4 className="font-bold text-yellow-900">Key Person Risk</h4>
-                        <p className="text-sm text-gray-700 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Founder gets sick, quits, or is unavailable
                         </p>
                       </div>

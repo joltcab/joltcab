@@ -29,7 +29,7 @@ export default function DeploymentGuide() {
   // BACKEND FILES
   // ============================================
 
-  const serverJs = `// JoltCab Backend - Node/Express Server
+  const serverJs = `// SubeUp Backend - Node/Express Server
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -185,7 +185,7 @@ io.on('connection', (socket) => {
 // START SERVER
 // ==========================================
 server.listen(PORT, () => {
-  console.log(\`✅ JoltCab Backend running on port \${PORT}\`);
+  console.log(\`✅ SubeUp Backend running on port \${PORT}\`);
   console.log(\`Environment: \${process.env.NODE_ENV || 'development'}\`);
 });
 
@@ -998,7 +998,7 @@ module.exports = { authMiddleware, adminMiddleware };`;
   const packageJson = `{
   "name": "joltcab-backend",
   "version": "1.0.0",
-  "description": "JoltCab Backend - Node/Express API",
+  "description": "SubeUp Backend - Node/Express API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -1037,7 +1037,7 @@ module.exports = { authMiddleware, adminMiddleware };`;
   }
 }`;
 
-  const envExample = `# JoltCab Backend Environment Variables
+  const envExample = `# SubeUp Backend Environment Variables
 
 # Server
 NODE_ENV=production
@@ -1098,7 +1098,7 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \\
 
 CMD ["node", "server.js"]`;
 
-  const readme = `# 🚀 JoltCab Backend - Node/Express
+  const readme = `# 🚀 SubeUp Backend - Node/Express
 
 Backend completo convertido de Deno a Node/Express para deployment en Hetzner VPS.
 
@@ -1338,7 +1338,7 @@ pm2 logs joltcab-backend
     <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <Card className="mb-8 border-[#15B46A] bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white">
+        <Card className="mb-8 border-brand bg-gradient-to-r from-brand to-brand-dark text-white">
           <CardHeader>
             <CardTitle className="text-4xl flex items-center gap-3">
               🚀 Backend Node/Express - Listo para Deployment
@@ -1353,12 +1353,12 @@ pm2 logs joltcab-backend
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FolderTree className="w-6 h-6 text-[#15B46A]" />
+              <FolderTree className="w-6 h-6 text-brand" />
               Estructura del Proyecto
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <pre className="bg-gray-100 p-6 rounded-lg text-sm">
+            <pre className="bg-muted p-6 rounded-lg text-sm">
 {`backend/
 ├── server.js                 # ⭐ Main server file
 ├── package.json              # Dependencies
@@ -1461,27 +1461,27 @@ pm2 logs joltcab-backend
         </Tabs>
 
         {/* Next Steps */}
-        <Card className="mt-8 border-[#15B46A]">
-          <CardHeader className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white">
+        <Card className="mt-8 border-brand">
+          <CardHeader className="bg-gradient-to-r from-brand to-brand-dark text-white">
             <CardTitle className="text-2xl">📋 Próximos Pasos</CardTitle>
           </CardHeader>
           <CardContent className="p-6">
             <ol className="space-y-4 text-lg">
               <li className="flex items-start gap-3">
-                <span className="font-bold text-[#15B46A] text-2xl">1.</span>
+                <span className="font-bold text-brand text-2xl">1.</span>
                 <div>
                   <strong>Descarga todos los archivos</strong>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     Usa los botones "Copiar" o "Descargar" en cada archivo
                   </p>
                 </div>
               </li>
 
               <li className="flex items-start gap-3">
-                <span className="font-bold text-[#15B46A] text-2xl">2.</span>
+                <span className="font-bold text-brand text-2xl">2.</span>
                 <div>
                   <strong>Crea la estructura de carpetas</strong>
-                  <pre className="bg-gray-100 p-3 rounded mt-2 text-sm">
+                  <pre className="bg-muted p-3 rounded mt-2 text-sm">
 {`mkdir backend
 cd backend
 mkdir routes middleware`}
@@ -1490,10 +1490,10 @@ mkdir routes middleware`}
               </li>
 
               <li className="flex items-start gap-3">
-                <span className="font-bold text-[#15B46A] text-2xl">3.</span>
+                <span className="font-bold text-brand text-2xl">3.</span>
                 <div>
                   <strong>Pega los archivos en sus carpetas</strong>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     server.js, package.json, Dockerfile en raíz<br />
                     auth.js, rides.js, payments.js en routes/<br />
                     auth.js en middleware/
@@ -1502,20 +1502,20 @@ mkdir routes middleware`}
               </li>
 
               <li className="flex items-start gap-3">
-                <span className="font-bold text-[#15B46A] text-2xl">4.</span>
+                <span className="font-bold text-brand text-2xl">4.</span>
                 <div>
                   <strong>Instala dependencias</strong>
-                  <pre className="bg-gray-100 p-3 rounded mt-2 text-sm">
+                  <pre className="bg-muted p-3 rounded mt-2 text-sm">
 {`npm install`}
                   </pre>
                 </div>
               </li>
 
               <li className="flex items-start gap-3">
-                <span className="font-bold text-[#15B46A] text-2xl">5.</span>
+                <span className="font-bold text-brand text-2xl">5.</span>
                 <div>
                   <strong>Configura .env</strong>
-                  <pre className="bg-gray-100 p-3 rounded mt-2 text-sm">
+                  <pre className="bg-muted p-3 rounded mt-2 text-sm">
 {`cp .env.example .env
 nano .env  # Agrega tus API keys`}
                   </pre>
@@ -1523,20 +1523,20 @@ nano .env  # Agrega tus API keys`}
               </li>
 
               <li className="flex items-start gap-3">
-                <span className="font-bold text-[#15B46A] text-2xl">6.</span>
+                <span className="font-bold text-brand text-2xl">6.</span>
                 <div>
                   <strong>Sube a tu VPS Hetzner</strong>
-                  <pre className="bg-gray-100 p-3 rounded mt-2 text-sm">
+                  <pre className="bg-muted p-3 rounded mt-2 text-sm">
 {`scp -r ./backend root@YOUR_VPS_IP:/opt/joltcab/`}
                   </pre>
                 </div>
               </li>
 
               <li className="flex items-start gap-3">
-                <span className="font-bold text-[#15B46A] text-2xl">7.</span>
+                <span className="font-bold text-brand text-2xl">7.</span>
                 <div>
                   <strong>Deploy con Docker Compose</strong>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     Ve a la página <strong>/MigrationHub</strong> para la guía completa de Hetzner con Docker Compose
                   </p>
                 </div>
@@ -1546,7 +1546,7 @@ nano .env  # Agrega tus API keys`}
             <div className="mt-8 flex gap-4">
               <Button 
                 size="lg"
-                className="bg-[#15B46A] hover:bg-[#0F9456] flex-1"
+                className="bg-brand hover:bg-brand-dark flex-1"
                 onClick={() => window.location.href = '/MigrationHub'}
               >
                 Ver Guía Hetzner Completa →
@@ -1558,7 +1558,7 @@ nano .env  # Agrega tus API keys`}
                 onClick={() => {
                   // Download all as text instructions
                   const allFiles = `
-# JoltCab Backend - Todos los archivos
+# SubeUp Backend - Todos los archivos
 
 ## server.js
 ${serverJs}

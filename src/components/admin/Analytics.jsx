@@ -68,8 +68,8 @@ export default function Analytics() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold text-gray-900">Analytics Dashboard</h2>
-        <p className="text-gray-600 mt-1">Comprehensive insights into your platform's performance</p>
+        <h2 className="text-3xl font-bold text-foreground">Analytics Dashboard</h2>
+        <p className="text-muted-foreground mt-1">Comprehensive insights into your platform's performance</p>
       </div>
 
       {/* Key Metrics */}
@@ -78,11 +78,11 @@ export default function Analytics() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <Users className="w-8 h-8 text-blue-500" />
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">{users.length}</p>
-            <p className="text-sm text-gray-600">Total Users</p>
-            <p className="text-xs text-green-600 mt-2">↑ 12% from last week</p>
+            <p className="text-3xl font-bold text-foreground">{users.length}</p>
+            <p className="text-sm text-muted-foreground">Total Users</p>
+            <p className="text-xs text-green-600 dark:text-green-400 mt-2">↑ 12% from last week</p>
           </CardContent>
         </Card>
 
@@ -90,11 +90,11 @@ export default function Analytics() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <Car className="w-8 h-8 text-green-500" />
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">{drivers.length}</p>
-            <p className="text-sm text-gray-600">Active Drivers</p>
-            <p className="text-xs text-green-600 mt-2">↑ 8% from last week</p>
+            <p className="text-3xl font-bold text-foreground">{drivers.length}</p>
+            <p className="text-sm text-muted-foreground">Active Drivers</p>
+            <p className="text-xs text-green-600 dark:text-green-400 mt-2">↑ 8% from last week</p>
           </CardContent>
         </Card>
 
@@ -102,11 +102,11 @@ export default function Analytics() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <MapPin className="w-8 h-8 text-purple-500" />
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">{completedTrips}</p>
-            <p className="text-sm text-gray-600">Completed Trips</p>
-            <p className="text-xs text-green-600 mt-2">↑ 15% from last week</p>
+            <p className="text-3xl font-bold text-foreground">{completedTrips}</p>
+            <p className="text-sm text-muted-foreground">Completed Trips</p>
+            <p className="text-xs text-green-600 dark:text-green-400 mt-2">↑ 15% from last week</p>
           </CardContent>
         </Card>
 
@@ -114,11 +114,11 @@ export default function Analytics() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <DollarSign className="w-8 h-8 text-green-500" />
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">${totalRevenue.toFixed(2)}</p>
-            <p className="text-sm text-gray-600">Total Revenue</p>
-            <p className="text-xs text-green-600 mt-2">↑ 18% from last week</p>
+            <p className="text-3xl font-bold text-foreground">${totalRevenue.toFixed(2)}</p>
+            <p className="text-sm text-muted-foreground">Total Revenue</p>
+            <p className="text-xs text-green-600 dark:text-green-400 mt-2">↑ 18% from last week</p>
           </CardContent>
         </Card>
       </div>

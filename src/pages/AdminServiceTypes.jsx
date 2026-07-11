@@ -142,10 +142,10 @@ export default function AdminServiceTypes() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Service Types</h1>
-          <p className="text-gray-600 mt-1">Manage vehicle service types (JoltCab X, XL, etc.)</p>
+          <h1 className="text-3xl font-bold text-foreground">Service Types</h1>
+          <p className="text-muted-foreground mt-1">Manage vehicle service types (SubeUp X, XL, etc.)</p>
         </div>
-        <Button onClick={() => handleOpenDialog()} className="bg-[#15B46A]">
+        <Button onClick={() => handleOpenDialog()} className="bg-brand">
           <Plus className="w-4 h-4 mr-2" />
           Add Service Type
         </Button>
@@ -155,7 +155,7 @@ export default function AdminServiceTypes() {
       <Card>
         <CardContent className="pt-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
             <Input
               placeholder="Search service types..."
               value={searchTerm}
@@ -170,15 +170,15 @@ export default function AdminServiceTypes() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Car className="w-5 h-5 text-[#15B46A]" />
+            <Car className="w-5 h-5 text-brand" />
             Service Types List ({sortedServices.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="inline-block w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
-              <p className="mt-4 text-gray-600">Loading service types...</p>
+              <div className="inline-block w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
+              <p className="mt-4 text-muted-foreground">Loading service types...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -202,7 +202,7 @@ export default function AdminServiceTypes() {
                       key={service.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="hover:bg-gray-50"
+                      className="hover:bg-muted/50"
                     >
                       <TableCell>
                         <Badge variant="outline">
@@ -231,12 +231,12 @@ export default function AdminServiceTypes() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
-                          <Users className="w-4 h-4 text-gray-400" />
+                          <Users className="w-4 h-4 text-muted-foreground" />
                           {service.max_space}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <p className="text-sm text-gray-600 max-w-xs truncate">
+                        <p className="text-sm text-muted-foreground max-w-xs truncate">
                           {service.description || 'No description'}
                         </p>
                       </TableCell>
@@ -250,7 +250,7 @@ export default function AdminServiceTypes() {
                       </TableCell>
                       <TableCell>
                         {service.business_status ? (
-                          <Badge className="bg-green-100 text-green-800">
+                          <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">
                             <CheckCircle className="w-3 h-3 mr-1" />
                             Active
                           </Badge>
@@ -274,7 +274,7 @@ export default function AdminServiceTypes() {
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDelete(service.id)}
-                            className="text-red-600 hover:text-red-700"
+                            className="text-red-600 dark:text-red-400 hover:text-red-700"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -288,7 +288,7 @@ export default function AdminServiceTypes() {
               {sortedServices.length === 0 && (
                 <div className="text-center py-12">
                   <Car className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-600">No service types found</p>
+                  <p className="text-muted-foreground">No service types found</p>
                 </div>
               )}
             </div>
@@ -309,7 +309,7 @@ export default function AdminServiceTypes() {
             {/* Basic Info */}
             <div className="space-y-4">
               <h3 className="font-semibold text-lg flex items-center gap-2">
-                <Car className="w-5 h-5 text-[#15B46A]" />
+                <Car className="w-5 h-5 text-brand" />
                 Basic Information
               </h3>
 
@@ -319,7 +319,7 @@ export default function AdminServiceTypes() {
                   <Input
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    placeholder="JoltCab X"
+                    placeholder="SubeUp X"
                     required
                   />
                 </div>
@@ -373,7 +373,7 @@ export default function AdminServiceTypes() {
                     min="1"
                     required
                   />
-                  <p className="text-xs text-gray-500 mt-1">Lower number = higher priority</p>
+                  <p className="text-xs text-muted-foreground mt-1">Lower number = higher priority</p>
                 </div>
               </div>
             </div>
@@ -381,7 +381,7 @@ export default function AdminServiceTypes() {
             {/* Images */}
             <div className="space-y-4 pt-4 border-t">
               <h3 className="font-semibold text-lg flex items-center gap-2">
-                <Image className="w-5 h-5 text-[#15B46A]" />
+                <Image className="w-5 h-5 text-brand" />
                 Images
               </h3>
 
@@ -392,7 +392,7 @@ export default function AdminServiceTypes() {
                   onChange={(e) => setFormData({...formData, icon_url: e.target.value})}
                   placeholder="https://example.com/icon.png"
                 />
-                <p className="text-xs text-gray-500 mt-1">Used in service selection</p>
+                <p className="text-xs text-muted-foreground mt-1">Used in service selection</p>
               </div>
 
               <div>
@@ -402,7 +402,7 @@ export default function AdminServiceTypes() {
                   onChange={(e) => setFormData({...formData, map_pin_url: e.target.value})}
                   placeholder="https://example.com/pin.png"
                 />
-                <p className="text-xs text-gray-500 mt-1">Used for map markers</p>
+                <p className="text-xs text-muted-foreground mt-1">Used for map markers</p>
               </div>
 
               {formData.icon_url && (
@@ -422,7 +422,7 @@ export default function AdminServiceTypes() {
               <div className="flex items-center justify-between">
                 <div>
                   <Label>Business Status</Label>
-                  <p className="text-sm text-gray-500">Enable this service type</p>
+                  <p className="text-sm text-muted-foreground">Enable this service type</p>
                 </div>
                 <Switch
                   checked={formData.business_status}
@@ -433,7 +433,7 @@ export default function AdminServiceTypes() {
               <div className="flex items-center justify-between">
                 <div>
                   <Label>Default Selected</Label>
-                  <p className="text-sm text-gray-500">Auto-select when booking</p>
+                  <p className="text-sm text-muted-foreground">Auto-select when booking</p>
                 </div>
                 <Switch
                   checked={formData.default_selected}
@@ -446,7 +446,7 @@ export default function AdminServiceTypes() {
               <Button type="button" variant="outline" onClick={handleCloseDialog}>
                 Cancel
               </Button>
-              <Button type="submit" className="bg-[#15B46A]" disabled={saveMutation.isPending}>
+              <Button type="submit" className="bg-brand" disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? 'Saving...' : editingService ? 'Update Service' : 'Create Service'}
               </Button>
             </DialogFooter>

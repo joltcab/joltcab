@@ -70,7 +70,7 @@ export default function BankDetailsDialog({ open, onClose, profile, onSuccess })
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold flex items-center gap-2">
-            <CreditCard className="w-6 h-6 text-[#15B46A]" />
+            <CreditCard className="w-6 h-6 text-brand" />
             Bank Details
           </DialogTitle>
         </DialogHeader>
@@ -166,7 +166,7 @@ export default function BankDetailsDialog({ open, onClose, profile, onSuccess })
             <Button
               type="submit"
               disabled={updateMutation.isPending}
-              className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]"
+              className="flex-1 bg-brand hover:bg-brand-dark"
             >
               {updateMutation.isPending ? (
                 <>

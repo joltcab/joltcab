@@ -120,7 +120,7 @@ export default function DocumentVerificationSystem() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+        <Loader2 className="w-12 h-12 text-brand animate-spin" />
       </div>
     );
   }
@@ -132,7 +132,7 @@ export default function DocumentVerificationSystem() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+          className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
         >
           <h1 className="text-3xl font-bold mb-2">Document Verification System</h1>
           <p className="text-white/90">AI-powered document verification and expiry monitoring</p>
@@ -144,8 +144,8 @@ export default function DocumentVerificationSystem() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Total Documents</p>
-                  <p className="text-3xl font-bold text-gray-900">{documents.length}</p>
+                  <p className="text-sm text-muted-foreground mb-1">Total Documents</p>
+                  <p className="text-3xl font-bold text-foreground">{documents.length}</p>
                 </div>
                 <FileText className="w-12 h-12 text-blue-500 opacity-20" />
               </div>
@@ -156,7 +156,7 @@ export default function DocumentVerificationSystem() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Expiring Soon</p>
+                  <p className="text-sm text-muted-foreground mb-1">Expiring Soon</p>
                   <p className="text-3xl font-bold text-yellow-600">{expiringDocs.length}</p>
                 </div>
                 <Clock className="w-12 h-12 text-yellow-500 opacity-20" />
@@ -168,8 +168,8 @@ export default function DocumentVerificationSystem() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Expired</p>
-                  <p className="text-3xl font-bold text-red-600">{expiredDocs.length}</p>
+                  <p className="text-sm text-muted-foreground mb-1">Expired</p>
+                  <p className="text-3xl font-bold text-red-600 dark:text-red-400">{expiredDocs.length}</p>
                 </div>
                 <AlertCircle className="w-12 h-12 text-red-500 opacity-20" />
               </div>
@@ -180,8 +180,8 @@ export default function DocumentVerificationSystem() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Valid</p>
-                  <p className="text-3xl font-bold text-green-600">
+                  <p className="text-sm text-muted-foreground mb-1">Valid</p>
+                  <p className="text-3xl font-bold text-green-600 dark:text-green-400">
                     {documents.length - expiredDocs.length}
                   </p>
                 </div>
@@ -196,12 +196,12 @@ export default function DocumentVerificationSystem() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Zap className="w-5 h-5 text-[#15B46A]" />
+                <Zap className="w-5 h-5 text-brand" />
                 Test AI Verification
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Select a document to test AI verification. The system will extract all information and validate the document.
               </p>
 
@@ -223,7 +223,7 @@ export default function DocumentVerificationSystem() {
               </div>
 
               <Button
-                className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+                className="w-full bg-brand hover:bg-brand-dark"
                 onClick={() => selectedDoc && testAIMutation.mutate(selectedDoc)}
                 disabled={!selectedDoc || testAIMutation.isPending}
               >
@@ -246,12 +246,12 @@ export default function DocumentVerificationSystem() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-[#15B46A]" />
+                <Calendar className="w-5 h-5 text-brand" />
                 Test Expiry Monitoring
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Run the expiry monitoring cron job manually to test notifications for expiring documents.
               </p>
 
@@ -263,7 +263,7 @@ export default function DocumentVerificationSystem() {
                   value={cronSecret}
                   onChange={(e) => setCronSecret(e.target.value)}
                 />
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted-foreground">
                   Leave empty to use default secret
                 </p>
               </div>
@@ -310,7 +310,7 @@ export default function DocumentVerificationSystem() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Eye className="w-5 h-5 text-[#15B46A]" />
+                  <Eye className="w-5 h-5 text-brand" />
                   Test Results
                 </CardTitle>
               </CardHeader>
@@ -350,7 +350,7 @@ export default function DocumentVerificationSystem() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#15B46A]" />
+                <FileText className="w-5 h-5 text-brand" />
                 Documents with Expiry Dates
               </CardTitle>
               <Button
@@ -367,7 +367,7 @@ export default function DocumentVerificationSystem() {
             {documents.length === 0 ? (
               <div className="text-center py-12">
                 <FileText className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                <p className="text-gray-600">No documents with expiry dates found</p>
+                <p className="text-muted-foreground">No documents with expiry dates found</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -376,11 +376,11 @@ export default function DocumentVerificationSystem() {
                   return (
                     <div
                       key={doc.id}
-                      className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                      className="flex items-center justify-between p-4 bg-muted/50 rounded-lg hover:bg-muted transition-colors"
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <p className="font-semibold text-gray-900">
+                          <p className="font-semibold text-foreground">
                             {doc.document_type.replace(/_/g, ' ').toUpperCase()}
                           </p>
                           {getExpiryBadge(daysUntil)}
@@ -388,8 +388,8 @@ export default function DocumentVerificationSystem() {
                             {doc.status}
                           </Badge>
                         </div>
-                        <p className="text-sm text-gray-600">{doc.user_email}</p>
-                        <div className="flex gap-4 mt-2 text-xs text-gray-500">
+                        <p className="text-sm text-muted-foreground">{doc.user_email}</p>
+                        <div className="flex gap-4 mt-2 text-xs text-muted-foreground">
                           {doc.document_number && (
                             <span>ID: {doc.document_number}</span>
                           )}
@@ -397,7 +397,7 @@ export default function DocumentVerificationSystem() {
                             <span>Expires: {new Date(doc.expiry_date).toLocaleDateString()}</span>
                           )}
                           {doc.expiry_notification_sent && (
-                            <span className="text-blue-600">📧 Notified</span>
+                            <span className="text-blue-600 dark:text-blue-400">📧 Notified</span>
                           )}
                         </div>
                       </div>
@@ -434,14 +434,14 @@ export default function DocumentVerificationSystem() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Settings className="w-5 h-5 text-[#15B46A]" />
+              <Settings className="w-5 h-5 text-brand" />
               Setup Instructions
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <h3 className="font-semibold text-gray-900">1. Configure Cron Job</h3>
-              <p className="text-sm text-gray-600">
+              <h3 className="font-semibold text-foreground">1. Configure Cron Job</h3>
+              <p className="text-sm text-muted-foreground">
                 Set up a daily cron job to monitor document expiry:
               </p>
               <div className="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-xs">
@@ -453,15 +453,15 @@ export default function DocumentVerificationSystem() {
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-semibold text-gray-900">2. Set Cron Secret</h3>
-              <p className="text-sm text-gray-600">
+              <h3 className="font-semibold text-foreground">2. Set Cron Secret</h3>
+              <p className="text-sm text-muted-foreground">
                 Set the CRON_SECRET environment variable in your deployment settings
               </p>
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-semibold text-gray-900">3. Notification Flow</h3>
-              <ul className="text-sm text-gray-600 space-y-1 list-disc list-inside">
+              <h3 className="font-semibold text-foreground">3. Notification Flow</h3>
+              <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
                 <li>15 days before expiry: First warning (Email + SMS + Push)</li>
                 <li>7 days before: Urgent reminders every 24 hours</li>
                 <li>After expiry: Reminders every 3 days + account suspension</li>

@@ -11,11 +11,11 @@ export default function MobileAppsGuide() {
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white">
+      <div className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
           <Smartphone className="w-12 h-12" />
           <div>
-            <h1 className="text-3xl font-bold">JoltCab Mobile Apps</h1>
+            <h1 className="text-3xl font-bold">SubeUp Mobile Apps</h1>
             <p className="text-white/90 text-lg">React Native - iOS & Android</p>
           </div>
         </div>
@@ -57,10 +57,10 @@ export default function MobileAppsGuide() {
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="border rounded-lg p-4">
                   <h3 className="font-bold mb-2 flex items-center gap-2">
-                    <Users className="w-5 h-5 text-[#15B46A]" />
+                    <Users className="w-5 h-5 text-brand" />
                     Passenger App
                   </h3>
-                  <ul className="space-y-2 text-sm text-gray-600">
+                  <ul className="space-y-2 text-sm text-muted-foreground">
                     <li>✓ Book rides instantly</li>
                     <li>✓ Real-time tracking</li>
                     <li>✓ Multiple payment methods</li>
@@ -72,10 +72,10 @@ export default function MobileAppsGuide() {
 
                 <div className="border rounded-lg p-4">
                   <h3 className="font-bold mb-2 flex items-center gap-2">
-                    <Car className="w-5 h-5 text-[#15B46A]" />
+                    <Car className="w-5 h-5 text-brand" />
                     Driver App
                   </h3>
-                  <ul className="space-y-2 text-sm text-gray-600">
+                  <ul className="space-y-2 text-sm text-muted-foreground">
                     <li>✓ Accept ride requests</li>
                     <li>✓ Navigation to pickup</li>
                     <li>✓ Earnings tracking</li>
@@ -114,10 +114,10 @@ export default function MobileAppsGuide() {
               {/* Prerequisites */}
               <div>
                 <h3 className="font-bold mb-3">1. Prerequisites</h3>
-                <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm space-y-2">
+                <div className="bg-muted/50 rounded-lg p-4 font-mono text-sm space-y-2">
                   <p># Install Node.js 18+</p>
                   <p>node --version</p>
-                  <p className="text-gray-500"># v18.0.0 or higher</p>
+                  <p className="text-muted-foreground"># v18.0.0 or higher</p>
                   <br/>
                   <p># Install Watchman (macOS)</p>
                   <p>brew install watchman</p>
@@ -133,7 +133,7 @@ export default function MobileAppsGuide() {
                   <Apple className="w-5 h-5" />
                   2. iOS Setup (macOS only)
                 </h3>
-                <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm space-y-2">
+                <div className="bg-muted/50 rounded-lg p-4 font-mono text-sm space-y-2">
                   <p># Install Xcode from App Store</p>
                   <p># Install Xcode Command Line Tools</p>
                   <p>xcode-select --install</p>
@@ -152,7 +152,7 @@ export default function MobileAppsGuide() {
                   <Smartphone className="w-5 h-5" />
                   3. Android Setup
                 </h3>
-                <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm space-y-2">
+                <div className="bg-muted/50 rounded-lg p-4 font-mono text-sm space-y-2">
                   <p># Download Android Studio</p>
                   <p># https://developer.android.com/studio</p>
                   <br/>
@@ -169,12 +169,12 @@ export default function MobileAppsGuide() {
               {/* Create Project */}
               <div>
                 <h3 className="font-bold mb-3">4. Create React Native Project</h3>
-                <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm space-y-2">
+                <div className="bg-muted/50 rounded-lg p-4 font-mono text-sm space-y-2">
                   <p># Create new project</p>
-                  <p>npx react-native@latest init JoltCabMobile --template react-native-template-typescript</p>
+                  <p>npx react-native@latest init SubeUpMobile --template react-native-template-typescript</p>
                   <br/>
                   <p># Navigate to project</p>
-                  <p>cd JoltCabMobile</p>
+                  <p>cd SubeUpMobile</p>
                   <br/>
                   <p># Install dependencies</p>
                   <p>npm install</p>
@@ -184,7 +184,7 @@ export default function MobileAppsGuide() {
               {/* Install Packages */}
               <div>
                 <h3 className="font-bold mb-3">5. Install Required Packages</h3>
-                <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm space-y-1">
+                <div className="bg-muted/50 rounded-lg p-4 font-mono text-sm space-y-1">
                   <p>npm install @react-navigation/native</p>
                   <p>npm install @react-navigation/stack</p>
                   <p>npm install @react-navigation/bottom-tabs</p>
@@ -206,7 +206,7 @@ export default function MobileAppsGuide() {
               {/* iOS Pods */}
               <div>
                 <h3 className="font-bold mb-3">6. Install iOS Pods</h3>
-                <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm space-y-2">
+                <div className="bg-muted/50 rounded-lg p-4 font-mono text-sm space-y-2">
                   <p>cd ios</p>
                   <p>pod install</p>
                   <p>cd ..</p>
@@ -216,7 +216,7 @@ export default function MobileAppsGuide() {
               {/* Run */}
               <div>
                 <h3 className="font-bold mb-3">7. Run the App</h3>
-                <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm space-y-2">
+                <div className="bg-muted/50 rounded-lg p-4 font-mono text-sm space-y-2">
                   <p># iOS</p>
                   <p>npm run ios</p>
                   <p># or</p>
@@ -239,8 +239,8 @@ export default function MobileAppsGuide() {
               <CardTitle>Project Structure</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm">
-                <pre className="whitespace-pre">{`JoltCabMobile/
+              <div className="bg-muted/50 rounded-lg p-4 font-mono text-sm">
+                <pre className="whitespace-pre">{`SubeUpMobile/
 ├── src/
 │   ├── api/
 │   │   ├── base44Client.ts        # Base44 SDK
@@ -325,26 +325,26 @@ export default function MobileAppsGuide() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Map className="w-5 h-5 text-[#15B46A]" />
+                  <Map className="w-5 h-5 text-brand" />
                   Maps & Location
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <div>
                   <p className="font-semibold mb-1">Real-time GPS Tracking</p>
-                  <p className="text-gray-600">Track driver location during ride</p>
+                  <p className="text-muted-foreground">Track driver location during ride</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Route Calculation</p>
-                  <p className="text-gray-600">Google Maps / Mapbox integration</p>
+                  <p className="text-muted-foreground">Google Maps / Mapbox integration</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Address Autocomplete</p>
-                  <p className="text-gray-600">Google Places API</p>
+                  <p className="text-muted-foreground">Google Places API</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">ETA Calculations</p>
-                  <p className="text-gray-600">Real-time arrival estimates</p>
+                  <p className="text-muted-foreground">Real-time arrival estimates</p>
                 </div>
               </CardContent>
             </Card>
@@ -353,26 +353,26 @@ export default function MobileAppsGuide() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-[#15B46A]" />
+                  <CreditCard className="w-5 h-5 text-brand" />
                   Payments
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <div>
                   <p className="font-semibold mb-1">Stripe Integration</p>
-                  <p className="text-gray-600">Card payments, Apple Pay, Google Pay</p>
+                  <p className="text-muted-foreground">Card payments, Apple Pay, Google Pay</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Wallet System</p>
-                  <p className="text-gray-600">Top-up and use balance</p>
+                  <p className="text-muted-foreground">Top-up and use balance</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Cash Option</p>
-                  <p className="text-gray-600">Pay driver directly</p>
+                  <p className="text-muted-foreground">Pay driver directly</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Receipts</p>
-                  <p className="text-gray-600">Email and in-app receipts</p>
+                  <p className="text-muted-foreground">Email and in-app receipts</p>
                 </div>
               </CardContent>
             </Card>
@@ -381,26 +381,26 @@ export default function MobileAppsGuide() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Bell className="w-5 h-5 text-[#15B46A]" />
+                  <Bell className="w-5 h-5 text-brand" />
                   Push Notifications
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <div>
                   <p className="font-semibold mb-1">Ride Updates</p>
-                  <p className="text-gray-600">Driver accepted, arrived, completed</p>
+                  <p className="text-muted-foreground">Driver accepted, arrived, completed</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Payment Alerts</p>
-                  <p className="text-gray-600">Successful payments, refunds</p>
+                  <p className="text-muted-foreground">Successful payments, refunds</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Promo Notifications</p>
-                  <p className="text-gray-600">Special offers and discounts</p>
+                  <p className="text-muted-foreground">Special offers and discounts</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Driver Alerts</p>
-                  <p className="text-gray-600">New ride requests nearby</p>
+                  <p className="text-muted-foreground">New ride requests nearby</p>
                 </div>
               </CardContent>
             </Card>
@@ -409,26 +409,26 @@ export default function MobileAppsGuide() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-[#15B46A]" />
+                  <Zap className="w-5 h-5 text-brand" />
                   Real-time Features
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <div>
                   <p className="font-semibold mb-1">WebSocket Connection</p>
-                  <p className="text-gray-600">Live ride status updates</p>
+                  <p className="text-muted-foreground">Live ride status updates</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Driver Location</p>
-                  <p className="text-gray-600">Update location every 5 seconds</p>
+                  <p className="text-muted-foreground">Update location every 5 seconds</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">In-app Chat</p>
-                  <p className="text-gray-600">Passenger-Driver messaging</p>
+                  <p className="text-muted-foreground">Passenger-Driver messaging</p>
                 </div>
                 <div>
                   <p className="font-semibold mb-1">Ride Matching</p>
-                  <p className="text-gray-600">AI-powered driver assignment</p>
+                  <p className="text-muted-foreground">AI-powered driver assignment</p>
                 </div>
               </CardContent>
             </Card>
@@ -449,31 +449,31 @@ export default function MobileAppsGuide() {
                   iOS App Store Deployment
                 </h3>
                 <div className="space-y-3">
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">1. Apple Developer Account</p>
-                    <p className="text-sm text-gray-600">$99/year - https://developer.apple.com</p>
+                    <p className="text-sm text-muted-foreground">$99/year - https://developer.apple.com</p>
                   </div>
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">2. Create App ID & Certificates</p>
-                    <p className="text-sm text-gray-600">Bundle ID: com.joltcab.passenger</p>
+                    <p className="text-sm text-muted-foreground">Bundle ID: com.joltcab.passenger</p>
                   </div>
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">3. Configure Xcode</p>
-                    <p className="text-sm text-gray-600">Signing & Capabilities, Push Notifications</p>
+                    <p className="text-sm text-muted-foreground">Signing & Capabilities, Push Notifications</p>
                   </div>
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">4. Build Archive</p>
-                    <div className="bg-gray-50 rounded p-2 font-mono text-xs mt-2">
-                      xcodebuild archive -workspace ios/JoltCabMobile.xcworkspace -scheme JoltCabMobile -archivePath build/JoltCabMobile.xcarchive
+                    <div className="bg-muted/50 rounded p-2 font-mono text-xs mt-2">
+                      xcodebuild archive -workspace ios/SubeUpMobile.xcworkspace -scheme SubeUpMobile -archivePath build/SubeUpMobile.xcarchive
                     </div>
                   </div>
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">5. Upload to App Store Connect</p>
-                    <p className="text-sm text-gray-600">Use Xcode Organizer or Transporter app</p>
+                    <p className="text-sm text-muted-foreground">Use Xcode Organizer or Transporter app</p>
                   </div>
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">6. TestFlight</p>
-                    <p className="text-sm text-gray-600">Internal/External testing before release</p>
+                    <p className="text-sm text-muted-foreground">Internal/External testing before release</p>
                   </div>
                 </div>
               </div>
@@ -485,39 +485,39 @@ export default function MobileAppsGuide() {
                   Android Play Store Deployment
                 </h3>
                 <div className="space-y-3">
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">1. Google Play Console Account</p>
-                    <p className="text-sm text-gray-600">$25 one-time fee</p>
+                    <p className="text-sm text-muted-foreground">$25 one-time fee</p>
                   </div>
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">2. Generate Release Key</p>
-                    <div className="bg-gray-50 rounded p-2 font-mono text-xs mt-2">
+                    <div className="bg-muted/50 rounded p-2 font-mono text-xs mt-2">
                       keytool -genkeypair -v -storetype PKCS12 -keystore joltcab.keystore -alias joltcab -keyalg RSA -keysize 2048 -validity 10000
                     </div>
                   </div>
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">3. Configure gradle.properties</p>
-                    <div className="bg-gray-50 rounded p-2 font-mono text-xs mt-2">
+                    <div className="bg-muted/50 rounded p-2 font-mono text-xs mt-2">
                       MYAPP_RELEASE_STORE_FILE=joltcab.keystore<br/>
                       MYAPP_RELEASE_KEY_ALIAS=joltcab<br/>
                       MYAPP_RELEASE_STORE_PASSWORD=***<br/>
                       MYAPP_RELEASE_KEY_PASSWORD=***
                     </div>
                   </div>
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">4. Build Release APK/AAB</p>
-                    <div className="bg-gray-50 rounded p-2 font-mono text-xs mt-2">
+                    <div className="bg-muted/50 rounded p-2 font-mono text-xs mt-2">
                       cd android<br/>
                       ./gradlew bundleRelease
                     </div>
                   </div>
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">5. Upload to Play Console</p>
-                    <p className="text-sm text-gray-600">Internal testing → Closed testing → Production</p>
+                    <p className="text-sm text-muted-foreground">Internal testing → Closed testing → Production</p>
                   </div>
-                  <div className="border-l-4 border-[#15B46A] pl-4">
+                  <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">6. Complete Store Listing</p>
-                    <p className="text-sm text-gray-600">Screenshots, descriptions, privacy policy</p>
+                    <p className="text-sm text-muted-foreground">Screenshots, descriptions, privacy policy</p>
                   </div>
                 </div>
               </div>

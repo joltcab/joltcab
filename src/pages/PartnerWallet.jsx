@@ -157,7 +157,7 @@ export default function PartnerWallet() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-green-600 animate-spin" />
+        <Loader2 className="w-12 h-12 text-green-600 dark:text-green-400 animate-spin" />
       </div>
     );
   }
@@ -179,8 +179,8 @@ export default function PartnerWallet() {
         className="flex items-center justify-between"
       >
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Wallet</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-3xl font-bold text-foreground">Wallet</h1>
+          <p className="text-muted-foreground mt-1">
             Manage your commission balance and withdrawals
           </p>
         </div>
@@ -233,10 +233,10 @@ export default function PartnerWallet() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-gray-600">Total Earned</p>
+              <p className="text-sm text-muted-foreground">Total Earned</p>
               <TrendingUp className="w-5 h-5 text-green-500" />
             </div>
-            <p className="text-2xl font-bold text-gray-900">
+            <p className="text-2xl font-bold text-foreground">
               ${transactions
                 .filter(t => t.type === 'commission' && t.status === 'completed')
                 .reduce((sum, t) => sum + t.amount, 0)
@@ -249,10 +249,10 @@ export default function PartnerWallet() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-gray-600">Total Withdrawn</p>
+              <p className="text-sm text-muted-foreground">Total Withdrawn</p>
               <ArrowUpRight className="w-5 h-5 text-blue-500" />
             </div>
-            <p className="text-2xl font-bold text-gray-900">
+            <p className="text-2xl font-bold text-foreground">
               ${completedWithdrawals
                 .reduce((sum, t) => sum + Math.abs(t.amount), 0)
                 .toFixed(2)
@@ -264,10 +264,10 @@ export default function PartnerWallet() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-gray-600">Pending</p>
+              <p className="text-sm text-muted-foreground">Pending</p>
               <AlertCircle className="w-5 h-5 text-yellow-500" />
             </div>
-            <p className="text-2xl font-bold text-gray-900">
+            <p className="text-2xl font-bold text-foreground">
               ${pendingWithdrawals
                 .reduce((sum, t) => sum + Math.abs(t.amount), 0)
                 .toFixed(2)
@@ -292,7 +292,7 @@ export default function PartnerWallet() {
           {transactions.length === 0 ? (
             <div className="text-center py-12">
               <Wallet className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No transactions yet</p>
+              <p className="text-muted-foreground">No transactions yet</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -322,21 +322,21 @@ export default function PartnerWallet() {
                           <span className="capitalize">{txn.type}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-gray-600">
+                      <TableCell className="text-muted-foreground">
                         {txn.description || 'N/A'}
                       </TableCell>
                       <TableCell className={`font-semibold ${
-                        txn.amount >= 0 ? 'text-green-600' : 'text-red-600'
+                        txn.amount >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                       }`}>
                         {txn.amount >= 0 ? '+' : ''}${Math.abs(txn.amount).toFixed(2)}
                       </TableCell>
                       <TableCell>
                         <span className={`px-2 py-1 text-xs rounded-full ${
                           txn.status === 'completed'
-                            ? 'bg-green-100 text-green-700'
+                            ? 'bg-green-100 dark:bg-green-500/15 text-green-700'
                             : txn.status === 'pending'
                             ? 'bg-yellow-100 text-yellow-700'
-                            : 'bg-red-100 text-red-700'
+                            : 'bg-red-100 dark:bg-red-500/15 text-red-700'
                         }`}>
                           {txn.status}
                         </span>
@@ -359,18 +359,18 @@ export default function PartnerWallet() {
 
           <div className="space-y-4">
             <div>
-              <p className="text-sm text-gray-600 mb-2">Available Balance</p>
-              <p className="text-3xl font-bold text-gray-900">
+              <p className="text-sm text-muted-foreground mb-2">Available Balance</p>
+              <p className="text-3xl font-bold text-foreground">
                 ${wallet?.balance?.toFixed(2) || '0.00'}
               </p>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-muted-foreground mb-2">
                 Withdrawal Amount
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
                 <Input
                   type="number"
                   step="0.01"
@@ -382,7 +382,7 @@ export default function PartnerWallet() {
                   onChange={(e) => setWithdrawAmount(e.target.value)}
                 />
               </div>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Minimum withdrawal: $10.00
               </p>
             </div>
@@ -395,7 +395,7 @@ export default function PartnerWallet() {
                 <p className="text-sm text-blue-700 mt-1">
                   {profile.bank_name} - ****{profile.bank_account_number.slice(-4)}
                 </p>
-                <p className="text-xs text-blue-600 mt-2">
+                <p className="text-xs text-blue-600 dark:text-blue-400 mt-2">
                   Funds will be transferred within 2-3 business days
                 </p>
               </div>

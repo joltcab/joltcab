@@ -181,7 +181,7 @@ export default function PriceConfigurationForm() {
 
   const TooltipField = ({ label, value, onChange, tooltip, type = "text", step, min, ...props }) => (
     <div className="form-group mb-4">
-      <Label className="block text-sm font-medium text-gray-700 mb-2">{label}</Label>
+      <Label className="block text-sm font-medium text-muted-foreground mb-2">{label}</Label>
       <TooltipProvider>
         <div className="flex gap-2">
           <Input
@@ -302,7 +302,7 @@ export default function PriceConfigurationForm() {
                   />
 
                   <div className="form-group mb-4">
-                    <Label className="block text-sm font-medium text-gray-700 mb-2">Distance for Base Price (km)</Label>
+                    <Label className="block text-sm font-medium text-muted-foreground mb-2">Distance for Base Price (km)</Label>
                     <Select
                       value={formData.base_price_distance.toString()}
                       onValueChange={(v) => setFormData({...formData, base_price_distance: parseInt(v)})}
@@ -363,7 +363,7 @@ export default function PriceConfigurationForm() {
                   />
 
                   <div className="form-group mb-4">
-                    <Label className="block text-sm font-medium text-gray-700 mb-2">Car Rental Business</Label>
+                    <Label className="block text-sm font-medium text-muted-foreground mb-2">Car Rental Business</Label>
                     <Select
                       value={formData.is_car_rental_business ? "1" : "0"}
                       onValueChange={(v) => setFormData({...formData, is_car_rental_business: v === "1"})}
@@ -382,7 +382,7 @@ export default function PriceConfigurationForm() {
                 {/* RIGHT COLUMN */}
                 <Card className="p-4 space-y-4">
                   <div className="form-group mb-4">
-                    <Label className="block text-sm font-medium text-gray-700 mb-2">Business Status</Label>
+                    <Label className="block text-sm font-medium text-muted-foreground mb-2">Business Status</Label>
                     <Select
                       value={formData.business_status ? "1" : "0"}
                       onValueChange={(v) => setFormData({...formData, business_status: v === "1"})}
@@ -452,7 +452,7 @@ export default function PriceConfigurationForm() {
                   />
 
                   <div className="form-group mb-4">
-                    <Label className="block text-sm font-medium text-gray-700 mb-2">Is Zone Pricing</Label>
+                    <Label className="block text-sm font-medium text-muted-foreground mb-2">Is Zone Pricing</Label>
                     <Select
                       value={formData.is_zone ? "1" : "0"}
                       onValueChange={(v) => setFormData({...formData, is_zone: v === "1"})}
@@ -468,7 +468,7 @@ export default function PriceConfigurationForm() {
                   </div>
 
                   <div className="form-group mb-4">
-                    <Label className="block text-sm font-medium text-gray-700 mb-2">Is Surge Hours</Label>
+                    <Label className="block text-sm font-medium text-muted-foreground mb-2">Is Surge Hours</Label>
                     <Select
                       value={formData.is_surge_hours ? "1" : "0"}
                       onValueChange={(v) => setFormData({...formData, is_surge_hours: v === "1"})}
@@ -490,7 +490,7 @@ export default function PriceConfigurationForm() {
             <TabsContent value="zone" className="space-y-6">
               <Card className="p-6">
                 <h3 className="text-lg font-semibold mb-4">Zone to Zone Pricing</h3>
-                <p className="text-sm text-gray-600">Zone-based pricing configuration will be available here</p>
+                <p className="text-sm text-muted-foreground">Zone-based pricing configuration will be available here</p>
               </Card>
             </TabsContent>
 
@@ -511,7 +511,7 @@ export default function PriceConfigurationForm() {
 
                     {surgeHours.map((day, dayIdx) => (
                       <TabsContent key={dayIdx} value={dayIdx.toString()} className="space-y-4">
-                        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                           <div className="flex items-center gap-3">
                             <Switch
                               checked={day.is_surge}
@@ -525,7 +525,7 @@ export default function PriceConfigurationForm() {
                               type="button"
                               size="sm"
                               onClick={handleAddSurgeTime}
-                              className="bg-[#15B46A]"
+                              className="bg-brand"
                             >
                               <Plus className="w-4 h-4 mr-2" />
                               Add Time
@@ -565,7 +565,7 @@ export default function PriceConfigurationForm() {
                                 <Button
                                   type="button"
                                   onClick={handleAddSurgeTime}
-                                  className="w-full bg-[#15B46A]"
+                                  className="w-full bg-brand"
                                 >
                                   Add
                                 </Button>
@@ -575,7 +575,7 @@ export default function PriceConfigurationForm() {
                             {day.times.length > 0 && (
                               <div className="border rounded-lg">
                                 <table className="w-full">
-                                  <thead className="bg-gray-50">
+                                  <thead className="bg-muted/50">
                                     <tr>
                                       <th className="text-left p-3 font-semibold">Start Time</th>
                                       <th className="text-left p-3 font-semibold">End Time</th>
@@ -613,7 +613,7 @@ export default function PriceConfigurationForm() {
                 </Card>
               ) : (
                 <Card className="p-12 text-center">
-                  <p className="text-gray-500">Enable "Is Surge Hours" in Basic Configuration to set surge pricing times</p>
+                  <p className="text-muted-foreground">Enable "Is Surge Hours" in Basic Configuration to set surge pricing times</p>
                 </Card>
               )}
             </TabsContent>
@@ -631,7 +631,7 @@ export default function PriceConfigurationForm() {
             </Button>
             <Button
               type="submit"
-              className="bg-[#15B46A] hover:bg-[#0F9456] px-8"
+              className="bg-brand hover:bg-brand-dark px-8"
               disabled={createMutation.isPending}
             >
               {createMutation.isPending ? (

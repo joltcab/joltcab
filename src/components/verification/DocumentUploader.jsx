@@ -179,8 +179,8 @@ export default function DocumentUploader({ userEmail, onComplete }) {
 
     const statusConfig = {
       pending: { icon: Loader2, color: 'text-yellow-600', label: 'Processing', spin: true },
-      approved: { icon: CheckCircle, color: 'text-green-600', label: 'Approved', spin: false },
-      rejected: { icon: XCircle, color: 'text-red-600', label: 'Rejected', spin: false }
+      approved: { icon: CheckCircle, color: 'text-green-600 dark:text-green-400', label: 'Approved', spin: false },
+      rejected: { icon: XCircle, color: 'text-red-600 dark:text-red-400', label: 'Rejected', spin: false }
     };
 
     const config = statusConfig[doc.status] || statusConfig.pending;
@@ -212,10 +212,10 @@ export default function DocumentUploader({ userEmail, onComplete }) {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label className="text-sm font-medium">Verification Progress</Label>
-              <span className="text-sm text-gray-600">{Math.round(progress)}%</span>
+              <span className="text-sm text-muted-foreground">{Math.round(progress)}%</span>
             </div>
             <Progress value={progress} className="h-2" />
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               {Object.keys(documents).length} of {DOCUMENT_TYPES.filter(d => d.required).length} required documents uploaded
             </p>
           </div>
@@ -236,17 +236,17 @@ export default function DocumentUploader({ userEmail, onComplete }) {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-lg ${isUploaded ? 'bg-green-100' : 'bg-gray-100'}`}>
-                      <Icon className={`w-5 h-5 ${isUploaded ? 'text-green-600' : 'text-gray-600'}`} />
+                    <div className={`p-2 rounded-lg ${isUploaded ? 'bg-green-100 dark:bg-green-500/15' : 'bg-muted'}`}>
+                      <Icon className={`w-5 h-5 ${isUploaded ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`} />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-base">{docType.label}</span>
                         {docType.required && (
-                          <span className="text-xs text-red-600 font-semibold">*Required</span>
+                          <span className="text-xs text-red-600 dark:text-red-400 font-semibold">*Required</span>
                         )}
                       </div>
-                      <p className="text-xs text-gray-500 font-normal">{docType.description}</p>
+                      <p className="text-xs text-muted-foreground font-normal">{docType.description}</p>
                     </div>
                   </div>
                   {isUploaded && getDocumentStatus(docType.id)}
@@ -280,7 +280,7 @@ export default function DocumentUploader({ userEmail, onComplete }) {
                 {isUploading && progress > 0 && progress < 100 && (
                   <div className="space-y-2">
                     <Progress value={progress} className="h-2" />
-                    <p className="text-xs text-center text-gray-600">Uploading... {progress}%</p>
+                    <p className="text-xs text-center text-muted-foreground">Uploading... {progress}%</p>
                   </div>
                 )}
 
@@ -319,12 +319,12 @@ export default function DocumentUploader({ userEmail, onComplete }) {
                     </label>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
+                  <div className="flex items-center justify-between p-3 bg-card rounded-lg border">
                     <div className="flex items-center gap-3">
-                      <CheckCircle className="w-5 h-5 text-green-600" />
+                      <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
                       <div>
                         <p className="text-sm font-medium">Document Uploaded</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-muted-foreground">
                           {new Date(documents[docType.id].uploaded_at).toLocaleDateString()}
                         </p>
                       </div>
@@ -399,7 +399,7 @@ export default function DocumentUploader({ userEmail, onComplete }) {
       {allDocsApproved && (
         <Card className="border-green-200 bg-green-50">
           <CardContent className="pt-6 text-center">
-            <CheckCircle className="w-12 h-12 text-green-600 mx-auto mb-3" />
+            <CheckCircle className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-green-900 mb-2">Verification Complete! 🎉</h3>
             <p className="text-green-700 mb-4">
               All your documents have been verified. You can now start accepting rides.

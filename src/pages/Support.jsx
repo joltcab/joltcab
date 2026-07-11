@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -95,10 +94,10 @@ export default function Support() {
   };
 
   const statusConfig = {
-    open: { icon: Clock, color: "text-blue-600", bg: "bg-blue-100", label: "Open" },
+    open: { icon: Clock, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-100 dark:bg-blue-500/15", label: "Open" },
     in_progress: { icon: AlertCircle, color: "text-yellow-600", bg: "bg-yellow-100", label: "In Progress" },
-    resolved: { icon: CheckCircle, color: "text-green-600", bg: "bg-green-100", label: "Resolved" },
-    closed: { icon: CheckCircle, color: "text-gray-600", bg: "bg-gray-100", label: "Closed" },
+    resolved: { icon: CheckCircle, color: "text-green-600 dark:text-green-400", bg: "bg-green-100 dark:bg-green-500/15", label: "Resolved" },
+    closed: { icon: CheckCircle, color: "text-muted-foreground", bg: "bg-muted", label: "Closed" },
   };
 
   // FAQ Data
@@ -160,7 +159,7 @@ export default function Support() {
     drivers: [
       {
         question: "How do I become a driver?",
-        answer: "Visit 'Drive with JoltCab' and complete registration. You'll need valid license, vehicle, insurance and background check."
+        answer: "Visit 'Drive with SubeUp' and complete registration. You'll need valid license, vehicle, insurance and background check."
       },
       {
         question: "How much can I earn?",
@@ -196,7 +195,7 @@ export default function Support() {
     general: [
       {
         question: "What cities do you operate in?",
-        answer: "JoltCab operates in over 100 cities worldwide. Check availability in the app."
+        answer: "SubeUp operates in over 100 cities worldwide. Check availability in the app."
       },
       {
         question: "Do I need internet?",
@@ -204,7 +203,7 @@ export default function Support() {
       },
       {
         question: "Is service available 24/7?",
-        answer: "Yes, JoltCab is available 24 hours a day, 7 days a week in most cities."
+        answer: "Yes, SubeUp is available 24 hours a day, 7 days a week in most cities."
       },
       {
         question: "How do I calculate trip cost?",
@@ -214,12 +213,12 @@ export default function Support() {
   };
 
   const departments = [
-    { id: "trips", name: "Trips", icon: MapPin, color: "bg-blue-100 text-blue-600", description: "Requests, cancellations, route changes" },
-    { id: "payments", name: "Payments", icon: CreditCard, color: "bg-green-100 text-green-600", description: "Payment methods, refunds, billing" },
-    { id: "account", name: "Account", icon: User, color: "bg-purple-100 text-purple-600", description: "Profile, settings, security" },
+    { id: "trips", name: "Trips", icon: MapPin, color: "bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400", description: "Requests, cancellations, route changes" },
+    { id: "payments", name: "Payments", icon: CreditCard, color: "bg-green-100 dark:bg-green-500/15 text-green-600 dark:text-green-400", description: "Payment methods, refunds, billing" },
+    { id: "account", name: "Account", icon: User, color: "bg-purple-100 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400", description: "Profile, settings, security" },
     { id: "drivers", name: "Drivers", icon: Car, color: "bg-yellow-100 text-yellow-600", description: "Registration, requirements, earnings" },
-    { id: "safety", name: "Safety", icon: Shield, color: "bg-red-100 text-red-600", description: "Reports, emergencies, privacy" },
-    { id: "general", name: "General", icon: HelpCircle, color: "bg-gray-100 text-gray-600", description: "General questions about JoltCab" },
+    { id: "safety", name: "Safety", icon: Shield, color: "bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400", description: "Reports, emergencies, privacy" },
+    { id: "general", name: "General", icon: HelpCircle, color: "bg-muted text-muted-foreground", description: "General questions about SubeUp" },
   ];
 
   // Filter FAQs
@@ -248,19 +247,19 @@ export default function Support() {
   return (
     <div className="space-y-8">
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl">
+      <div className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl">
         <div className="max-w-3xl mx-auto text-center">
           <h1 className="text-4xl font-bold mb-4">Help Center</h1>
           <p className="text-xl text-white/90 mb-6">How can we help you today?</p>
           
           {/* Search Bar */}
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
             <Input
               placeholder="Search in FAQs..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-12 py-6 text-lg bg-white text-gray-900"
+              className="pl-12 py-6 text-lg bg-card text-foreground"
             />
           </div>
         </div>
@@ -270,38 +269,38 @@ export default function Support() {
       <div className="grid md:grid-cols-3 gap-6">
         <Card>
           <CardContent className="pt-6 text-center">
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Phone className="w-6 h-6 text-blue-600" />
+            <div className="w-12 h-12 bg-blue-100 dark:bg-blue-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Phone className="w-6 h-6 text-blue-600 dark:text-blue-400" />
             </div>
-            <p className="text-sm text-gray-600 mb-1">Phone</p>
-            <p className="font-semibold text-gray-900">+1 (470) 748-4747</p>
+            <p className="text-sm text-muted-foreground mb-1">Phone</p>
+            <p className="font-semibold text-foreground">+1 (470) 748-4747</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="pt-6 text-center">
-            <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Mail className="w-6 h-6 text-green-600" />
+            <div className="w-12 h-12 bg-green-100 dark:bg-green-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Mail className="w-6 h-6 text-green-600 dark:text-green-400" />
             </div>
-            <p className="text-sm text-gray-600 mb-1">Email</p>
-            <p className="font-semibold text-blue-600">support@joltcab.com</p>
+            <p className="text-sm text-muted-foreground mb-1">Email</p>
+            <p className="font-semibold text-blue-600 dark:text-blue-400">support@joltcab.com</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="pt-6 text-center">
-            <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Clock className="w-6 h-6 text-purple-600" />
+            <div className="w-12 h-12 bg-purple-100 dark:bg-purple-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Clock className="w-6 h-6 text-purple-600 dark:text-purple-400" />
             </div>
-            <p className="text-sm text-gray-600 mb-1">Hours</p>
-            <p className="font-semibold text-gray-900">24/7 Available</p>
+            <p className="text-sm text-muted-foreground mb-1">Hours</p>
+            <p className="font-semibold text-foreground">24/7 Available</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Departments */}
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Support Departments</h2>
+        <h2 className="text-2xl font-bold text-foreground mb-6">Support Departments</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {departments.map((dept) => {
             const Icon = dept.icon;
@@ -321,10 +320,10 @@ export default function Support() {
                       <Icon className="w-6 h-6" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-semibold text-gray-900 mb-1">{dept.name}</h3>
-                      <p className="text-sm text-gray-600">{dept.description}</p>
+                      <h3 className="font-semibold text-foreground mb-1">{dept.name}</h3>
+                      <p className="text-sm text-muted-foreground">{dept.description}</p>
                     </div>
-                    <ChevronRight className={`w-5 h-5 text-gray-400 transition-transform ${isSelected ? "rotate-90" : ""}`} />
+                    <ChevronRight className={`w-5 h-5 text-muted-foreground transition-transform ${isSelected ? "rotate-90" : ""}`} />
                   </div>
                 </CardContent>
               </Card>
@@ -336,10 +335,10 @@ export default function Support() {
       {/* FAQs */}
       <div>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">
+          <h2 className="text-2xl font-bold text-foreground">
             Frequently Asked Questions
             {selectedDepartment !== "all" && (
-              <span className="text-[#15B46A] ml-2">
+              <span className="text-brand ml-2">
                 - {departments.find(d => d.id === selectedDepartment)?.name}
               </span>
             )}
@@ -359,7 +358,7 @@ export default function Support() {
           <Card>
             <CardContent className="py-12 text-center">
               <HelpCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No FAQs found. Try a different search term or department.</p>
+              <p className="text-muted-foreground">No FAQs found. Try a different search term or department.</p>
             </CardContent>
           </Card>
         ) : (
@@ -368,13 +367,13 @@ export default function Support() {
               <AccordionItem
                 key={index}
                 value={`faq-${index}`}
-                className="bg-white rounded-lg border shadow-sm overflow-hidden"
+                className="bg-card rounded-lg border shadow-sm overflow-hidden"
               >
-                <AccordionTrigger className="px-6 py-4 hover:bg-gray-50 text-left">
-                  <span className="font-semibold text-gray-900">{faq.question}</span>
+                <AccordionTrigger className="px-6 py-4 hover:bg-muted/50 text-left">
+                  <span className="font-semibold text-foreground">{faq.question}</span>
                 </AccordionTrigger>
                 <AccordionContent className="px-6 pb-4">
-                  <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
+                  <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
                 </AccordionContent>
               </AccordionItem>
             ))}
@@ -485,7 +484,7 @@ export default function Support() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-purple-600" />
+            <HelpCircle className="w-5 h-5 text-purple-600 dark:text-purple-400" />
             My Support Tickets
           </CardTitle>
           <Button
@@ -501,7 +500,7 @@ export default function Support() {
           {tickets.length === 0 ? (
             <div className="text-center py-12">
               <MessageSquare className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500 mb-4">No support tickets yet</p>
+              <p className="text-muted-foreground mb-4">No support tickets yet</p>
               <Button
                 onClick={() => setShowNewTicket(true)}
                 className="bg-purple-600 hover:bg-purple-700"
@@ -517,20 +516,20 @@ export default function Support() {
                 return (
                   <div
                     key={ticket.id}
-                    className="flex items-start gap-4 p-4 rounded-xl border border-gray-200 hover:border-purple-600 hover:shadow-md transition-all cursor-pointer"
+                    className="flex items-start gap-4 p-4 rounded-xl border border-border hover:border-purple-600 hover:shadow-md transition-all cursor-pointer"
                   >
                     <div className={`w-12 h-12 ${status.bg} rounded-full flex items-center justify-center flex-shrink-0`}>
                       <StatusIcon className={`w-6 h-6 ${status.color}`} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-4 mb-2">
-                        <h3 className="font-semibold text-gray-900 truncate">{ticket.subject}</h3>
+                        <h3 className="font-semibold text-foreground truncate">{ticket.subject}</h3>
                         <span className={`text-xs px-2 py-1 rounded-full ${status.bg} ${status.color} font-medium whitespace-nowrap`}>
                           {status.label}
                         </span>
                       </div>
-                      <p className="text-sm text-gray-600 line-clamp-2 mb-2">{ticket.message}</p>
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-2">{ticket.message}</p>
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
                         <span className="capitalize">{ticket.category.replace('_', ' ')}</span>
                         <span>•</span>
                         <span className="capitalize">{ticket.priority} priority</span>
@@ -538,9 +537,9 @@ export default function Support() {
                         <span>{new Date(ticket.created_date).toLocaleDateString()}</span>
                       </div>
                       {ticket.admin_response && (
-                        <div className="mt-3 p-3 bg-gray-50 rounded-lg">
-                          <p className="text-sm font-medium text-gray-700 mb-1">Admin Response:</p>
-                          <p className="text-sm text-gray-600">{ticket.admin_response}</p>
+                        <div className="mt-3 p-3 bg-muted/50 rounded-lg">
+                          <p className="text-sm font-medium text-muted-foreground mb-1">Admin Response:</p>
+                          <p className="text-sm text-muted-foreground">{ticket.admin_response}</p>
                         </div>
                       )}
                     </div>

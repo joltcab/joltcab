@@ -59,22 +59,22 @@ export default function BlogManager() {
   };
 
   const statusColors = {
-    draft: 'bg-gray-100 text-gray-800',
-    published: 'bg-green-100 text-green-800',
-    scheduled: 'bg-blue-100 text-blue-800',
+    draft: 'bg-muted text-gray-800',
+    published: 'bg-green-100 dark:bg-green-500/15 text-green-800',
+    scheduled: 'bg-blue-100 dark:bg-blue-500/15 text-blue-800',
   };
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Blog Posts</h2>
-          <p className="text-gray-600">Manage your blog content</p>
+          <h2 className="text-2xl font-bold text-foreground">Blog Posts</h2>
+          <p className="text-muted-foreground">Manage your blog content</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
               onClick={() => setEditingPost(null)}
             >
               <Plus className="w-4 h-4 mr-2" />
@@ -101,14 +101,14 @@ export default function BlogManager() {
 
       {isLoading ? (
         <div className="text-center py-12">
-          <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading posts...</p>
+          <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading posts...</p>
         </div>
       ) : posts.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
             <FileText className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-600">No blog posts yet. Create your first one!</p>
+            <p className="text-muted-foreground">No blog posts yet. Create your first one!</p>
           </CardContent>
         </Card>
       ) : (
@@ -138,13 +138,13 @@ export default function BlogManager() {
                     <div className="flex-1">
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex-1">
-                          <h3 className="text-xl font-bold text-gray-900 mb-2">
+                          <h3 className="text-xl font-bold text-foreground mb-2">
                             {post.title}
                           </h3>
-                          <p className="text-gray-600 text-sm mb-3 line-clamp-2">
+                          <p className="text-muted-foreground text-sm mb-3 line-clamp-2">
                             {post.excerpt}
                           </p>
-                          <div className="flex flex-wrap gap-2 items-center text-sm text-gray-500">
+                          <div className="flex flex-wrap gap-2 items-center text-sm text-muted-foreground">
                             <Badge className={statusColors[post.status]}>
                               {post.status}
                             </Badge>
@@ -178,7 +178,7 @@ export default function BlogManager() {
                             variant="outline"
                             size="icon"
                             onClick={() => handleDelete(post.id)}
-                            className="text-red-600 hover:text-red-700"
+                            className="text-red-600 dark:text-red-400 hover:text-red-700"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -288,7 +288,7 @@ function BlogPostForm({ post, categories, onSuccess }) {
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Title */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-muted-foreground mb-2">
           Title *
         </label>
         <Input
@@ -301,7 +301,7 @@ function BlogPostForm({ post, categories, onSuccess }) {
 
       {/* Slug */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-muted-foreground mb-2">
           URL Slug *
         </label>
         <Input
@@ -310,14 +310,14 @@ function BlogPostForm({ post, categories, onSuccess }) {
           placeholder="url-friendly-slug"
           required
         />
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           URL: /blog/{formData.slug}
         </p>
       </div>
 
       {/* Excerpt */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-muted-foreground mb-2">
           Excerpt
         </label>
         <Textarea
@@ -330,7 +330,7 @@ function BlogPostForm({ post, categories, onSuccess }) {
 
       {/* Content */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-muted-foreground mb-2">
           Content *
         </label>
         <ReactQuill
@@ -345,13 +345,13 @@ function BlogPostForm({ post, categories, onSuccess }) {
               ['clean'],
             ],
           }}
-          className="bg-white"
+          className="bg-card"
         />
       </div>
 
       {/* Featured Image */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-muted-foreground mb-2">
           Featured Image
         </label>
         <div className="space-y-2">
@@ -360,7 +360,7 @@ function BlogPostForm({ post, categories, onSuccess }) {
             accept="image/*"
             onChange={handleImageUpload}
             disabled={uploading}
-            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#15B46A] file:text-white hover:file:bg-[#0F9456]"
+            className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand file:text-white hover:file:bg-[#0F9456]"
           />
           {formData.featured_image && (
             <img
@@ -375,7 +375,7 @@ function BlogPostForm({ post, categories, onSuccess }) {
       {/* Category & Status */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-muted-foreground mb-2">
             Category
           </label>
           <Select
@@ -396,7 +396,7 @@ function BlogPostForm({ post, categories, onSuccess }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-muted-foreground mb-2">
             Status
           </label>
           <Select
@@ -416,11 +416,11 @@ function BlogPostForm({ post, categories, onSuccess }) {
       </div>
 
       {/* SEO Fields */}
-      <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
-        <h3 className="font-semibold text-gray-900">SEO Settings</h3>
+      <div className="space-y-4 p-4 bg-muted/50 rounded-lg">
+        <h3 className="font-semibold text-foreground">SEO Settings</h3>
         
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-muted-foreground mb-2">
             SEO Title
           </label>
           <Input
@@ -431,7 +431,7 @@ function BlogPostForm({ post, categories, onSuccess }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-muted-foreground mb-2">
             SEO Description
           </label>
           <Textarea
@@ -450,7 +450,7 @@ function BlogPostForm({ post, categories, onSuccess }) {
         </Button>
         <Button
           type="submit"
-          className="bg-[#15B46A] hover:bg-[#0F9456]"
+          className="bg-brand hover:bg-brand-dark"
           disabled={saveMutation.isPending || !formData.title || !formData.slug}
         >
           {saveMutation.isPending ? 'Saving...' : post ? 'Update Post' : 'Create Post'}

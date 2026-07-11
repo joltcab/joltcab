@@ -75,7 +75,7 @@ export default function Layout({ children, currentPageName }) {
   if (noHeaderFooterPages.includes(currentPageName)) {
     return (
       <RealtimeProvider>
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+        <div className="min-h-screen bg-background">
           {children}
         </div>
         <PWAInstaller />
@@ -119,7 +119,7 @@ export default function Layout({ children, currentPageName }) {
   console.log("⚠️ Unknown page - NO Header/Footer by default");
   return (
     <RealtimeProvider>
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="min-h-screen bg-background">
         {children}
       </div>
       <PWAInstaller />

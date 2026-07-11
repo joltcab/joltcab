@@ -28,7 +28,7 @@ export default function MapWrapper(props) {
   }
 
   return (
-    <div className="bg-gray-100 rounded-lg p-8 text-center text-gray-600">
+    <div className="bg-muted rounded-lg p-8 text-center text-muted-foreground">
       <p>No map service configured. Please set up Mapbox or Google Maps in System Configuration.</p>
     </div>
   );

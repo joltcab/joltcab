@@ -153,7 +153,7 @@ export default function AddPaymentMethodDialog({ isOpen, onClose, userEmail }) {
 
               <Button
                 type="submit"
-                className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+                className="w-full bg-brand hover:bg-brand-dark"
                 disabled={loading}
               >
                 {loading ? (
@@ -169,7 +169,7 @@ export default function AddPaymentMethodDialog({ isOpen, onClose, userEmail }) {
                 )}
               </Button>
 
-              <p className="text-xs text-gray-500 text-center">
+              <p className="text-xs text-muted-foreground text-center">
                 🔒 Your payment information is encrypted and secure
               </p>
             </form>
@@ -178,7 +178,7 @@ export default function AddPaymentMethodDialog({ isOpen, onClose, userEmail }) {
           <TabsContent value="paypal" className="space-y-4 pt-4">
             <div className="text-center py-8">
               <p className="text-3xl mb-4">🅿️</p>
-              <p className="text-gray-600 mb-6">
+              <p className="text-muted-foreground mb-6">
                 Connect your PayPal account to pay for rides
               </p>
               <Button

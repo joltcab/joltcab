@@ -29,7 +29,7 @@ export default function PageManager() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -38,7 +38,7 @@ export default function PageManager() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div className="relative flex-1 w-full sm:w-auto">
-          <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search pages..."
             value={searchTerm}
@@ -48,7 +48,7 @@ export default function PageManager() {
         </div>
         <Button
           onClick={() => window.location.href = createPageUrl("PageEditor")}
-          className="bg-[#15B46A] hover:bg-[#0F9456]"
+          className="bg-brand hover:bg-brand-dark"
         >
           <Plus className="w-4 h-4 mr-2" />
           New Page
@@ -58,14 +58,14 @@ export default function PageManager() {
       {filteredPages.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <FileText className="w-8 h-8 text-gray-400" />
+            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+              <FileText className="w-8 h-8 text-muted-foreground" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No pages yet</h3>
-            <p className="text-gray-600 mb-6">Create custom pages for your website</p>
+            <h3 className="text-xl font-semibold text-foreground mb-2">No pages yet</h3>
+            <p className="text-muted-foreground mb-6">Create custom pages for your website</p>
             <Button
               onClick={() => window.location.href = createPageUrl("PageEditor")}
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
             >
               <Plus className="w-4 h-4 mr-2" />
               Create Your First Page
@@ -80,15 +80,15 @@ export default function PageManager() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-xl font-bold text-gray-900">{page.title}</h3>
-                      <Badge className={page.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
+                      <h3 className="text-xl font-bold text-foreground">{page.title}</h3>
+                      <Badge className={page.status === 'published' ? 'bg-green-100 dark:bg-green-500/15 text-green-800' : 'bg-muted text-gray-800'}>
                         {page.status}
                       </Badge>
                       {page.show_in_menu && (
-                        <Badge className="bg-blue-100 text-blue-800">In Menu</Badge>
+                        <Badge className="bg-blue-100 dark:bg-blue-500/15 text-blue-800">In Menu</Badge>
                       )}
                     </div>
-                    <p className="text-sm text-gray-600 mb-4">
+                    <p className="text-sm text-muted-foreground mb-4">
                       Template: {page.template} • Order: {page.menu_order}
                     </p>
                     <div className="flex gap-2">
@@ -111,7 +111,7 @@ export default function PageManager() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="text-red-600 hover:bg-red-50"
+                        className="text-red-600 dark:text-red-400 hover:bg-red-50"
                         onClick={() => {
                           if (confirm(`Delete "${page.title}"?`)) {
                             deleteMutation.mutate(page.id);

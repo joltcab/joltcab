@@ -14,7 +14,7 @@ export default function SMSSettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [testPhone, setTestPhone] = useState('');
-  const [testMessage, setTestMessage] = useState('This is a test SMS from JoltCab');
+  const [testMessage, setTestMessage] = useState('This is a test SMS from SubeUp');
 
   const [formData, setFormData] = useState({
     twilio_account_sid: '',
@@ -116,11 +116,11 @@ export default function SMSSettings() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <MessageSquare className="w-6 h-6 text-[#15B46A]" />
+            <MessageSquare className="w-6 h-6 text-brand" />
             {t('menu.sms_settings')}
           </CardTitle>
-          <p className="text-sm text-gray-600">
-            Configure Twilio SMS integration for JoltCab
+          <p className="text-sm text-muted-foreground">
+            Configure Twilio SMS integration for SubeUp
           </p>
         </CardHeader>
         <CardContent>
@@ -153,15 +153,15 @@ export default function SMSSettings() {
                 onChange={(e) => setFormData({ ...formData, twilio_phone_number: e.target.value })}
                 required
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Include country code (e.g., +1 for US)
               </p>
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+            <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
               <div>
                 <p className="font-semibold">SMS System Active</p>
-                <p className="text-sm text-gray-600">Enable/disable SMS sending</p>
+                <p className="text-sm text-muted-foreground">Enable/disable SMS sending</p>
               </div>
               <Switch
                 checked={formData.is_active}
@@ -171,7 +171,7 @@ export default function SMSSettings() {
 
             <Button
               type="submit"
-              className="w-full bg-[#15B46A] hover:bg-[#0F9456] h-12"
+              className="w-full bg-brand hover:bg-brand-dark h-12"
               disabled={updateMutation.isPending}
             >
               {updateMutation.isPending ? (
@@ -214,7 +214,7 @@ export default function SMSSettings() {
               rows={3}
               maxLength={160}
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               {testMessage.length}/160 characters
             </p>
           </div>

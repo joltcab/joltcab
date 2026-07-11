@@ -187,7 +187,7 @@ export default function AdminDashboard() {
   if (loading || !stats) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="w-16 h-16 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-16 h-16 border-4 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -217,53 +217,53 @@ export default function AdminDashboard() {
         {/* Platform Stats */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-600">Platform Stats</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Platform Stats</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <Users className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-500/15 rounded-lg flex items-center justify-center">
+                  <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{stats.totalUsers}</p>
-                  <p className="text-xs text-gray-500">Total Users</p>
+                  <p className="text-xs text-muted-foreground">Total Users</p>
                 </div>
               </div>
             </div>
             
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                  <Car className="w-5 h-5 text-green-600" />
+                <div className="w-10 h-10 bg-green-100 dark:bg-green-500/15 rounded-lg flex items-center justify-center">
+                  <Car className="w-5 h-5 text-green-600 dark:text-green-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{stats.totalProviders}</p>
-                  <p className="text-xs text-gray-500">Total Providers</p>
+                  <p className="text-xs text-muted-foreground">Total Providers</p>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                  <Globe className="w-5 h-5 text-purple-600" />
+                <div className="w-10 h-10 bg-purple-100 dark:bg-purple-500/15 rounded-lg flex items-center justify-center">
+                  <Globe className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{stats.totalCountries}</p>
-                  <p className="text-xs text-gray-500">Total Countries</p>
+                  <p className="text-xs text-muted-foreground">Total Countries</p>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                  <Building2 className="w-5 h-5 text-orange-600" />
+                <div className="w-10 h-10 bg-orange-100 dark:bg-orange-500/15 rounded-lg flex items-center justify-center">
+                  <Building2 className="w-5 h-5 text-orange-600 dark:text-orange-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{stats.totalCities}</p>
-                  <p className="text-xs text-gray-500">Total Cities</p>
+                  <p className="text-xs text-muted-foreground">Total Cities</p>
                 </div>
               </div>
             </div>
@@ -273,41 +273,41 @@ export default function AdminDashboard() {
         {/* Trips Stats */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-600">Trips Overview</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Trips Overview</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <MapPin className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-500/15 rounded-lg flex items-center justify-center">
+                  <MapPin className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{stats.totalTrips}</p>
-                  <p className="text-xs text-gray-500">Total Trips</p>
+                  <p className="text-xs text-muted-foreground">Total Trips</p>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                  <CheckCircle className="w-5 h-5 text-green-600" />
+                <div className="w-10 h-10 bg-green-100 dark:bg-green-500/15 rounded-lg flex items-center justify-center">
+                  <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{stats.completedTrips}</p>
-                  <p className="text-xs text-gray-500">Completed Trips</p>
+                  <p className="text-xs text-muted-foreground">Completed Trips</p>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                  <XCircle className="w-5 h-5 text-red-600" />
+                <div className="w-10 h-10 bg-red-100 dark:bg-red-500/15 rounded-lg flex items-center justify-center">
+                  <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{stats.cancelledByUser}</p>
-                  <p className="text-xs text-gray-500">Cancelled by User</p>
+                  <p className="text-xs text-muted-foreground">Cancelled by User</p>
                 </div>
               </div>
             </div>
@@ -319,7 +319,7 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{stats.runningTrips}</p>
-                  <p className="text-xs text-gray-500">Running Trips</p>
+                  <p className="text-xs text-muted-foreground">Running Trips</p>
                 </div>
               </div>
             </div>
@@ -329,53 +329,53 @@ export default function AdminDashboard() {
         {/* Payment Stats */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-600">Payment Overview</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Payment Overview</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                  <DollarSign className="w-5 h-5 text-green-600" />
+                <div className="w-10 h-10 bg-green-100 dark:bg-green-500/15 rounded-lg flex items-center justify-center">
+                  <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">${stats.totalPayment.toFixed(0)}</p>
-                  <p className="text-xs text-gray-500">Total Payment</p>
+                  <p className="text-xs text-muted-foreground">Total Payment</p>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <CreditCard className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-500/15 rounded-lg flex items-center justify-center">
+                  <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">${stats.cardPayment.toFixed(0)}</p>
-                  <p className="text-xs text-gray-500">Card</p>
+                  <p className="text-xs text-muted-foreground">Card</p>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                  <Wallet className="w-5 h-5 text-purple-600" />
+                <div className="w-10 h-10 bg-purple-100 dark:bg-purple-500/15 rounded-lg flex items-center justify-center">
+                  <Wallet className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">${stats.walletPayment.toFixed(0)}</p>
-                  <p className="text-xs text-gray-500">Wallet</p>
+                  <p className="text-xs text-muted-foreground">Wallet</p>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-orange-600" />
+                <div className="w-10 h-10 bg-orange-100 dark:bg-orange-500/15 rounded-lg flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-orange-600 dark:text-orange-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">${stats.totalReferralPayment.toFixed(0)}</p>
-                  <p className="text-xs text-gray-500">Referral</p>
+                  <p className="text-xs text-muted-foreground">Referral</p>
                 </div>
               </div>
             </div>

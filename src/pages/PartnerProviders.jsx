@@ -142,7 +142,7 @@ export default function PartnerProviders() {
   if (!user || !profile) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-blue-600 animate-spin" />
+        <Loader2 className="w-12 h-12 text-blue-600 dark:text-blue-400 animate-spin" />
       </div>
     );
   }
@@ -156,8 +156,8 @@ export default function PartnerProviders() {
         className="flex items-center justify-between"
       >
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Driver Management</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-3xl font-bold text-foreground">Driver Management</h1>
+          <p className="text-muted-foreground mt-1">
             Manage drivers in your fleet
           </p>
         </div>
@@ -176,8 +176,8 @@ export default function PartnerProviders() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Total Drivers</p>
-                <p className="text-3xl font-bold text-gray-900">{drivers.length}</p>
+                <p className="text-sm text-muted-foreground mb-1">Total Drivers</p>
+                <p className="text-3xl font-bold text-foreground">{drivers.length}</p>
               </div>
               <Users className="w-12 h-12 text-blue-500" />
             </div>
@@ -188,8 +188,8 @@ export default function PartnerProviders() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Active Now</p>
-                <p className="text-3xl font-bold text-green-600">
+                <p className="text-sm text-muted-foreground mb-1">Active Now</p>
+                <p className="text-3xl font-bold text-green-600 dark:text-green-400">
                   {drivers.filter(d => d.is_online).length}
                 </p>
               </div>
@@ -202,12 +202,12 @@ export default function PartnerProviders() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Offline</p>
-                <p className="text-3xl font-bold text-gray-600">
+                <p className="text-sm text-muted-foreground mb-1">Offline</p>
+                <p className="text-3xl font-bold text-muted-foreground">
                   {drivers.filter(d => !d.is_online).length}
                 </p>
               </div>
-              <UserX className="w-12 h-12 text-gray-400" />
+              <UserX className="w-12 h-12 text-muted-foreground" />
             </div>
           </CardContent>
         </Card>
@@ -221,7 +221,7 @@ export default function PartnerProviders() {
         <CardContent>
           <div className="mb-6">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
               <Input
                 type="text"
                 placeholder="Search drivers by email..."
@@ -234,13 +234,13 @@ export default function PartnerProviders() {
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+              <Loader2 className="w-8 h-8 text-blue-600 dark:text-blue-400 animate-spin" />
             </div>
           ) : filteredDrivers.length === 0 ? (
             <div className="text-center py-12">
               <Users className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No drivers found</p>
-              <p className="text-sm text-gray-400 mt-2">
+              <p className="text-muted-foreground">No drivers found</p>
+              <p className="text-sm text-muted-foreground mt-2">
                 Add drivers to your fleet to get started
               </p>
             </div>
@@ -271,8 +271,8 @@ export default function PartnerProviders() {
                         <TableCell>
                           <span className={`px-2 py-1 text-xs rounded-full ${
                             driver.is_online
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-gray-100 text-gray-700'
+                              ? 'bg-green-100 dark:bg-green-500/15 text-green-700'
+                              : 'bg-muted text-muted-foreground'
                           }`}>
                             {driver.is_online ? 'Online' : 'Offline'}
                           </span>
@@ -301,7 +301,7 @@ export default function PartnerProviders() {
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => handleRemoveDriver(driver.user_email)}
-                                className="text-red-600"
+                                className="text-red-600 dark:text-red-400"
                               >
                                 <Trash2 className="w-4 h-4 mr-2" />
                                 Remove from Fleet
@@ -326,7 +326,7 @@ export default function PartnerProviders() {
             <DialogTitle>Add Driver to Fleet</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted-foreground">
               To add a driver to your fleet, the driver must first register independently.
               Once registered, you can assign them to your fleet using their email address.
             </p>
@@ -335,7 +335,7 @@ export default function PartnerProviders() {
                 💡 Share your partner referral code with drivers to streamline the process
               </p>
               {profile.referral_code && (
-                <p className="text-lg font-mono font-bold text-blue-600 mt-2">
+                <p className="text-lg font-mono font-bold text-blue-600 dark:text-blue-400 mt-2">
                   {profile.referral_code}
                 </p>
               )}

@@ -17,11 +17,11 @@ export default function MobileAppsDocumentation() {
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white">
+      <div className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
           <Smartphone className="w-12 h-12" />
           <div>
-            <h1 className="text-3xl font-bold">JoltCab Mobile Apps</h1>
+            <h1 className="text-3xl font-bold">SubeUp Mobile Apps</h1>
             <p className="text-white/90 text-lg">React Native - iOS & Android</p>
           </div>
         </div>
@@ -62,24 +62,24 @@ export default function MobileAppsDocumentation() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="bg-gray-50 rounded-lg p-4">
+              <div className="bg-muted/50 rounded-lg p-4">
                 <h3 className="font-bold mb-2">1. Create React Native Project</h3>
                 <pre className="bg-gray-900 text-green-400 p-4 rounded overflow-x-auto text-sm">
-{`npx react-native@latest init JoltCabMobile
-cd JoltCabMobile`}
+{`npx react-native@latest init SubeUpMobile
+cd SubeUpMobile`}
                 </pre>
                 <Button 
                   size="sm" 
                   variant="outline" 
                   className="mt-2"
-                  onClick={() => copyToClipboard(`npx react-native@latest init JoltCabMobile\ncd JoltCabMobile`)}
+                  onClick={() => copyToClipboard(`npx react-native@latest init SubeUpMobile\ncd SubeUpMobile`)}
                 >
                   <FileCode className="w-4 h-4 mr-2" />
                   Copy
                 </Button>
               </div>
 
-              <div className="bg-gray-50 rounded-lg p-4">
+              <div className="bg-muted/50 rounded-lg p-4">
                 <h3 className="font-bold mb-2">2. Install Dependencies</h3>
                 <pre className="bg-gray-900 text-green-400 p-4 rounded overflow-x-auto text-sm">
 {`npm install @react-navigation/native @react-navigation/stack @react-navigation/bottom-tabs
@@ -102,7 +102,7 @@ npm install react-native-vector-icons zustand date-fns`}
                 </Button>
               </div>
 
-              <div className="bg-gray-50 rounded-lg p-4">
+              <div className="bg-muted/50 rounded-lg p-4">
                 <h3 className="font-bold mb-2">3. iOS Setup</h3>
                 <pre className="bg-gray-900 text-green-400 p-4 rounded overflow-x-auto text-sm">
 {`cd ios
@@ -111,7 +111,7 @@ cd ..`}
                 </pre>
               </div>
 
-              <div className="bg-gray-50 rounded-lg p-4">
+              <div className="bg-muted/50 rounded-lg p-4">
                 <h3 className="font-bold mb-2">4. Create .env File</h3>
                 <pre className="bg-gray-900 text-green-400 p-4 rounded overflow-x-auto text-sm">
 {`API_URL=https://your-base44-app.com/api
@@ -120,7 +120,7 @@ STRIPE_PUBLISHABLE_KEY=your_stripe_key`}
                 </pre>
               </div>
 
-              <div className="bg-gray-50 rounded-lg p-4">
+              <div className="bg-muted/50 rounded-lg p-4">
                 <h3 className="font-bold mb-2">5. Run the App</h3>
                 <pre className="bg-gray-900 text-green-400 p-4 rounded overflow-x-auto text-sm">
 {`# iOS
@@ -142,7 +142,7 @@ npm run android`}
             </CardHeader>
             <CardContent>
               <pre className="bg-gray-900 text-green-400 p-4 rounded overflow-x-auto text-sm">
-{`JoltCabMobile/
+{`SubeUpMobile/
 ├── src/
 │   ├── api/
 │   │   ├── base44Client.js
@@ -421,13 +421,13 @@ const styles = StyleSheet.create({
               <div className="space-y-2">
                 <h3 className="font-bold">1. Open Xcode</h3>
                 <pre className="bg-gray-900 text-green-400 p-4 rounded text-sm">
-{`open ios/JoltCabMobile.xcworkspace`}
+{`open ios/SubeUpMobile.xcworkspace`}
                 </pre>
               </div>
 
               <div className="space-y-2">
                 <h3 className="font-bold">2. Archive for Release</h3>
-                <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
+                <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
                   <li>Select "Generic iOS Device"</li>
                   <li>Product → Archive</li>
                   <li>Wait for build to complete</li>
@@ -458,14 +458,14 @@ const styles = StyleSheet.create({
 
               <div className="space-y-2">
                 <h3 className="font-bold">2. Find your APK</h3>
-                <p className="text-sm text-gray-600">
-                  Location: <code className="bg-gray-100 px-2 py-1 rounded">android/app/build/outputs/bundle/release/app-release.aab</code>
+                <p className="text-sm text-muted-foreground">
+                  Location: <code className="bg-muted px-2 py-1 rounded">android/app/build/outputs/bundle/release/app-release.aab</code>
                 </p>
               </div>
 
               <div className="space-y-2">
                 <h3 className="font-bold">3. Upload to Google Play</h3>
-                <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
+                <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
                   <li>Go to Google Play Console</li>
                   <li>Create new app</li>
                   <li>Upload the .aab file</li>

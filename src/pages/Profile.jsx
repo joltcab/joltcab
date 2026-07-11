@@ -164,12 +164,12 @@ export default function Profile() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+        className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
       >
         <div className="flex items-center gap-4 mb-4">
           <Button
             variant="ghost"
-            className="text-white hover:bg-white/20"
+            className="text-white hover:bg-card/20"
             onClick={() => window.location.href = getDashboardUrl()}
           >
             <ArrowLeft className="w-5 h-5 mr-2" />
@@ -197,16 +197,16 @@ export default function Profile() {
         <Card className="lg:col-span-1">
           <CardContent className="p-6 text-center">
             <div className="relative inline-block mb-4">
-              <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-200 mx-auto">
+              <div className="w-32 h-32 rounded-full overflow-hidden bg-muted mx-auto">
                 {imagePreview ? (
                   <img src={imagePreview} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-[#15B46A]">
+                  <div className="w-full h-full flex items-center justify-center bg-brand">
                     <User className="w-16 h-16 text-white" />
                   </div>
                 )}
               </div>
-              <label className="absolute bottom-0 right-0 w-10 h-10 bg-[#15B46A] rounded-full flex items-center justify-center cursor-pointer hover:bg-[#0F9456] transition-colors shadow-lg">
+              <label className="absolute bottom-0 right-0 w-10 h-10 bg-brand rounded-full flex items-center justify-center cursor-pointer hover:bg-brand-dark transition-colors shadow-lg">
                 <Camera className="w-5 h-5 text-white" />
                 <input
                   type="file"
@@ -216,10 +216,10 @@ export default function Profile() {
                 />
               </label>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-1">{user?.full_name}</h3>
-            <p className="text-sm text-gray-500 capitalize">{user?.role}</p>
+            <h3 className="text-xl font-bold text-foreground mb-1">{user?.full_name}</h3>
+            <p className="text-sm text-muted-foreground capitalize">{user?.role}</p>
             {user?.email && (
-              <p className="text-sm text-gray-500 mt-2">{user.email}</p>
+              <p className="text-sm text-muted-foreground mt-2">{user.email}</p>
             )}
           </CardContent>
         </Card>
@@ -228,7 +228,7 @@ export default function Profile() {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <User className="w-5 h-5 text-[#15B46A]" />
+              <User className="w-5 h-5 text-brand" />
               Personal Information
             </CardTitle>
           </CardHeader>
@@ -236,11 +236,11 @@ export default function Profile() {
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Full Name */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   Full Name *
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
                   <Input
                     placeholder="John Doe"
                     value={formData.full_name}
@@ -253,27 +253,27 @@ export default function Profile() {
 
               {/* Email (Read-only) */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   Email
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
                   <Input
                     value={user?.email || ""}
-                    className="pl-10 bg-gray-100"
+                    className="pl-10 bg-muted"
                     disabled
                   />
                 </div>
-                <p className="text-xs text-gray-500 mt-1">Email cannot be changed</p>
+                <p className="text-xs text-muted-foreground mt-1">Email cannot be changed</p>
               </div>
 
               {/* Phone */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   Phone *
                 </label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
                   <Input
                     type="tel"
                     placeholder="+1 (555) 123-4567"
@@ -288,11 +288,11 @@ export default function Profile() {
               <div className="grid md:grid-cols-2 gap-4">
                 {/* City */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-muted-foreground mb-2">
                     City
                   </label>
                   <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
                     <Input
                       placeholder="New York"
                       value={formData.city}
@@ -304,11 +304,11 @@ export default function Profile() {
 
                 {/* Country */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-muted-foreground mb-2">
                     Country
                   </label>
                   <div className="relative">
-                    <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
                     <Input
                       placeholder="United States"
                       value={formData.country}
@@ -332,7 +332,7 @@ export default function Profile() {
                 </Button>
                 <Button
                   type="submit"
-                  className="flex-1 bg-[#15B46A] hover:bg-[#0F9456] text-white shadow-lg"
+                  className="flex-1 bg-brand hover:bg-brand-dark text-white shadow-lg"
                   disabled={updateMutation.isPending}
                 >
                   {updateMutation.isPending ? (
@@ -356,7 +356,7 @@ export default function Profile() {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <User className="w-5 h-5 text-[#15B46A]" />
+              <User className="w-5 h-5 text-brand" />
               Change Password
             </CardTitle>
           </CardHeader>
@@ -373,7 +373,7 @@ export default function Profile() {
             )}
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   Current Password *
                 </label>
                 <Input
@@ -386,7 +386,7 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   New Password *
                 </label>
                 <Input
@@ -400,7 +400,7 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   Confirm New Password *
                 </label>
                 <Input
@@ -415,7 +415,7 @@ export default function Profile() {
 
               <Button
                 type="submit"
-                className="w-full bg-[#15B46A] hover:bg-[#0F9456] text-white shadow-lg"
+                className="w-full bg-brand hover:bg-brand-dark text-white shadow-lg"
                 disabled={changePasswordMutation.isPending}
               >
                 {changePasswordMutation.isPending ? (
@@ -438,13 +438,13 @@ export default function Profile() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Gift className="w-5 h-5 text-[#15B46A]" />
+              <Gift className="w-5 h-5 text-brand" />
               Referral Program
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="p-6 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl text-white">
+              <div className="p-6 bg-gradient-to-br from-brand to-brand-dark rounded-xl text-white">
                 <p className="text-sm opacity-90 mb-2">Your Referral Code</p>
                 <div className="flex items-center gap-3">
                   <p className="text-3xl font-bold tracking-wider">
@@ -453,7 +453,7 @@ export default function Profile() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="text-white hover:bg-white/20"
+                    className="text-white hover:bg-card/20"
                     onClick={() => {
                       navigator.clipboard.writeText(user?.referral_code || "");
                       alert("Referral code copied!");
@@ -468,11 +468,11 @@ export default function Profile() {
               </div>
 
               <div className="p-6 bg-yellow-50 rounded-xl border border-yellow-200">
-                <p className="text-sm text-gray-600 mb-2">Referral Credit</p>
+                <p className="text-sm text-muted-foreground mb-2">Referral Credit</p>
                 <p className="text-4xl font-bold text-yellow-600">
                   ${user?.refferal_credit || 0}
                 </p>
-                <p className="text-xs text-gray-500 mt-2">
+                <p className="text-xs text-muted-foreground mt-2">
                   Earned from {user?.referral_count || 0} successful referrals
                 </p>
               </div>

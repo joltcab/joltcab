@@ -68,7 +68,7 @@ export default function DocumentReviewPanel() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-[#15B46A]" />
+              <FileText className="w-5 h-5 text-brand" />
               Pending Documents ({pendingDocs.length})
             </CardTitle>
             <Button
@@ -84,13 +84,13 @@ export default function DocumentReviewPanel() {
         <CardContent>
           {isLoading ? (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-[#15B46A] mx-auto mb-4" />
-              <p className="text-gray-600">Loading documents...</p>
+              <Loader2 className="w-8 h-8 animate-spin text-brand mx-auto mb-4" />
+              <p className="text-muted-foreground">Loading documents...</p>
             </div>
           ) : pendingDocs.length === 0 ? (
             <div className="text-center py-12">
               <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-              <p className="text-gray-600">No pending documents to review</p>
+              <p className="text-muted-foreground">No pending documents to review</p>
             </div>
           ) : (
             <div className="grid gap-4">
@@ -107,12 +107,12 @@ export default function DocumentReviewPanel() {
                       exit={{ opacity: 0, y: -20 }}
                       transition={{ delay: index * 0.05 }}
                     >
-                      <Card className={`${isExpired ? 'border-red-300' : 'border-gray-200'} hover:shadow-lg transition-shadow`}>
+                      <Card className={`${isExpired ? 'border-red-300' : 'border-border'} hover:shadow-lg transition-shadow`}>
                         <CardContent className="p-6">
                           <div className="flex gap-6">
                             {/* Document Preview */}
                             {doc.file_url && (
-                              <div className="w-48 h-32 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                              <div className="w-48 h-32 rounded-lg overflow-hidden flex-shrink-0 bg-muted">
                                 {doc.file_url.match(/\.(jpg|jpeg|png|gif)$/i) ? (
                                   <img
                                     src={doc.file_url}
@@ -122,7 +122,7 @@ export default function DocumentReviewPanel() {
                                   />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center">
-                                    <FileText className="w-12 h-12 text-gray-400" />
+                                    <FileText className="w-12 h-12 text-muted-foreground" />
                                   </div>
                                 )}
                               </div>
@@ -131,7 +131,7 @@ export default function DocumentReviewPanel() {
                             {/* Document Info */}
                             <div className="flex-1">
                               <div className="flex items-center gap-3 mb-2">
-                                <h3 className="text-lg font-semibold text-gray-900">
+                                <h3 className="text-lg font-semibold text-foreground">
                                   {doc.document_type.replace(/_/g, ' ').toUpperCase()}
                                 </h3>
                                 {isExpired && (
@@ -147,33 +147,33 @@ export default function DocumentReviewPanel() {
                               </div>
 
                               <div className="space-y-2 text-sm">
-                                <div className="flex items-center gap-2 text-gray-600">
+                                <div className="flex items-center gap-2 text-muted-foreground">
                                   <User className="w-4 h-4" />
                                   <span>{doc.user_email}</span>
                                 </div>
                                 
                                 {doc.document_number && (
-                                  <div className="flex items-center gap-2 text-gray-600">
+                                  <div className="flex items-center gap-2 text-muted-foreground">
                                     <FileText className="w-4 h-4" />
                                     <span>ID: {doc.document_number}</span>
                                   </div>
                                 )}
 
                                 {doc.expiry_date && (
-                                  <div className="flex items-center gap-2 text-gray-600">
+                                  <div className="flex items-center gap-2 text-muted-foreground">
                                     <Calendar className="w-4 h-4" />
                                     <span>Expires: {new Date(doc.expiry_date).toLocaleDateString()}</span>
                                   </div>
                                 )}
 
                                 {doc.full_name_on_document && (
-                                  <div className="flex items-center gap-2 text-gray-600">
+                                  <div className="flex items-center gap-2 text-muted-foreground">
                                     <User className="w-4 h-4" />
                                     <span>Name: {doc.full_name_on_document}</span>
                                   </div>
                                 )}
 
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-muted-foreground">
                                   Uploaded: {new Date(doc.created_date).toLocaleString()}
                                 </p>
                               </div>
@@ -201,7 +201,7 @@ export default function DocumentReviewPanel() {
                               <div className="flex gap-2 mt-4">
                                 <Button
                                   size="sm"
-                                  className="bg-[#15B46A] hover:bg-[#0F9456]"
+                                  className="bg-brand hover:bg-brand-dark"
                                   onClick={() => approveMutation.mutate(doc.id)}
                                   disabled={approveMutation.isPending}
                                 >
@@ -212,7 +212,7 @@ export default function DocumentReviewPanel() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="text-red-600 border-red-600 hover:bg-red-50"
+                                  className="text-red-600 dark:text-red-400 border-red-600 hover:bg-red-50"
                                   onClick={() => setSelectedDoc(doc.id)}
                                 >
                                   <XCircle className="w-4 h-4 mr-2" />
@@ -222,7 +222,7 @@ export default function DocumentReviewPanel() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="text-blue-600"
+                                  className="text-blue-600 dark:text-blue-400"
                                   onClick={() => aiVerifyMutation.mutate(doc.id)}
                                   disabled={aiVerifyMutation.isPending}
                                 >

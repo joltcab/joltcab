@@ -223,12 +223,12 @@ export default function RideHistory() {
 
   const getStatusBadge = (status) => {
     const badges = {
-      requested: { bg: "bg-blue-100", text: "text-blue-800", icon: Clock },
+      requested: { bg: "bg-blue-100 dark:bg-blue-500/15", text: "text-blue-800", icon: Clock },
       negotiating: { bg: "bg-yellow-100", text: "text-yellow-800", icon: AlertCircle },
-      accepted: { bg: "bg-purple-100", text: "text-purple-800", icon: CheckCircle },
-      in_progress: { bg: "bg-indigo-100", text: "text-indigo-800", icon: MapPin },
-      completed: { bg: "bg-green-100", text: "text-green-800", icon: CheckCircle },
-      cancelled: { bg: "bg-red-100", text: "text-red-800", icon: XCircle },
+      accepted: { bg: "bg-purple-100 dark:bg-purple-500/15", text: "text-purple-800", icon: CheckCircle },
+      in_progress: { bg: "bg-indigo-100 dark:bg-indigo-500/15", text: "text-indigo-800", icon: MapPin },
+      completed: { bg: "bg-green-100 dark:bg-green-500/15", text: "text-green-800", icon: CheckCircle },
+      cancelled: { bg: "bg-red-100 dark:bg-red-500/15", text: "text-red-800", icon: XCircle },
     };
 
     const badge = badges[status] || badges.requested;
@@ -269,7 +269,7 @@ export default function RideHistory() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+        className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
       >
         <h1 className="text-3xl font-bold mb-2">
           {isDriver ? "My Trips" : "My Rides"}
@@ -287,12 +287,12 @@ export default function RideHistory() {
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                  <MapPin className="w-6 h-6 text-blue-600" />
+                <div className="w-12 h-12 bg-blue-100 dark:bg-blue-500/15 rounded-xl flex items-center justify-center">
+                  <MapPin className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-gray-900">{driverStats.completedRides}</p>
-                  <p className="text-sm text-gray-600">Completed Trips</p>
+                  <p className="text-2xl font-bold text-foreground">{driverStats.completedRides}</p>
+                  <p className="text-sm text-muted-foreground">Completed Trips</p>
                 </div>
               </div>
             </CardContent>
@@ -301,12 +301,12 @@ export default function RideHistory() {
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                  <DollarSign className="w-6 h-6 text-green-600" />
+                <div className="w-12 h-12 bg-green-100 dark:bg-green-500/15 rounded-xl flex items-center justify-center">
+                  <DollarSign className="w-6 h-6 text-green-600 dark:text-green-400" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-gray-900">${driverStats.driverEarnings}</p>
-                  <p className="text-sm text-gray-600">Your Earnings</p>
+                  <p className="text-2xl font-bold text-foreground">${driverStats.driverEarnings}</p>
+                  <p className="text-sm text-muted-foreground">Your Earnings</p>
                 </div>
               </div>
             </CardContent>
@@ -315,12 +315,12 @@ export default function RideHistory() {
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-                  <TrendingUp className="w-6 h-6 text-purple-600" />
+                <div className="w-12 h-12 bg-purple-100 dark:bg-purple-500/15 rounded-xl flex items-center justify-center">
+                  <TrendingUp className="w-6 h-6 text-purple-600 dark:text-purple-400" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-gray-900">${driverStats.avgPerRide}</p>
-                  <p className="text-sm text-gray-600">Avg per Trip</p>
+                  <p className="text-2xl font-bold text-foreground">${driverStats.avgPerRide}</p>
+                  <p className="text-sm text-muted-foreground">Avg per Trip</p>
                 </div>
               </div>
             </CardContent>
@@ -332,14 +332,14 @@ export default function RideHistory() {
       <Card>
         <CardContent className="p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Filter className="w-5 h-5 text-[#15B46A]" />
+            <Filter className="w-5 h-5 text-brand" />
             <h3 className="font-semibold text-lg">Filters</h3>
           </div>
 
           <div className="grid md:grid-cols-4 gap-4">
             {/* Sort */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Sort By</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">Sort By</label>
               <Select value={sortField} onValueChange={setSortField}>
                 <SelectTrigger>
                   <SelectValue />
@@ -355,7 +355,7 @@ export default function RideHistory() {
 
             {/* Order */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Order</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">Order</label>
               <Select value={sortOrder} onValueChange={setSortOrder}>
                 <SelectTrigger>
                   <SelectValue />
@@ -369,7 +369,7 @@ export default function RideHistory() {
 
             {/* Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Search By</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">Search By</label>
               <Select value={searchField} onValueChange={setSearchField}>
                 <SelectTrigger>
                   <SelectValue />
@@ -387,9 +387,9 @@ export default function RideHistory() {
 
             {/* Search Value */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Search</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">Search</label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <Input
                   placeholder="Search..."
                   value={searchValue}
@@ -401,7 +401,7 @@ export default function RideHistory() {
 
             {/* Date Range */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">Start Date</label>
               <Input
                 type="date"
                 value={startDate}
@@ -410,7 +410,7 @@ export default function RideHistory() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">End Date</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">End Date</label>
               <Input
                 type="date"
                 value={endDate}
@@ -420,7 +420,7 @@ export default function RideHistory() {
 
             {/* Actions */}
             <div className="flex items-end gap-2 md:col-span-2">
-              <Button onClick={applyFilters} className="flex-1 bg-[#15B46A] hover:bg-[#0F9456]">
+              <Button onClick={applyFilters} className="flex-1 bg-brand hover:bg-brand-dark">
                 <Filter className="w-4 h-4 mr-2" />
                 Apply Filters
               </Button>
@@ -441,14 +441,14 @@ export default function RideHistory() {
       <div className="space-y-4">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
           </div>
         ) : rides.length === 0 ? (
           <Card>
             <CardContent className="p-12 text-center">
               <MapPin className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-600 mb-2">No rides found</p>
-              <p className="text-sm text-gray-500">
+              <p className="text-muted-foreground mb-2">No rides found</p>
+              <p className="text-sm text-muted-foreground">
                 {isDriver ? "Start accepting rides to see them here" : "Book your first ride to get started"}
               </p>
             </CardContent>
@@ -468,8 +468,8 @@ export default function RideHistory() {
                     <div className="grid lg:grid-cols-12 gap-4 items-center">
                       {/* ID + Status */}
                       <div className="lg:col-span-3">
-                        <p className="text-xs text-gray-500 mb-1">Ride ID</p>
-                        <p className="font-mono text-sm font-semibold text-gray-900 mb-2">
+                        <p className="text-xs text-muted-foreground mb-1">Ride ID</p>
+                        <p className="font-mono text-sm font-semibold text-foreground mb-2">
                           {ride.id.slice(0, 8)}
                         </p>
                         {getStatusBadge(ride.status)}
@@ -477,13 +477,13 @@ export default function RideHistory() {
 
                       {/* User Info */}
                       <div className="lg:col-span-2">
-                        <p className="text-xs text-gray-500 mb-1">
+                        <p className="text-xs text-muted-foreground mb-1">
                           {isDriver ? "Passenger" : "Driver"}
                         </p>
-                        <p className="text-sm font-medium text-gray-900">
+                        <p className="text-sm font-medium text-foreground">
                           {isDriver ? ride.passenger_email : (ride.driver_email || "No Driver")}
                         </p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-muted-foreground">
                           {format(new Date(ride.created_date), "MMM d, yyyy • HH:mm")}
                         </p>
                       </div>
@@ -492,15 +492,15 @@ export default function RideHistory() {
                       <div className="lg:col-span-4">
                         <div className="flex items-start gap-3">
                           <div className="flex flex-col items-center">
-                            <div className="w-3 h-3 rounded-full bg-[#15B46A]"></div>
+                            <div className="w-3 h-3 rounded-full bg-brand"></div>
                             <div className="w-0.5 h-8 bg-gray-300"></div>
                             <div className="w-3 h-3 rounded-full bg-red-500"></div>
                           </div>
                           <div className="flex-1">
-                            <p className="text-sm font-medium text-gray-900 mb-2">
+                            <p className="text-sm font-medium text-foreground mb-2">
                               {ride.pickup_location}
                             </p>
-                            <p className="text-sm text-gray-600">
+                            <p className="text-sm text-muted-foreground">
                               {ride.dropoff_location}
                             </p>
                           </div>
@@ -511,21 +511,21 @@ export default function RideHistory() {
                       <div className="lg:col-span-2">
                         {isDriver && ride.status === 'completed' ? (
                           <>
-                            <p className="text-xs text-gray-500 mb-1">Your Earning</p>
-                            <p className="text-2xl font-bold text-[#15B46A]">
+                            <p className="text-xs text-muted-foreground mb-1">Your Earning</p>
+                            <p className="text-2xl font-bold text-brand">
                               ${((ride.agreed_price || 0) * 0.85).toFixed(2)}
                             </p>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-muted-foreground">
                               Total: ${ride.agreed_price || 0}
                             </p>
                           </>
                         ) : (
                           <>
-                            <p className="text-xs text-gray-500 mb-1">Price</p>
-                            <p className="text-2xl font-bold text-[#15B46A]">
+                            <p className="text-xs text-muted-foreground mb-1">Price</p>
+                            <p className="text-2xl font-bold text-brand">
                               ${ride.agreed_price || 0}
                             </p>
-                            <p className="text-xs text-gray-500 capitalize">
+                            <p className="text-xs text-muted-foreground capitalize">
                               {ride.payment_method || "N/A"}
                             </p>
                           </>
@@ -584,7 +584,7 @@ export default function RideHistory() {
                               <DropdownMenuItem
                                 onClick={() => handleCancelRide(ride.id)}
                                 disabled={cancellingRide === ride.id}
-                                className="text-red-600"
+                                className="text-red-600 dark:text-red-400"
                               >
                                 <XCircle className="w-4 h-4 mr-2" />
                                 {cancellingRide === ride.id ? "Cancelling..." : "Cancel Ride"}

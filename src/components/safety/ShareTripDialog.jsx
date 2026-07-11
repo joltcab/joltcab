@@ -51,7 +51,7 @@ export default function ShareTripDialog({ ride, open, onOpenChange }) {
   };
 
   const shareViaWhatsApp = () => {
-    const message = `🚖 Estoy en un viaje con JoltCab. Rastréame en tiempo real: ${trackingUrl}`;
+    const message = `🚖 Estoy en un viaje con SubeUp. Rastréame en tiempo real: ${trackingUrl}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
@@ -84,7 +84,7 @@ export default function ShareTripDialog({ ride, open, onOpenChange }) {
                 onClick={copyToClipboard}
               >
                 {copied ? (
-                  <Check className="w-4 h-4 text-green-600" />
+                  <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}

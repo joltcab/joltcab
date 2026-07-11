@@ -109,7 +109,7 @@ export default function Wallet() {
         animate={{ opacity: 1, y: 0 }}
         className="relative overflow-hidden"
       >
-        <Card className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] text-white border-0 shadow-2xl">
+        <Card className="bg-gradient-to-r from-brand to-brand-dark text-white border-0 shadow-2xl">
           <CardContent className="p-8">
             <div className="flex items-start justify-between">
               <div>
@@ -119,7 +119,7 @@ export default function Wallet() {
                 </h2>
                 <p className="text-white/80 text-sm">USD</p>
               </div>
-              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
+              <div className="w-16 h-16 bg-card/20 rounded-full flex items-center justify-center">
                 <WalletIcon className="w-8 h-8" />
               </div>
             </div>
@@ -127,14 +127,14 @@ export default function Wallet() {
             <div className="mt-8 flex gap-4">
               <Button
                 onClick={() => setShowAddFunds(!showAddFunds)}
-                className="flex-1 bg-white text-[#15B46A] hover:bg-gray-100 py-6"
+                className="flex-1 bg-card text-brand hover:bg-muted py-6"
               >
                 <Plus className="w-5 h-5 mr-2" />
                 Add Funds
               </Button>
               <Button
                 variant="outline"
-                className="flex-1 bg-transparent border-2 border-white text-white hover:bg-white/10 py-6"
+                className="flex-1 bg-transparent border-2 border-white text-white hover:bg-card/10 py-6"
               >
                 <Minus className="w-5 h-5 mr-2" />
                 Withdraw
@@ -143,8 +143,8 @@ export default function Wallet() {
           </CardContent>
 
           {/* Decorative elements */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16"></div>
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full -ml-12 -mb-12"></div>
+          <div className="absolute top-0 right-0 w-32 h-32 bg-card/5 rounded-full -mr-16 -mt-16"></div>
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-card/5 rounded-full -ml-12 -mb-12"></div>
         </Card>
       </motion.div>
 
@@ -203,7 +203,7 @@ export default function Wallet() {
               </div>
 
               <div className="pt-4 border-t">
-                <p className="text-sm text-gray-600 mb-4">Select payment method:</p>
+                <p className="text-sm text-muted-foreground mb-4">Select payment method:</p>
                 <div className="grid md:grid-cols-2 gap-4">
                   <Button
                     onClick={() => handleAddFunds("stripe")}
@@ -236,7 +236,7 @@ export default function Wallet() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-[#15B46A]" />
+            <Clock className="w-5 h-5 text-brand" />
             Transaction History
           </CardTitle>
         </CardHeader>
@@ -244,7 +244,7 @@ export default function Wallet() {
           {transactions.length === 0 ? (
             <div className="text-center py-12">
               <WalletIcon className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No transactions yet</p>
+              <p className="text-muted-foreground">No transactions yet</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -253,37 +253,37 @@ export default function Wallet() {
                 return (
                   <div
                     key={transaction.id}
-                    className="flex items-center gap-4 p-4 rounded-xl border border-gray-200 hover:border-[#15B46A] hover:shadow-md transition-all"
+                    className="flex items-center gap-4 p-4 rounded-xl border border-border hover:border-brand hover:shadow-md transition-all"
                   >
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                      isIncome ? 'bg-green-100' : 'bg-red-100'
+                      isIncome ? 'bg-green-100 dark:bg-green-500/15' : 'bg-red-100 dark:bg-red-500/15'
                     }`}>
                       {isIncome ? (
-                        <TrendingUp className="w-6 h-6 text-green-600" />
+                        <TrendingUp className="w-6 h-6 text-green-600 dark:text-green-400" />
                       ) : (
-                        <TrendingDown className="w-6 h-6 text-red-600" />
+                        <TrendingDown className="w-6 h-6 text-red-600 dark:text-red-400" />
                       )}
                     </div>
                     <div className="flex-1">
-                      <p className="font-semibold text-gray-900 capitalize">
+                      <p className="font-semibold text-foreground capitalize">
                         {transaction.type.replace('_', ' ')}
                       </p>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-muted-foreground">
                         {new Date(transaction.created_date).toLocaleDateString()} at{" "}
                         {new Date(transaction.created_date).toLocaleTimeString()}
                       </p>
                       {transaction.description && (
-                        <p className="text-xs text-gray-400 mt-1">{transaction.description}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{transaction.description}</p>
                       )}
                     </div>
                     <div className="text-right">
-                      <p className={`text-lg font-bold ${isIncome ? 'text-green-600' : 'text-red-600'}`}>
+                      <p className={`text-lg font-bold ${isIncome ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                         {isIncome ? '+' : '-'}${Math.abs(transaction.amount).toFixed(2)}
                       </p>
                       <span className={`text-xs px-2 py-1 rounded-full ${
-                        transaction.status === 'completed' ? 'bg-green-100 text-green-700' :
+                        transaction.status === 'completed' ? 'bg-green-100 dark:bg-green-500/15 text-green-700' :
                         transaction.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                        'bg-red-100 text-red-700'
+                        'bg-red-100 dark:bg-red-500/15 text-red-700'
                       }`}>
                         {transaction.status}
                       </span>

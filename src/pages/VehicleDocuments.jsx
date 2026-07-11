@@ -242,17 +242,17 @@ export default function VehicleDocuments() {
                   </Button>
                 </div>
               ) : (
-                <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50">
+                <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50">
                   <div className="flex flex-col items-center justify-center pt-5 pb-6">
                     {uploadingFile ? (
-                      <div className="w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+                      <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
                     ) : (
                       <>
-                        <Upload className="w-10 h-10 text-gray-400 mb-3" />
-                        <p className="text-sm text-gray-600">
+                        <Upload className="w-10 h-10 text-muted-foreground mb-3" />
+                        <p className="text-sm text-muted-foreground">
                           Click to upload document image
                         </p>
-                        <p className="text-xs text-gray-500">PNG, JPG or PDF</p>
+                        <p className="text-xs text-muted-foreground">PNG, JPG or PDF</p>
                       </>
                     )}
                   </div>
@@ -276,7 +276,7 @@ export default function VehicleDocuments() {
                 placeholder="ABC123456"
                 defaultValue={editingDocument?.unique_code}
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Optional: Registration number, license number, etc.
               </p>
             </div>
@@ -290,7 +290,7 @@ export default function VehicleDocuments() {
                 defaultValue={editingDocument?.expired_date}
                 min={format(new Date(), "yyyy-MM-dd")}
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Optional: Leave blank if document doesn't expire
               </p>
             </div>
@@ -310,7 +310,7 @@ export default function VehicleDocuments() {
             </Button>
             <Button
               type="submit"
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
               disabled={documentMutation.isPending || uploadingFile}
             >
               {documentMutation.isPending
@@ -349,7 +349,7 @@ export default function VehicleDocuments() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+        className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -377,7 +377,7 @@ export default function VehicleDocuments() {
               setEditingDocument(null);
               setShowAddDialog(true);
             }}
-            className="bg-white text-[#15B46A] hover:bg-gray-100"
+            className="bg-card text-brand hover:bg-muted"
           >
             <Plus className="w-5 h-5 mr-2" />
             Add Document
@@ -388,21 +388,21 @@ export default function VehicleDocuments() {
       {/* Documents List */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
         </div>
       ) : documents.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">
             <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold text-foreground mb-2">
               No documents yet
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-muted-foreground mb-6">
               Add documents like registration, insurance, etc.
             </p>
             <Button
               onClick={() => setShowAddDialog(true)}
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
             >
               <Plus className="w-5 h-5 mr-2" />
               Add Document
@@ -429,10 +429,10 @@ export default function VehicleDocuments() {
                             <Badge
                               className={
                                 status.color === "red"
-                                  ? "bg-red-100 text-red-800"
+                                  ? "bg-red-100 dark:bg-red-500/15 text-red-800"
                                   : status.color === "yellow"
                                   ? "bg-yellow-100 text-yellow-800"
-                                  : "bg-green-100 text-green-800"
+                                  : "bg-green-100 dark:bg-green-500/15 text-green-800"
                               }
                             >
                               <status.icon className="w-3 h-3 mr-1" />
@@ -466,7 +466,7 @@ export default function VehicleDocuments() {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleDelete(doc.id)}
-                            className="text-red-600"
+                            className="text-red-600 dark:text-red-400"
                           >
                             <Trash2 className="w-4 h-4 mr-2" />
                             Delete
@@ -479,12 +479,12 @@ export default function VehicleDocuments() {
                   <CardContent className="space-y-4">
                     {/* Document Image */}
                     <div
-                      className="w-full h-40 bg-gray-100 rounded-lg overflow-hidden cursor-pointer"
+                      className="w-full h-40 bg-muted rounded-lg overflow-hidden cursor-pointer"
                       onClick={() => window.open(doc.document_picture, "_blank")}
                     >
                       {doc.document_picture?.endsWith(".pdf") ? (
                         <div className="w-full h-full flex items-center justify-center">
-                          <FileText className="w-16 h-16 text-gray-400" />
+                          <FileText className="w-16 h-16 text-muted-foreground" />
                         </div>
                       ) : (
                         <img
@@ -499,16 +499,16 @@ export default function VehicleDocuments() {
                     <div className="space-y-2 text-sm">
                       {doc.unique_code && (
                         <div>
-                          <p className="text-gray-500">Code/Number</p>
-                          <p className="font-semibold text-gray-900">
+                          <p className="text-muted-foreground">Code/Number</p>
+                          <p className="font-semibold text-foreground">
                             {doc.unique_code}
                           </p>
                         </div>
                       )}
                       {doc.expired_date && (
                         <div>
-                          <p className="text-gray-500">Expiry Date</p>
-                          <p className="font-semibold text-gray-900 flex items-center gap-2">
+                          <p className="text-muted-foreground">Expiry Date</p>
+                          <p className="font-semibold text-foreground flex items-center gap-2">
                             <Calendar className="w-4 h-4" />
                             {format(new Date(doc.expired_date), "MMM dd, yyyy")}
                           </p>

@@ -133,20 +133,20 @@ export default function ResetPassword() {
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
         <Card className="w-full max-w-md shadow-2xl">
           <CardContent className="pt-12 pb-8 text-center">
-            <div className="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
-              <CheckCircle className="w-10 h-10 text-green-600" />
+            <div className="mx-auto w-20 h-20 bg-green-100 dark:bg-green-500/15 rounded-full flex items-center justify-center mb-6">
+              <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-400" />
             </div>
             
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-foreground mb-4">
               Password Reset Successfully!
             </h2>
             
-            <p className="text-gray-600 mb-8">
+            <p className="text-muted-foreground mb-8">
               Your password has been updated. You will be redirected to login...
             </p>
 
             <div className="flex items-center justify-center">
-              <Loader2 className="w-6 h-6 text-[#15B46A] animate-spin" />
+              <Loader2 className="w-6 h-6 text-brand animate-spin" />
             </div>
           </CardContent>
         </Card>
@@ -158,13 +158,13 @@ export default function ResetPassword() {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center pb-6">
-          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center mb-4">
+          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center mb-4">
             <Key className="w-8 h-8 text-white" />
           </div>
-          <CardTitle className="text-3xl font-bold text-gray-900">
+          <CardTitle className="text-3xl font-bold text-foreground">
             Reset Password
           </CardTitle>
-          <p className="text-gray-600 mt-2">
+          <p className="text-muted-foreground mt-2">
             Enter your new password
           </p>
         </CardHeader>
@@ -197,13 +197,13 @@ export default function ResetPassword() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                   disabled={loading}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Must be at least 8 characters with uppercase, lowercase, and numbers
               </p>
             </div>
@@ -224,7 +224,7 @@ export default function ResetPassword() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                   disabled={loading}
                 >
                   {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -235,7 +235,7 @@ export default function ResetPassword() {
             <Button
               type="submit"
               disabled={loading || !token}
-              className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#0D7A48] text-white py-6 text-lg font-semibold"
+              className="w-full bg-gradient-to-r from-brand to-brand-dark hover:from-[#0F9456] hover:to-[#0D7A48] text-white py-6 text-lg font-semibold"
             >
               {loading ? (
                 <>

@@ -157,8 +157,8 @@ export default function MapboxMap({
     <div className="relative" style={style}>
       <div ref={mapContainer} className="w-full h-full rounded-lg" />
       {!mapLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
-          <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <div className="absolute inset-0 flex items-center justify-center bg-muted rounded-lg">
+          <Loader2 className="w-8 h-8 animate-spin text-brand" />
         </div>
       )}
     </div>

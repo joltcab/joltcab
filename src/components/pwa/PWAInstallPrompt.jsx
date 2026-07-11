@@ -77,19 +77,19 @@ export default function PWAInstallPrompt() {
         exit={{ y: 100, opacity: 0 }}
         className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-50"
       >
-        <Card className="bg-white shadow-2xl border-2 border-[#15B46A]">
+        <Card className="bg-card shadow-2xl border-2 border-brand">
           <div className="p-6">
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl flex items-center justify-center">
+                <div className="w-12 h-12 bg-gradient-to-br from-brand to-brand-dark rounded-xl flex items-center justify-center">
                   <Smartphone className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg">Install JoltCab</h3>
-                  <p className="text-sm text-gray-600">Access faster from your home screen</p>
+                  <h3 className="font-bold text-lg">Install SubeUp</h3>
+                  <p className="text-sm text-muted-foreground">Access faster from your home screen</p>
                 </div>
               </div>
-              <button onClick={handleDismiss} className="text-gray-400 hover:text-gray-600">
+              <button onClick={handleDismiss} className="text-muted-foreground hover:text-muted-foreground">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -109,24 +109,24 @@ export default function PWAInstallPrompt() {
             ) : (
               <Button 
                 onClick={handleInstall}
-                className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:opacity-90 text-white font-semibold"
+                className="w-full bg-gradient-to-r from-brand to-brand-dark hover:opacity-90 text-white font-semibold"
               >
                 <Download className="w-5 h-5 mr-2" />
                 Install App
               </Button>
             )}
 
-            <div className="mt-4 grid grid-cols-3 gap-2 text-xs text-gray-600">
+            <div className="mt-4 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
               <div className="text-center">
-                <div className="font-semibold text-[#15B46A]">⚡ Fast</div>
+                <div className="font-semibold text-brand">⚡ Fast</div>
                 <div>Quick access</div>
               </div>
               <div className="text-center">
-                <div className="font-semibold text-[#15B46A]">📱 Native</div>
+                <div className="font-semibold text-brand">📱 Native</div>
                 <div>Like an app</div>
               </div>
               <div className="text-center">
-                <div className="font-semibold text-[#15B46A]">🔔 Alerts</div>
+                <div className="font-semibold text-brand">🔔 Alerts</div>
                 <div>Push notifications</div>
               </div>
             </div>

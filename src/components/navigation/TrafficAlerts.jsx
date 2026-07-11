@@ -27,7 +27,7 @@ export default function TrafficAlerts({ route }) {
             icon: Clock,
             title: 'Tráfico Pesado',
             message: `Demora de ${Math.round(delay / 60)} minutos extra por tráfico`,
-            color: 'bg-orange-100 text-orange-800 border-orange-300'
+            color: 'bg-orange-100 dark:bg-orange-500/15 text-orange-800 border-orange-300'
           });
         }
       }
@@ -41,7 +41,7 @@ export default function TrafficAlerts({ route }) {
             icon: AlertTriangle,
             title: 'Aviso de Ruta',
             message: warning,
-            color: 'bg-blue-100 text-blue-800 border-blue-300'
+            color: 'bg-blue-100 dark:bg-blue-500/15 text-blue-800 border-blue-300'
           });
         });
       }

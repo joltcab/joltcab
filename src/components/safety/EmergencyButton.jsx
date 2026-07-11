@@ -93,7 +93,7 @@ export default function EmergencyButton({ ride, user }) {
       <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-2xl text-red-600 flex items-center gap-2">
+            <DialogTitle className="text-2xl text-red-600 dark:text-red-400 flex items-center gap-2">
               <AlertTriangle className="w-6 h-6" />
               Activar Emergencia
             </DialogTitle>
@@ -102,11 +102,11 @@ export default function EmergencyButton({ ride, user }) {
               <ul className="space-y-2 list-disc list-inside">
                 <li>Notificar a autoridades locales</li>
                 <li>Enviar tu ubicación a contactos de emergencia</li>
-                <li>Alertar al admin de JoltCab</li>
+                <li>Alertar al admin de SubeUp</li>
                 <li>Grabar audio del viaje</li>
                 <li>Compartir datos del conductor</li>
               </ul>
-              <p className="text-red-600 font-bold mt-4">
+              <p className="text-red-600 dark:text-red-400 font-bold mt-4">
                 ⚠️ Solo presiona si estás en peligro real
               </p>
             </DialogDescription>
@@ -139,7 +139,7 @@ export default function EmergencyButton({ ride, user }) {
           </DialogFooter>
 
           {/* Emergency Contacts */}
-          <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+          <div className="mt-4 p-4 bg-muted/50 rounded-lg">
             <p className="text-sm font-semibold mb-2">O llama directamente:</p>
             <div className="space-y-2">
               <Button
@@ -176,7 +176,7 @@ export default function EmergencyButton({ ride, user }) {
           >
             <div className="bg-red-600 text-white p-4 rounded-lg shadow-2xl max-w-md mx-auto">
               <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
+                <div className="w-3 h-3 bg-card rounded-full animate-pulse"></div>
                 <div>
                   <p className="font-bold">🚨 EMERGENCIA ACTIVADA</p>
                   <p className="text-sm">Autoridades notificadas. Mantén la calma.</p>

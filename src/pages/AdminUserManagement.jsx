@@ -143,11 +143,11 @@ export default function AdminUserManagement() {
 
   const getStatusBadge = (status) => {
     const styles = {
-      active: 'bg-green-100 text-green-800',
+      active: 'bg-green-100 dark:bg-green-500/15 text-green-800',
       pending: 'bg-yellow-100 text-yellow-800',
-      suspended: 'bg-red-100 text-red-800'
+      suspended: 'bg-red-100 dark:bg-red-500/15 text-red-800'
     };
-    return <Badge className={styles[status] || 'bg-gray-100'}>{status}</Badge>;
+    return <Badge className={styles[status] || 'bg-muted'}>{status}</Badge>;
   };
 
   const handleViewUser = (userData) => {
@@ -158,7 +158,7 @@ export default function AdminUserManagement() {
   if (loading || usersLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-[#15B46A] animate-spin" />
+        <Loader2 className="w-12 h-12 text-brand animate-spin" />
       </div>
     );
   }
@@ -170,7 +170,7 @@ export default function AdminUserManagement() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+          className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
         >
           <div className="flex items-center justify-between">
             <div>
@@ -187,21 +187,21 @@ export default function AdminUserManagement() {
         <div className="grid md:grid-cols-5 gap-4">
           <Card>
             <CardContent className="p-4">
-              <p className="text-sm text-gray-600">Total Users</p>
+              <p className="text-sm text-muted-foreground">Total Users</p>
               <p className="text-2xl font-bold">{users.length}</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-sm text-gray-600">Active</p>
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-sm text-muted-foreground">Active</p>
+              <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {users.filter(u => u.status === 'active').length}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-sm text-gray-600">Pending</p>
+              <p className="text-sm text-muted-foreground">Pending</p>
               <p className="text-2xl font-bold text-yellow-600">
                 {users.filter(u => u.status === 'pending').length}
               </p>
@@ -209,16 +209,16 @@ export default function AdminUserManagement() {
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-sm text-gray-600">Suspended</p>
-              <p className="text-2xl font-bold text-red-600">
+              <p className="text-sm text-muted-foreground">Suspended</p>
+              <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                 {users.filter(u => u.status === 'suspended').length}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-sm text-gray-600">Drivers</p>
-              <p className="text-2xl font-bold text-blue-600">
+              <p className="text-sm text-muted-foreground">Drivers</p>
+              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                 {users.filter(u => u.role === 'driver').length}
               </p>
             </CardContent>
@@ -230,7 +230,7 @@ export default function AdminUserManagement() {
           <CardContent className="p-6">
             <div className="grid md:grid-cols-3 gap-4">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Search by name, email, phone..."
                   value={searchTerm}
@@ -286,18 +286,18 @@ export default function AdminUserManagement() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.02 }}
-                    className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                    className="flex items-center justify-between p-4 bg-muted/50 rounded-lg hover:bg-muted transition-colors"
                   >
                     <div className="flex items-center gap-4 flex-1">
                       {/* Avatar */}
-                      <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-full flex items-center justify-center text-white font-bold">
+                      <div className="w-12 h-12 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center text-white font-bold">
                         {userData.full_name?.charAt(0) || userData.email.charAt(0).toUpperCase()}
                       </div>
 
                       {/* Info */}
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <p className="font-semibold text-gray-900">
+                          <p className="font-semibold text-foreground">
                             {userData.full_name || 'No name'}
                           </p>
                           <Badge variant="outline" className="flex items-center gap-1">
@@ -312,7 +312,7 @@ export default function AdminUserManagement() {
                             </Badge>
                           )}
                         </div>
-                        <div className="flex gap-4 text-sm text-gray-600">
+                        <div className="flex gap-4 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Mail className="w-3 h-3" />
                             {userData.email}
@@ -331,7 +331,7 @@ export default function AdminUserManagement() {
                           )}
                         </div>
                         {driverProfile && (
-                          <p className="text-xs text-gray-500 mt-1">
+                          <p className="text-xs text-muted-foreground mt-1">
                             🚗 {driverProfile.vehicle_make} {driverProfile.vehicle_model} • {driverProfile.total_trips} trips
                           </p>
                         )}
@@ -353,7 +353,7 @@ export default function AdminUserManagement() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="text-[#15B46A]"
+                            className="text-brand"
                             onClick={() => impersonateUser(userData.email)}
                           >
                             <Edit className="w-4 h-4" />
@@ -363,7 +363,7 @@ export default function AdminUserManagement() {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="text-red-600"
+                              className="text-red-600 dark:text-red-400"
                               onClick={() => updateStatusMutation.mutate({ 
                                 userId: userData.id, 
                                 status: 'suspended' 
@@ -375,7 +375,7 @@ export default function AdminUserManagement() {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="text-green-600"
+                              className="text-green-600 dark:text-green-400"
                               onClick={() => updateStatusMutation.mutate({ 
                                 userId: userData.id, 
                                 status: 'active' 
@@ -404,42 +404,42 @@ export default function AdminUserManagement() {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-sm text-gray-600">Full Name</p>
+                    <p className="text-sm text-muted-foreground">Full Name</p>
                     <p className="font-semibold">{selectedUser.full_name || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Email</p>
+                    <p className="text-sm text-muted-foreground">Email</p>
                     <p className="font-semibold">{selectedUser.email}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Phone</p>
+                    <p className="text-sm text-muted-foreground">Phone</p>
                     <p className="font-semibold">{selectedUser.phone || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Role</p>
+                    <p className="text-sm text-muted-foreground">Role</p>
                     <div className="flex items-center gap-2">
                       {getRoleIcon(selectedUser.role)}
                       <p className="font-semibold capitalize">{selectedUser.role}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Status</p>
+                    <p className="text-sm text-muted-foreground">Status</p>
                     {getStatusBadge(selectedUser.status)}
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">2FA Enabled</p>
+                    <p className="text-sm text-muted-foreground">2FA Enabled</p>
                     <p className="font-semibold">
                       {selectedUser.two_factor_enabled ? '✅ Yes' : '❌ No'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">2FA Method</p>
+                    <p className="text-sm text-muted-foreground">2FA Method</p>
                     <p className="font-semibold capitalize">
                       {selectedUser.two_factor_method || 'N/A'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Last Login</p>
+                    <p className="text-sm text-muted-foreground">Last Login</p>
                     <p className="font-semibold">
                       {selectedUser.last_login 
                         ? new Date(selectedUser.last_login).toLocaleString()
@@ -448,21 +448,21 @@ export default function AdminUserManagement() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Created</p>
+                    <p className="text-sm text-muted-foreground">Created</p>
                     <p className="font-semibold">
                       {new Date(selectedUser.created_date).toLocaleDateString()}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">City</p>
+                    <p className="text-sm text-muted-foreground">City</p>
                     <p className="font-semibold">{selectedUser.city || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Country</p>
+                    <p className="text-sm text-muted-foreground">Country</p>
                     <p className="font-semibold">{selectedUser.country || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Language</p>
+                    <p className="text-sm text-muted-foreground">Language</p>
                     <p className="font-semibold uppercase">{selectedUser.language || 'EN'}</p>
                   </div>
                 </div>
@@ -470,13 +470,13 @@ export default function AdminUserManagement() {
                 {adminType === 0 && (
                   <div className="pt-4 border-t">
                     <Button
-                      className="w-full bg-[#15B46A] hover:bg-[#0F9456]"
+                      className="w-full bg-brand hover:bg-brand-dark"
                       onClick={() => impersonateUser(selectedUser.email)}
                     >
                       <Shield className="w-4 h-4 mr-2" />
                       Access User Account (SuperAdmin Only)
                     </Button>
-                    <p className="text-xs text-gray-500 text-center mt-2">
+                    <p className="text-xs text-muted-foreground text-center mt-2">
                       You will be logged in as this user to troubleshoot issues
                     </p>
                   </div>

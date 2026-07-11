@@ -117,8 +117,8 @@ export default function DispatcherRegister() {
       <Card className="w-full max-w-2xl shadow-2xl">
         <CardHeader className="text-center space-y-2 bg-gradient-to-r from-gray-900 to-gray-700 text-white rounded-t-xl">
           <div className="flex justify-center mb-4">
-            <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-lg">
-              <Radio className="w-12 h-12 text-gray-900" />
+            <div className="w-20 h-20 bg-card rounded-full flex items-center justify-center shadow-lg">
+              <Radio className="w-12 h-12 text-foreground" />
             </div>
           </div>
           <CardTitle className="text-3xl font-bold">Add Dispatcher</CardTitle>
@@ -132,9 +132,9 @@ export default function DispatcherRegister() {
           {message.text && (
             <Alert className={`mb-6 ${message.type === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
               {message.type === 'success' ? (
-                <CheckCircle2 className="h-5 w-5 text-green-600" />
+                <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
               ) : (
-                <AlertCircle className="h-5 w-5 text-red-600" />
+                <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
               )}
               <AlertDescription className={message.type === 'success' ? 'text-green-800' : 'text-red-800'}>
                 {message.text}
@@ -145,7 +145,7 @@ export default function DispatcherRegister() {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* First Name */}
             <div className="space-y-2">
-              <Label htmlFor="first_name" className="text-sm font-semibold text-gray-700">
+              <Label htmlFor="first_name" className="text-sm font-semibold text-muted-foreground">
                 First Name <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -161,7 +161,7 @@ export default function DispatcherRegister() {
 
             {/* Last Name */}
             <div className="space-y-2">
-              <Label htmlFor="last_name" className="text-sm font-semibold text-gray-700">
+              <Label htmlFor="last_name" className="text-sm font-semibold text-muted-foreground">
                 Last Name <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -177,7 +177,7 @@ export default function DispatcherRegister() {
 
             {/* Email */}
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-semibold text-gray-700">
+              <Label htmlFor="email" className="text-sm font-semibold text-muted-foreground">
                 Email <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -193,7 +193,7 @@ export default function DispatcherRegister() {
 
             {/* Password */}
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-semibold text-gray-700">
+              <Label htmlFor="password" className="text-sm font-semibold text-muted-foreground">
                 Password <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -206,12 +206,12 @@ export default function DispatcherRegister() {
                 required
                 minLength={6}
               />
-              <p className="text-xs text-gray-500">Minimum 6 characters required</p>
+              <p className="text-xs text-muted-foreground">Minimum 6 characters required</p>
             </div>
 
             {/* Country */}
             <div className="space-y-2">
-              <Label htmlFor="country" className="text-sm font-semibold text-gray-700">
+              <Label htmlFor="country" className="text-sm font-semibold text-muted-foreground">
                 Country <span className="text-red-500">*</span>
               </Label>
               <Select
@@ -234,7 +234,7 @@ export default function DispatcherRegister() {
 
             {/* Phone */}
             <div className="space-y-2">
-              <Label htmlFor="phone" className="text-sm font-semibold text-gray-700">
+              <Label htmlFor="phone" className="text-sm font-semibold text-muted-foreground">
                 Phone Number <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -277,7 +277,7 @@ export default function DispatcherRegister() {
                 type="button"
                 variant="link"
                 onClick={() => window.location.href = createPageUrl("Home")}
-                className="text-gray-600 hover:text-gray-900"
+                className="text-muted-foreground hover:text-foreground"
               >
                 ← Back to Home
               </Button>

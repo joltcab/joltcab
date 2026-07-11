@@ -16,38 +16,38 @@ export default function ActiveRideTracker({ ride, onStartRide, onCompleteRide, o
   return (
     <div className="space-y-4">
       {/* Status Card */}
-      <Card className="border-2 border-[#15B46A]">
+      <Card className="border-2 border-brand">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <Badge className="bg-[#15B46A]">
+            <Badge className="bg-brand">
               {isEnRoute ? "En Route to Pickup" : "Trip in Progress"}
             </Badge>
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-muted-foreground">
               {new Date(ride.created_date).toLocaleTimeString()}
             </span>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <MapPin className="w-5 h-5 text-green-600 mt-1" />
+              <MapPin className="w-5 h-5 text-green-600 dark:text-green-400 mt-1" />
               <div>
-                <p className="font-semibold text-gray-900">Pickup</p>
-                <p className="text-sm text-gray-600">{ride.pickup_location}</p>
+                <p className="font-semibold text-foreground">Pickup</p>
+                <p className="text-sm text-muted-foreground">{ride.pickup_location}</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <MapPin className="w-5 h-5 text-red-600 mt-1" />
+              <MapPin className="w-5 h-5 text-red-600 dark:text-red-400 mt-1" />
               <div>
-                <p className="font-semibold text-gray-900">Dropoff</p>
-                <p className="text-sm text-gray-600">{ride.dropoff_location}</p>
+                <p className="font-semibold text-foreground">Dropoff</p>
+                <p className="text-sm text-muted-foreground">{ride.dropoff_location}</p>
               </div>
             </div>
           </div>
 
           <div className="mt-4 pt-4 border-t flex items-center justify-between">
-            <span className="font-semibold text-gray-900">Fare</span>
-            <span className="text-2xl font-bold text-[#15B46A]">${ride.agreed_price}</span>
+            <span className="font-semibold text-foreground">Fare</span>
+            <span className="text-2xl font-bold text-brand">${ride.agreed_price}</span>
           </div>
         </CardContent>
       </Card>
@@ -63,8 +63,8 @@ export default function ActiveRideTracker({ ride, onStartRide, onCompleteRide, o
         <CardContent>
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-semibold text-gray-900">{ride.passenger_email}</p>
-              <p className="text-sm text-gray-600">Passenger</p>
+              <p className="font-semibold text-foreground">{ride.passenger_email}</p>
+              <p className="text-sm text-muted-foreground">Passenger</p>
             </div>
             <div className="flex gap-2">
               <Button size="sm" variant="outline">
@@ -119,7 +119,7 @@ export default function ActiveRideTracker({ ride, onStartRide, onCompleteRide, o
 
         {isInProgress && (
           <Button
-            className="flex-1 bg-[#15B46A] hover:bg-[#0F9456] h-14"
+            className="flex-1 bg-brand hover:bg-brand-dark h-14"
             onClick={onCompleteRide}
           >
             <CheckCircle className="w-5 h-5 mr-2" />

@@ -58,7 +58,7 @@ export default function SystemHealth() {
       <Card>
         <CardContent className="p-12 text-center">
           <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading system metrics...</p>
+          <p className="text-muted-foreground">Loading system metrics...</p>
         </CardContent>
       </Card>
     );
@@ -66,9 +66,9 @@ export default function SystemHealth() {
 
   const getStatusBadge = (status) => {
     const configs = {
-      healthy: { bg: "bg-green-100 text-green-800", icon: CheckCircle, text: "Healthy" },
+      healthy: { bg: "bg-green-100 dark:bg-green-500/15 text-green-800", icon: CheckCircle, text: "Healthy" },
       warning: { bg: "bg-yellow-100 text-yellow-800", icon: AlertTriangle, text: "Warning" },
-      critical: { bg: "bg-red-100 text-red-800", icon: XCircle, text: "Critical" },
+      critical: { bg: "bg-red-100 dark:bg-red-500/15 text-red-800", icon: XCircle, text: "Critical" },
     };
     return configs[status] || configs.healthy;
   };
@@ -85,9 +85,9 @@ export default function SystemHealth() {
                 {getStatusBadge(metrics.api.status).text}
               </Badge>
             </div>
-            <p className="text-sm text-gray-600">API Service</p>
-            <p className="text-2xl font-bold text-gray-900">{metrics.api.uptime}%</p>
-            <p className="text-xs text-gray-500">Uptime</p>
+            <p className="text-sm text-muted-foreground">API Service</p>
+            <p className="text-2xl font-bold text-foreground">{metrics.api.uptime}%</p>
+            <p className="text-xs text-muted-foreground">Uptime</p>
           </CardContent>
         </Card>
 
@@ -99,9 +99,9 @@ export default function SystemHealth() {
                 {getStatusBadge(metrics.database.status).text}
               </Badge>
             </div>
-            <p className="text-sm text-gray-600">Database</p>
-            <p className="text-2xl font-bold text-gray-900">{metrics.database.queryTime}ms</p>
-            <p className="text-xs text-gray-500">Avg Query Time</p>
+            <p className="text-sm text-muted-foreground">Database</p>
+            <p className="text-2xl font-bold text-foreground">{metrics.database.queryTime}ms</p>
+            <p className="text-xs text-muted-foreground">Avg Query Time</p>
           </CardContent>
         </Card>
 
@@ -113,9 +113,9 @@ export default function SystemHealth() {
                 {getStatusBadge(metrics.redis.status).text}
               </Badge>
             </div>
-            <p className="text-sm text-gray-600">Redis Cache</p>
-            <p className="text-2xl font-bold text-gray-900">{metrics.redis.hitRate}%</p>
-            <p className="text-xs text-gray-500">Hit Rate</p>
+            <p className="text-sm text-muted-foreground">Redis Cache</p>
+            <p className="text-2xl font-bold text-foreground">{metrics.redis.hitRate}%</p>
+            <p className="text-xs text-muted-foreground">Hit Rate</p>
           </CardContent>
         </Card>
 
@@ -127,9 +127,9 @@ export default function SystemHealth() {
                 {getStatusBadge(metrics.server.status).text}
               </Badge>
             </div>
-            <p className="text-sm text-gray-600">Server</p>
-            <p className="text-2xl font-bold text-gray-900">{metrics.server.cpu}%</p>
-            <p className="text-xs text-gray-500">CPU Usage</p>
+            <p className="text-sm text-muted-foreground">Server</p>
+            <p className="text-2xl font-bold text-foreground">{metrics.server.cpu}%</p>
+            <p className="text-xs text-muted-foreground">CPU Usage</p>
           </CardContent>
         </Card>
       </div>
@@ -147,21 +147,21 @@ export default function SystemHealth() {
           <CardContent className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600">Response Time</span>
+                <span className="text-sm text-muted-foreground">Response Time</span>
                 <span className="text-sm font-semibold">{metrics.api.responseTime}ms</span>
               </div>
               <Progress value={Math.min((metrics.api.responseTime / 500) * 100, 100)} />
             </div>
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600">Requests/Minute</span>
+                <span className="text-sm text-muted-foreground">Requests/Minute</span>
                 <span className="text-sm font-semibold">{metrics.api.requestsPerMinute}</span>
               </div>
               <Progress value={Math.min((metrics.api.requestsPerMinute / 2000) * 100, 100)} className="[&>div]:bg-blue-500" />
             </div>
             <div className="pt-4 border-t">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Status</span>
+                <span className="text-muted-foreground">Status</span>
                 <Badge className={getStatusBadge(metrics.api.status).bg}>
                   {getStatusBadge(metrics.api.status).text}
                 </Badge>
@@ -181,21 +181,21 @@ export default function SystemHealth() {
           <CardContent className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600">Connections</span>
+                <span className="text-sm text-muted-foreground">Connections</span>
                 <span className="text-sm font-semibold">{metrics.database.connections}/{metrics.database.maxConnections}</span>
               </div>
               <Progress value={(metrics.database.connections / metrics.database.maxConnections) * 100} className="[&>div]:bg-green-500" />
             </div>
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600">Query Time</span>
+                <span className="text-sm text-muted-foreground">Query Time</span>
                 <span className="text-sm font-semibold">{metrics.database.queryTime}ms</span>
               </div>
               <Progress value={Math.min((metrics.database.queryTime / 100) * 100, 100)} className="[&>div]:bg-green-500" />
             </div>
             <div className="pt-4 border-t">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Database Size</span>
+                <span className="text-muted-foreground">Database Size</span>
                 <span className="font-semibold">{metrics.database.size}</span>
               </div>
             </div>
@@ -213,21 +213,21 @@ export default function SystemHealth() {
           <CardContent className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600">Memory Usage</span>
+                <span className="text-sm text-muted-foreground">Memory Usage</span>
                 <span className="text-sm font-semibold">{metrics.redis.memory}MB / {metrics.redis.maxMemory}MB</span>
               </div>
               <Progress value={(metrics.redis.memory / metrics.redis.maxMemory) * 100} className="[&>div]:bg-purple-500" />
             </div>
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600">Hit Rate</span>
+                <span className="text-sm text-muted-foreground">Hit Rate</span>
                 <span className="text-sm font-semibold">{metrics.redis.hitRate}%</span>
               </div>
               <Progress value={metrics.redis.hitRate} className="[&>div]:bg-purple-500" />
             </div>
             <div className="pt-4 border-t">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Operations/sec</span>
+                <span className="text-muted-foreground">Operations/sec</span>
                 <span className="font-semibold">{metrics.redis.operations}</span>
               </div>
             </div>
@@ -245,7 +245,7 @@ export default function SystemHealth() {
           <CardContent className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600 flex items-center gap-2">
+                <span className="text-sm text-muted-foreground flex items-center gap-2">
                   <Cpu className="w-4 h-4" />
                   CPU Usage
                 </span>
@@ -255,7 +255,7 @@ export default function SystemHealth() {
             </div>
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600 flex items-center gap-2">
+                <span className="text-sm text-muted-foreground flex items-center gap-2">
                   <Activity className="w-4 h-4" />
                   Memory Usage
                 </span>
@@ -265,7 +265,7 @@ export default function SystemHealth() {
             </div>
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600 flex items-center gap-2">
+                <span className="text-sm text-muted-foreground flex items-center gap-2">
                   <HardDrive className="w-4 h-4" />
                   Disk Usage
                 </span>

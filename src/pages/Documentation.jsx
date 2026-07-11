@@ -28,10 +28,10 @@ export default function Documentation() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">JoltCab Documentation</h1>
-          <p className="text-gray-600 mt-1">Complete guide to the JoltCab platform</p>
+          <h1 className="text-3xl font-bold text-foreground">SubeUp Documentation</h1>
+          <p className="text-muted-foreground mt-1">Complete guide to the SubeUp platform</p>
         </div>
-        <Badge className="bg-[#15B46A] text-white">
+        <Badge className="bg-brand text-white">
           v1.0.0
         </Badge>
       </div>
@@ -55,14 +55,14 @@ export default function Documentation() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Book className="w-6 h-6 text-[#15B46A]" />
+                <Book className="w-6 h-6 text-brand" />
                 Platform Overview
               </CardTitle>
             </CardHeader>
             <CardContent className="prose max-w-none">
-              <h2>Welcome to JoltCab</h2>
+              <h2>Welcome to SubeUp</h2>
               <p>
-                JoltCab is a modern ride-hailing platform built on <strong>Base44</strong>, 
+                SubeUp is a modern ride-hailing platform built on <strong>Base44</strong>, 
                 offering a complete solution for passengers, drivers, businesses, and dispatchers.
               </p>
 
@@ -82,7 +82,7 @@ export default function Documentation() {
                 <Card>
                   <CardContent className="pt-6">
                     <h4 className="font-semibold mb-2">Frontend</h4>
-                    <ul className="text-sm space-y-1 text-gray-600">
+                    <ul className="text-sm space-y-1 text-muted-foreground">
                       <li>• React 18</li>
                       <li>• TanStack Query</li>
                       <li>• Tailwind CSS</li>
@@ -95,7 +95,7 @@ export default function Documentation() {
                 <Card>
                   <CardContent className="pt-6">
                     <h4 className="font-semibold mb-2">Backend</h4>
-                    <ul className="text-sm space-y-1 text-gray-600">
+                    <ul className="text-sm space-y-1 text-muted-foreground">
                       <li>• Base44 (Serverless)</li>
                       <li>• Deno Deploy</li>
                       <li>• PostgreSQL</li>
@@ -127,7 +127,7 @@ export default function Documentation() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Database className="w-6 h-6 text-[#15B46A]" />
+                <Database className="w-6 h-6 text-brand" />
                 System Architecture
               </CardTitle>
             </CardHeader>
@@ -164,7 +164,7 @@ export default function Documentation() {
                 <li><strong>SendGrid/SMTP:</strong> Email notifications</li>
               </ul>
 
-              <div className="bg-gray-100 p-6 rounded-lg mt-6">
+              <div className="bg-muted p-6 rounded-lg mt-6">
                 <pre className="text-xs overflow-x-auto">
 {`┌─────────────────────────────────────────────┐
 │           Frontend (React + Vite)           │
@@ -198,7 +198,7 @@ export default function Documentation() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Database className="w-6 h-6 text-[#15B46A]" />
+                <Database className="w-6 h-6 text-brand" />
                 Entity Reference
               </CardTitle>
             </CardHeader>
@@ -213,13 +213,13 @@ export default function Documentation() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">User</code> - Base user entity (auto-created by Base44)</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">DriverProfile</code> - Driver-specific data</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">CorporateProfile</code> - Corporate account data</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">HotelProfile</code> - Hotel account data</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">DispatcherProfile</code> - Dispatcher data</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">PartnerProfile</code> - Fleet partner data</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">VerificationData</code> - User verification (email, phone, security questions)</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">User</code> - Base user entity (auto-created by Base44)</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">DriverProfile</code> - Driver-specific data</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">CorporateProfile</code> - Corporate account data</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">HotelProfile</code> - Hotel account data</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">DispatcherProfile</code> - Dispatcher data</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">PartnerProfile</code> - Fleet partner data</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">VerificationData</code> - User verification (email, phone, security questions)</div>
                   </CardContent>
                 </Card>
 
@@ -232,14 +232,14 @@ export default function Documentation() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Ride</code> - Trip requests and bookings</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">TripLocation</code> - Real-time driver tracking</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">ScheduledRide</code> - Future ride bookings</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">RideCancellation</code> - Cancellation tracking</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Review</code> - Ratings and reviews</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Vehicle</code> - Driver vehicles</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">VehicleDocument</code> - Vehicle documents (registration, insurance)</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Document</code> - User documents (license, ID)</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Ride</code> - Trip requests and bookings</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">TripLocation</code> - Real-time driver tracking</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">ScheduledRide</code> - Future ride bookings</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">RideCancellation</code> - Cancellation tracking</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Review</code> - Ratings and reviews</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Vehicle</code> - Driver vehicles</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">VehicleDocument</code> - Vehicle documents (registration, insurance)</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Document</code> - User documents (license, ID)</div>
                   </CardContent>
                 </Card>
 
@@ -252,13 +252,13 @@ export default function Documentation() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Country</code> - Countries with currency/timezone</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">City</code> - Cities with boundaries</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Zone</code> - Service zones (airport, downtown)</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">ServiceType</code> - Ride types (X, XL, Premium)</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">PriceConfiguration</code> - Pricing rules per city/service</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">ZonePrice</code> - Fixed zone-to-zone prices</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">CarRentalPackage</code> - Hourly/daily rental packages</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Country</code> - Countries with currency/timezone</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">City</code> - Cities with boundaries</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Zone</code> - Service zones (airport, downtown)</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">ServiceType</code> - Ride types (X, XL, Premium)</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">PriceConfiguration</code> - Pricing rules per city/service</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">ZonePrice</code> - Fixed zone-to-zone prices</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">CarRentalPackage</code> - Hourly/daily rental packages</div>
                   </CardContent>
                 </Card>
 
@@ -271,12 +271,12 @@ export default function Documentation() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Wallet</code> - User wallet balances</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Transaction</code> - Payment transactions</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">PaymentMethod</code> - Saved payment methods</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">DriverEarning</code> - Driver earnings per trip</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">PromoCode</code> - Discount codes</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">PromoCodeUsage</code> - Promo code redemptions</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Wallet</code> - User wallet balances</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Transaction</code> - Payment transactions</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">PaymentMethod</code> - Saved payment methods</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">DriverEarning</code> - Driver earnings per trip</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">PromoCode</code> - Discount codes</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">PromoCodeUsage</code> - Promo code redemptions</div>
                   </CardContent>
                 </Card>
 
@@ -289,14 +289,14 @@ export default function Documentation() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">BlogPost</code> - Blog articles</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Event</code> - Events/promotions</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">CustomPage</code> - Custom pages (About, Terms, etc.)</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Category</code> - Content categories</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Tag</code> - Content tags</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Comment</code> - Blog comments</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">SupportTicket</code> - Support requests</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">ChatMessage</code> - AI chat messages</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">BlogPost</code> - Blog articles</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Event</code> - Events/promotions</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">CustomPage</code> - Custom pages (About, Terms, etc.)</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Category</code> - Content categories</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Tag</code> - Content tags</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Comment</code> - Blog comments</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">SupportTicket</code> - Support requests</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">ChatMessage</code> - AI chat messages</div>
                   </CardContent>
                 </Card>
 
@@ -309,15 +309,15 @@ export default function Documentation() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">SystemConfiguration</code> - App-wide settings</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">Notification</code> - User notifications</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">NotificationSettings</code> - User notification preferences</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">EmailSettings</code> - SMTP configuration</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">EmailTemplate</code> - Email templates</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">SMSTemplate</code> - SMS templates</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">AppearanceSettings</code> - Theme/branding</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">AdminUser</code> - Admin users</div>
-                    <div><code className="bg-gray-100 px-2 py-1 rounded">AdminImpersonation</code> - Admin user access</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">SystemConfiguration</code> - App-wide settings</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">Notification</code> - User notifications</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">NotificationSettings</code> - User notification preferences</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">EmailSettings</code> - SMTP configuration</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">EmailTemplate</code> - Email templates</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">SMSTemplate</code> - SMS templates</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">AppearanceSettings</code> - Theme/branding</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">AdminUser</code> - Admin users</div>
+                    <div><code className="bg-muted px-2 py-1 rounded">AdminImpersonation</code> - Admin user access</div>
                   </CardContent>
                 </Card>
               </div>
@@ -342,7 +342,7 @@ export default function Documentation() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Code className="w-6 h-6 text-[#15B46A]" />
+                <Code className="w-6 h-6 text-brand" />
                 Backend Functions
               </CardTitle>
             </CardHeader>
@@ -439,7 +439,7 @@ export default function Documentation() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <FileText className="w-6 h-6 text-[#15B46A]" />
+                <FileText className="w-6 h-6 text-brand" />
                 Pages & Components
               </CardTitle>
             </CardHeader>
@@ -524,7 +524,7 @@ export default function Documentation() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Zap className="w-6 h-6 text-[#15B46A]" />
+                <Zap className="w-6 h-6 text-brand" />
                 External Integrations
               </CardTitle>
             </CardHeader>
@@ -539,7 +539,7 @@ export default function Documentation() {
                 <li>Webhooks</li>
                 <li>Customer management</li>
               </ul>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Get your keys at: <a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noopener">Stripe Dashboard</a>
               </p>
 
@@ -603,7 +603,7 @@ export default function Documentation() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Cloud className="w-6 h-6 text-[#15B46A]" />
+                <Cloud className="w-6 h-6 text-brand" />
                 Deployment Guide
               </CardTitle>
             </CardHeader>
@@ -614,7 +614,7 @@ export default function Documentation() {
                 <Card className="bg-green-50 border-green-200">
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
+                      <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" />
                       <div>
                         <h4 className="font-semibold text-green-900">1. Setup Base44 App</h4>
                         <p className="text-sm text-green-800 mt-1">
@@ -630,7 +630,7 @@ export default function Documentation() {
                 <Card className="bg-blue-50 border-blue-200">
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+                      <CheckCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
                       <div>
                         <h4 className="font-semibold text-blue-900">2. Configure Integrations</h4>
                         <p className="text-sm text-blue-800 mt-1">
@@ -647,7 +647,7 @@ export default function Documentation() {
                 <Card className="bg-purple-50 border-purple-200">
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-purple-600 mt-0.5" />
+                      <CheckCircle className="w-5 h-5 text-purple-600 dark:text-purple-400 mt-0.5" />
                       <div>
                         <h4 className="font-semibold text-purple-900">3. Initialize Database</h4>
                         <p className="text-sm text-purple-800 mt-1">
@@ -665,7 +665,7 @@ export default function Documentation() {
                 <Card className="bg-orange-50 border-orange-200">
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-orange-600 mt-0.5" />
+                      <CheckCircle className="w-5 h-5 text-orange-600 dark:text-orange-400 mt-0.5" />
                       <div>
                         <h4 className="font-semibold text-orange-900">4. Configure Locations</h4>
                         <p className="text-sm text-orange-800 mt-1">
@@ -698,12 +698,12 @@ export default function Documentation() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gray-50 border-gray-200">
+                <Card className="bg-muted/50 border-border">
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-gray-600 mt-0.5" />
+                      <CheckCircle className="w-5 h-5 text-muted-foreground mt-0.5" />
                       <div>
-                        <h4 className="font-semibold text-gray-900">6. Go Live! 🚀</h4>
+                        <h4 className="font-semibold text-foreground">6. Go Live! 🚀</h4>
                         <p className="text-sm text-gray-800 mt-1">
                           • Invite first drivers<br />
                           • Launch marketing campaign<br />
@@ -736,7 +736,7 @@ export default function Documentation() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Code className="w-6 h-6 text-[#15B46A]" />
+                <Code className="w-6 h-6 text-brand" />
                 API Reference
               </CardTitle>
             </CardHeader>
@@ -744,7 +744,7 @@ export default function Documentation() {
               <h2>Base44 SDK Usage</h2>
 
               <h3>Authentication</h3>
-              <pre className="bg-gray-100 p-4 rounded-lg overflow-x-auto">
+              <pre className="bg-muted p-4 rounded-lg overflow-x-auto">
 {`import { base44 } from '@/api/base44Client';
 
 // Get current user
@@ -764,7 +764,7 @@ base44.auth.redirectToLogin('/dashboard');`}
               </pre>
 
               <h3>Entities (CRUD)</h3>
-              <pre className="bg-gray-100 p-4 rounded-lg overflow-x-auto">
+              <pre className="bg-muted p-4 rounded-lg overflow-x-auto">
 {`// List all
 const rides = await base44.entities.Ride.list();
 
@@ -804,7 +804,7 @@ await base44.entities.Ride.bulkCreate([
               </pre>
 
               <h3>Functions</h3>
-              <pre className="bg-gray-100 p-4 rounded-lg overflow-x-auto">
+              <pre className="bg-muted p-4 rounded-lg overflow-x-auto">
 {`// Invoke backend function
 const { data } = await base44.functions.invoke('calculateFare', {
   service_type_id: 'service-123',
@@ -817,7 +817,7 @@ console.log(data.fare.total);`}
               </pre>
 
               <h3>Integrations</h3>
-              <pre className="bg-gray-100 p-4 rounded-lg overflow-x-auto">
+              <pre className="bg-muted p-4 rounded-lg overflow-x-auto">
 {`// Use built-in integrations
 const { data } = await base44.integrations.Core.InvokeLLM({
   prompt: "Suggest a good route from A to B",
@@ -833,7 +833,7 @@ const { data } = await base44.integrations.Core.InvokeLLM({
               </pre>
 
               <h3>React Query Integration</h3>
-              <pre className="bg-gray-100 p-4 rounded-lg overflow-x-auto">
+              <pre className="bg-muted p-4 rounded-lg overflow-x-auto">
 {`import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 // Fetch data

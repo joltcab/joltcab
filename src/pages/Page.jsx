@@ -22,7 +22,7 @@ export default function Page() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -31,8 +31,8 @@ export default function Page() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Page Not Found</h1>
-          <p className="text-gray-600">The page you're looking for doesn't exist.</p>
+          <h1 className="text-4xl font-bold text-foreground mb-4">Page Not Found</h1>
+          <p className="text-muted-foreground">The page you're looking for doesn't exist.</p>
         </div>
       </div>
     );
@@ -54,20 +54,20 @@ export default function Page() {
       )}
 
       <article>
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+        <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
           {page.title}
         </h1>
 
         <div 
           className="prose prose-lg max-w-none
-            prose-headings:text-gray-900 prose-headings:font-bold
-            prose-p:text-gray-700 prose-p:leading-relaxed
-            prose-a:text-[#15B46A] prose-a:no-underline hover:prose-a:underline
-            prose-strong:text-gray-900 prose-strong:font-bold
-            prose-ul:text-gray-700 prose-ol:text-gray-700
-            prose-li:marker:text-[#15B46A]
+            prose-headings:text-foreground prose-headings:font-bold
+            prose-p:text-muted-foreground prose-p:leading-relaxed
+            prose-a:text-brand prose-a:no-underline hover:prose-a:underline
+            prose-strong:text-foreground prose-strong:font-bold
+            prose-ul:text-muted-foreground prose-ol:text-muted-foreground
+            prose-li:marker:text-brand
             prose-img:rounded-xl prose-img:shadow-lg
-            prose-blockquote:border-l-4 prose-blockquote:border-[#15B46A] 
+            prose-blockquote:border-l-4 prose-blockquote:border-brand 
             prose-blockquote:pl-6 prose-blockquote:italic
           "
           dangerouslySetInnerHTML={{ __html: page.content }}

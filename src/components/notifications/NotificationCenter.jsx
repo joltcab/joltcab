@@ -138,7 +138,7 @@ export default function NotificationCenter() {
       case 'ride_started':
         return <MapPin className={`${iconClass} text-purple-500`} />;
       case 'ride_completed':
-        return <CheckCircle className={`${iconClass} text-green-600`} />;
+        return <CheckCircle className={`${iconClass} text-green-600 dark:text-green-400`} />;
       case 'ride_cancelled':
         return <XCircle className={`${iconClass} text-red-500`} />;
       case 'payment':
@@ -153,7 +153,7 @@ export default function NotificationCenter() {
         return <Tag className={`${iconClass} text-pink-500`} />;
       case 'info':
       default:
-        return <Info className={`${iconClass} text-gray-500`} />;
+        return <Info className={`${iconClass} text-muted-foreground`} />;
     }
   };
 
@@ -174,7 +174,7 @@ export default function NotificationCenter() {
         return <Briefcase className={`${iconClass} text-indigo-500`} />;
       case 'user':
       default:
-        return <User className={`${iconClass} text-gray-500`} />;
+        return <User className={`${iconClass} text-muted-foreground`} />;
     }
   };
 
@@ -209,7 +209,7 @@ export default function NotificationCenter() {
   if (userLoading) {
     return (
       <Button variant="ghost" size="icon" disabled>
-        <Bell className="w-5 h-5 text-gray-400 animate-pulse" />
+        <Bell className="w-5 h-5 text-muted-foreground animate-pulse" />
       </Button>
     );
   }
@@ -225,13 +225,13 @@ export default function NotificationCenter() {
         ref={buttonRef}
         variant="ghost"
         size="icon"
-        className="relative hover:bg-gray-100 dark:hover:bg-gray-700"
+        className="relative hover:bg-muted dark:hover:bg-gray-700"
         onClick={handleBellClick}
       >
         {unreadCount > 0 ? (
-          <BellRing className="w-5 h-5 text-[#15B46A] animate-pulse" />
+          <BellRing className="w-5 h-5 text-brand animate-pulse" />
         ) : (
-          <Bell className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+          <Bell className="w-5 h-5 text-muted-foreground dark:text-gray-300" />
         )}
         {unreadCount > 0 && (
           <Badge 
@@ -251,17 +251,17 @@ export default function NotificationCenter() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="absolute right-0 top-full mt-2 w-96 bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden z-[99999]"
+            className="absolute right-0 top-full mt-2 w-96 bg-card dark:bg-gray-800 rounded-lg shadow-2xl border border-border dark:border-gray-700 overflow-hidden z-[99999]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b dark:border-gray-700 bg-white dark:bg-gray-800">
+            <div className="flex items-center justify-between p-4 border-b dark:border-gray-700 bg-card dark:bg-gray-800">
               <div className="flex items-center gap-2">
-                <Bell className="w-5 h-5 text-[#15B46A]" />
-                <h3 className="font-semibold text-gray-900 dark:text-white">
+                <Bell className="w-5 h-5 text-brand" />
+                <h3 className="font-semibold text-foreground dark:text-white">
                   Notifications
                 </h3>
                 {unreadCount > 0 && (
-                  <Badge className="bg-[#15B46A] hover:bg-[#0F9456]">
+                  <Badge className="bg-brand hover:bg-brand-dark">
                     {unreadCount}
                   </Badge>
                 )}
@@ -273,7 +273,7 @@ export default function NotificationCenter() {
                   size="sm"
                   onClick={() => markAllAsReadMutation.mutate()}
                   disabled={markAllAsReadMutation.isPending}
-                  className="text-xs hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="text-xs hover:bg-muted dark:hover:bg-gray-700"
                 >
                   {markAllAsReadMutation.isPending ? 'Marking...' : 'Mark all read'}
                 </Button>
@@ -281,27 +281,27 @@ export default function NotificationCenter() {
             </div>
 
             {/* User Role Badge */}
-            <div className="px-4 py-2 bg-gray-50 dark:bg-gray-900 border-b dark:border-gray-700">
-              <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <div className="px-4 py-2 bg-muted/50 dark:bg-gray-900 border-b dark:border-gray-700">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground dark:text-muted-foreground">
                 {getUserRoleIcon(user.role)}
                 <span className="capitalize">{user.role} notifications</span>
-                <span className="text-xs text-gray-400">({notifications.length} total)</span>
+                <span className="text-xs text-muted-foreground">({notifications.length} total)</span>
               </div>
             </div>
 
             {/* Notifications List */}
-            <ScrollArea className="h-[400px] bg-white dark:bg-gray-800">
+            <ScrollArea className="h-[400px] bg-card dark:bg-gray-800">
               {notificationsLoading ? (
                 <div className="flex items-center justify-center py-8">
-                  <div className="w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
+                  <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin" />
                 </div>
               ) : notifications.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-                  <Bell className="w-16 h-16 text-gray-300 dark:text-gray-600 mb-4" />
-                  <p className="text-base font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  <Bell className="w-16 h-16 text-gray-300 dark:text-muted-foreground mb-4" />
+                  <p className="text-base font-semibold text-muted-foreground dark:text-gray-300 mb-1">
                     No notifications yet
                   </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">
                     We'll notify you when something happens
                   </p>
                 </div>
@@ -315,13 +315,13 @@ export default function NotificationCenter() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, x: -100 }}
                         transition={{ delay: index * 0.05 }}
-                        className={`p-4 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer transition-colors relative ${
+                        className={`p-4 hover:bg-muted/50 dark:hover:bg-gray-900 cursor-pointer transition-colors relative ${
                           !notification.is_read ? 'bg-blue-50 dark:bg-blue-900/10' : ''
                         }`}
                         onClick={() => handleNotificationClick(notification)}
                       >
                         {!notification.is_read && (
-                          <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 bg-[#15B46A] rounded-full" />
+                          <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 bg-brand rounded-full" />
                         )}
 
                         <div className="flex gap-3 ml-2">
@@ -333,8 +333,8 @@ export default function NotificationCenter() {
                             <div className="flex items-start justify-between gap-2">
                               <p className={`text-sm font-semibold ${
                                 !notification.is_read 
-                                  ? 'text-gray-900 dark:text-white' 
-                                  : 'text-gray-700 dark:text-gray-300'
+                                  ? 'text-foreground dark:text-white' 
+                                  : 'text-muted-foreground dark:text-gray-300'
                               }`}>
                                 {notification.title}
                               </p>
@@ -347,17 +347,17 @@ export default function NotificationCenter() {
                                   deleteMutation.mutate(notification.id);
                                 }}
                               >
-                                <XCircle className="w-4 h-4 text-gray-400 hover:text-red-500" />
+                                <XCircle className="w-4 h-4 text-muted-foreground hover:text-red-500" />
                               </Button>
                             </div>
                             
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">
+                            <p className="text-sm text-muted-foreground dark:text-muted-foreground mt-1 line-clamp-2">
                               {notification.message}
                             </p>
 
                             <div className="flex items-center gap-2 mt-2">
-                              <Clock className="w-3 h-3 text-gray-400" />
-                              <span className="text-xs text-gray-500 dark:text-gray-400">
+                              <Clock className="w-3 h-3 text-muted-foreground" />
+                              <span className="text-xs text-muted-foreground dark:text-muted-foreground">
                                 {formatTimeAgo(notification.created_date)}
                               </span>
                             </div>
@@ -372,11 +372,11 @@ export default function NotificationCenter() {
 
             {/* Footer */}
             {notifications.length > 0 && (
-              <div className="p-3 border-t dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+              <div className="p-3 border-t dark:border-gray-700 bg-muted/50 dark:bg-gray-900">
                 <Link to={createPageUrl('NotificationSettings')}>
                   <Button 
                     variant="ghost" 
-                    className="w-full text-sm text-[#15B46A] hover:text-[#0F9456] hover:bg-green-50 dark:hover:bg-green-900/20"
+                    className="w-full text-sm text-brand hover:text-[#0F9456] hover:bg-green-50 dark:hover:bg-green-900/20"
                     onClick={() => setOpen(false)}
                   >
                     View All Notifications & Settings →

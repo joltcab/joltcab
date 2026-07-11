@@ -126,15 +126,15 @@ export default function Messages() {
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin" />
+        <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="h-screen bg-gray-50 flex flex-col">
+    <div className="h-screen bg-muted/50 flex flex-col">
       {/* Header */}
-      <div className="bg-white border-b p-4">
+      <div className="bg-card border-b p-4">
         <div className="max-w-7xl mx-auto flex items-center gap-4">
           <Button
             variant="ghost"
@@ -143,16 +143,16 @@ export default function Messages() {
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <h1 className="text-2xl font-bold text-[#15B46A]">Messages</h1>
+          <h1 className="text-2xl font-bold text-brand">Messages</h1>
         </div>
       </div>
 
       <div className="flex-1 max-w-7xl w-full mx-auto flex overflow-hidden">
         {/* Conversations List */}
-        <div className="w-80 bg-white border-r flex flex-col">
+        <div className="w-80 bg-card border-r flex flex-col">
           <div className="p-4 border-b">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 placeholder="Search conversations..."
                 value={searchQuery}
@@ -166,7 +166,7 @@ export default function Messages() {
             {filteredConversations.map((conv) => (
               <div
                 key={conv.user.id}
-                className={`p-4 border-b cursor-pointer hover:bg-gray-50 ${
+                className={`p-4 border-b cursor-pointer hover:bg-muted/50 ${
                   selectedUser?.email === conv.user.email ? "bg-blue-50" : ""
                 }`}
                 onClick={() => setSelectedUser(conv.user)}
@@ -175,20 +175,20 @@ export default function Messages() {
                   {conv.user.profile_image ? (
                     <img src={conv.user.profile_image} className="w-12 h-12 rounded-full object-cover" />
                   ) : (
-                    <div className="w-12 h-12 rounded-full bg-[#15B46A] flex items-center justify-center text-white font-semibold">
+                    <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center text-white font-semibold">
                       {conv.user.full_name?.[0]}
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <p className="font-semibold text-gray-900 truncate">{conv.user.full_name}</p>
+                      <p className="font-semibold text-foreground truncate">{conv.user.full_name}</p>
                       {conv.unreadCount > 0 && (
-                        <span className="bg-[#15B46A] text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                        <span className="bg-brand text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                           {conv.unreadCount}
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-gray-500 truncate">{conv.lastMessage.content}</p>
+                    <p className="text-sm text-muted-foreground truncate">{conv.lastMessage.content}</p>
                   </div>
                 </div>
               </div>
@@ -198,19 +198,19 @@ export default function Messages() {
 
         {/* Chat Area */}
         {selectedUser ? (
-          <div className="flex-1 flex flex-col bg-white">
+          <div className="flex-1 flex flex-col bg-card">
             {/* Chat Header */}
             <div className="p-4 border-b flex items-center gap-3">
               {selectedUser.profile_image ? (
                 <img src={selectedUser.profile_image} className="w-10 h-10 rounded-full object-cover" />
               ) : (
-                <div className="w-10 h-10 rounded-full bg-[#15B46A] flex items-center justify-center text-white font-semibold">
+                <div className="w-10 h-10 rounded-full bg-brand flex items-center justify-center text-white font-semibold">
                   {selectedUser.full_name?.[0]}
                 </div>
               )}
               <div>
-                <p className="font-semibold text-gray-900">{selectedUser.full_name}</p>
-                <p className="text-sm text-gray-500 capitalize">{selectedUser.role}</p>
+                <p className="font-semibold text-foreground">{selectedUser.full_name}</p>
+                <p className="text-sm text-muted-foreground capitalize">{selectedUser.role}</p>
               </div>
             </div>
 
@@ -221,10 +221,10 @@ export default function Messages() {
                 return (
                   <div key={msg.id} className={`flex ${isSent ? "justify-end" : "justify-start"}`}>
                     <div className={`max-w-xs px-4 py-2 rounded-2xl ${
-                      isSent ? "bg-[#15B46A] text-white" : "bg-gray-200 text-gray-900"
+                      isSent ? "bg-brand text-white" : "bg-muted text-foreground"
                     }`}>
                       <p>{msg.content}</p>
-                      <p className={`text-xs mt-1 ${isSent ? "text-white/70" : "text-gray-500"}`}>
+                      <p className={`text-xs mt-1 ${isSent ? "text-white/70" : "text-muted-foreground"}`}>
                         {format(new Date(msg.created_date), "HH:mm")}
                       </p>
                     </div>
@@ -249,8 +249,8 @@ export default function Messages() {
             </div>
           </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center bg-white">
-            <p className="text-gray-500">Select a conversation to start messaging</p>
+          <div className="flex-1 flex items-center justify-center bg-card">
+            <p className="text-muted-foreground">Select a conversation to start messaging</p>
           </div>
         )}
       </div>

@@ -26,7 +26,7 @@ export default function SubeUpLogo({ size = "md", variant = "light", showWordmar
       <div
         className={`${markSizes[size]} rounded-xl bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center shadow-md shadow-brand/30 ring-1 ring-black/5`}
       >
-        <TrendingUp className={`${iconSizes[size]} text-gray-900`} strokeWidth={2.5} />
+        <TrendingUp className={`${iconSizes[size]} text-foreground`} strokeWidth={2.5} />
       </div>
       {showWordmark && (
         <span className={`${textSizes[size]} font-extrabold tracking-tight ${variant === "light" ? "text-foreground" : "text-white"}`}>

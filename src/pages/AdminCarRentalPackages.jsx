@@ -178,10 +178,10 @@ export default function AdminCarRentalPackages() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Car Rental Packages</h1>
-          <p className="text-gray-600 mt-1">Hourly and daily car rental pricing packages</p>
+          <h1 className="text-3xl font-bold text-foreground">Car Rental Packages</h1>
+          <p className="text-muted-foreground mt-1">Hourly and daily car rental pricing packages</p>
         </div>
-        <Button onClick={() => handleOpenDialog()} className="bg-[#15B46A]">
+        <Button onClick={() => handleOpenDialog()} className="bg-brand">
           <Plus className="w-4 h-4 mr-2" />
           Add Package
         </Button>
@@ -192,7 +192,7 @@ export default function AdminCarRentalPackages() {
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
               <Input
                 placeholder="Search packages..."
                 value={searchTerm}
@@ -236,15 +236,15 @@ export default function AdminCarRentalPackages() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Car className="w-5 h-5 text-[#15B46A]" />
+            <Car className="w-5 h-5 text-brand" />
             Rental Packages ({filteredPackages.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="text-center py-12">
-              <div className="inline-block w-8 h-8 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
-              <p className="mt-4 text-gray-600">Loading packages...</p>
+              <div className="inline-block w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
+              <p className="mt-4 text-muted-foreground">Loading packages...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -276,23 +276,23 @@ export default function AdminCarRentalPackages() {
                         key={pkg.id}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="hover:bg-gray-50"
+                        className="hover:bg-muted/50"
                       >
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Clock className="w-4 h-4 text-[#15B46A]" />
+                            <Clock className="w-4 h-4 text-brand" />
                             <span className="font-medium">{pkg.package_name}</span>
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Car className="w-4 h-4 text-gray-400" />
+                            <Car className="w-4 h-4 text-muted-foreground" />
                             {serviceType?.name || 'N/A'}
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-gray-400" />
+                            <Building2 className="w-4 h-4 text-muted-foreground" />
                             {city?.name || 'N/A'}
                           </div>
                         </TableCell>
@@ -309,20 +309,20 @@ export default function AdminCarRentalPackages() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <Badge className="bg-[#15B46A] text-white text-base px-3 py-1">
+                          <Badge className="bg-brand text-white text-base px-3 py-1">
                             <DollarSign className="w-4 h-4 mr-1" />
                             {pkg.base_price.toFixed(2)}
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <div className="text-xs text-gray-600">
+                          <div className="text-xs text-muted-foreground">
                             <div>${pkg.price_per_unit_distance}/km</div>
                             <div>${pkg.price_per_unit_time}/min</div>
                           </div>
                         </TableCell>
                         <TableCell>
                           {pkg.business_status ? (
-                            <Badge className="bg-green-100 text-green-800">
+                            <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">
                               <CheckCircle className="w-3 h-3 mr-1" />
                               Active
                             </Badge>
@@ -346,7 +346,7 @@ export default function AdminCarRentalPackages() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDelete(pkg.id)}
-                              className="text-red-600 hover:text-red-700"
+                              className="text-red-600 dark:text-red-400 hover:text-red-700"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -361,8 +361,8 @@ export default function AdminCarRentalPackages() {
               {filteredPackages.length === 0 && (
                 <div className="text-center py-12">
                   <Car className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-600">No rental packages found</p>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-muted-foreground">No rental packages found</p>
+                  <p className="text-sm text-muted-foreground mt-1">
                     Create hourly or daily rental packages for your services
                   </p>
                 </div>
@@ -397,7 +397,7 @@ export default function AdminCarRentalPackages() {
                     >
                       <Clock className="w-4 h-4 mb-1" />
                       <span className="font-semibold text-sm">{template.name}</span>
-                      <span className="text-xs text-gray-500">${template.price}</span>
+                      <span className="text-xs text-muted-foreground">${template.price}</span>
                     </Button>
                   ))}
                 </div>
@@ -426,7 +426,7 @@ export default function AdminCarRentalPackages() {
                   })}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Must have "Car Rental Business" enabled in pricing configuration
               </p>
             </div>
@@ -452,7 +452,7 @@ export default function AdminCarRentalPackages() {
                   placeholder="120"
                   required
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {Math.floor(formData.time_for_base_price / 60)}h {formData.time_for_base_price % 60}m
                 </p>
               </div>
@@ -480,7 +480,7 @@ export default function AdminCarRentalPackages() {
                 placeholder="50.00"
                 required
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Includes {Math.floor(formData.time_for_base_price / 60)}h {formData.time_for_base_price % 60}m and {formData.distance_for_base_price}km
               </p>
             </div>
@@ -496,7 +496,7 @@ export default function AdminCarRentalPackages() {
                   onChange={(e) => setFormData({...formData, price_per_unit_distance: Number(e.target.value)})}
                   placeholder="1.50"
                 />
-                <p className="text-xs text-gray-500 mt-1">Per km over included distance</p>
+                <p className="text-xs text-muted-foreground mt-1">Per km over included distance</p>
               </div>
 
               <div>
@@ -508,7 +508,7 @@ export default function AdminCarRentalPackages() {
                   onChange={(e) => setFormData({...formData, price_per_unit_time: Number(e.target.value)})}
                   placeholder="0.25"
                 />
-                <p className="text-xs text-gray-500 mt-1">Per minute over included time</p>
+                <p className="text-xs text-muted-foreground mt-1">Per minute over included time</p>
               </div>
             </div>
 
@@ -516,7 +516,7 @@ export default function AdminCarRentalPackages() {
             <div className="flex items-center justify-between pt-4 border-t">
               <div>
                 <Label>Business Status</Label>
-                <p className="text-sm text-gray-500">Enable this package</p>
+                <p className="text-sm text-muted-foreground">Enable this package</p>
               </div>
               <Switch
                 checked={formData.business_status}
@@ -550,7 +550,7 @@ export default function AdminCarRentalPackages() {
               <Button type="button" variant="outline" onClick={handleCloseDialog}>
                 Cancel
               </Button>
-              <Button type="submit" className="bg-[#15B46A]" disabled={saveMutation.isPending}>
+              <Button type="submit" className="bg-brand" disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? 'Saving...' : editingPackage ? 'Update Package' : 'Create Package'}
               </Button>
             </DialogFooter>

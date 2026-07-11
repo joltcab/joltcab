@@ -89,7 +89,7 @@ export default function PartnerVehicles() {
   if (!user || !profile) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-purple-600 animate-spin" />
+        <Loader2 className="w-12 h-12 text-purple-600 dark:text-purple-400 animate-spin" />
       </div>
     );
   }
@@ -103,8 +103,8 @@ export default function PartnerVehicles() {
         className="flex items-center justify-between"
       >
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Fleet Vehicles</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-3xl font-bold text-foreground">Fleet Vehicles</h1>
+          <p className="text-muted-foreground mt-1">
             Manage all vehicles in your fleet
           </p>
         </div>
@@ -116,8 +116,8 @@ export default function PartnerVehicles() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Total Vehicles</p>
-                <p className="text-3xl font-bold text-gray-900">{vehicles.length}</p>
+                <p className="text-sm text-muted-foreground mb-1">Total Vehicles</p>
+                <p className="text-3xl font-bold text-foreground">{vehicles.length}</p>
               </div>
               <Car className="w-12 h-12 text-purple-500" />
             </div>
@@ -128,8 +128,8 @@ export default function PartnerVehicles() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Active Vehicles</p>
-                <p className="text-3xl font-bold text-green-600">
+                <p className="text-sm text-muted-foreground mb-1">Active Vehicles</p>
+                <p className="text-3xl font-bold text-green-600 dark:text-green-400">
                   {vehicles.filter(v => v.is_active).length}
                 </p>
               </div>
@@ -142,12 +142,12 @@ export default function PartnerVehicles() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Inactive Vehicles</p>
-                <p className="text-3xl font-bold text-gray-600">
+                <p className="text-sm text-muted-foreground mb-1">Inactive Vehicles</p>
+                <p className="text-3xl font-bold text-muted-foreground">
                   {vehicles.filter(v => !v.is_active).length}
                 </p>
               </div>
-              <XCircle className="w-12 h-12 text-gray-400" />
+              <XCircle className="w-12 h-12 text-muted-foreground" />
             </div>
           </CardContent>
         </Card>
@@ -161,7 +161,7 @@ export default function PartnerVehicles() {
         <CardContent>
           <div className="mb-6">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
               <Input
                 type="text"
                 placeholder="Search vehicles by name, plate, or model..."
@@ -174,13 +174,13 @@ export default function PartnerVehicles() {
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 text-purple-600 animate-spin" />
+              <Loader2 className="w-8 h-8 text-purple-600 dark:text-purple-400 animate-spin" />
             </div>
           ) : filteredVehicles.length === 0 ? (
             <div className="text-center py-12">
               <Car className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No vehicles found</p>
-              <p className="text-sm text-gray-400 mt-2">
+              <p className="text-muted-foreground">No vehicles found</p>
+              <p className="text-sm text-muted-foreground mt-2">
                 Vehicles assigned to your drivers will appear here
               </p>
             </div>
@@ -211,7 +211,7 @@ export default function PartnerVehicles() {
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <div 
-                              className="w-4 h-4 rounded-full border border-gray-300"
+                              className="w-4 h-4 rounded-full border border-border"
                               style={{ backgroundColor: vehicle.color?.toLowerCase() || '#gray' }}
                             />
                             {vehicle.color}
@@ -221,14 +221,14 @@ export default function PartnerVehicles() {
                         <TableCell>
                           <span className={`px-2 py-1 text-xs rounded-full ${
                             vehicle.is_active
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-gray-100 text-gray-700'
+                              ? 'bg-green-100 dark:bg-green-500/15 text-green-700'
+                              : 'bg-muted text-muted-foreground'
                           }`}>
                             {vehicle.is_active ? 'Active' : 'Inactive'}
                           </span>
                         </TableCell>
                         <TableCell>
-                          <span className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">
+                          <span className="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-500/15 text-blue-700 rounded-full">
                             {vehicle.service_type_name || 'N/A'}
                           </span>
                         </TableCell>

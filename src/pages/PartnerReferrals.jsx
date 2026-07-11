@@ -77,7 +77,7 @@ export default function PartnerReferrals() {
     
     if (navigator.share) {
       navigator.share({
-        title: 'Join my fleet on JoltCab',
+        title: 'Join my fleet on SubeUp',
         text: `Join my fleet as a driver! Use my referral code: ${profile?.referral_code}`,
         url: referralLink
       });
@@ -90,7 +90,7 @@ export default function PartnerReferrals() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 text-blue-600 animate-spin" />
+        <Loader2 className="w-12 h-12 text-blue-600 dark:text-blue-400 animate-spin" />
       </div>
     );
   }
@@ -102,8 +102,8 @@ export default function PartnerReferrals() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <h1 className="text-3xl font-bold text-gray-900">Referral Program</h1>
-        <p className="text-gray-600 mt-1">
+        <h1 className="text-3xl font-bold text-foreground">Referral Program</h1>
+        <p className="text-muted-foreground mt-1">
           Invite drivers to join your fleet and grow your business
         </p>
       </motion.div>
@@ -142,7 +142,7 @@ export default function PartnerReferrals() {
           <div className="mt-6 pt-6 border-t border-blue-400/30">
             <Button
               onClick={shareReferralLink}
-              className="bg-white text-blue-600 hover:bg-blue-50"
+              className="bg-card text-blue-600 dark:text-blue-400 hover:bg-blue-50"
             >
               <Share2 className="w-5 h-5 mr-2" />
               Share Referral Link
@@ -156,13 +156,13 @@ export default function PartnerReferrals() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-gray-600">Total Referrals</p>
+              <p className="text-sm text-muted-foreground">Total Referrals</p>
               <Users className="w-5 h-5 text-blue-500" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">
+            <p className="text-3xl font-bold text-foreground">
               {referredDrivers.length}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Drivers referred
             </p>
           </CardContent>
@@ -171,13 +171,13 @@ export default function PartnerReferrals() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-gray-600">Active Referrals</p>
+              <p className="text-sm text-muted-foreground">Active Referrals</p>
               <TrendingUp className="w-5 h-5 text-green-500" />
             </div>
-            <p className="text-3xl font-bold text-green-600">
+            <p className="text-3xl font-bold text-green-600 dark:text-green-400">
               {referredDrivers.filter(d => d.is_online).length}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Currently active
             </p>
           </CardContent>
@@ -186,10 +186,10 @@ export default function PartnerReferrals() {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm text-gray-600">This Month</p>
+              <p className="text-sm text-muted-foreground">This Month</p>
               <Users className="w-5 h-5 text-purple-500" />
             </div>
-            <p className="text-3xl font-bold text-gray-900">
+            <p className="text-3xl font-bold text-foreground">
               {referredDrivers.filter(d => {
                 const driverDate = new Date(d.created_date);
                 const now = new Date();
@@ -197,7 +197,7 @@ export default function PartnerReferrals() {
                        driverDate.getFullYear() === now.getFullYear();
               }).length}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               New this month
             </p>
           </CardContent>
@@ -212,31 +212,31 @@ export default function PartnerReferrals() {
         <CardContent>
           <div className="grid md:grid-cols-3 gap-6">
             <div className="text-center p-6">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Share2 className="w-8 h-8 text-blue-600" />
+              <div className="w-16 h-16 bg-blue-100 dark:bg-blue-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Share2 className="w-8 h-8 text-blue-600 dark:text-blue-400" />
               </div>
-              <h3 className="font-semibold text-gray-900 mb-2">1. Share Your Code</h3>
-              <p className="text-sm text-gray-600">
+              <h3 className="font-semibold text-foreground mb-2">1. Share Your Code</h3>
+              <p className="text-sm text-muted-foreground">
                 Share your referral code or link with drivers who want to join
               </p>
             </div>
 
             <div className="text-center p-6">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Users className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 bg-green-100 dark:bg-green-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users className="w-8 h-8 text-green-600 dark:text-green-400" />
               </div>
-              <h3 className="font-semibold text-gray-900 mb-2">2. They Sign Up</h3>
-              <p className="text-sm text-gray-600">
+              <h3 className="font-semibold text-foreground mb-2">2. They Sign Up</h3>
+              <p className="text-sm text-muted-foreground">
                 Driver registers using your code and joins your fleet automatically
               </p>
             </div>
 
             <div className="text-center p-6">
-              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <TrendingUp className="w-8 h-8 text-purple-600" />
+              <div className="w-16 h-16 bg-purple-100 dark:bg-purple-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
+                <TrendingUp className="w-8 h-8 text-purple-600 dark:text-purple-400" />
               </div>
-              <h3 className="font-semibold text-gray-900 mb-2">3. Earn Commission</h3>
-              <p className="text-sm text-gray-600">
+              <h3 className="font-semibold text-foreground mb-2">3. Earn Commission</h3>
+              <p className="text-sm text-muted-foreground">
                 Earn commission on all rides completed by your referred drivers
               </p>
             </div>
@@ -253,8 +253,8 @@ export default function PartnerReferrals() {
           {referredDrivers.length === 0 ? (
             <div className="text-center py-12">
               <Users className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No referrals yet</p>
-              <p className="text-sm text-gray-400 mt-2">
+              <p className="text-muted-foreground">No referrals yet</p>
+              <p className="text-sm text-muted-foreground mt-2">
                 Start sharing your referral code to grow your fleet
               </p>
             </div>
@@ -283,8 +283,8 @@ export default function PartnerReferrals() {
                       <TableCell>
                         <span className={`px-2 py-1 text-xs rounded-full ${
                           driver.is_online
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-gray-100 text-gray-700'
+                            ? 'bg-green-100 dark:bg-green-500/15 text-green-700'
+                            : 'bg-muted text-muted-foreground'
                         }`}>
                           {driver.is_online ? 'Online' : 'Offline'}
                         </span>

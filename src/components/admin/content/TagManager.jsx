@@ -112,7 +112,7 @@ export default function TagManager() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -121,14 +121,14 @@ export default function TagManager() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-gray-600">Etiqueta tu contenido con tags específicos</p>
+          <p className="text-muted-foreground">Etiqueta tu contenido con tags específicos</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={(open) => {
           setIsDialogOpen(open);
           if (!open) resetForm();
         }}>
           <DialogTrigger asChild>
-            <Button className="bg-[#15B46A] hover:bg-[#0F9456]">
+            <Button className="bg-brand hover:bg-brand-dark">
               <Plus className="w-4 h-4 mr-2" />
               Nuevo Tag
             </Button>
@@ -177,7 +177,7 @@ export default function TagManager() {
                       className={`w-10 h-10 rounded-lg border-2 transition-all hover:scale-110 ${
                         formData.color === color 
                           ? 'border-gray-900 shadow-lg' 
-                          : 'border-gray-200'
+                          : 'border-border'
                       }`}
                       style={{ backgroundColor: color }}
                     />
@@ -199,8 +199,8 @@ export default function TagManager() {
               </div>
 
               {/* Preview */}
-              <div className="bg-gray-50 rounded-lg p-4">
-                <Label className="text-xs text-gray-500 mb-2 block">Vista Previa</Label>
+              <div className="bg-muted/50 rounded-lg p-4">
+                <Label className="text-xs text-muted-foreground mb-2 block">Vista Previa</Label>
                 <Badge 
                   className="text-white"
                   style={{ backgroundColor: formData.color }}
@@ -223,7 +223,7 @@ export default function TagManager() {
                 </Button>
                 <Button 
                   type="submit" 
-                  className="bg-[#15B46A] hover:bg-[#0F9456]"
+                  className="bg-brand hover:bg-brand-dark"
                   disabled={createMutation.isPending || updateMutation.isPending}
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
@@ -243,13 +243,13 @@ export default function TagManager() {
         <Card>
           <CardContent className="p-16 text-center">
             <Tag className="w-20 h-20 mx-auto mb-6 text-gray-300" />
-            <h3 className="text-2xl font-bold text-gray-900 mb-3">No hay tags</h3>
-            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+            <h3 className="text-2xl font-bold text-foreground mb-3">No hay tags</h3>
+            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
               Los tags te permiten etiquetar tu contenido de forma más específica. Crea tu primer tag.
             </p>
             <Button 
               onClick={() => setIsDialogOpen(true)} 
-              className="bg-[#15B46A] hover:bg-[#0F9456]"
+              className="bg-brand hover:bg-brand-dark"
             >
               <Plus className="w-4 h-4 mr-2" />
               Crear Primer Tag

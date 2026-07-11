@@ -286,14 +286,14 @@ export default function SystemVerification() {
       case 'error':
         return <XCircle className="w-5 h-5 text-red-500" />;
       default:
-        return <Loader className="w-5 h-5 text-gray-400" />;
+        return <Loader className="w-5 h-5 text-muted-foreground" />;
     }
   };
 
   const getStatusBadge = (status) => {
     switch (status) {
       case 'ok':
-        return <Badge className="bg-green-100 text-green-800">OK</Badge>;
+        return <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">OK</Badge>;
       case 'warning':
         return <Badge className="bg-yellow-100 text-yellow-800">Warning</Badge>;
       case 'error':
@@ -321,12 +321,12 @@ export default function SystemVerification() {
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <IconComponent className="w-6 h-6 text-[#15B46A]" />
+              <IconComponent className="w-6 h-6 text-brand" />
               {title}
             </div>
             <div className="flex items-center gap-2">
               {stats.ok > 0 && (
-                <Badge className="bg-green-100 text-green-800">
+                <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">
                   {stats.ok} OK
                 </Badge>
               )}
@@ -348,13 +348,13 @@ export default function SystemVerification() {
             {Object.entries(items).map(([name, result]) => (
               <div
                 key={name}
-                className="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
+                className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
               >
                 <div className="flex items-center gap-3">
                   {getStatusIcon(result.status)}
                   <div>
-                    <p className="font-medium text-gray-900">{name}</p>
-                    <p className="text-sm text-gray-600">{result.message}</p>
+                    <p className="font-medium text-foreground">{name}</p>
+                    <p className="text-sm text-muted-foreground">{result.message}</p>
                   </div>
                 </div>
                 {getStatusBadge(result.status)}
@@ -383,13 +383,13 @@ export default function SystemVerification() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">System Verification</h1>
-          <p className="text-gray-600 mt-1">Complete system health check</p>
+          <h1 className="text-3xl font-bold text-foreground">System Verification</h1>
+          <p className="text-muted-foreground mt-1">Complete system health check</p>
         </div>
         <Button
           onClick={runVerification}
           disabled={verifying}
-          className="bg-[#15B46A]"
+          className="bg-brand"
         >
           <RefreshCw className={`w-4 h-4 mr-2 ${verifying ? 'animate-spin' : ''}`} />
           {verifying ? 'Verifying...' : 'Re-verify'}
@@ -397,7 +397,7 @@ export default function SystemVerification() {
       </div>
 
       {/* Overall Status */}
-      <Card className="bg-gradient-to-br from-[#15B46A] to-[#0F9456] text-white">
+      <Card className="bg-gradient-to-br from-brand to-brand-dark text-white">
         <CardContent className="pt-6">
           <div className="text-center">
             <div className="text-6xl font-bold mb-2">{percentage}%</div>
@@ -423,7 +423,7 @@ export default function SystemVerification() {
             <CardContent className="pt-6">
               <div className="text-center">
                 <h3 className="text-lg font-semibold capitalize mb-2">{category}</h3>
-                <div className="text-3xl font-bold text-[#15B46A] mb-2">
+                <div className="text-3xl font-bold text-brand mb-2">
                   {stats.ok}/{stats.total}
                 </div>
                 <div className="flex items-center justify-center gap-2 text-sm">
@@ -521,7 +521,7 @@ export default function SystemVerification() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Box className="w-6 h-6 text-[#15B46A]" />
+            <Box className="w-6 h-6 text-brand" />
             Verification Summary
           </CardTitle>
         </CardHeader>

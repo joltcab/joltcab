@@ -92,7 +92,7 @@ export default function IntegrationSettings() {
               <button
                 type="button"
                 onClick={() => toggleSecret(configKey)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
               >
                 {showSecrets[configKey] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -101,7 +101,7 @@ export default function IntegrationSettings() {
           <Button
             onClick={() => handleSaveConfig(configKey, value, category, description, isSecret)}
             disabled={updateConfigMutation.isPending || createConfigMutation.isPending}
-            className="bg-[#15B46A] hover:bg-[#0F9456]"
+            className="bg-brand hover:bg-brand-dark"
           >
             {updateConfigMutation.isPending || createConfigMutation.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -111,7 +111,7 @@ export default function IntegrationSettings() {
           </Button>
         </div>
         {description && (
-          <p className="text-xs text-gray-500">{description}</p>
+          <p className="text-xs text-muted-foreground">{description}</p>
         )}
       </div>
     );
@@ -120,7 +120,7 @@ export default function IntegrationSettings() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -128,8 +128,8 @@ export default function IntegrationSettings() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold text-gray-900">Integration Settings</h2>
-        <p className="text-gray-600 mt-1">Configure third-party services and API keys</p>
+        <h2 className="text-3xl font-bold text-foreground">Integration Settings</h2>
+        <p className="text-muted-foreground mt-1">Configure third-party services and API keys</p>
       </div>
 
       <Alert>
@@ -221,7 +221,7 @@ export default function IntegrationSettings() {
                   {testResults.mapbox === 'testing' ? (
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   ) : testResults.mapbox === 'success' ? (
-                    <CheckCircle className="w-4 h-4 mr-2 text-green-600" />
+                    <CheckCircle className="w-4 h-4 mr-2 text-green-600 dark:text-green-400" />
                   ) : (
                     <Map className="w-4 h-4 mr-2" />
                   )}
@@ -247,7 +247,7 @@ export default function IntegrationSettings() {
                   {testResults.google_maps === 'testing' ? (
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   ) : testResults.google_maps === 'success' ? (
-                    <CheckCircle className="w-4 h-4 mr-2 text-green-600" />
+                    <CheckCircle className="w-4 h-4 mr-2 text-green-600 dark:text-green-400" />
                   ) : (
                     <Map className="w-4 h-4 mr-2" />
                   )}
@@ -684,7 +684,7 @@ export default function IntegrationSettings() {
                   label="Application Name"
                   category="app_info"
                   description="Display name of your application"
-                  placeholder="JoltCab"
+                  placeholder="SubeUp"
                 />
                 <ConfigInput
                   configKey="app_version"
@@ -730,7 +730,7 @@ export default function IntegrationSettings() {
                   className={`p-4 rounded-lg border-2 ${
                     isConfigured
                       ? 'border-green-200 bg-green-50'
-                      : 'border-gray-200 bg-gray-50'
+                      : 'border-border bg-muted/50'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -739,12 +739,12 @@ export default function IntegrationSettings() {
                       <span className="font-medium text-sm">{label}</span>
                     </div>
                     {isConfigured ? (
-                      <CheckCircle className="w-5 h-5 text-green-600" />
+                      <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
                     ) : (
-                      <XCircle className="w-5 h-5 text-gray-400" />
+                      <XCircle className="w-5 h-5 text-muted-foreground" />
                     )}
                   </div>
-                  <p className="text-xs text-gray-600 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {isConfigured ? 'Configured' : 'Not configured'}
                   </p>
                 </div>

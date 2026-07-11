@@ -143,7 +143,7 @@ function PageForm({ page, authorEmail, onSuccess }) {
           placeholder="url-friendly-slug"
           required
         />
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           URL: /page?slug={formData.slug}
         </p>
       </div>
@@ -166,7 +166,7 @@ function PageForm({ page, authorEmail, onSuccess }) {
                 ['clean'],
               ],
             }}
-            className="bg-white min-h-[400px]"
+            className="bg-card min-h-[400px]"
           />
         </div>
       </div>
@@ -181,9 +181,9 @@ function PageForm({ page, authorEmail, onSuccess }) {
             accept="image/*"
             onChange={handleImageUpload}
             disabled={uploading}
-            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#15B46A] file:text-white hover:file:bg-[#0F9456]"
+            className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand file:text-white hover:file:bg-[#0F9456]"
           />
-          {uploading && <p className="text-sm text-gray-500">Uploading...</p>}
+          {uploading && <p className="text-sm text-muted-foreground">Uploading...</p>}
           {formData.featured_image && (
             <div className="relative w-full h-48 rounded-lg overflow-hidden group mt-2">
               <img
@@ -246,7 +246,7 @@ function PageForm({ page, authorEmail, onSuccess }) {
 
       {/* Layout Options */}
       <div className="p-4 bg-blue-50 rounded-lg space-y-4">
-        <h3 className="font-semibold text-gray-900 text-lg">Layout Settings</h3>
+        <h3 className="font-semibold text-foreground text-lg">Layout Settings</h3>
 
         <div className="flex items-center gap-3">
           <Switch
@@ -256,7 +256,7 @@ function PageForm({ page, authorEmail, onSuccess }) {
           />
           <div>
             <Label htmlFor="useGlobalLayout">Use Global Header & Footer</Label>
-            <p className="text-xs text-gray-600">
+            <p className="text-xs text-muted-foreground">
               Enable to show the site's header and footer on this page
             </p>
           </div>
@@ -284,8 +284,8 @@ function PageForm({ page, authorEmail, onSuccess }) {
       </div>
 
       {/* SEO Fields */}
-      <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
-        <h3 className="font-semibold text-gray-900 text-lg">SEO Settings</h3>
+      <div className="space-y-4 p-4 bg-muted/50 rounded-lg">
+        <h3 className="font-semibold text-foreground text-lg">SEO Settings</h3>
 
         <div>
           <Label htmlFor="seoTitle">SEO Title</Label>
@@ -316,7 +316,7 @@ function PageForm({ page, authorEmail, onSuccess }) {
         </Button>
         <Button
           type="submit"
-          className="bg-[#15B46A] hover:bg-[#0F9456]"
+          className="bg-brand hover:bg-brand-dark"
           disabled={saveMutation.isPending || !formData.title || !formData.slug || !formData.content}
         >
           {saveMutation.isPending ? 'Saving...' : page ? 'Update Page' : 'Create Page'}
@@ -378,7 +378,7 @@ export default function PageEditor() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -387,13 +387,13 @@ export default function PageEditor() {
   if (pageId && pageData === null) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-muted/50 py-8">
       <div className="max-w-6xl mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
@@ -401,7 +401,7 @@ export default function PageEditor() {
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back
             </Button>
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold text-foreground">
               {pageId ? 'Edit Page' : 'Create New Page'}
             </h1>
           </div>

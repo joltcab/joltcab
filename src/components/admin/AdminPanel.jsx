@@ -13,10 +13,10 @@ import { motion, AnimatePresence } from 'framer-motion'; // Import framer-motion
 // The main Tabs, TabsList, TabsTrigger, TabsContent components are removed as the navigation structure changes.
 
 // Minimal Card components
-const Card = ({ children, className }) => <div className={`bg-white p-6 rounded-lg shadow-sm border border-gray-200 ${className || ''}`}>{children}</div>;
+const Card = ({ children, className }) => <div className={`bg-card p-6 rounded-lg shadow-sm border border-border ${className || ''}`}>{children}</div>;
 const CardHeader = ({ children, className }) => <div className={`mb-4 ${className || ''}`}>{children}</div>;
-const CardTitle = ({ children, className }) => <h3 className={`text-xl font-semibold mb-2 text-gray-900 ${className || ''}`}>{children}</h3>;
-const CardDescription = ({ children, className }) => <p className={`text-gray-600 text-sm ${className || ''}`}>{children}</p>;
+const CardTitle = ({ children, className }) => <h3 className={`text-xl font-semibold mb-2 text-foreground ${className || ''}`}>{children}</h3>;
+const CardDescription = ({ children, className }) => <p className={`text-muted-foreground text-sm ${className || ''}`}>{children}</p>;
 const CardContent = ({ children, className }) => <div className={`${className || ''}`}>{children}</div>;
 
 // Minimal Alert components
@@ -53,8 +53,8 @@ const LoadingFallback = () => (
 const ComingSoon = ({ featureName = "This feature" }) => (
   <div className="flex items-center justify-center h-96">
     <div className="text-center">
-      <h3 className="text-2xl font-bold text-gray-900 mb-2">{featureName} Coming Soon</h3>
-      <p className="text-gray-600">Our team is working hard to bring this feature to you.</p>
+      <h3 className="text-2xl font-bold text-foreground mb-2">{featureName} Coming Soon</h3>
+      <p className="text-muted-foreground">Our team is working hard to bring this feature to you.</p>
     </div>
   </div>
 );
@@ -62,7 +62,7 @@ const ComingSoon = ({ featureName = "This feature" }) => (
 const ErrorDisplay = ({ error }) => (
   <div className="bg-red-50 border border-red-200 rounded-lg p-6">
     <h3 className="text-lg font-semibold text-red-800 mb-2">Error Loading Content</h3>
-    <p className="text-red-600">{error?.message || 'Unknown error occurred'}</p>
+    <p className="text-red-600 dark:text-red-400">{error?.message || 'Unknown error occurred'}</p>
   </div>
 );
 
@@ -150,7 +150,7 @@ export default function AdminPanel() {
   };
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-muted/50">
       {/* Sidebar */}
       <div className="w-64 bg-gray-800 text-white flex flex-col p-4 shadow-lg overflow-y-auto">
         <div className="flex items-center mb-6 mt-2">
@@ -173,10 +173,10 @@ export default function AdminPanel() {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-y-auto bg-gray-100">
-        <header className="bg-white shadow-sm p-4 border-b border-gray-200">
+      <div className="flex-1 overflow-y-auto bg-muted">
+        <header className="bg-card shadow-sm p-4 border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 className="text-2xl font-semibold text-gray-900 capitalize">{activeTab.replace(/-/g, ' ')}</h1>
+            <h1 className="text-2xl font-semibold text-foreground capitalize">{activeTab.replace(/-/g, ' ')}</h1>
           </div>
         </header>
         <div className="p-8 max-w-7xl mx-auto">

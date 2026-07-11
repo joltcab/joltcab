@@ -71,16 +71,16 @@ export default function PWAInstaller() {
         exit={{ opacity: 0, y: 50 }}
         className="fixed bottom-4 right-4 z-50 max-w-sm"
       >
-        <Card className="shadow-2xl border-2 border-[#15B46A]">
+        <Card className="shadow-2xl border-2 border-brand">
           <CardContent className="p-6">
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-xl flex items-center justify-center">
+                <div className="w-12 h-12 bg-gradient-to-br from-brand to-brand-dark rounded-xl flex items-center justify-center">
                   <Smartphone className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900">Install JoltCab</h3>
-                  <p className="text-xs text-gray-600">Get the app experience</p>
+                  <h3 className="font-bold text-foreground">Install SubeUp</h3>
+                  <p className="text-xs text-muted-foreground">Get the app experience</p>
                 </div>
               </div>
               <Button
@@ -93,28 +93,28 @@ export default function PWAInstaller() {
               </Button>
             </div>
 
-            <ul className="space-y-2 mb-4 text-sm text-gray-600">
+            <ul className="space-y-2 mb-4 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-600" />
+                <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
                 <span>Faster performance</span>
               </li>
               <li className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-600" />
+                <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
                 <span>Work offline</span>
               </li>
               <li className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-600" />
+                <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
                 <span>Push notifications</span>
               </li>
               <li className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-600" />
+                <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
                 <span>Home screen access</span>
               </li>
             </ul>
 
             <Button
               onClick={handleInstall}
-              className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A]"
+              className="w-full bg-gradient-to-r from-brand to-brand-dark hover:from-[#0F9456] hover:to-[#15B46A]"
             >
               <Download className="w-4 h-4 mr-2" />
               Install App

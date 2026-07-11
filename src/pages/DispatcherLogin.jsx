@@ -107,7 +107,7 @@ export default function DispatcherLogin() {
             <Radio className="w-10 h-10 text-white" />
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">Dispatcher Login</h1>
-          <p className="text-gray-400">Manage your fleet operations</p>
+          <p className="text-muted-foreground">Manage your fleet operations</p>
         </div>
 
         <Card className="border-indigo-900 bg-gray-800/50 backdrop-blur-sm shadow-2xl">
@@ -160,7 +160,7 @@ export default function DispatcherLogin() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
                     disabled={loggingIn}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -188,7 +188,7 @@ export default function DispatcherLogin() {
             </form>
 
             <div className="mt-6 text-center">
-              <p className="text-gray-400 text-sm">
+              <p className="text-muted-foreground text-sm">
                 Don't have an account?{' '}
                 <a href={createPageUrl("Register")} className="text-indigo-400 hover:text-indigo-300 font-medium">
                   Register as Dispatcher

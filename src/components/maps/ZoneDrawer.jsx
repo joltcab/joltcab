@@ -158,10 +158,10 @@ export default function ZoneDrawer({
 
   if (!isLoaded) {
     return (
-      <Card style={{ height }} className="flex items-center justify-center bg-gray-50">
+      <Card style={{ height }} className="flex items-center justify-center bg-muted/50">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading map...</p>
+          <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading map...</p>
         </div>
       </Card>
     );
@@ -173,12 +173,12 @@ export default function ZoneDrawer({
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-semibold text-lg">Draw Zone Boundaries</h3>
-            <p className="text-sm text-gray-600">Click on the map to draw zone boundaries</p>
+            <p className="text-sm text-muted-foreground">Click on the map to draw zone boundaries</p>
           </div>
           
           <div className="flex gap-2">
             {!drawingMode && (
-              <Button onClick={startDrawing} className="bg-[#15B46A] hover:bg-[#0F9456]">
+              <Button onClick={startDrawing} className="bg-brand hover:bg-brand-dark">
                 <Pencil className="w-4 h-4 mr-2" />
                 Start Drawing
               </Button>
@@ -191,7 +191,7 @@ export default function ZoneDrawer({
         </div>
       </Card>
 
-      <div ref={mapRef} style={{ height, width: '100%' }} className="rounded-xl shadow-lg border-2 border-gray-200" />
+      <div ref={mapRef} style={{ height, width: '100%' }} className="rounded-xl shadow-lg border-2 border-border" />
 
       {drawingMode && (
         <Card className="p-4 bg-blue-50 border-blue-200">

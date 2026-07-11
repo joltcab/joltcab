@@ -41,10 +41,10 @@ export default function HotelsManagement() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'active': return 'bg-green-100 text-green-800';
+      case 'active': return 'bg-green-100 dark:bg-green-500/15 text-green-800';
       case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'suspended': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'suspended': return 'bg-red-100 dark:bg-red-500/15 text-red-800';
+      default: return 'bg-muted text-gray-800';
     }
   };
 
@@ -52,14 +52,14 @@ export default function HotelsManagement() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Hotel Partners</h2>
-          <p className="text-gray-600 mt-1">Manage hotel partnerships and accounts</p>
+          <h2 className="text-3xl font-bold text-foreground">Hotel Partners</h2>
+          <p className="text-muted-foreground mt-1">Manage hotel partnerships and accounts</p>
         </div>
         <div className="flex items-center gap-3">
           <Badge className="bg-yellow-100 text-yellow-800">
             {hotelProfiles.filter(h => h.status === 'pending').length} Pending
           </Badge>
-          <Badge className="bg-green-100 text-green-800">
+          <Badge className="bg-green-100 dark:bg-green-500/15 text-green-800">
             {hotelProfiles.filter(h => h.status === 'active').length} Active
           </Badge>
         </div>
@@ -69,7 +69,7 @@ export default function HotelsManagement() {
         <CardContent className="p-4">
           <div className="flex gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Search hotels..."
                 value={searchTerm}
@@ -97,8 +97,8 @@ export default function HotelsManagement() {
           <Card>
             <CardContent className="p-12 text-center">
               <Hotel className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-semibold text-gray-900 mb-2">No hotel partners found</p>
-              <p className="text-gray-600">Hotel registrations will appear here</p>
+              <p className="text-lg font-semibold text-foreground mb-2">No hotel partners found</p>
+              <p className="text-muted-foreground">Hotel registrations will appear here</p>
             </CardContent>
           </Card>
         ) : (
@@ -115,7 +115,7 @@ export default function HotelsManagement() {
                       
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <h3 className="text-xl font-bold text-gray-900">{hotel.hotel_name}</h3>
+                          <h3 className="text-xl font-bold text-foreground">{hotel.hotel_name}</h3>
                           <Badge className={getStatusColor(hotel.status)}>
                             {hotel.status}
                           </Badge>
@@ -128,7 +128,7 @@ export default function HotelsManagement() {
                           )}
                         </div>
                         
-                        <div className="grid md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-gray-600">
+                        <div className="grid md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-muted-foreground">
                           <div>
                             <p><strong>Contact:</strong> {hotel.contact_name}</p>
                             <p><strong>Email:</strong> {hotel.user_email}</p>
@@ -163,7 +163,7 @@ export default function HotelsManagement() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="text-red-600 border-red-200 hover:bg-red-50"
+                            className="text-red-600 dark:text-red-400 border-red-200 hover:bg-red-50"
                             onClick={() => updateStatusMutation.mutate({ id: hotel.id, status: 'suspended' })}
                           >
                             <XCircle className="w-4 h-4 mr-1" />
@@ -175,7 +175,7 @@ export default function HotelsManagement() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="text-red-600 border-red-200 hover:bg-red-50"
+                          className="text-red-600 dark:text-red-400 border-red-200 hover:bg-red-50"
                           onClick={() => updateStatusMutation.mutate({ id: hotel.id, status: 'suspended' })}
                         >
                           <XCircle className="w-4 h-4 mr-1" />
@@ -185,7 +185,7 @@ export default function HotelsManagement() {
                       {hotel.status === 'suspended' && (
                         <Button
                           size="sm"
-                          className="bg-[#15B46A] hover:bg-[#0F9456] text-white"
+                          className="bg-brand hover:bg-brand-dark text-white"
                           onClick={() => updateStatusMutation.mutate({ id: hotel.id, status: 'active' })}
                         >
                           <CheckCircle className="w-4 h-4 mr-1" />

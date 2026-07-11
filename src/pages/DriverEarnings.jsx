@@ -147,7 +147,7 @@ export default function DriverEarnings() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="w-12 h-12 border-4 border-[#15B46A] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -158,7 +158,7 @@ export default function DriverEarnings() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-[#15B46A] to-[#0F9456] rounded-3xl p-8 text-white shadow-xl"
+        className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
       >
         <h1 className="text-3xl font-bold mb-2">My Earnings</h1>
         <p className="text-white/90">Track your income and performance</p>
@@ -170,13 +170,13 @@ export default function DriverEarnings() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Earnings</p>
-                <p className="text-3xl font-bold text-[#15B46A]">
+                <p className="text-sm text-muted-foreground">Total Earnings</p>
+                <p className="text-3xl font-bold text-brand">
                   ${summary.totalEarnings.toFixed(2)}
                 </p>
               </div>
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                <DollarSign className="w-6 h-6 text-[#15B46A]" />
+              <div className="w-12 h-12 bg-green-100 dark:bg-green-500/15 rounded-full flex items-center justify-center">
+                <DollarSign className="w-6 h-6 text-brand" />
               </div>
             </div>
           </CardContent>
@@ -186,11 +186,11 @@ export default function DriverEarnings() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Trips</p>
-                <p className="text-3xl font-bold text-gray-900">{summary.trips}</p>
+                <p className="text-sm text-muted-foreground">Total Trips</p>
+                <p className="text-3xl font-bold text-foreground">{summary.trips}</p>
               </div>
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                <TrendingUp className="w-6 h-6 text-blue-600" />
+              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-500/15 rounded-full flex items-center justify-center">
+                <TrendingUp className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
             </div>
           </CardContent>
@@ -200,7 +200,7 @@ export default function DriverEarnings() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Tips Received</p>
+                <p className="text-sm text-muted-foreground">Tips Received</p>
                 <p className="text-3xl font-bold text-yellow-600">
                   ${summary.tips.toFixed(2)}
                 </p>
@@ -216,13 +216,13 @@ export default function DriverEarnings() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Bonuses</p>
-                <p className="text-3xl font-bold text-purple-600">
+                <p className="text-sm text-muted-foreground">Bonuses</p>
+                <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">
                   ${summary.bonus.toFixed(2)}
                 </p>
               </div>
-              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                <TrendingUp className="w-6 h-6 text-purple-600" />
+              <div className="w-12 h-12 bg-purple-100 dark:bg-purple-500/15 rounded-full flex items-center justify-center">
+                <TrendingUp className="w-6 h-6 text-purple-600 dark:text-purple-400" />
               </div>
             </div>
           </CardContent>
@@ -235,7 +235,7 @@ export default function DriverEarnings() {
           <div className="flex flex-wrap items-end gap-4">
             {/* Quick Date Buttons */}
             <div className="flex-1 min-w-[200px]">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Quick Filters</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">Quick Filters</label>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => setQuickDateRange("today")}>
                   Today
@@ -254,7 +254,7 @@ export default function DriverEarnings() {
 
             {/* Date Range */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">Start Date</label>
               <Input
                 type="date"
                 value={startDate}
@@ -263,7 +263,7 @@ export default function DriverEarnings() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">End Date</label>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">End Date</label>
               <Input
                 type="date"
                 value={endDate}
@@ -272,7 +272,7 @@ export default function DriverEarnings() {
             </div>
 
             {/* Export Button */}
-            <Button onClick={exportToExcel} className="bg-[#15B46A] hover:bg-[#0F9456]">
+            <Button onClick={exportToExcel} className="bg-brand hover:bg-brand-dark">
               <Download className="w-4 h-4 mr-2" />
               Export Excel
             </Button>
@@ -290,52 +290,52 @@ export default function DriverEarnings() {
             <table className="w-full">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left p-4 font-semibold text-gray-700">Date</th>
-                  <th className="text-left p-4 font-semibold text-gray-700">Ride ID</th>
-                  <th className="text-right p-4 font-semibold text-gray-700">Gross</th>
-                  <th className="text-right p-4 font-semibold text-gray-700">Commission</th>
-                  <th className="text-right p-4 font-semibold text-gray-700">Net</th>
-                  <th className="text-right p-4 font-semibold text-gray-700">Tips</th>
-                  <th className="text-right p-4 font-semibold text-gray-700">Bonus</th>
-                  <th className="text-right p-4 font-semibold text-gray-700">Total</th>
-                  <th className="text-center p-4 font-semibold text-gray-700">Status</th>
+                  <th className="text-left p-4 font-semibold text-muted-foreground">Date</th>
+                  <th className="text-left p-4 font-semibold text-muted-foreground">Ride ID</th>
+                  <th className="text-right p-4 font-semibold text-muted-foreground">Gross</th>
+                  <th className="text-right p-4 font-semibold text-muted-foreground">Commission</th>
+                  <th className="text-right p-4 font-semibold text-muted-foreground">Net</th>
+                  <th className="text-right p-4 font-semibold text-muted-foreground">Tips</th>
+                  <th className="text-right p-4 font-semibold text-muted-foreground">Bonus</th>
+                  <th className="text-right p-4 font-semibold text-muted-foreground">Total</th>
+                  <th className="text-center p-4 font-semibold text-muted-foreground">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {earningsData.length === 0 ? (
                   <tr>
-                    <td colSpan="9" className="text-center py-12 text-gray-500">
+                    <td colSpan="9" className="text-center py-12 text-muted-foreground">
                       No earnings data found
                     </td>
                   </tr>
                 ) : (
                   earningsData.map((earning) => (
-                    <tr key={earning.id} className="border-b hover:bg-gray-50">
+                    <tr key={earning.id} className="border-b hover:bg-muted/50">
                       <td className="p-4">{format(new Date(earning.date), "dd/MM/yyyy")}</td>
-                      <td className="p-4 text-sm text-gray-600">
+                      <td className="p-4 text-sm text-muted-foreground">
                         {earning.ride_id?.slice(0, 8) || "N/A"}
                       </td>
                       <td className="p-4 text-right">${earning.gross_amount.toFixed(2)}</td>
-                      <td className="p-4 text-right text-red-600">
+                      <td className="p-4 text-right text-red-600 dark:text-red-400">
                         -${earning.commission_amount.toFixed(2)}
                       </td>
                       <td className="p-4 text-right font-semibold">
                         ${earning.net_amount.toFixed(2)}
                       </td>
-                      <td className="p-4 text-right text-green-600">
+                      <td className="p-4 text-right text-green-600 dark:text-green-400">
                         +${earning.tips.toFixed(2)}
                       </td>
-                      <td className="p-4 text-right text-purple-600">
+                      <td className="p-4 text-right text-purple-600 dark:text-purple-400">
                         +${earning.bonus.toFixed(2)}
                       </td>
-                      <td className="p-4 text-right font-bold text-[#15B46A]">
+                      <td className="p-4 text-right font-bold text-brand">
                         ${earning.total_earnings.toFixed(2)}
                       </td>
                       <td className="p-4 text-center">
                         <span
                           className={`px-3 py-1 rounded-full text-xs font-semibold ${
                             earning.payment_status === "paid"
-                              ? "bg-green-100 text-green-800"
+                              ? "bg-green-100 dark:bg-green-500/15 text-green-800"
                               : "bg-yellow-100 text-yellow-800"
                           }`}
                         >

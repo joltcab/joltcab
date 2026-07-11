@@ -285,7 +285,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
     const serviceName = selectedService?.service.name || "Standard";
     const price = offerPrice || "Not specified";
     
-    const message = `Hello JoltCab! I need a ride:\n\n` +
+    const message = `Hello SubeUp! I need a ride:\n\n` +
                    `📍 Pickup: ${pickup}\n` +
                    `📍 Dropoff: ${dropoff}\n` +
                    `🕐 When: ${when}\n` +
@@ -329,7 +329,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                     type="button"
                     variant={bookingType === "now" ? "default" : "outline"}
                     onClick={() => setBookingType("now")}
-                    className={bookingType === "now" ? "bg-[#15B46A] hover:bg-[#0F9456]" : ""}
+                    className={bookingType === "now" ? "bg-brand hover:bg-brand-dark" : ""}
                   >
                     <Clock className="w-4 h-4 mr-2" />
                     Now
@@ -338,7 +338,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                     type="button"
                     variant={bookingType === "schedule" ? "default" : "outline"}
                     onClick={() => setBookingType("schedule")}
-                    className={bookingType === "schedule" ? "bg-[#15B46A] hover:bg-[#0F9456]" : ""}
+                    className={bookingType === "schedule" ? "bg-brand hover:bg-brand-dark" : ""}
                   >
                     <Calendar className="w-4 h-4 mr-2" />
                     Schedule
@@ -379,7 +379,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <Label className="flex items-center gap-2 text-base font-semibold">
-                      <MapPin className="w-4 h-4 text-green-600" />
+                      <MapPin className="w-4 h-4 text-green-600 dark:text-green-400" />
                       Pickup Location
                     </Label>
                     <Button
@@ -408,7 +408,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
 
                 <div>
                   <Label className="flex items-center gap-2 mb-2 text-base font-semibold">
-                    <MapPin className="w-4 h-4 text-red-600" />
+                    <MapPin className="w-4 h-4 text-red-600 dark:text-red-400" />
                     Dropoff Location
                   </Label>
                   <GoogleMapLoader>
@@ -442,31 +442,31 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                       
                       {loadingFare ? (
                         <div className="flex items-center justify-center py-8">
-                          <Loader2 className="w-8 h-8 animate-spin text-[#15B46A]" />
-                          <span className="ml-3 text-gray-600">Calculating best route...</span>
+                          <Loader2 className="w-8 h-8 animate-spin text-brand" />
+                          <span className="ml-3 text-muted-foreground">Calculating best route...</span>
                         </div>
                       ) : routeDetails && (
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
                           <div className="text-center p-4 bg-blue-50 rounded-lg">
-                            <p className="text-3xl font-bold text-blue-600">
+                            <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">
                               {routeDetails.distance_km.toFixed(1)} km
                             </p>
-                            <p className="text-sm text-gray-600">Distance</p>
+                            <p className="text-sm text-muted-foreground">Distance</p>
                           </div>
                           <div className="text-center p-4 bg-purple-50 rounded-lg">
-                            <p className="text-3xl font-bold text-purple-600">
+                            <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">
                               {Math.round(routeDetails.duration_minutes)} min
                             </p>
-                            <p className="text-sm text-gray-600">
+                            <p className="text-sm text-muted-foreground">
                               {routeDetails.traffic_conditions === 'heavy' ? 'With Traffic' : 'Duration'}
                             </p>
                           </div>
                           {advancedFare?.surge_multiplier > 1 && (
                             <div className="text-center p-4 bg-orange-50 rounded-lg">
-                              <p className="text-3xl font-bold text-orange-600">
+                              <p className="text-3xl font-bold text-orange-600 dark:text-orange-400">
                                 {advancedFare.surge_multiplier}x
                               </p>
-                              <p className="text-sm text-gray-600">Surge Pricing</p>
+                              <p className="text-sm text-muted-foreground">Surge Pricing</p>
                             </div>
                           )}
                           {advancedFare?.zone_surcharge > 0 && (
@@ -474,7 +474,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                               <p className="text-3xl font-bold text-yellow-600">
                                 +${advancedFare.zone_surcharge.toFixed(2)}
                               </p>
-                              <p className="text-sm text-gray-600">Zone Fee</p>
+                              <p className="text-sm text-muted-foreground">Zone Fee</p>
                             </div>
                           )}
                         </div>
@@ -482,7 +482,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
 
                       {routeDetails?.traffic_conditions === 'heavy' && (
                         <Alert className="mt-4 bg-orange-50 border-orange-200">
-                          <AlertCircle className="w-4 h-4 text-orange-600" />
+                          <AlertCircle className="w-4 h-4 text-orange-600 dark:text-orange-400" />
                           <AlertDescription className="text-sm text-orange-900">
                             Heavy traffic detected. Estimated time includes current traffic conditions.
                           </AlertDescription>
@@ -517,23 +517,23 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                               onClick={() => handleServiceSelect(serviceType)}
                               className={`w-full p-4 rounded-xl border-2 transition-all hover:shadow-lg ${
                                 selectedService?.service.id === serviceType.id
-                                  ? 'border-[#15B46A] bg-green-50'
-                                  : 'border-gray-200 hover:border-[#15B46A]'
+                                  ? 'border-brand bg-green-50'
+                                  : 'border-border hover:border-brand'
                               }`}
                             >
                               <div className="text-center">
                                 <div className="text-4xl mb-2">🚗</div>
-                                <h4 className="font-bold text-gray-900 mb-1">
+                                <h4 className="font-bold text-foreground mb-1">
                                   {serviceType.name}
                                 </h4>
-                                <p className="text-xs text-gray-600 mb-3">
+                                <p className="text-xs text-muted-foreground mb-3">
                                   {serviceType.description || `Up to ${serviceType.max_space} passengers`}
                                 </p>
-                                <div className="text-2xl font-bold text-[#15B46A]">
+                                <div className="text-2xl font-bold text-brand">
                                   {selectedService?.service.id === serviceType.id && advancedFare && !loadingFare ? 
                                     `$${advancedFare.total.toFixed(2)}` : 'Get Price'}
                                 </div>
-                                <p className="text-xs text-gray-500 mt-1">
+                                <p className="text-xs text-muted-foreground mt-1">
                                   {selectedService?.service.id === serviceType.id && advancedFare && !loadingFare ? 
                                     'Calculated fare' : 'Select to view fare'}
                                 </p>
@@ -559,50 +559,50 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                     <CardContent className="pt-6">
                       <Label className="text-base font-semibold mb-4 block">Fare Breakdown</Label>
                       
-                      <div className="space-y-2 mb-6 p-4 bg-gray-50 rounded-lg">
+                      <div className="space-y-2 mb-6 p-4 bg-muted/50 rounded-lg">
                         <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">Base Price</span>
+                          <span className="text-muted-foreground">Base Price</span>
                           <span className="font-semibold">${advancedFare.base_price.toFixed(2)}</span>
                         </div>
                         {advancedFare.distance_charge > 0 && (
                           <div className="flex justify-between text-sm">
-                            <span className="text-gray-600">Distance ({routeDetails.distance_km.toFixed(1)} km)</span>
+                            <span className="text-muted-foreground">Distance ({routeDetails.distance_km.toFixed(1)} km)</span>
                             <span className="font-semibold">${advancedFare.distance_charge.toFixed(2)}</span>
                           </div>
                         )}
                         {advancedFare.time_charge > 0 && (
                           <div className="flex justify-between text-sm">
-                            <span className="text-gray-600">Time ({Math.round(routeDetails.duration_minutes)} min)</span>
+                            <span className="text-muted-foreground">Time ({Math.round(routeDetails.duration_minutes)} min)</span>
                             <span className="font-semibold">${advancedFare.time_charge.toFixed(2)}</span>
                           </div>
                         )}
                         {advancedFare.zone_surcharge > 0 && (
                           <div className="flex justify-between text-sm">
-                            <span className="text-gray-600">Zone Surcharge</span>
-                            <span className="font-semibold text-orange-600">+${advancedFare.zone_surcharge.toFixed(2)}</span>
+                            <span className="text-muted-foreground">Zone Surcharge</span>
+                            <span className="font-semibold text-orange-600 dark:text-orange-400">+${advancedFare.zone_surcharge.toFixed(2)}</span>
                           </div>
                         )}
                         {advancedFare.surge_multiplier > 1 && (
                           <div className="flex justify-between text-sm">
-                            <span className="text-gray-600">Surge ({advancedFare.surge_multiplier}x)</span>
-                            <span className="font-semibold text-orange-600">Applied</span>
+                            <span className="text-muted-foreground">Surge ({advancedFare.surge_multiplier}x)</span>
+                            <span className="font-semibold text-orange-600 dark:text-orange-400">Applied</span>
                           </div>
                         )}
                         {advancedFare.tax > 0 && (
                           <div className="flex justify-between text-sm">
-                            <span className="text-gray-600">Tax</span>
+                            <span className="text-muted-foreground">Tax</span>
                             <span className="font-semibold">${advancedFare.tax.toFixed(2)}</span>
                           </div>
                         )}
                         {advancedFare.discount > 0 && (
                           <div className="flex justify-between text-sm">
-                            <span className="text-gray-600">Discount</span>
-                            <span className="font-semibold text-green-600">-${advancedFare.discount.toFixed(2)}</span>
+                            <span className="text-muted-foreground">Discount</span>
+                            <span className="font-semibold text-green-600 dark:text-green-400">-${advancedFare.discount.toFixed(2)}</span>
                           </div>
                         )}
-                        <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-300">
+                        <div className="flex justify-between text-lg font-bold pt-2 border-t border-border">
                           <span>Total</span>
-                          <span className="text-[#15B46A]">${advancedFare.total.toFixed(2)}</span>
+                          <span className="text-brand">${advancedFare.total.toFixed(2)}</span>
                         </div>
                       </div>
                     </CardContent>
@@ -680,10 +680,10 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                             className={priceError ? "border-red-500" : ""}
                           />
                           {priceError && (
-                            <p className="text-xs text-red-600 mt-1">{priceError}</p>
+                            <p className="text-xs text-red-600 dark:text-red-400 mt-1">{priceError}</p>
                           )}
                           {selectedService?.minPrice && selectedService?.maxPrice && (
-                            <p className="text-xs text-gray-500 mt-1">
+                            <p className="text-xs text-muted-foreground mt-1">
                               Range: ${selectedService.minPrice.toFixed(2)} - ${selectedService.maxPrice.toFixed(2)}
                             </p>
                           )}
@@ -691,7 +691,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                       </div>
 
                       <Alert className="bg-blue-50 border-blue-200">
-                        <AlertCircle className="w-4 h-4 text-blue-600" />
+                        <AlertCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                         <AlertDescription className="text-sm text-blue-900">
                           You can negotiate the price within 10% below to 50% above the estimated fare. 
                           Drivers can accept, counter-offer, or decline your request.
@@ -713,7 +713,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                   <Button
                     onClick={handleBookViaApp}
                     disabled={createRideMutation.isPending || !!priceError || loadingFare || !offerPrice || parseFloat(offerPrice) === 0}
-                    className="w-full bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] h-16 text-lg font-semibold shadow-xl"
+                    className="w-full bg-gradient-to-r from-brand to-brand-dark hover:from-[#0F9456] hover:to-[#15B46A] h-16 text-lg font-semibold shadow-xl"
                   >
                     {createRideMutation.isPending ? (
                       <>
@@ -739,7 +739,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <Label className="flex items-center gap-2 text-base font-semibold">
-                      <MapPin className="w-4 h-4 text-green-600" />
+                      <MapPin className="w-4 h-4 text-green-600 dark:text-green-400" />
                       Pickup Location
                     </Label>
                     <Button
@@ -768,7 +768,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
 
                 <div>
                   <Label className="flex items-center gap-2 mb-2 text-base font-semibold">
-                    <MapPin className="w-4 h-4 text-red-600" />
+                    <MapPin className="w-4 h-4 text-red-600 dark:text-red-400" />
                     Dropoff Location
                   </Label>
                   <GoogleMapLoader>
@@ -785,7 +785,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                     type="button"
                     variant={bookingType === "now" ? "default" : "outline"}
                     onClick={() => setBookingType("now")}
-                    className={bookingType === "now" ? "bg-[#15B46A]" : ""}
+                    className={bookingType === "now" ? "bg-brand" : ""}
                   >
                     Now
                   </Button>
@@ -793,7 +793,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                     type="button"
                     variant={bookingType === "schedule" ? "default" : "outline"}
                     onClick={() => setBookingType("schedule")}
-                    className={bookingType === "schedule" ? "bg-[#15B46A]" : ""}
+                    className={bookingType === "schedule" ? "bg-brand" : ""}
                   >
                     Schedule
                   </Button>

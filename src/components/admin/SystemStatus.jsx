@@ -8,29 +8,29 @@ export default function SystemStatus({ stats }) {
       label: "System Status",
       value: "Operational",
       icon: CheckCircle,
-      color: "text-green-600",
-      bg: "bg-green-100",
+      color: "text-green-600 dark:text-green-400",
+      bg: "bg-green-100 dark:bg-green-500/15",
     },
     {
       label: "API Uptime",
       value: "99.9%",
       icon: Activity,
-      color: "text-blue-600",
-      bg: "bg-blue-100",
+      color: "text-blue-600 dark:text-blue-400",
+      bg: "bg-blue-100 dark:bg-blue-500/15",
     },
     {
       label: "Avg Response Time",
       value: "145ms",
       icon: Clock,
-      color: "text-purple-600",
-      bg: "bg-purple-100",
+      color: "text-purple-600 dark:text-purple-400",
+      bg: "bg-purple-100 dark:bg-purple-500/15",
     },
     {
       label: "Daily Active Users",
       value: stats?.activeUsers || 0,
       icon: TrendingUp,
-      color: "text-orange-600",
-      bg: "bg-orange-100",
+      color: "text-orange-600 dark:text-orange-400",
+      bg: "bg-orange-100 dark:bg-orange-500/15",
     },
   ];
 
@@ -47,8 +47,8 @@ export default function SystemStatus({ stats }) {
                 </div>
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
               </div>
-              <p className="text-2xl font-bold text-gray-900 mb-1">{metric.value}</p>
-              <p className="text-sm text-gray-600">{metric.label}</p>
+              <p className="text-2xl font-bold text-foreground mb-1">{metric.value}</p>
+              <p className="text-sm text-muted-foreground">{metric.label}</p>
             </CardContent>
           </Card>
         );

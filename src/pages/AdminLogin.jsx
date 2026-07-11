@@ -59,7 +59,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#15B46A] to-[#0F9456] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-brand to-brand-dark flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -69,13 +69,13 @@ export default function AdminLogin() {
           <CardContent className="p-8">
             {/* Header */}
             <div className="text-center mb-8">
-              <div className="w-20 h-20 bg-gradient-to-br from-[#15B46A] to-[#0F9456] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
+              <div className="w-20 h-20 bg-gradient-to-br from-brand to-brand-dark rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
                 <Shield className="w-10 h-10 text-white" />
               </div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                JoltCab Admin
+              <h1 className="text-3xl font-bold text-foreground mb-2">
+                SubeUp Admin
               </h1>
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 Enter your credentials to access the admin panel
               </p>
             </div>
@@ -83,7 +83,7 @@ export default function AdminLogin() {
             {/* Error Alert */}
             {error && (
               <Alert className="mb-6 border-red-200 bg-red-50">
-                <AlertCircle className="w-4 h-4 text-red-600" />
+                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
                 <AlertDescription className="text-red-800">
                   {error}
                 </AlertDescription>
@@ -128,7 +128,7 @@ export default function AdminLogin() {
 
               <Button
                 type="submit"
-                className="w-full h-12 bg-gradient-to-r from-[#15B46A] to-[#0F9456] hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold text-lg"
+                className="w-full h-12 bg-gradient-to-r from-brand to-brand-dark hover:from-[#0F9456] hover:to-[#15B46A] text-white font-semibold text-lg"
                 disabled={loading}
               >
                 {loading ? (
@@ -147,7 +147,7 @@ export default function AdminLogin() {
               <button
                 type="button"
                 onClick={handleForgotPassword}
-                className="text-[#15B46A] hover:underline text-sm font-medium"
+                className="text-brand hover:underline text-sm font-medium"
                 disabled={loading}
               >
                 Forgot your password?
@@ -156,11 +156,11 @@ export default function AdminLogin() {
 
             {/* Default Credentials Info */}
             <Alert className="mt-6 bg-blue-50 border-blue-200">
-              <AlertCircle className="w-4 h-4 text-blue-600" />
+              <AlertCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <AlertDescription className="text-sm text-blue-900">
                 <strong>Default credentials:</strong><br />
-                Username: <code className="bg-white px-2 py-1 rounded">eber</code><br />
-                Password: <code className="bg-white px-2 py-1 rounded">developertest123abcxyz@</code>
+                Username: <code className="bg-card px-2 py-1 rounded">eber</code><br />
+                Password: <code className="bg-card px-2 py-1 rounded">developertest123abcxyz@</code>
               </AlertDescription>
             </Alert>
           </CardContent>
