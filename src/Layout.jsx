@@ -10,12 +10,15 @@ export default function Layout({ children, currentPageName }) {
 
   // ========================================
   // ⚠️ ADMIN PANEL - ABSOLUTAMENTE SIN HEADER/FOOTER
+  // Cualquier página del panel admin (AdminPanel, AdminDashboard,
+  // AdminSettings, AdminCities, etc.) o ruta que contenga "admin"
   // ========================================
-  if (currentPageName === "AdminPanel" || 
-      currentPageName === "adminpanel" || 
-      currentPageName === "admin-panel" ||
-      window.location.pathname.includes("adminpanel")) {
-    console.log("✅ ✅ ✅ ADMIN PANEL DETECTED - NO HEADER/FOOTER ✅ ✅ ✅");
+  const isAdminPage =
+    currentPageName?.toLowerCase().startsWith("admin") ||
+    /\/admin/i.test(window.location.pathname);
+
+  if (isAdminPage) {
+    console.log("✅ ✅ ✅ ADMIN PAGE DETECTED - NO HEADER/FOOTER ✅ ✅ ✅", currentPageName);
     return (
       <RealtimeProvider>
         {children}
