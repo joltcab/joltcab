@@ -1,0 +1,42 @@
+{
+  "name": "CorporateMember",
+  "type": "object",
+  "properties": {
+    "corporate_email": {
+      "type": "string",
+      "description": "Corporate account email"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Member user email"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "removed"
+      ],
+      "default": "pending",
+      "description": "Membership status"
+    }
+  },
+  "required": [
+    "corporate_email",
+    "user_email"
+  ],
+  "rls": {
+    "create": {
+      "data.corporate_email": "{{user.email}}"
+    },
+    "read": {
+      "data.corporate_email": "{{user.email}}"
+    },
+    "update": {
+      "data.corporate_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.corporate_email": "{{user.email}}"
+    }
+  }
+}

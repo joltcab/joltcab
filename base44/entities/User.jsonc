@@ -65,6 +65,14 @@
     "emergency_contact_phone": {
       "type": "string",
       "description": "Phone of emergency contact"
+    },
+    "device_type": {
+      "type": "string",
+      "description": "Device type (iOS/Android/Web)"
+    },
+    "app_version": {
+      "type": "string",
+      "description": "App version"
     }
   },
   "required": []

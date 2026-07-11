@@ -13,6 +13,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import { I18nProvider } from '@/components/i18n/useTranslation';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import RoadsideAssistance from './pages/RoadsideAssistance';
+import CorporateUsers from './pages/CorporateUsers';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -56,6 +57,7 @@ const AuthenticatedApp = () => {
           <Route key={path} path={`/${path}`} element={<Page />} />
         ))}
         <Route path="/RoadsideAssistance" element={<RoadsideAssistance />} />
+        <Route path="/CorporateUsers" element={<CorporateUsers />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>
