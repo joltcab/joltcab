@@ -1,0 +1,111 @@
+{
+  "name": "Tenant",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Company / brand display name"
+    },
+    "legal_name": {
+      "type": "string",
+      "description": "Legal fiscal name"
+    },
+    "tax_id": {
+      "type": "string",
+      "description": "Tax ID (RFC / EIN / VAT)"
+    },
+    "logo_url": {
+      "type": "string",
+      "description": "White-label logo URL"
+    },
+    "brand_primary_color": {
+      "type": "string",
+      "description": "Primary brand color (hex) for white-label theming",
+      "default": "#FFD700"
+    },
+    "contact_email": {
+      "type": "string",
+      "description": "Primary contact email"
+    },
+    "contact_phone": {
+      "type": "string",
+      "description": "Primary contact phone"
+    },
+    "address": {
+      "type": "string",
+      "description": "Company address"
+    },
+    "subdomain": {
+      "type": "string",
+      "description": "White-label subdomain (e.g. acme.subeup.app)"
+    },
+    "custom_domain": {
+      "type": "string",
+      "description": "Custom domain (e.g. taxi.acme.com)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "trial",
+        "active",
+        "suspended",
+        "cancelled"
+      ],
+      "default": "trial",
+      "description": "Tenant lifecycle status"
+    },
+    "trial_ends_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the trial period ends"
+    },
+    "suspended_reason": {
+      "type": "string",
+      "description": "Reason for suspension (unpaid, policy violation, etc.)"
+    },
+    "default_currency": {
+      "type": "string",
+      "default": "USD",
+      "description": "Default currency for this tenant"
+    },
+    "country": {
+      "type": "string",
+      "description": "Operating country"
+    },
+    "timezone": {
+      "type": "string",
+      "default": "America/New_York",
+      "description": "Tenant timezone"
+    },
+    "created_by_email": {
+      "type": "string",
+      "description": "Platform admin who created this tenant"
+    }
+  },
+  "required": [
+    "name",
+    "contact_email"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

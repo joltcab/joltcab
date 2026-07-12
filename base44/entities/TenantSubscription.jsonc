@@ -1,0 +1,123 @@
+{
+  "name": "TenantSubscription",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant this subscription belongs to"
+    },
+    "tenant_name": {
+      "type": "string",
+      "description": "Cached tenant name for display"
+    },
+    "plan_id": {
+      "type": "string",
+      "description": "Active SubscriptionPlan ID"
+    },
+    "plan_name": {
+      "type": "string",
+      "description": "Cached plan name for display"
+    },
+    "pricing_model": {
+      "type": "string",
+      "enum": [
+        "per_driver",
+        "flat_fleet",
+        "commission"
+      ],
+      "description": "Cached pricing model from the plan"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "trial",
+        "active",
+        "past_due",
+        "cancelled"
+      ],
+      "default": "trial",
+      "description": "Subscription status"
+    },
+    "billing_period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "Current billing period start"
+    },
+    "billing_period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "Current billing period end"
+    },
+    "next_billing_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When the next invoice is generated"
+    },
+    "auto_renew": {
+      "type": "boolean",
+      "default": true,
+      "description": "Auto-renew at period end"
+    },
+    "period_active_drivers": {
+      "type": "number",
+      "default": 0,
+      "description": "Active drivers count in current period (per_driver billing)"
+    },
+    "period_rides": {
+      "type": "number",
+      "default": 0,
+      "description": "Completed rides in current period"
+    },
+    "period_revenue": {
+      "type": "number",
+      "default": 0,
+      "description": "Total ride revenue in current period (commission billing)"
+    },
+    "period_commission_earned": {
+      "type": "number",
+      "default": 0,
+      "description": "Commission accumulated in current period"
+    },
+    "last_invoice_amount": {
+      "type": "number",
+      "default": 0,
+      "description": "Amount charged on the last invoice"
+    },
+    "last_invoice_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the last invoice was generated"
+    },
+    "payment_method_id": {
+      "type": "string",
+      "description": "Payment method on file"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "plan_id",
+    "pricing_model"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

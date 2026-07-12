@@ -1,0 +1,96 @@
+{
+  "name": "SubscriptionPlan",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Plan name (Starter, Growth, Scale)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Plan description"
+    },
+    "pricing_model": {
+      "type": "string",
+      "enum": [
+        "per_driver",
+        "flat_fleet",
+        "commission"
+      ],
+      "description": "How the tenant is billed"
+    },
+    "base_fee": {
+      "type": "number",
+      "default": 90,
+      "description": "Fixed monthly maintenance fee (applies to all plans)"
+    },
+    "per_driver_fee": {
+      "type": "number",
+      "default": 0,
+      "description": "Fee per active driver per month (per_driver model)"
+    },
+    "fleet_flat_fee": {
+      "type": "number",
+      "default": 0,
+      "description": "Flat monthly fee for the fleet (flat_fleet model)"
+    },
+    "max_drivers": {
+      "type": "number",
+      "description": "Max active drivers included in flat_fleet plan"
+    },
+    "commission_rate": {
+      "type": "number",
+      "default": 0,
+      "description": "Commission percentage per ride (commission model, e.g. 0.05 = 5%)"
+    },
+    "trial_days": {
+      "type": "number",
+      "default": 14,
+      "description": "Free trial length in days"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Is this plan available for purchase"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Highlight as recommended plan"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Included features list"
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0,
+      "description": "Display order"
+    }
+  },
+  "required": [
+    "name",
+    "pricing_model"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
