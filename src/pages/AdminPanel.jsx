@@ -7,7 +7,7 @@ import {
   Menu, X, BarChart3, FileText, Palette,
   Globe, Bell, Briefcase, Hotel, Radio,
   Moon, Sun, LogOut, User, TrendingUp,
-  ChevronLeft, ChevronRight, Download // Added Download icon
+  ChevronLeft, ChevronRight, Download, Shield // Added Download icon
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,7 @@ import AdminManagement from "../components/admin/AdminManagement";
 import AdvancedAnalytics from "../components/admin/AdvancedAnalytics";
 import BackendDiagnostic from "../components/admin/BackendDiagnostic"; // New import
 import NewRideAlerts from "@/components/admin/NewRideAlerts";
+import RepVerificationReview from "@/components/admin/RepVerificationReview";
 
 const createPageUrl = (pageName) => {
   if (pageName === "Home") {
@@ -315,6 +316,7 @@ export default function AdminPanel() {
     { id: 'integrations', label: 'Integrations', icon: Settings },
     { id: 'roles', label: 'Roles & Permissions', icon: Users },
     { id: 'admins', label: 'Admin Users', icon: User },
+    { id: 'rep-verifications', label: 'Rep Verifications', icon: Shield },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
@@ -482,6 +484,8 @@ export default function AdminPanel() {
         return <RoleManagement />;
       case 'admins':
         return <AdminManagement />;
+      case 'rep-verifications':
+        return <RepVerificationReview />;
       case 'settings':
         return <BasicSettings />;
       default:
