@@ -91,6 +91,8 @@ export default function Layout({ children, currentPageName }) {
     "VerificationAgent",
     "SystemAudit",
     "TenantSettings",
+    "TenantSupportConsole",
+    "SupportAgent",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {

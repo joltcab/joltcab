@@ -30,6 +30,8 @@ import RepVerification from './pages/RepVerification';
 import VerificationAgent from './pages/VerificationAgent';
 import SystemAudit from './pages/SystemAudit';
 import TenantSettings from './pages/TenantSettings';
+import TenantSupportConsole from './pages/TenantSupportConsole';
+import SupportAgent from './pages/SupportAgent';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -90,6 +92,8 @@ const AuthenticatedApp = () => {
         <Route path="/VerificationAgent" element={<VerificationAgent />} />
         <Route path="/SystemAudit" element={<SystemAudit />} />
         <Route path="/TenantSettings" element={<TenantSettings />} />
+        <Route path="/TenantSupportConsole" element={<TenantSupportConsole />} />
+        <Route path="/SupportAgent" element={<SupportAgent />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>
