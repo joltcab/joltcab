@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
     const reportHtml = `
       <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#1a1a1a;">
         <div style="background:#FFD700;padding:24px;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:16px;">
-          <img src="https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/2b82d4556_generated_image.png" alt="SubeUp" width="56" height="56" style="border-radius:50%;flex-shrink:0;" />
+          <img src="https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/7c2e5e2fd_generated_image.png" alt="SubeUp" width="56" height="56" style="border-radius:50%;flex-shrink:0;" />
           <div>
             <h1 style="margin:0;font-size:24px;color:#000;">SubeUp — Daily Report</h1>
             <p style="margin:4px 0 0;color:#333;">${today.toLocaleDateString()}</p>
