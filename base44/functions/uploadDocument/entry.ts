@@ -82,15 +82,19 @@ Deno.serve(async (req) => {
     console.log(`✅ Document uploaded: ${document_type} for ${user_email}`);
 
     // AUTO-VERIFICAR CON IA
-    const aiVerifiableTypes = ['license_front', 'vehicle_registration', 'vehicle_insurance', 'government_id_front'];
+    const aiVerifiableTypes = ['license_front', 'vehicle_registration', 'vehicle_insurance', 'government_id_front', 'selfie_with_id'];
     
     if (aiVerifiableTypes.includes(document_type)) {
       console.log(`🤖 Starting AI verification for ${document_type}...`);
       
       try {
-        const { data: verificationResult } = await base44.asServiceRole.functions.invoke('verifyDocumentAI', {
-          document_id: document.id
-        });
+        const isSelfie = document_type === 'selfie_with_id';
+        const functionName = isSelfie ? 'verifySelfieID' : 'verifyDocumentAI';
+        const payload = isSelfie 
+          ? { selfie_document_id: document.id }
+          : { document_id: document.id };
+        
+        const { data: verificationResult } = await base44.asServiceRole.functions.invoke(functionName, payload);
 
         console.log('✅ AI verification completed:', verificationResult);
 
@@ -106,7 +110,15 @@ Deno.serve(async (req) => {
             days_until_expiry: verificationResult.days_until_expiry,
             uploaded_at: document.created_date
           },
-          ai_verification: {
+          ai_verification: isSelfie ? {
+            verified: verificationResult.verified,
+            face_match: verificationResult.face_match,
+            match_confidence: verificationResult.match_confidence,
+            liveness: verificationResult.liveness,
+            overall_confidence: verificationResult.overall_confidence,
+            suspicious_indicators: verificationResult.suspicious_indicators,
+            reasoning: verificationResult.reasoning
+          } : {
             confidence: verificationResult.confidence,
             recommendation: verificationResult.recommendation,
             reasoning: verificationResult.reasoning,

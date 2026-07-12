@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 
 /**
  * VERIFY SELFIE ID - Verificar que selfie coincide con ID usando IA
@@ -33,26 +33,31 @@ Deno.serve(async (req) => {
 
     const selfie = selfieDoc[0];
 
-    // Obtener licencia del mismo usuario
-    const licenseDoc = await base44.entities.Document.filter({
+    // Obtener documento de identidad aprobado del mismo usuario (ID gubernamental o licencia)
+    const govtIdDocs = await base44.entities.Document.filter({
+      user_email: selfie.user_email,
+      document_type: 'government_id_front',
+      status: 'approved'
+    });
+    const licenseDocs = await base44.entities.Document.filter({
       user_email: selfie.user_email,
       document_type: 'license_front',
       status: 'approved'
     });
 
-    if (!licenseDoc[0]) {
+    const referenceDoc = govtIdDocs[0] || licenseDocs[0];
+
+    if (!referenceDoc) {
       return Response.json({ 
-        error: 'Approved driver license not found. Please upload and verify your license first.' 
+        error: 'No se encontró un documento de identidad aprobado. Sube y verifica tu identificación gubernamental primero.' 
       }, { status: 400 });
     }
-
-    const license = licenseDoc[0];
 
     // Usar IA para comparar rostros
     const verificationPrompt = `Compare these two images for identity verification:
 
-IMAGE 1: A selfie of a person holding their driver's license/ID card
-IMAGE 2: The person's driver's license/ID card photo
+IMAGE 1: A selfie of a person holding their government-issued ID card
+IMAGE 2: The person's government-issued ID card photo
 
 ANALYZE AND DETERMINE:
 
@@ -102,7 +107,7 @@ Respond ONLY with JSON in this exact format:
 
     const aiResponse = await base44.integrations.Core.InvokeLLM({
       prompt: verificationPrompt,
-      file_urls: [selfie.file_url, license.file_url],
+      file_urls: [selfie.file_url, referenceDoc.file_url],
       response_json_schema: {
         type: "object",
         properties: {
