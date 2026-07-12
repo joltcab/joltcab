@@ -113,32 +113,32 @@ export default function BecomeRepresentative() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="max-w-md w-full text-center space-y-5">
-          <div className="w-16 h-16 bg-green-500/15 rounded-full flex items-center justify-center mx-auto">
-            <Check className="w-8 h-8 text-green-500" />
+          <div className="w-16 h-16 bg-primary/15 rounded-full flex items-center justify-center mx-auto">
+            <Shield className="w-8 h-8 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">¡Bienvenido al equipo! 🎉</h1>
-            <p className="text-muted-foreground mt-2">Tu solicitud está en revisión. Tu código de representante es:</p>
+            <h1 className="text-2xl font-bold text-foreground">¡Registro exitoso! 🎉</h1>
+            <p className="text-muted-foreground mt-2">Tu código de representante es:</p>
             <p className="text-2xl font-bold text-primary mt-1">{repCode}</p>
           </div>
-          <div className="bg-muted/50 rounded-xl p-4 text-left text-sm space-y-2">
-            <p className="font-semibold text-foreground flex items-center gap-2">
-              <Share2 className="w-4 h-4" /> Comparte tu enlace:
+          <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4 text-left">
+            <p className="text-sm font-semibold text-yellow-700 dark:text-yellow-300 flex items-center gap-2">
+              <Shield className="w-4 h-4" /> Verificación obligatoria
             </p>
-            <p className="text-xs text-muted-foreground break-all bg-background rounded p-2 border border-border">{shareUrl}</p>
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(shareUrl);
-                toast({ title: "Copiado", description: "Enlace copiado al portapapeles" });
-              }}
-              className="w-full bg-primary text-primary-foreground text-sm font-medium py-2 rounded-lg hover:bg-primary/90"
-            >
-              Copiar enlace
-            </button>
+            <p className="text-xs text-yellow-700 dark:text-yellow-300 mt-1">
+              Para activar tu cuenta y empezar a generar comisiones, debes completar el proceso de verificación.
+              Necesitas: identificación oficial, comprobante de domicilio, datos fiscales, datos bancarios y referencias profesionales.
+            </p>
           </div>
           <button
-            onClick={() => window.location.href = createPageUrl("RepresentativeDashboard")}
+            onClick={() => window.location.href = createPageUrl("RepVerification")}
             className="w-full bg-primary text-primary-foreground font-semibold py-3 rounded-lg hover:bg-primary/90 transition-colors"
+          >
+            Completar verificación →
+          </button>
+          <button
+            onClick={() => window.location.href = createPageUrl("RepresentativeDashboard")}
+            className="w-full text-muted-foreground text-sm hover:text-foreground transition-colors"
           >
             Ir a mi panel →
           </button>

@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import RepStats from "@/components/rep/RepStats";
 import ShareSection from "@/components/rep/ShareSection";
 import ReferralList from "@/components/rep/ReferralList";
-import { Shield, ArrowLeft, Plus, Banknote, Clock } from "lucide-react";
+import { Shield, ArrowLeft, Plus, Banknote, Clock, AlertCircle, FileCheck } from "lucide-react";
 
 export default function RepresentativeDashboard() {
   const { toast } = useToast();
@@ -162,10 +162,38 @@ export default function RepresentativeDashboard() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-        {rep.status === "pending" && (
+        {/* Verification status banners */}
+        {rep.status === "pending_verification" && (
+          <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 flex items-center gap-3">
+            <FileCheck className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-blue-700 dark:text-blue-300">Verificación pendiente</p>
+              <p className="text-xs text-blue-600 dark:text-blue-400 mt-0.5">Debes completar tu verificación para activar tu cuenta y generar comisiones.</p>
+            </div>
+            <button onClick={() => window.location.href = createPageUrl("RepVerification")} className="bg-blue-600 text-white text-xs font-medium px-3 py-2 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap">
+              Verificar ahora
+            </button>
+          </div>
+        )}
+        {(rep.verification_status === "pending" || rep.verification_status === "under_review") && (
           <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4 flex items-center gap-3">
             <Clock className="w-5 h-5 text-yellow-600 dark:text-yellow-400 flex-shrink-0" />
-            <p className="text-sm text-yellow-700 dark:text-yellow-300">Tu solicitud está en revisión. Ya puedes compartir tu código y empezar a referir empresas.</p>
+            <div>
+              <p className="text-sm font-medium text-yellow-700 dark:text-yellow-300">Verificación en revisión</p>
+              <p className="text-xs text-yellow-600 dark:text-yellow-400 mt-0.5">Un administrador está revisando tus documentos. Esto puede tomar de 2 a 5 días hábiles.</p>
+            </div>
+          </div>
+        )}
+        {rep.verification_status === "rejected" && (
+          <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-red-700 dark:text-red-300">Verificación rechazada</p>
+              <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">{rep.verification_rejection_reason || "Corrige tus documentos y vuelve a enviar."}</p>
+            </div>
+            <button onClick={() => window.location.href = createPageUrl("RepVerification")} className="bg-red-600 text-white text-xs font-medium px-3 py-2 rounded-lg hover:bg-red-700 transition-colors whitespace-nowrap">
+              Reenviar
+            </button>
           </div>
         )}
 

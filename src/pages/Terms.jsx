@@ -3,7 +3,7 @@ import { createPageUrl } from "@/utils";
 import TermsSection from "@/components/terms/TermsSection";
 import {
   FileText, Users, Building2, Truck, Headphones, Store,
-  ShieldAlert, ArrowLeft, CheckCircle2, AlertTriangle
+  ShieldAlert, ArrowLeft, CheckCircle2, AlertTriangle, ShieldCheck, Package
 } from "lucide-react";
 
 const sections = [
@@ -13,7 +13,9 @@ const sections = [
   { id: "drivers", label: "Conductores", icon: Truck },
   { id: "dispatchers", label: "Dispatchers", icon: Headphones },
   { id: "marketplace", label: "Marketplace", icon: Store },
-  { id: "liability", label: "Responsabilidad", icon: ShieldAlert }
+  { id: "verification", label: "Verificación", icon: ShieldCheck },
+  { id: "liability", label: "Responsabilidad", icon: ShieldAlert },
+  { id: "services", label: "Servicios por Plan", icon: Package }
 ];
 
 export default function Terms() {
@@ -120,6 +122,45 @@ export default function Terms() {
             <p><strong>2.9 Duración:</strong> Las comisiones se pagan mientras el representante y la empresa referida mantengan cuentas activas. Si la empresa cancela su suscripción, las comisiones dejan de generarse.</p>
             <p><strong>2.10 Transparencia:</strong> El representante debe declarar su relación comercial con JoltCab al referir empresas. No puede presentarse como empleado de JoltCab ni tomar decisiones en nombre de la plataforma.</p>
             <p><strong>2.11 Confidencialidad:</strong> El representante tiene acceso a información de empresas referidas (estado de cuenta, viajes). Esta información es confidencial y no puede compartirse con terceros ni usarse para competir con JoltCab.</p>
+          </TermsSection>
+
+          {/* Verification Section */}
+          <TermsSection id="verification" icon={ShieldCheck} title="Verificación Obligatoria del Representante" badge="Requisito para representante directo e indirecto">
+            <p><strong>Requisito fundamental:</strong> Todo representante —ya sea directo o indirecto— debe completar un proceso de verificación completa <strong>antes</strong> de poder generar comisiones, referir empresas, o crear referidos indirectos. No hay excepciones.</p>
+            <p><strong>Documentos requeridos:</strong> El proceso de verificación exige la siguiente documentación:</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li><strong>Identificación oficial vigente:</strong> Pasaporte, licencia de conducir, o credencial de elector/ID nacional (frente y reverso).</li>
+              <li><strong>Comprobante de domicilio:</strong> Recibo de servicios (luz, agua, gas, teléfono) o estado de cuenta bancario, no mayor a 3 meses.</li>
+              <li><strong>Información fiscal:</strong> RFC, EIN, VAT o equivalente según el país de operación.</li>
+              <li><strong>Datos bancarios:</strong> Cuenta a nombre del representante para depósito de comisiones, con cheque cancelado o carta del banco.</li>
+              <li><strong>Dos referencias profesionales:</strong> Nombre, teléfono y email de dos personas que puedan verificar la trayectoria profesional del representante.</li>
+              <li><strong>Consentimiento de verificación de antecedentes:</strong> Autorización para realizar verificación de antecedentes penales y crediticios.</li>
+            </ul>
+            <p><strong>Estados de verificación:</strong> El proceso tiene los siguientes estados:</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li><strong>No enviada:</strong> El representante se registró pero no ha enviado su documentación. No puede generar comisiones ni referir.</li>
+              <li><strong>Pendiente:</strong> La documentación fue enviada y está en cola para revisión.</li>
+              <li><strong>En revisión:</strong> Un administrador está revisando los documentos. Puede tomar de 2 a 5 días hábiles.</li>
+              <li><strong>Aprobada:</strong> El representante está verificado y puede operar plenamente (referir empresas, crear referidos indirectos, generar comisiones).</li>
+              <li><strong>Rechazada:</strong> La verificación fue rechazada. El representante puede corregir y reenviar la documentación.</li>
+            </ul>
+            <p><strong>Representante directo vs. indirecto:</strong> La verificación es obligatoria para ambos roles. Un representante no verificado:</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>No puede tener su código procesado durante el registro de empresas.</li>
+              <li>No puede generar comisiones directas (por empresas referidas).</li>
+              <li>No puede generar comisiones indirectas (por conductores, usuarios o dispatchers referidos).</li>
+              <li>No puede crear referidos indirectos en el sistema.</li>
+            </ul>
+            <p><strong>Revocación de verificación:</strong> JoltCab puede revocar la verificación de un representante en cualquier momento si detecta:</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>Información o documentos falsos en la verificación.</li>
+              <li>Actividad fraudulenta o uso indebido del código de representante.</li>
+              <li>Violación de los términos del programa de representantes.</li>
+              <li>Referidos (empresas, conductores, dispatchers) que operen ilegalmente o sin permisos.</li>
+              <li>Quejas fundadas de empresas referidas sobre el representante.</li>
+            </ul>
+            <p><strong>Reverificación periódica:</strong> JoltCab puede solicitar actualización de documentos (identificación, comprobante de domicilio, datos bancarios) periódicamente o cuando se detecten cambios en la información del representante.</p>
+            <p><strong>Privacidad de documentos:</strong> Los documentos de verificación se almacenan de forma segura y solo son accesibles por el representante y los administradores de JoltCab. No se comparten con terceros ni con las empresas referidas.</p>
           </TermsSection>
 
           {/* Company Owners */}
@@ -300,6 +341,68 @@ export default function Terms() {
             <p><strong>7.2 Indemnidad general:</strong> Todos los usuarios liberan e indemnizan a JoltCab, sus socios y empleados, de cualquier reclamación derivada del uso de la plataforma o de las operaciones realizadas a través de ella.</p>
             <p><strong>7.3 Ley aplicable:</strong> Estos términos se rigen por las leyes de la jurisdicción donde opera la empresa registrada. Las disputas se resuelven en los tribunales competentes de dicha jurisdicción.</p>
             <p><strong>7.4 Contacto:</strong> Para preguntas sobre estos términos, contacta al soporte de JoltCab a través de la plataforma.</p>
+          </TermsSection>
+
+          {/* Platform Services Section */}
+          <TermsSection id="services" icon={Package} title="Servicios de la Plataforma por Plan" badge="Qué proporciona JoltCab y qué es responsabilidad del dueño">
+            <p><strong>Naturaleza del servicio:</strong> JoltCab (SubeUp) es una plataforma de software como servicio (SaaS) que proporciona tecnología para que las empresas de transporte gestionen sus operaciones. La plataforma <strong>no es</strong> una empresa de transporte, no emplea conductores, no posee vehículos, y no opera servicios de transporte directamente.</p>
+            <p><strong>Lo que JoltCab proporciona según el plan:</strong> Cada plan de suscripción incluye un conjunto de herramientas tecnológicas:</p>
+            <div className="bg-muted/50 rounded-lg p-4 space-y-2 not-prose">
+              <p className="text-sm font-semibold text-foreground">Plan Starter</p>
+              <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-0.5">
+                <li>Gestión básica de flota y conductores</li>
+                <li>Dispatch en tiempo real</li>
+                <li>App de pasajeros y conductores</li>
+                <li>Panel de administración</li>
+                <li>Soporte por email</li>
+              </ul>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-4 space-y-2 not-prose">
+              <p className="text-sm font-semibold text-foreground">Plan Growth</p>
+              <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-0.5">
+                <li>Todo lo del plan Starter</li>
+                <li>Cuentas corporativas y de hoteles</li>
+                <li>Facturación y reportes avanzados</li>
+                <li>Zonas y precios personalizados</li>
+                <li>Códigos promocionales</li>
+                <li>Soporte prioritario</li>
+              </ul>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-4 space-y-2 not-prose">
+              <p className="text-sm font-semibold text-foreground">Plan Scale</p>
+              <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-0.5">
+                <li>Todo lo del plan Growth</li>
+                <li>API e integraciones personalizadas</li>
+                <li>Dominio personalizado (white-label)</li>
+                <li>Múltiples ciudades y zonas</li>
+                <li>Analytics avanzado y BI</li>
+                <li>Soporte dedicado 24/7</li>
+              </ul>
+            </div>
+            <p><strong>Lo que JoltCab NO proporciona:</strong> Es responsabilidad exclusiva del dueño de la empresa y NO de JoltCab:</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>Contratación, pago y gestión laboral de conductores y empleados.</li>
+              <li>Adquisición, mantenimiento y seguro de vehículos.</li>
+              <li>Obtención de permisos, licencias y concesiones de transporte.</li>
+              <li>Seguros de responsabilidad civil, de pasajeros y ocupacionales.</li>
+              <li>Cumplimiento de normativas laborales, fiscales y de transporte.</li>
+              <li>Verificación de antecedentes de conductores (la plataforma ofrece la herramienta, pero la decisión es del dueño).</li>
+              <li>Atención de accidentes, incidentes y disputas con pasajeros.</li>
+              <li>Costos operativos (combustible, mantenimiento, sueldos, impuestos).</li>
+            </ul>
+            <p><strong>Responsabilidad del dueño sobre sus acciones:</strong> Cada dueño de empresa es <strong>responsable total y exclusivo</strong> de:</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>Las decisiones operativas de su empresa (rutas, precios, asignaciones).</li>
+              <li>Los actos de sus conductores, despachadores y empleados.</li>
+              <li>El cumplimiento de leyes y regulaciones en su jurisdicción.</li>
+              <li>El pago de impuestos, cuotas y obligaciones fiscales.</li>
+              <li>La seguridad de pasajeros, conductores y vehículos.</li>
+              <li>Las disputas legales con pasajeros, empleados o terceros.</li>
+            </ul>
+            <p><strong>Indemnidad:</strong> El dueño libera e indemniza a JoltCab de cualquier reclamación, demanda, multa, daño o pérdida derivada de las operaciones de su empresa. JoltCab no asume responsabilidad por accidentes, lesiones, pérdidas financieras, ni incumplimientos regulatorios de las empresas registradas.</p>
+            <p><strong>Disponibilidad del servicio:</strong> JoltCab se esfuerza por mantener la plataforma disponible 24/7, pero no garantiza interrupciones por mantenimiento, fallas técnicas, o causas de fuerza mayor. No se otorga compensación por tiempo de inactividad.</p>
+            <p><strong>Actualizaciones:</strong> La plataforma se actualiza continuamente. Las nuevas funciones pueden estar disponibles según el plan contratado. JoltCab puede discontinuar funciones obsoletas con previo aviso.</p>
+            <p><strong>Soporte técnico:</strong> El soporte técnico se proporciona según el plan: email (Starter), prioritario (Growth), y dedicado 24/7 (Scale). El soporte no incluye asesoría legal, contable ni operativa.</p>
           </TermsSection>
 
           {/* Footer */}

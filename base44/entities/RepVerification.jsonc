@@ -1,0 +1,204 @@
+{
+  "name": "RepVerification",
+  "type": "object",
+  "properties": {
+    "rep_id": {
+      "type": "string",
+      "description": "PlatformRep ID this verification belongs to"
+    },
+    "rep_email": {
+      "type": "string",
+      "description": "Representative email"
+    },
+    "rep_code": {
+      "type": "string",
+      "description": "Representative code"
+    },
+    "full_name": {
+      "type": "string",
+      "description": "Full legal name"
+    },
+    "government_id_type": {
+      "type": "string",
+      "enum": [
+        "passport",
+        "driver_license",
+        "national_id"
+      ],
+      "description": "Type of government ID"
+    },
+    "government_id_front_url": {
+      "type": "string",
+      "description": "Front of government ID (uploaded file URL)"
+    },
+    "government_id_back_url": {
+      "type": "string",
+      "description": "Back of government ID (if applicable)"
+    },
+    "government_id_number": {
+      "type": "string",
+      "description": "Last 4 digits of ID number"
+    },
+    "proof_of_address_url": {
+      "type": "string",
+      "description": "Proof of address document (utility bill, bank statement)"
+    },
+    "address": {
+      "type": "string",
+      "description": "Residential address"
+    },
+    "tax_id_type": {
+      "type": "string",
+      "enum": [
+        "rfc",
+        "ein",
+        "vat",
+        "other"
+      ],
+      "description": "Tax ID type"
+    },
+    "tax_id_number": {
+      "type": "string",
+      "description": "Tax ID number"
+    },
+    "tax_document_url": {
+      "type": "string",
+      "description": "Tax registration document (optional)"
+    },
+    "bank_account_holder": {
+      "type": "string",
+      "description": "Bank account holder name"
+    },
+    "bank_routing_number": {
+      "type": "string",
+      "description": "Bank routing number"
+    },
+    "bank_account_number": {
+      "type": "string",
+      "description": "Bank account number"
+    },
+    "bank_verification_url": {
+      "type": "string",
+      "description": "Voided check or bank letter"
+    },
+    "reference_1_name": {
+      "type": "string",
+      "description": "First professional reference name"
+    },
+    "reference_1_phone": {
+      "type": "string",
+      "description": "First reference phone"
+    },
+    "reference_1_email": {
+      "type": "string",
+      "description": "First reference email"
+    },
+    "reference_1_relationship": {
+      "type": "string",
+      "description": "Relationship to reference 1"
+    },
+    "reference_2_name": {
+      "type": "string",
+      "description": "Second professional reference name"
+    },
+    "reference_2_phone": {
+      "type": "string",
+      "description": "Second reference phone"
+    },
+    "reference_2_email": {
+      "type": "string",
+      "description": "Second reference email"
+    },
+    "reference_2_relationship": {
+      "type": "string",
+      "description": "Relationship to reference 2"
+    },
+    "background_check_consent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Consent to background check"
+    },
+    "terms_agreement": {
+      "type": "boolean",
+      "default": false,
+      "description": "Agreement to representative terms"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "under_review",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Verification status"
+    },
+    "submitted_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When verification was submitted"
+    },
+    "reviewed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When verification was reviewed"
+    },
+    "reviewer_email": {
+      "type": "string",
+      "description": "Admin who reviewed"
+    },
+    "rejection_reason": {
+      "type": "string",
+      "description": "Reason for rejection (if applicable)"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Internal review notes"
+    }
+  },
+  "required": [
+    "rep_id",
+    "rep_email",
+    "full_name",
+    "government_id_type",
+    "government_id_front_url",
+    "proof_of_address_url",
+    "bank_account_holder",
+    "bank_routing_number",
+    "bank_account_number",
+    "reference_1_name",
+    "reference_1_phone",
+    "reference_2_name",
+    "reference_2_phone",
+    "background_check_consent",
+    "terms_agreement"
+  ],
+  "rls": {
+    "create": {
+      "data.rep_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.rep_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

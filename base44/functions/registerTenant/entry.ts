@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
         const reps = await base44.asServiceRole.entities.PlatformRep.filter({ rep_code });
         if (reps && reps.length > 0) {
           const rep = reps[0];
-          if (rep.status === 'active' || rep.status === 'pending') {
+          if (rep.status === 'active' && rep.verification_status === 'approved') {
             await base44.asServiceRole.entities.PlatformReferral.create({
               rep_email: rep.user_email,
               rep_code: rep.rep_code,

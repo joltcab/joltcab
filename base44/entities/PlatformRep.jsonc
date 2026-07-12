@@ -30,12 +30,40 @@
     "status": {
       "type": "string",
       "enum": [
+        "pending_verification",
         "pending",
         "active",
-        "suspended"
+        "suspended",
+        "rejected"
       ],
-      "default": "pending",
-      "description": "Representative approval status"
+      "default": "pending_verification",
+      "description": "Representative lifecycle status"
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "not_submitted",
+        "pending",
+        "under_review",
+        "approved",
+        "rejected"
+      ],
+      "default": "not_submitted",
+      "description": "Verification process status"
+    },
+    "verification_submitted_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When verification documents were submitted"
+    },
+    "verification_approved_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When verification was approved"
+    },
+    "verification_rejection_reason": {
+      "type": "string",
+      "description": "Reason for verification rejection"
     },
     "total_earned": {
       "type": "number",

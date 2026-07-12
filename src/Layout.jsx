@@ -87,6 +87,7 @@ export default function Layout({ children, currentPageName }) {
     "BecomeRepresentative",
     "RepresentativeDashboard",
     "DispatcherMarketplace",
+    "RepVerification",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {
