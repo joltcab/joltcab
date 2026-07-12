@@ -5,6 +5,7 @@ import { PieChart as PieIcon, Users, Building2, Hotel } from "lucide-react";
 import moment from "moment";
 
 const PLATFORM_COMMISSION_RATE = 0.15; // 15% platform commission for drivers & corporate
+// Hotels earn their own commission (commission_rate) per job they send — that's the hotel's payout, not the platform's.
 
 const SEGMENTS = [
   {
@@ -57,31 +58,42 @@ export default function ProviderBreakdown({ rides = [], hotelProfiles = [], corp
         totals[segment].revenue += amount;
         totals[segment].rides += 1;
 
-        const rate = segment === "hotels"
-          ? (hotelCommission[r.passenger_email] ?? 0.10)
-          : PLATFORM_COMMISSION_RATE;
-        totals[segment].commission += amount * rate;
+        if (segment === "hotels") {
+          // Hotel earns the commission for referring the job
+          const hotelRate = hotelCommission[r.passenger_email] ?? 0.10;
+          totals[segment].commission += amount * hotelRate;
+        } else {
+          // Platform earns 15% from drivers & corporate
+          totals[segment].commission += amount * PLATFORM_COMMISSION_RATE;
+        }
       });
 
     const grandTotal = Object.values(totals).reduce((s, t) => s + t.revenue, 0) || 1;
-    const totalCommission = Object.values(totals).reduce((s, t) => s + t.commission, 0);
+    // Platform commission = drivers + corporate only (hotel commission is paid TO hotels)
+    const totalPlatformCommission = totals.drivers.commission + totals.corporate.commission;
+    const totalHotelCommission = totals.hotels.commission;
 
     return {
-      chartData: SEGMENTS.map(seg => ({
-        name: seg.label,
-        key: seg.key,
-        value: Number(totals[seg.key].revenue.toFixed(2)),
-        revenue: totals[seg.key].revenue,
-        rides: totals[seg.key].rides,
-        commission: totals[seg.key].commission,
-        percent: (totals[seg.key].revenue / grandTotal) * 100,
-      })),
+      chartData: SEGMENTS.map(seg => {
+        const isHotel = seg.key === "hotels";
+        return {
+          name: seg.label,
+          key: seg.key,
+          value: Number(totals[seg.key].revenue.toFixed(2)),
+          revenue: totals[seg.key].revenue,
+          rides: totals[seg.key].rides,
+          commission: totals[seg.key].commission,
+          percent: (totals[seg.key].revenue / grandTotal) * 100,
+          commissionLabel: isHotel ? "Hotel earns" : "Platform earns",
+        };
+      }),
       grandTotal,
-      totalCommission,
+      totalPlatformCommission,
+      totalHotelCommission,
     };
   }, [rides, hotelProfiles, corporateProfiles]);
 
-  const { chartData, grandTotal, totalCommission } = data;
+  const { chartData, grandTotal, totalPlatformCommission, totalHotelCommission } = data;
 
   return (
     <Card>
@@ -161,7 +173,7 @@ export default function ProviderBreakdown({ rides = [], hotelProfiles = [], corp
                         {entry.rides} rides · ${entry.revenue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        Comm: ${entry.commission.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                        {entry.commissionLabel}: ${entry.commission.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                       </span>
                     </div>
                   </div>
@@ -171,7 +183,13 @@ export default function ProviderBreakdown({ rides = [], hotelProfiles = [], corp
             <div className="flex items-center justify-between pt-2 border-t border-border">
               <span className="text-sm font-semibold text-foreground">Platform Commission</span>
               <span className="text-sm font-bold text-primary">
-                ${totalCommission.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                ${totalPlatformCommission.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Hotel Payouts (commission earned by hotels)</span>
+              <span className="text-sm font-semibold text-blue-500">
+                ${totalHotelCommission.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
               </span>
             </div>
           </div>
