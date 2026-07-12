@@ -16,22 +16,21 @@ Deno.serve(async (req) => {
       contact_phone,
       country,
       full_name,
-      password,
       plan_id,
       subdomain
     } = body;
 
     // ---- Validation ----
-    if (!company_name || !contact_email || !password || !full_name || !plan_id) {
+    if (!company_name || !contact_email || !full_name || !plan_id) {
       return Response.json({ error: 'Faltan campos obligatorios' }, { status: 400 });
     }
 
     const email = contact_email.toLowerCase().trim();
 
-    // ---- Check email not already registered ----
+    // ---- User must already be registered via auth.register() on the frontend ----
     const existing = await base44.asServiceRole.entities.User.filter({ email });
-    if (existing && existing.length > 0) {
-      return Response.json({ error: 'Este correo ya está registrado' }, { status: 409 });
+    if (!existing || existing.length === 0) {
+      return Response.json({ error: 'Debes registrar tu cuenta primero' }, { status: 400 });
     }
 
     // ---- Fetch selected plan ----
@@ -65,16 +64,13 @@ Deno.serve(async (req) => {
       created_by_email: 'self-service'
     });
 
-    // ---- Create tenant admin user ----
-    const user = await base44.asServiceRole.entities.User.create({
-      email,
-      full_name,
-      phone: contact_phone || '',
+    // ---- Upgrade the registered user to tenant_admin with tenant_id ----
+    const userId = existing[0].id;
+    await base44.asServiceRole.entities.User.update(userId, {
       role: 'tenant_admin',
       tenant_id: tenant.id,
-      password,
-      status: 'pending',
-      is_verified: false,
+      full_name,
+      phone: contact_phone || '',
       country: country || ''
     });
 
@@ -116,7 +112,7 @@ Deno.serve(async (req) => {
             </ul>
             <p><strong>La prueba termina el:</strong> ${trialEnd.toLocaleDateString('es-MX')}</p>
             <p>Después de la prueba, se cobrará automáticamente el primer mes según tu plan.</p>
-            <p>Verifica tu cuenta para comenzar: entra a la plataforma con tu correo y contraseña.</p>
+            <p>Te enviamos un correo con un código de verificación. Úsalo para activar tu cuenta y comenzar a operar.</p>
           </div>
         `
       });
@@ -127,7 +123,7 @@ Deno.serve(async (req) => {
     return Response.json({
       success: true,
       tenant_id: tenant.id,
-      user_id: user.id,
+      user_id: userId,
       subscription_id: subscription.id,
       plan_name: plan.name,
       trial_ends_at: trialEnd.toISOString()

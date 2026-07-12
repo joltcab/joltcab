@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
-import { CreditCard, Loader2, Check, AlertCircle, Shield, Calendar, Sparkles } from "lucide-react";
+import { CreditCard, Loader2, Check, AlertCircle, Shield, Calendar, Sparkles, Building2 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function Billing() {
   const { toast } = useToast();
@@ -63,11 +64,29 @@ export default function Billing() {
   }
 
   if (user.role !== "tenant_admin") {
+    const isPlatformAdmin = user.role === "admin";
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <div className="text-center space-y-2">
-          <AlertCircle className="w-10 h-10 text-muted-foreground mx-auto" />
-          <p className="text-muted-foreground">Only company admins can manage billing.</p>
+        <div className="text-center space-y-4 max-w-sm">
+          <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
+            <Building2 className="w-7 h-7 text-primary" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-foreground">
+              {isPlatformAdmin ? "Landlord Console" : "Registra tu empresa"}
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              {isPlatformAdmin
+                ? "Eres administrador de la plataforma. Gestiona las empresas desde el Landlord Console."
+                : "Necesitas una cuenta de empresa para gestionar la facturación. Registra tu empresa y obtén 30 días de prueba gratis."}
+            </p>
+          </div>
+          <Link
+            to={isPlatformAdmin ? "/LandlordConsole" : "/TenantSignup"}
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-2.5 rounded-lg hover:bg-primary/90 transition-colors"
+          >
+            {isPlatformAdmin ? "Ir al Landlord Console" : "Registrar empresa"}
+          </Link>
         </div>
       </div>
     );

@@ -39,6 +39,13 @@ export default function TenantSignup() {
   const handleSubmit = async () => {
     setLoading(true);
     try {
+      // Step 1: Register the user account (public endpoint, sends OTP email)
+      await base44.auth.register({
+        email: form.contact_email.toLowerCase().trim(),
+        password: form.password
+      });
+
+      // Step 2: Create the tenant, upgrade user to tenant_admin, create subscription
       const { data } = await base44.functions.invoke("registerTenant", {
         company_name: form.company_name,
         legal_name: form.legal_name,
@@ -47,7 +54,6 @@ export default function TenantSignup() {
         contact_phone: form.contact_phone,
         country: form.country,
         subdomain: form.subdomain,
-        password: form.password,
         plan_id: selectedPlan
       });
       if (data?.success) {
@@ -82,9 +88,9 @@ export default function TenantSignup() {
           </div>
           <div className="bg-muted/50 rounded-xl p-4 text-left text-sm space-y-1">
             <p className="text-muted-foreground">Próximos pasos:</p>
-            <p className="text-foreground">1. Verifica tu cuenta en el correo</p>
-            <p className="text-foreground">2. Entra a la plataforma con tu correo y contraseña</p>
-            <p className="text-foreground">3. Configura tu flota y comienza a operar</p>
+            <p className="text-foreground">1. Revisa tu correo — te enviamos un código de verificación</p>
+            <p className="text-foreground">2. Inicia sesión con tu correo y contraseña</p>
+            <p className="text-foreground">3. Ingresa el código de verificación para activar tu cuenta</p>
           </div>
           <button
             onClick={() => base44.auth.redirectToLogin(createPageUrl("UserDashboard"))}
