@@ -22,6 +22,9 @@ import ReportsDashboard from './pages/ReportsDashboard';
 import LandlordConsole from './pages/LandlordConsole';
 import TenantSignup from './pages/TenantSignup';
 import Billing from './pages/Billing';
+import BecomeRepresentative from './pages/BecomeRepresentative';
+import RepresentativeDashboard from './pages/RepresentativeDashboard';
+import DispatcherMarketplace from './pages/DispatcherMarketplace';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -74,6 +77,9 @@ const AuthenticatedApp = () => {
         <Route path="/LandlordConsole" element={<LandlordConsole />} />
         <Route path="/TenantSignup" element={<TenantSignup />} />
         <Route path="/Billing" element={<Billing />} />
+        <Route path="/BecomeRepresentative" element={<BecomeRepresentative />} />
+        <Route path="/RepresentativeDashboard" element={<RepresentativeDashboard />} />
+        <Route path="/DispatcherMarketplace" element={<DispatcherMarketplace />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>

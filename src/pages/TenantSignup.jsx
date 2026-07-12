@@ -21,7 +21,8 @@ export default function TenantSignup() {
     country: "",
     subdomain: "",
     password: "",
-    agree: false
+    agree: false,
+    rep_code: new URLSearchParams(window.location.search).get("rep_code") || ""
   });
 
   const { data: plans = [], isLoading: plansLoading } = useQuery({
@@ -54,7 +55,8 @@ export default function TenantSignup() {
         contact_phone: form.contact_phone,
         country: form.country,
         subdomain: form.subdomain,
-        plan_id: selectedPlan
+        plan_id: selectedPlan,
+        rep_code: form.rep_code
       });
       if (data?.success) {
         setDone(true);
@@ -223,6 +225,16 @@ export default function TenantSignup() {
                   />
                   <span className="rounded-r-lg border border-input bg-muted px-3 py-2.5 text-sm text-muted-foreground">.joltcab.app</span>
                 </div>
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-sm font-medium text-foreground">Código de representante (opcional)</label>
+                <input
+                  name="rep_code"
+                  value={form.rep_code}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  placeholder="REP-XXXXXX — Si un representante te refirió, ingresa su código"
+                />
               </div>
             </div>
 

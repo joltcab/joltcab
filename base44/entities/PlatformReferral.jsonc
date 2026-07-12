@@ -1,0 +1,128 @@
+{
+  "name": "PlatformReferral",
+  "type": "object",
+  "properties": {
+    "rep_email": {
+      "type": "string",
+      "description": "Representative who made the referral"
+    },
+    "rep_code": {
+      "type": "string",
+      "description": "Code used for this referral"
+    },
+    "referral_type": {
+      "type": "string",
+      "enum": [
+        "company",
+        "driver",
+        "dispatcher",
+        "user"
+      ],
+      "description": "Type of referral"
+    },
+    "referred_email": {
+      "type": "string",
+      "description": "Email of the referred party"
+    },
+    "referred_name": {
+      "type": "string",
+      "description": "Display name of the referred party"
+    },
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant ID if company referral"
+    },
+    "tenant_name": {
+      "type": "string",
+      "description": "Tenant name if company referral"
+    },
+    "commission_type": {
+      "type": "string",
+      "enum": [
+        "direct",
+        "indirect"
+      ],
+      "description": "Direct = company referral residual; Indirect = driver/user/dispatcher to referred company"
+    },
+    "commission_rate": {
+      "type": "number",
+      "default": 0.01,
+      "description": "Commission rate applied per ride"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "converted",
+        "expired",
+        "cancelled"
+      ],
+      "default": "pending",
+      "description": "Referral lifecycle status"
+    },
+    "total_commission_earned": {
+      "type": "number",
+      "default": 0,
+      "description": "Accumulated commission"
+    },
+    "total_rides_attributed": {
+      "type": "number",
+      "default": 0,
+      "description": "Rides attributed to this referral"
+    },
+    "qualified_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When referral became active"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Internal notes"
+    }
+  },
+  "required": [
+    "rep_email",
+    "referral_type",
+    "referred_email"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "data.rep_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.rep_email": "{{user.email}}"
+        },
+        {
+          "data.referred_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

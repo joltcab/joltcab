@@ -1,0 +1,144 @@
+{
+  "name": "DispatcherListing",
+  "type": "object",
+  "properties": {
+    "dispatcher_email": {
+      "type": "string",
+      "description": "Dispatcher's email"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Public display name"
+    },
+    "bio": {
+      "type": "string",
+      "description": "Professional bio"
+    },
+    "experience_years": {
+      "type": "number",
+      "default": 0,
+      "description": "Years of dispatching experience"
+    },
+    "coverage_areas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Geographic coverage areas"
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Spoken languages"
+    },
+    "availability": {
+      "type": "string",
+      "enum": [
+        "full_time",
+        "part_time",
+        "contract",
+        "on_demand"
+      ],
+      "default": "on_demand",
+      "description": "Availability type"
+    },
+    "hourly_rate": {
+      "type": "number",
+      "default": 0,
+      "description": "Preferred hourly rate in USD"
+    },
+    "preferred_service_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Preferred service types"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "available",
+        "hired",
+        "unavailable"
+      ],
+      "default": "available",
+      "description": "Listing visibility status"
+    },
+    "rating": {
+      "type": "number",
+      "default": 5,
+      "description": "Average rating (1-5)"
+    },
+    "total_dispatches": {
+      "type": "number",
+      "default": 0,
+      "description": "Total dispatches completed"
+    },
+    "portfolio_links": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Portfolio or reference URLs"
+    },
+    "certifications": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Certifications or qualifications"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone"
+    },
+    "avatar_url": {
+      "type": "string",
+      "description": "Profile photo URL"
+    },
+    "country": {
+      "type": "string",
+      "description": "Country of operation"
+    },
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant ID if currently hired by a company"
+    }
+  },
+  "required": [
+    "dispatcher_email",
+    "display_name"
+  ],
+  "rls": {
+    "create": {
+      "data.dispatcher_email": "{{user.email}}"
+    },
+    "read": {},
+    "update": {
+      "$or": [
+        {
+          "data.dispatcher_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.dispatcher_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

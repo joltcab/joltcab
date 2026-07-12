@@ -17,7 +17,8 @@ Deno.serve(async (req) => {
       country,
       full_name,
       plan_id,
-      subdomain
+      subdomain,
+      rep_code
     } = body;
 
     // ---- Validation ----
@@ -92,6 +93,39 @@ Deno.serve(async (req) => {
       period_commission_earned: 0,
       last_invoice_amount: 0
     });
+
+    // ---- Process representative referral (if rep_code provided) ----
+    if (rep_code) {
+      try {
+        const reps = await base44.asServiceRole.entities.PlatformRep.filter({ rep_code });
+        if (reps && reps.length > 0) {
+          const rep = reps[0];
+          if (rep.status === 'active' || rep.status === 'pending') {
+            await base44.asServiceRole.entities.PlatformReferral.create({
+              rep_email: rep.user_email,
+              rep_code: rep.rep_code,
+              referral_type: 'company',
+              referred_email: email,
+              referred_name: full_name,
+              tenant_id: tenant.id,
+              tenant_name: tenant.name,
+              commission_type: 'direct',
+              commission_rate: rep.commission_rate || 0.01,
+              status: 'active',
+              total_commission_earned: 0,
+              total_rides_attributed: 0,
+              qualified_date: new Date().toISOString()
+            });
+            await base44.asServiceRole.entities.PlatformRep.update(rep.id, {
+              total_referrals: (rep.total_referrals || 0) + 1,
+              active_referrals: (rep.active_referrals || 0) + 1
+            });
+          }
+        }
+      } catch (e) {
+        console.log('Referral processing failed:', e.message);
+      }
+    }
 
     // ---- Send welcome email ----
     try {
