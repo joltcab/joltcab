@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Shield, Loader2, BarChart3, Building2 } from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
+import { Shield, Loader2, BarChart3, Building2, Receipt } from "lucide-react";
 import PlatformOverview from "@/components/landlord/PlatformOverview";
 import TenantTable from "@/components/landlord/TenantTable";
 
@@ -12,6 +13,27 @@ const NAV_ITEMS = [
 
 export default function LandlordConsole() {
   const [activeTab, setActiveTab] = useState("overview");
+  const [generating, setGenerating] = useState(false);
+  const { toast } = useToast();
+
+  const handleGenerateInvoices = async () => {
+    setGenerating(true);
+    try {
+      const { data } = await base44.functions.invoke("generateTenantInvoices", {});
+      toast({
+        title: "Invoices generated",
+        description: `${data.generated || 0} invoice(s) created and emailed to tenants.`,
+      });
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Billing failed",
+        description: err?.response?.data?.error || err?.message || "Could not generate invoices.",
+      });
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const { data: tenants = [], isLoading: tenantsLoading } = useQuery({
     queryKey: ["landlordTenants"],
@@ -72,6 +94,14 @@ export default function LandlordConsole() {
                 {activeTab === "overview" ? "Platform-wide performance and revenue" : "Manage all tenant companies"}
               </p>
             </div>
+            <button
+              onClick={handleGenerateInvoices}
+              disabled={generating}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            >
+              {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Receipt className="w-4 h-4" />}
+              {generating ? "Generating…" : "Generate Invoices"}
+            </button>
           </div>
         </header>
 
