@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import {
   LayoutDashboard, Users, Car, Shield, Radio,
@@ -30,6 +29,7 @@ import MapView from "./MapView"; // Not explicitly used in the new structure's m
 import ServiceProviders from "./ServiceProviders";
 import UserManagement from "./UserManagement";
 import DocumentReviewPanel from "./DocumentReviewPanel";
+import ProofOfAddressReview from "./ProofOfAddressReview";
 import DispatchersManagement from "./DispatchersManagement";
 import CorporateManagement from "./CorporateManagement";
 import HotelsManagement from "./HotelsManagement";
@@ -212,8 +212,9 @@ export default function AdminPanel() {
             )}
 
             {activeTab === 'verification' && (
-              <motion.div key="verification" {...fadeIn}>
+              <motion.div key="verification" {...fadeIn} className="space-y-6">
                 <DocumentReviewPanel />
+                <ProofOfAddressReview />
               </motion.div>
             )}
 

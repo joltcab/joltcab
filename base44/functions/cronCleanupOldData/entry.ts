@@ -91,6 +91,40 @@ Deno.serve(async (req) => {
       }
     }
 
+    // 5. Expire face verification tokens and take drivers offline
+    const onlineDrivers = await base44.asServiceRole.entities.DriverProfile.filter({
+      is_online: true
+    });
+
+    cleanup.tokens_expired = 0;
+    for (const driver of onlineDrivers) {
+      if (driver.face_verification_expires) {
+        const expiresAt = new Date(driver.face_verification_expires);
+        if (expiresAt < now) {
+          await base44.asServiceRole.entities.DriverProfile.update(driver.id, {
+            is_online: false,
+            face_verification_token: null,
+            face_verification_expires: null,
+            device_verification_required: true
+          });
+          cleanup.tokens_expired++;
+
+          // Notify the driver
+          try {
+            await base44.asServiceRole.functions.invoke('sendNotification', {
+              user_email: driver.user_email,
+              type: 'verification_expired',
+              title: '⏰ Verificación facial expirada',
+              message: 'Tu verificación facial ha expirado (8 horas). Debes verificarte nuevamente para continuar recibiendo viajes.',
+              channels: ['push', 'email']
+            });
+          } catch (e) {
+            console.log('⚠️ Could not send token expiry notification:', e.message);
+          }
+        }
+      }
+    }
+
     return Response.json({
       success: true,
       cleaned_at: now.toISOString(),

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
-import { CreditCard, Loader2, Check, AlertCircle, Shield, Calendar, Sparkles, Building2 } from "lucide-react";
+import { CreditCard, Loader2, Check, AlertCircle, Shield, Calendar, Sparkles, Building2, PartyPopper } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function Billing() {
@@ -182,15 +182,18 @@ export default function Billing() {
         )}
 
         {hasWixSubscription && status === "active" && (
-          <div className="rounded-xl border border-border bg-card p-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-green-500/15 rounded-full flex items-center justify-center">
-                <Check className="w-5 h-5 text-green-500" />
+          <div className="rounded-xl border-2 border-green-500/30 bg-green-500/5 p-6">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-green-500/15 rounded-full flex items-center justify-center">
+                <PartyPopper className="w-6 h-6 text-green-500" />
               </div>
-              <div>
-                <h3 className="font-bold text-foreground">Subscription Active</h3>
-                <p className="text-sm text-muted-foreground">Your subscription is active and will auto-renew monthly.</p>
+              <div className="flex-1">
+                <h3 className="font-bold text-foreground text-lg">¡Pago confirmado! Suscripción activa</h3>
+                <p className="text-sm text-muted-foreground">
+                  Tu suscripción está activa y se renovará automáticamente cada mes.
+                </p>
               </div>
+              <Check className="w-6 h-6 text-green-500" />
             </div>
           </div>
         )}

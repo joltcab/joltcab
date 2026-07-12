@@ -16,6 +16,12 @@ import { Car, DollarSign, TrendingUp, Clock, AlertTriangle } from "lucide-react"
 export default function DriverDashboard() {
   const [user, setUser] = useState(null);
   const [driverProfile, setDriverProfile] = useState(null);
+  const [stats, setStats] = useState([
+    { icon: DollarSign, label: "Today's Earnings", value: "$0" },
+    { icon: Car, label: "Completed Trips", value: "0" },
+    { icon: Clock, label: "Hours Online", value: "0" },
+    { icon: TrendingUp, label: "Rating", value: "—" }
+  ]);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -28,10 +34,46 @@ export default function DriverDashboard() {
       setUser(userData);
       const profiles = await base44.entities.DriverProfile.filter({ user_email: userData.email });
       if (profiles && profiles.length > 0) {
-        setDriverProfile(profiles[0]);
+        const profile = profiles[0];
+        setDriverProfile(profile);
+        loadStats(userData.email, profile);
       }
     } catch (error) {
       window.location.href = createPageUrl("UniversalLogin");
+    }
+  };
+
+  const loadStats = async (email, profile) => {
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const rides = await base44.entities.Ride.filter({ driver_email: email });
+      const completedRides = (rides || []).filter(r => r.status === 'completed');
+      const todayRides = completedRides.filter(r => new Date(r.created_date) >= today);
+
+      const todayEarnings = todayRides.reduce((sum, r) => sum + (r.agreed_price || 0), 0);
+      const totalTrips = completedRides.length;
+
+      // Estimate hours online from last_location_update
+      let hoursOnline = 0;
+      if (profile.last_location_update) {
+        const lastUpdate = new Date(profile.last_location_update);
+        const today_update = lastUpdate >= today;
+        if (today_update) {
+          hoursOnline = Math.max(0, (Date.now() - today.getTime()) / (1000 * 60 * 60));
+          hoursOnline = Math.round(hoursOnline * 10) / 10;
+        }
+      }
+
+      setStats([
+        { icon: DollarSign, label: "Today's Earnings", value: `$${todayEarnings.toFixed(2)}` },
+        { icon: Car, label: "Completed Trips", value: String(totalTrips) },
+        { icon: Clock, label: "Hours Online", value: String(hoursOnline) },
+        { icon: TrendingUp, label: "Rating", value: String(profile.rating || 5) }
+      ]);
+    } catch (err) {
+      console.error('Error loading stats:', err);
     }
   };
 
@@ -53,7 +95,7 @@ export default function DriverDashboard() {
     );
 
     if (driverProfile.device_fingerprint && driverProfile.device_fingerprint !== fingerprint) {
-      // Cambio de dispositivo detectado: marcar para re-verificación
+      // Cambio de dispositivo detectado: marcar para re-verificación y notificar
       base44.entities.DriverProfile.update(driverProfile.id, {
         device_verification_required: true,
         is_online: false,
@@ -63,16 +105,17 @@ export default function DriverDashboard() {
           device_verification_required: true,
           is_online: false,
         });
+        // Notificar al conductor
+        base44.functions.invoke('sendNotification', {
+          user_email: user.email,
+          type: 'device_change',
+          title: '🔐 Cambio de dispositivo detectado',
+          message: 'Detectamos que accediste desde un dispositivo diferente. Debes verificar tu identidad nuevamente para activarte.',
+          channels: ['push', 'email'],
+        }).catch(() => {});
       });
     }
   }, [driverProfile?.id]);
-
-  const stats = [
-    { icon: DollarSign, label: "Today's Earnings", value: "$124" },
-    { icon: Car, label: "Completed Trips", value: "8" },
-    { icon: Clock, label: "Hours Online", value: "6.5" },
-    { icon: TrendingUp, label: "Rating", value: "4.8" }
-  ];
 
   const quickLinks = [
     { icon: DollarSign, label: "Earnings", desc: "View detailed earnings", href: "DriverEarnings" },
