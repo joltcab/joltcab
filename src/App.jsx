@@ -18,6 +18,7 @@ import CorporateFutureRequests from './pages/CorporateFutureRequests';
 import CorporatePayments from './pages/CorporatePayments';
 import CorporateTrips from './pages/CorporateTrips';
 import CorporateTripMap from './pages/CorporateTripMap';
+import ReportsDashboard from './pages/ReportsDashboard';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -66,6 +67,7 @@ const AuthenticatedApp = () => {
         <Route path="/CorporatePayments" element={<CorporatePayments />} />
         <Route path="/CorporateTrips" element={<CorporateTrips />} />
         <Route path="/CorporateTripMap" element={<CorporateTripMap />} />
+        <Route path="/ReportsDashboard" element={<ReportsDashboard />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>
