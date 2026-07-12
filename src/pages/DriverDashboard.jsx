@@ -5,6 +5,7 @@ import { createPageUrl } from "@/utils";
 import DashboardHeader from "@/components/shared/DashboardHeader";
 import ActiveRideTracker from "@/components/driver/ActiveRideTracker";
 import AddressVerification from "@/components/driver/AddressVerification";
+import ProofOfAddressUpload from "@/components/driver/ProofOfAddressUpload";
 import OnlineToggle from "@/components/tracking/OnlineToggle";
 import AIChat from "@/components/AIChat";
 import StatCard from "@/components/shared/StatCard";
@@ -106,6 +107,20 @@ export default function DriverDashboard() {
             });
           }}
         />
+
+        {driverProfile?.nationality && driverProfile?.dual_nationality &&
+          driverProfile.nationality !== driverProfile.dual_nationality && (
+          <ProofOfAddressUpload
+            driverProfile={driverProfile}
+            onVerified={(data) => {
+              setDriverProfile({
+                ...driverProfile,
+                proof_of_address_verified: data.verified,
+                proof_of_address_match_count: data.match_count
+              });
+            }}
+          />
+        )}
 
         <ActiveRideTracker userEmail={user.email} />
 

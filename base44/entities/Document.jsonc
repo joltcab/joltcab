@@ -14,7 +14,12 @@
         "vehicle_registration",
         "vehicle_insurance",
         "selfie_with_id",
-        "profile_photo"
+        "profile_photo",
+        "government_id_front",
+        "government_id_back",
+        "proof_of_address_utility",
+        "proof_of_address_bank",
+        "proof_of_address_internet"
       ],
       "description": "Type of document"
     },
@@ -73,6 +78,15 @@
       "type": "string",
       "format": "date-time",
       "description": "Last time expiry reminder was sent"
+    },
+    "extracted_address": {
+      "type": "string",
+      "description": "Address extracted from proof of address document by AI"
+    },
+    "address_matches_registered": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether extracted address matches the driver's registered address"
     },
     "extracted_data": {
       "type": "object",

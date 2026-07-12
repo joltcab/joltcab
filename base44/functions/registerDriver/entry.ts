@@ -1,8 +1,9 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 
 /**
  * REGISTER DRIVER - Convierte un usuario normal en driver
  * Actualiza el rol usando service role (admin privileges)
+ * Valida anti-duplicación entre compañías (email, teléfono, nombre)
  */
 
 Deno.serve(async (req) => {
@@ -33,6 +34,14 @@ Deno.serve(async (req) => {
       bank_account_holder,
       bank_routing_number,
       bank_account_number,
+
+      // Anti-duplicate fields
+      phone,
+      full_name,
+      nationality,
+      dual_nationality,
+      tenant_id,
+      government_id_verified = false,
     } = payload;
 
     // Validación básica
@@ -48,7 +57,40 @@ Deno.serve(async (req) => {
       }, { status: 400 });
     }
 
-    console.log('✅ [RegisterDriver] Validation passed');
+    if (!phone) {
+      return Response.json({ 
+        error: 'Phone number is required' 
+      }, { status: 400 });
+    }
+
+    // ========================================
+    // VALIDACIÓN ANTI-DUPLICACIÓN
+    // ========================================
+    console.log('🔍 [RegisterDriver] Running anti-duplicate validation...');
+
+    const { data: validation } = await base44.asServiceRole.functions.invoke('validateDriverRegistration', {
+      email: user.email,
+      phone,
+      full_name: full_name || user.full_name,
+      nationality,
+      dual_nationality,
+      tenant_id,
+      government_id_verified
+    });
+
+    if (!validation?.valid) {
+      console.log('❌ [RegisterDriver] Validation rejected:', validation?.rejection_code);
+      return Response.json({ 
+        error: validation?.error || 'Registration validation failed',
+        rejection_code: validation?.rejection_code,
+        requires_identity_verification: validation?.requires_identity_verification || false,
+        requires_address_verification: validation?.requires_address_verification || false,
+        requires_proof_of_address: validation?.requires_proof_of_address || false,
+        deregistration_required: validation?.deregistration_required || false
+      }, { status: 409 });
+    }
+
+    console.log('✅ [RegisterDriver] Anti-duplicate validation passed');
 
     // PASO 1: Actualizar rol del usuario a "driver" usando SERVICE ROLE (admin privileges)
     try {
@@ -90,6 +132,11 @@ Deno.serve(async (req) => {
         driverProfile = await base44.asServiceRole.entities.DriverProfile.update(
           existingProfiles[0].id,
           {
+            phone,
+            full_name: full_name || user.full_name,
+            nationality,
+            dual_nationality,
+            tenant_id,
             vehicle_make,
             vehicle_model,
             vehicle_year,
@@ -103,12 +150,19 @@ Deno.serve(async (req) => {
             bank_account_number,
             background_check_status: 'pending',
             is_online: false,
+            identity_verified: government_id_verified,
+            registration_status: government_id_verified ? 'pending_approval' : 'pending_identity',
           }
         );
       } else {
         console.log('➕ [RegisterDriver] Creating new driver profile...');
         driverProfile = await base44.asServiceRole.entities.DriverProfile.create({
           user_email: user.email,
+          phone,
+          full_name: full_name || user.full_name,
+          nationality,
+          dual_nationality,
+          tenant_id,
           vehicle_make,
           vehicle_model,
           vehicle_year,
@@ -124,6 +178,8 @@ Deno.serve(async (req) => {
           is_online: false,
           rating: 5.0,
           total_trips: 0,
+          identity_verified: government_id_verified,
+          registration_status: government_id_verified ? 'pending_approval' : 'pending_identity',
         });
       }
 

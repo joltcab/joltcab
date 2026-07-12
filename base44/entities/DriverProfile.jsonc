@@ -10,6 +10,22 @@
       "type": "string",
       "description": "Driver's email (links to User entity)"
     },
+    "phone": {
+      "type": "string",
+      "description": "Driver's phone number for duplicate detection"
+    },
+    "full_name": {
+      "type": "string",
+      "description": "Driver's full legal name"
+    },
+    "nationality": {
+      "type": "string",
+      "description": "Country of nationality"
+    },
+    "dual_nationality": {
+      "type": "string",
+      "description": "Second nationality if registering with dual nationality"
+    },
     "vehicle_make": {
       "type": "string",
       "description": "Vehicle make"
@@ -121,6 +137,91 @@
       "type": "string",
       "format": "date-time",
       "description": "When the address was verified"
+    },
+    "identity_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether government ID has been verified for this driver"
+    },
+    "government_id_type": {
+      "type": "string",
+      "enum": [
+        "passport",
+        "driver_license",
+        "national_id"
+      ],
+      "description": "Type of government ID submitted"
+    },
+    "government_id_country": {
+      "type": "string",
+      "description": "Country that issued the government ID"
+    },
+    "government_id_number": {
+      "type": "string",
+      "description": "Government ID number (last 4 digits for display)"
+    },
+    "proof_of_address_doc_1_url": {
+      "type": "string",
+      "description": "First proof of address document (utility bill, bank statement, internet bill)"
+    },
+    "proof_of_address_doc_1_type": {
+      "type": "string",
+      "enum": [
+        "electricity",
+        "water",
+        "gas",
+        "bank_statement",
+        "internet"
+      ],
+      "description": "Type of first proof of address document"
+    },
+    "proof_of_address_doc_2_url": {
+      "type": "string",
+      "description": "Second proof of address document"
+    },
+    "proof_of_address_doc_2_type": {
+      "type": "string",
+      "enum": [
+        "electricity",
+        "water",
+        "gas",
+        "bank_statement",
+        "internet"
+      ],
+      "description": "Type of second proof of address document"
+    },
+    "proof_of_address_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether proof of address has been verified (at least one bill must match registered address)"
+    },
+    "proof_of_address_match_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of proof of address documents that matched the registered address"
+    },
+    "deregistered_from_tenant_id": {
+      "type": "string",
+      "description": "Previous tenant ID if driver was deregistered from another company"
+    },
+    "deregistered_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the driver was deregistered from previous company"
+    },
+    "registration_status": {
+      "type": "string",
+      "enum": [
+        "pending_validation",
+        "pending_identity",
+        "pending_proof_of_address",
+        "pending_approval",
+        "active",
+        "rejected",
+        "deregistered"
+      ],
+      "default": "pending_validation",
+      "description": "Driver registration lifecycle status"
     },
     "bank_account_holder": {
       "type": "string",
