@@ -20,6 +20,7 @@ import CorporateTrips from './pages/CorporateTrips';
 import CorporateTripMap from './pages/CorporateTripMap';
 import ReportsDashboard from './pages/ReportsDashboard';
 import LandlordConsole from './pages/LandlordConsole';
+import TenantSignup from './pages/TenantSignup';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -70,6 +71,7 @@ const AuthenticatedApp = () => {
         <Route path="/CorporateTripMap" element={<CorporateTripMap />} />
         <Route path="/ReportsDashboard" element={<ReportsDashboard />} />
         <Route path="/LandlordConsole" element={<LandlordConsole />} />
+        <Route path="/TenantSignup" element={<TenantSignup />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>
