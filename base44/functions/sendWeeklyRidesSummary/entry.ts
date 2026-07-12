@@ -93,9 +93,12 @@ Deno.serve(async (req) => {
 
     const html = `
       <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#1a1a1a;">
-        <div style="background:#FFD700;padding:24px;border-radius:12px 12px 0 0;">
-          <h1 style="margin:0;font-size:24px;color:#000;">🚕 SubeUp — Weekly Rides Summary</h1>
-          <p style="margin:4px 0 0;color:#333;">${dateLabel}</p>
+        <div style="background:#FFD700;padding:24px;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:16px;">
+          <img src="https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/6247723db_subeup.png" alt="SubeUp" width="56" height="56" style="border-radius:50%;flex-shrink:0;" />
+          <div>
+            <h1 style="margin:0;font-size:24px;color:#000;">SubeUp — Weekly Rides Summary</h1>
+            <p style="margin:4px 0 0;color:#333;">${dateLabel}</p>
+          </div>
         </div>
         <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;">
           <h2 style="margin-top:0;font-size:18px;">Key Metrics</h2>
