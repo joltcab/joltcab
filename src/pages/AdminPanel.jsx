@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,6 +42,7 @@ import RoleManagement from "../components/admin/RoleManagement";
 import AdminManagement from "../components/admin/AdminManagement";
 import AdvancedAnalytics from "../components/admin/AdvancedAnalytics";
 import BackendDiagnostic from "../components/admin/BackendDiagnostic"; // New import
+import NewRideAlerts from "@/components/admin/NewRideAlerts";
 
 const createPageUrl = (pageName) => {
   if (pageName === "Home") {
@@ -500,6 +500,7 @@ export default function AdminPanel() {
   // --- Start of new/modified return structure based on outline ---
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+      <NewRideAlerts />
       {/* Header */}
       <div className="bg-card dark:bg-gray-800 border-b sticky top-0 z-40 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
