@@ -89,6 +89,7 @@ export default function Layout({ children, currentPageName }) {
     "DispatcherMarketplace",
     "RepVerification",
     "VerificationAgent",
+    "SystemAudit",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {
