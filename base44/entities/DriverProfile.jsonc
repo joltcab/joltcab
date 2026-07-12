@@ -2,6 +2,10 @@
   "name": "DriverProfile",
   "type": "object",
   "properties": {
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant (company) this driver belongs to"
+    },
     "user_email": {
       "type": "string",
       "description": "Driver's email (links to User entity)"
@@ -100,14 +104,27 @@
   ],
   "rls": {
     "create": {
-      "user_condition": {
-        "role": "driver"
-      }
+      "$or": [
+        {
+          "data.tenant_id": "{{user.tenant_id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "read": {
       "$or": [
         {
-          "user_email": "{{user.email}}"
+          "data.tenant_id": "{{user.tenant_id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -119,7 +136,10 @@
     "update": {
       "$or": [
         {
-          "user_email": "{{user.email}}"
+          "data.tenant_id": "{{user.tenant_id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -129,9 +149,16 @@
       ]
     },
     "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "$or": [
+        {
+          "data.tenant_id": "{{user.tenant_id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     }
   }
 }
