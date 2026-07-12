@@ -22,6 +22,8 @@ export default function CorporateTrips() {
   const [sortOrder, setSortOrder] = useState("desc");
   const [searchField, setSearchField] = useState("passenger_email");
   const [searchValue, setSearchValue] = useState("");
+  const [driverName, setDriverName] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [appliedFilters, setAppliedFilters] = useState({});
@@ -83,8 +85,19 @@ export default function CorporateTrips() {
 
   const filteredTrips = useMemo(() => {
     let result = [...trips];
-    const { searchField: sf, searchValue: sv, startDate: sd, endDate: ed, sortField: sortF, sortOrder: sortO } = appliedFilters;
+    const { searchField: sf, searchValue: sv, driverName: dn, statusFilter: st, startDate: sd, endDate: ed, sortField: sortF, sortOrder: sortO } = appliedFilters;
 
+    if (st && st !== "all") {
+      result = result.filter(t => t.status === st);
+    }
+    if (dn) {
+      const val = dn.toLowerCase();
+      result = result.filter(t => {
+        const email = t.driver_email || "";
+        const name = driverMap[email] || email;
+        return name.toLowerCase().includes(val) || email.toLowerCase().includes(val);
+      });
+    }
     if (sv) {
       const val = sv.toLowerCase();
       result = result.filter(t => {
@@ -121,7 +134,20 @@ export default function CorporateTrips() {
   const paginatedTrips = filteredTrips.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   const handleApplyFilter = () => {
-    setAppliedFilters({ searchField, searchValue, startDate, endDate, sortField, sortOrder });
+    setAppliedFilters({ searchField, searchValue, driverName, statusFilter, startDate, endDate, sortField, sortOrder });
+    setCurrentPage(1);
+  };
+
+  const handleResetFilter = () => {
+    setSearchField("passenger_email");
+    setSearchValue("");
+    setDriverName("");
+    setStatusFilter("all");
+    setStartDate("");
+    setEndDate("");
+    setSortField("id");
+    setSortOrder("desc");
+    setAppliedFilters({});
     setCurrentPage(1);
   };
 
@@ -180,9 +206,12 @@ export default function CorporateTrips() {
             sortOrder={sortOrder} setSortOrder={setSortOrder}
             searchField={searchField} setSearchField={setSearchField}
             searchValue={searchValue} setSearchValue={setSearchValue}
+            driverName={driverName} setDriverName={setDriverName}
+            statusFilter={statusFilter} setStatusFilter={setStatusFilter}
             startDate={startDate} setStartDate={setStartDate}
             endDate={endDate} setEndDate={setEndDate}
             onApply={handleApplyFilter}
+            onReset={handleResetFilter}
           />
 
           {loading ? (
