@@ -11,7 +11,7 @@ import OnlineToggle from "@/components/tracking/OnlineToggle";
 import AIChat from "@/components/AIChat";
 import StatCard from "@/components/shared/StatCard";
 import QuickLinkCard from "@/components/shared/QuickLinkCard";
-import { Car, DollarSign, TrendingUp, Clock, AlertTriangle } from "lucide-react";
+import { Car, DollarSign, TrendingUp, Clock, AlertTriangle, LifeBuoy } from "lucide-react";
 
 export default function DriverDashboard() {
   const [user, setUser] = useState(null);
@@ -120,7 +120,8 @@ export default function DriverDashboard() {
   const quickLinks = [
     { icon: DollarSign, label: "Earnings", desc: "View detailed earnings", href: "DriverEarnings" },
     { icon: Car, label: "Trip History", desc: "View completed trips", href: "RideHistory" },
-    { icon: Car, label: "Vehicle", desc: "Manage vehicle", href: "VehicleManagement" }
+    { icon: Car, label: "Vehicle", desc: "Manage vehicle", href: "VehicleManagement" },
+    { icon: LifeBuoy, label: "Support", desc: "Report a payment or ride issue", href: "DriverSupport" }
   ];
 
   if (!user) {

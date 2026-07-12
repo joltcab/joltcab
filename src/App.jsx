@@ -32,6 +32,7 @@ import SystemAudit from './pages/SystemAudit';
 import TenantSettings from './pages/TenantSettings';
 import TenantSupportConsole from './pages/TenantSupportConsole';
 import SupportAgent from './pages/SupportAgent';
+import DriverSupport from './pages/DriverSupport';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -94,6 +95,7 @@ const AuthenticatedApp = () => {
         <Route path="/TenantSettings" element={<TenantSettings />} />
         <Route path="/TenantSupportConsole" element={<TenantSupportConsole />} />
         <Route path="/SupportAgent" element={<SupportAgent />} />
+        <Route path="/DriverSupport" element={<DriverSupport />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>

@@ -71,7 +71,7 @@
     },
     {
       "function_name": "tenantDiagnostics",
-      "description": "Ejecuta diagn\u00f3stico completo de una empresa: detecta pagos duplicados, viajes atascados, ganancias no pagadas, problemas de suscripci\u00f3n y m\u00e1s. Requiere tenant_id."
+      "description": "Ejecuta diagn\u00f3stico completo de una empresa detectando pagos duplicados, viajes atascados, ganancias no pagadas y problemas de suscripci\u00f3n"
     }
   ],
   "context_files": [],

@@ -93,6 +93,7 @@ export default function Layout({ children, currentPageName }) {
     "TenantSettings",
     "TenantSupportConsole",
     "SupportAgent",
+    "DriverSupport",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {
