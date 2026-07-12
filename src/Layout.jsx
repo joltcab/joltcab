@@ -94,6 +94,7 @@ export default function Layout({ children, currentPageName }) {
     "TenantSupportConsole",
     "SupportAgent",
     "DriverSupport",
+    "IncidentTestRunner",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {
