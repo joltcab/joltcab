@@ -111,6 +111,7 @@ export default function Layout({ children, currentPageName }) {
     "Events",
     "Event",
     "Page",
+    "Terms",
   ];
 
   if (publicPages.includes(currentPageName)) {

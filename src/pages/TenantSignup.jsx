@@ -246,7 +246,7 @@ export default function TenantSignup() {
                 onChange={handleChange}
                 className="mt-0.5"
               />
-              <span>Acepto los términos del servicio y la política de privacidad. Entiendo que después de los 30 días de prueba se cobrará automáticamente el plan seleccionado.</span>
+              <span>Acepto los <a href={createPageUrl("Terms")} target="_blank" className="text-primary underline">términos del servicio</a> y la política de privacidad. Entiendo que después de los 30 días de prueba se cobrará automáticamente el plan seleccionado, y asumo la responsabilidad total sobre conductores, vehículos, seguros y permisos.</span>
             </label>
 
             <button
