@@ -1,6 +1,6 @@
 import React from "react";
 
-const LOGO_URL = "https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/6247723db_subeup.png";
+const LOGO_URL = "https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/03f6f8061_generated_image.png";
 
 export default function SubeUpLogo({ size = "md", variant = "light", showWordmark = true }) {
   const markSizes = {
