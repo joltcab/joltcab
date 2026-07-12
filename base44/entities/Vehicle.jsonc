@@ -2,6 +2,10 @@
   "name": "Vehicle",
   "type": "object",
   "properties": {
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant (company) this vehicle belongs to"
+    },
     "driver_email": {
       "type": "string",
       "description": "Driver email (links to User entity)"
@@ -68,14 +72,27 @@
   ],
   "rls": {
     "create": {
-      "user_condition": {
-        "role": "driver"
-      }
+      "$or": [
+        {
+          "data.tenant_id": "{{user.tenant_id}}"
+        },
+        {
+          "data.driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "read": {
       "$or": [
         {
-          "driver_email": "{{user.email}}"
+          "data.tenant_id": "{{user.tenant_id}}"
+        },
+        {
+          "data.driver_email": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -87,7 +104,10 @@
     "update": {
       "$or": [
         {
-          "driver_email": "{{user.email}}"
+          "data.tenant_id": "{{user.tenant_id}}"
+        },
+        {
+          "data.driver_email": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -99,7 +119,10 @@
     "delete": {
       "$or": [
         {
-          "driver_email": "{{user.email}}"
+          "data.tenant_id": "{{user.tenant_id}}"
+        },
+        {
+          "data.driver_email": "{{user.email}}"
         },
         {
           "user_condition": {
