@@ -3,13 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { createPageUrl } from "@/utils";
-import { Shield, Check, Loader2, Building2, CreditCard, Rocket } from "lucide-react";
-
-const FEATURES = {
-  starter: ["Hasta 10 conductores", "Dispatch básico", "App de pasajeros", "Soporte por email"],
-  growth: ["Hasta 50 conductores", "Dispatch avanzado", "Cuentas corporativas", "Reportes en vivo", "Soporte prioritario"],
-  scale: ["Conductores ilimitados", "Multi-ciudad", "API y webhooks", "White-label", "Gerente de cuenta dedicado"]
-};
+import { Shield, Check, Building2, CreditCard } from "lucide-react";
+import PricingPlans from "@/components/landing/PricingPlans";
 
 export default function TenantSignup() {
   const { toast } = useToast();
@@ -247,82 +242,15 @@ export default function TenantSignup() {
         )}
 
         {step === 2 && (
-          <div className="space-y-6">
-            <div className="text-center">
-              <h2 className="text-xl font-bold text-foreground">Elige tu plan</h2>
-              <p className="text-sm text-muted-foreground">Empieza gratis 30 días · Cambia o cancela cuando quieras</p>
-            </div>
-
-            {plansLoading ? (
-              <div className="flex justify-center py-12">
-                <Loader2 className="w-6 h-6 text-primary animate-spin" />
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {plans.map(plan => {
-                  const isSelected = selectedPlan === plan.id;
-                  const features = FEATURES[plan.name?.toLowerCase()] || plan.features || [];
-                  const priceLabel = plan.pricing_model === "per_driver"
-                    ? `$${plan.per_driver_fee}/conductor`
-                    : plan.pricing_model === "flat_fleet"
-                    ? `$${plan.fleet_flat_fee}/flota`
-                    : `${(plan.commission_rate * 100).toFixed(0)}% comisión`;
-                  return (
-                    <div
-                      key={plan.id}
-                      onClick={() => setSelectedPlan(plan.id)}
-                      className={`relative rounded-xl border-2 p-5 cursor-pointer transition-all ${
-                        isSelected ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/40"
-                      }`}
-                    >
-                      {plan.is_featured && (
-                        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-bold px-2.5 py-0.5 rounded-full">
-                          RECOMENDADO
-                        </span>
-                      )}
-                      <h3 className="font-bold text-foreground text-lg">{plan.name}</h3>
-                      <p className="text-xs text-muted-foreground mb-3">{plan.description || ""}</p>
-                      <div className="mb-4">
-                        <span className="text-2xl font-bold text-foreground">{priceLabel}</span>
-                        <span className="text-xs text-muted-foreground">/mes</span>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">+ ${plan.base_fee} cuota base mensual</p>
-                      </div>
-                      <ul className="space-y-2">
-                        {features.map((f, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-foreground">
-                            <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
-                            {f}
-                          </li>
-                        ))}
-                      </ul>
-                      {isSelected && (
-                        <div className="mt-3 flex items-center gap-1.5 text-sm font-medium text-primary">
-                          <Check className="w-4 h-4" /> Seleccionado
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex gap-3 max-w-xl mx-auto">
-              <button
-                onClick={() => setStep(1)}
-                className="px-5 py-3 rounded-lg border border-border text-foreground font-medium hover:bg-muted transition-colors"
-              >
-                ← Atrás
-              </button>
-              <button
-                onClick={handleSubmit}
-                disabled={!selectedPlan || loading}
-                className="flex-1 bg-primary text-primary-foreground font-semibold py-3 rounded-lg hover:bg-primary/90 disabled:opacity-40 transition-colors flex items-center justify-center gap-2"
-              >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Rocket className="w-4 h-4" />}
-                {loading ? "Creando empresa…" : "Iniciar prueba de 30 días"}
-              </button>
-            </div>
-          </div>
+          <PricingPlans
+            plans={plans}
+            loading={plansLoading}
+            selectedPlan={selectedPlan}
+            onSelect={setSelectedPlan}
+            onBack={() => setStep(1)}
+            onSubmit={handleSubmit}
+            submitting={loading}
+          />
         )}
 
         {/* Trust badges */}
