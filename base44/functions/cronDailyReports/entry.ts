@@ -70,16 +70,26 @@ Deno.serve(async (req) => {
 
     // Send admin report
     const reportHtml = `
-      <h1>Daily Report - ${today.toLocaleDateString()}</h1>
-      <h2>Key Metrics</h2>
-      <ul>
-        <li><strong>Total Rides:</strong> ${totalRides}</li>
-        <li><strong>Total Revenue:</strong> $${totalRevenue.toFixed(2)}</li>
-        <li><strong>Average Fare:</strong> $${averageFare.toFixed(2)}</li>
-        <li><strong>Active Drivers:</strong> ${uniqueDrivers.length}</li>
-      </ul>
-      <h3>Top Performing Drivers</h3>
-      <p>Check the admin panel for detailed analytics.</p>
+      <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#1a1a1a;">
+        <div style="background:#FFD700;padding:24px;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:16px;">
+          <img src="https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/6247723db_subeup.png" alt="SubeUp" width="56" height="56" style="border-radius:50%;flex-shrink:0;" />
+          <div>
+            <h1 style="margin:0;font-size:24px;color:#000;">SubeUp — Daily Report</h1>
+            <p style="margin:4px 0 0;color:#333;">${today.toLocaleDateString()}</p>
+          </div>
+        </div>
+        <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;">
+          <h2 style="margin-top:0;font-size:18px;">Key Metrics</h2>
+          <table style="width:100%;border-collapse:collapse;font-size:14px;">
+            <tr><td style="padding:6px 0;color:#555;">Total Rides</td><td style="padding:6px 0;font-weight:bold;text-align:right;">${totalRides}</td></tr>
+            <tr><td style="padding:6px 0;color:#555;">Total Revenue</td><td style="padding:6px 0;font-weight:bold;text-align:right;">$${totalRevenue.toFixed(2)}</td></tr>
+            <tr><td style="padding:6px 0;color:#555;">Average Fare</td><td style="padding:6px 0;font-weight:bold;text-align:right;">$${averageFare.toFixed(2)}</td></tr>
+            <tr><td style="padding:6px 0;color:#555;">Active Drivers</td><td style="padding:6px 0;font-weight:bold;text-align:right;">${uniqueDrivers.length}</td></tr>
+          </table>
+          <h3 style="font-size:16px;margin-top:24px;">Top Performing Drivers</h3>
+          <p style="font-size:14px;color:#666;">Check the admin panel for detailed analytics.</p>
+        </div>
+      </div>
     `;
 
     await base44.asServiceRole.integrations.Core.SendEmail({
