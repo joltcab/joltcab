@@ -11,6 +11,7 @@ import {
   Legend, ResponsiveContainer
 } from 'recharts';
 import moment from 'moment';
+import GrowthReports from './GrowthReports';
 
 export default function AdvancedAnalytics() {
   const [timeRange, setTimeRange] = useState('7d'); // 7d, 30d, 90d, 1y
@@ -251,6 +252,9 @@ export default function AdvancedAnalytics() {
           </ResponsiveContainer>
         </CardContent>
       </Card>
+
+      {/* Visual Growth Reports */}
+      <GrowthReports rides={rides} transactions={transactions} />
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
