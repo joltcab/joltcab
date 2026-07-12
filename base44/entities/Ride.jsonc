@@ -58,6 +58,15 @@
       "type": "number",
       "description": "Driver's current speed (km/h)"
     },
+    "vehicle_plate": {
+      "type": "string",
+      "description": "License plate of the vehicle used for this ride (must match driver's registered vehicle)"
+    },
+    "driver_verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the driver passed facial verification before accepting this ride"
+    },
     "passenger_offer": {
       "type": "number",
       "description": "Passenger's offered price"

@@ -6,6 +6,7 @@ import DashboardHeader from "@/components/shared/DashboardHeader";
 import ActiveRideTracker from "@/components/driver/ActiveRideTracker";
 import AddressVerification from "@/components/driver/AddressVerification";
 import ProofOfAddressUpload from "@/components/driver/ProofOfAddressUpload";
+import RideRequestAlert from "@/components/driver/RideRequestAlert";
 import OnlineToggle from "@/components/tracking/OnlineToggle";
 import AIChat from "@/components/AIChat";
 import StatCard from "@/components/shared/StatCard";
@@ -121,6 +122,8 @@ export default function DriverDashboard() {
             }}
           />
         )}
+
+        <RideRequestAlert driverProfile={driverProfile} userEmail={user.email} />
 
         <ActiveRideTracker userEmail={user.email} />
 
