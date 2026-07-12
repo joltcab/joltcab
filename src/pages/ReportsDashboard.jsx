@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
 import { BarChart3, Loader2 } from "lucide-react";
 import GrowthReports from "@/components/admin/GrowthReports";
+import ProviderBreakdown from "@/components/admin/ProviderBreakdown";
 
 export default function ReportsDashboard() {
   const { data: rides = [], isLoading: ridesLoading } = useQuery({
@@ -16,7 +17,17 @@ export default function ReportsDashboard() {
     queryFn: () => base44.entities.Transaction.list('-created_date', 500),
   });
 
-  const isLoading = ridesLoading || txLoading;
+  const { data: hotelProfiles = [], isLoading: hotelsLoading } = useQuery({
+    queryKey: ['reportsHotels'],
+    queryFn: () => base44.entities.HotelProfile.list('-created_date', 200),
+  });
+
+  const { data: corporateProfiles = [], isLoading: corpLoading } = useQuery({
+    queryKey: ['reportsCorporate'],
+    queryFn: () => base44.entities.CorporateProfile.list('-created_date', 200),
+  });
+
+  const isLoading = ridesLoading || txLoading || hotelsLoading || corpLoading;
 
   return (
     <div className="min-h-screen bg-background">
@@ -47,7 +58,14 @@ export default function ReportsDashboard() {
             </CardContent>
           </Card>
         ) : (
-          <GrowthReports rides={rides} transactions={transactions} />
+          <div className="space-y-8">
+            <ProviderBreakdown
+              rides={rides}
+              hotelProfiles={hotelProfiles}
+              corporateProfiles={corporateProfiles}
+            />
+            <GrowthReports rides={rides} transactions={transactions} />
+          </div>
         )}
       </div>
     </div>
