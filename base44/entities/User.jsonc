@@ -15,10 +15,15 @@
         "hotel",
         "dispatcher",
         "partner",
+        "tenant_admin",
         "admin"
       ],
       "default": "user",
-      "description": "User role in the system"
+      "description": "User role in the system. 'admin' = platform admin (landlord), 'tenant_admin' = company admin"
+    },
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant (company) this user belongs to. Null for platform admins."
     },
     "profile_image": {
       "type": "string",

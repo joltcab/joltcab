@@ -81,6 +81,7 @@ export default function Layout({ children, currentPageName }) {
     "TrackRide",
     "RoadsideAssistance",
     "ReportsDashboard",
+    "LandlordConsole",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {
