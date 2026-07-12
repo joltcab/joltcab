@@ -91,6 +91,14 @@
     "payment_method_id": {
       "type": "string",
       "description": "Payment method on file"
+    },
+    "wix_checkout_id": {
+      "type": "string",
+      "description": "Wix checkout session ID \u2014 used to match order_approved webhook"
+    },
+    "wix_subscription_id": {
+      "type": "string",
+      "description": "Wix subscription contract ID \u2014 used to match cancel/expire webhooks"
     }
   },
   "required": [
@@ -105,9 +113,18 @@
       }
     },
     "read": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "tenant_admin"
+          }
+        }
+      ]
     },
     "update": {
       "user_condition": {
