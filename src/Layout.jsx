@@ -90,6 +90,7 @@ export default function Layout({ children, currentPageName }) {
     "RepVerification",
     "VerificationAgent",
     "SystemAudit",
+    "TenantSettings",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {
