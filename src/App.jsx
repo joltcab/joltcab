@@ -27,6 +27,7 @@ import RepresentativeDashboard from './pages/RepresentativeDashboard';
 import DispatcherMarketplace from './pages/DispatcherMarketplace';
 import Terms from './pages/Terms';
 import RepVerification from './pages/RepVerification';
+import VerificationAgent from './pages/VerificationAgent';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -84,6 +85,7 @@ const AuthenticatedApp = () => {
         <Route path="/DispatcherMarketplace" element={<DispatcherMarketplace />} />
         <Route path="/Terms" element={<Terms />} />
         <Route path="/RepVerification" element={<RepVerification />} />
+        <Route path="/VerificationAgent" element={<VerificationAgent />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>
