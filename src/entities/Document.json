@@ -14,7 +14,9 @@
         "vehicle_registration",
         "vehicle_insurance",
         "selfie_with_id",
-        "profile_photo"
+        "profile_photo",
+        "government_id_front",
+        "government_id_back"
       ],
       "description": "Type of document"
     },

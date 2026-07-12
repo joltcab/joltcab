@@ -1,6 +1,35 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 
 /**
+ * Normaliza un nombre para comparación: minúsculas, sin acentos, sin caracteres especiales
+ */
+function normalizeName(name) {
+  if (!name) return '';
+  return name.toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z\s]/g, '')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+/**
+ * Compara dos nombres con coincidencia flexible
+ * Acepta variaciones como "Juan Pérez" vs "Juan Carlos Pérez"
+ */
+function namesMatch(name1, name2) {
+  const n1 = normalizeName(name1);
+  const n2 = normalizeName(name2);
+  if (!n1 || !n2) return false;
+  if (n1 === n2) return true;
+  const parts1 = n1.split(' ');
+  const parts2 = n2.split(' ');
+  const shorter = parts1.length <= parts2.length ? parts1 : parts2;
+  const longer = parts1.length <= parts2.length ? parts2 : parts1;
+  return shorter.every(part => longer.includes(part));
+}
+
+/**
  * VERIFY DOCUMENT AI - Verificación automática inteligente de documentos con IA
  * 
  * Extrae y valida:
@@ -316,7 +345,112 @@ Respond ONLY with JSON:
           reasoning: { type: "string" }
         }
       };
-    } else {
+    } 
+    
+    else if (document.document_type === 'government_id_front') {
+      prompt = `Analyze this government-issued identification document (passport, national ID card, or driver's license used as ID).
+
+CRITICAL INFORMATION TO EXTRACT:
+1. Full Name (exactly as shown)
+2. Document Number / ID Number
+3. Date of Birth (format: YYYY-MM-DD)
+4. Expiration Date (format: YYYY-MM-DD) - VERY IMPORTANT
+5. Issue Date (format: YYYY-MM-DD if visible)
+6. Issuing Country
+7. Nationality
+8. Document Type (passport, national_id, driver_license)
+
+VALIDATION CHECKS:
+1. Is this a genuine, government-issued document (not fake, photocopy, screenshot, or digital creation)?
+2. Is the document currently expired? Check today's date vs expiration date
+3. Is the text clearly readable and not blurred?
+4. Does the photo visible and matches the person?
+5. Are there signs of tampering, photoshop, or forgery?
+6. Are security features present (holograms, watermarks, microprint)?
+7. Is the document physically damaged or altered?
+
+QUALITY ASSESSMENT:
+- Image clarity (1-10)
+- Document condition (1-10)
+- Confidence in authenticity (0-1)
+
+Respond ONLY with JSON in this exact format:
+{
+  "extracted_data": {
+    "full_name": "string",
+    "document_number": "string",
+    "date_of_birth": "YYYY-MM-DD",
+    "expiration_date": "YYYY-MM-DD",
+    "issue_date": "YYYY-MM-DD",
+    "issuing_country": "string",
+    "nationality": "string",
+    "document_type": "string"
+  },
+  "validation": {
+    "is_expired": boolean,
+    "days_until_expiry": number,
+    "is_readable": boolean,
+    "is_genuine": boolean,
+    "is_government_issued": boolean,
+    "photo_visible": boolean,
+    "security_features_present": boolean,
+    "confidence_score": 0.95
+  },
+  "quality": {
+    "image_clarity": 8,
+    "document_condition": 9,
+    "overall_quality": "excellent/good/fair/poor"
+  },
+  "issues": ["list any concerns or red flags"],
+  "recommendation": "approve" or "reject" or "manual_review",
+  "reasoning": "Detailed explanation of decision"
+}`;
+
+      expectedFields = {
+        type: "object",
+        properties: {
+          extracted_data: {
+            type: "object",
+            properties: {
+              full_name: { type: "string" },
+              document_number: { type: "string" },
+              date_of_birth: { type: "string" },
+              expiration_date: { type: "string" },
+              issue_date: { type: "string" },
+              issuing_country: { type: "string" },
+              nationality: { type: "string" },
+              document_type: { type: "string" }
+            }
+          },
+          validation: {
+            type: "object",
+            properties: {
+              is_expired: { type: "boolean" },
+              days_until_expiry: { type: "number" },
+              is_readable: { type: "boolean" },
+              is_genuine: { type: "boolean" },
+              is_government_issued: { type: "boolean" },
+              photo_visible: { type: "boolean" },
+              security_features_present: { type: "boolean" },
+              confidence_score: { type: "number" }
+            }
+          },
+          quality: {
+            type: "object",
+            properties: {
+              image_clarity: { type: "number" },
+              document_condition: { type: "number" },
+              overall_quality: { type: "string" }
+            }
+          },
+          issues: { type: "array", items: { type: "string" } },
+          recommendation: { type: "string" },
+          reasoning: { type: "string" }
+        }
+      };
+    } 
+    
+    else {
       return Response.json({ 
         error: `AI verification not supported for ${document.document_type}` 
       }, { status: 400 });
@@ -351,6 +485,29 @@ Respond ONLY with JSON:
     } else {
       // manual_review - dejar en pending
       newStatus = 'pending';
+    }
+
+    // ── VALIDACIÓN CRUZADA: el nombre en el documento debe coincidir con el nombre registrado del usuario ──
+    if (newStatus === 'approved') {
+      const users = await base44.asServiceRole.entities.User.filter({ email: document.user_email });
+      const registeredName = users[0]?.full_name;
+      const extractedName = aiResponse.extracted_data?.full_name || 
+                           aiResponse.extracted_data?.owner_name || 
+                           aiResponse.extracted_data?.policy_holder || 
+                           null;
+
+      if (registeredName && extractedName) {
+        if (!namesMatch(extractedName, registeredName)) {
+          newStatus = 'rejected';
+          rejectionReason = `El nombre en el documento ("${extractedName}") no coincide con el nombre registrado del usuario ("${registeredName}").`;
+          console.log(`❌ Name mismatch: document="${extractedName}" vs registered="${registeredName}"`);
+        } else {
+          console.log(`✅ Name match verified: "${extractedName}" matches "${registeredName}"`);
+        }
+      } else if (!extractedName) {
+        newStatus = 'pending';
+        console.log('⚠️ Could not extract name from document — requiring manual review');
+      }
     }
 
     // Extraer fecha de vencimiento

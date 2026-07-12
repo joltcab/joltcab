@@ -13,10 +13,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Solo drivers pueden subir documentos (o admin)
-    if (user.role !== 'driver' && user.role !== 'admin') {
-      return Response.json({ error: 'Only drivers can upload documents' }, { status: 403 });
-    }
+    // Cualquier usuario autenticado puede subir documentos de identidad
 
     const formData = await req.formData();
     const file = formData.get('file');
@@ -34,7 +31,9 @@ Deno.serve(async (req) => {
       'vehicle_registration',
       'vehicle_insurance',
       'selfie_with_id',
-      'profile_photo'
+      'profile_photo',
+      'government_id_front',
+      'government_id_back'
     ];
 
     if (!validTypes.includes(document_type)) {
@@ -83,7 +82,7 @@ Deno.serve(async (req) => {
     console.log(`✅ Document uploaded: ${document_type} for ${user_email}`);
 
     // AUTO-VERIFICAR CON IA
-    const aiVerifiableTypes = ['license_front', 'vehicle_registration', 'vehicle_insurance'];
+    const aiVerifiableTypes = ['license_front', 'vehicle_registration', 'vehicle_insurance', 'government_id_front'];
     
     if (aiVerifiableTypes.includes(document_type)) {
       console.log(`🤖 Starting AI verification for ${document_type}...`);
