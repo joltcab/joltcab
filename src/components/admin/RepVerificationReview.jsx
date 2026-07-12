@@ -63,6 +63,27 @@ export default function RepVerificationReview() {
 
   const selected = verifications?.find(v => v.id === selectedId);
 
+  const handleStartReview = async () => {
+    setProcessing(true);
+    try {
+      const { data } = await base44.functions.invoke("reviewRepVerification", {
+        verification_id: selectedId,
+        action: 'start_review'
+      });
+      if (data?.success) {
+        toast({ title: "En revisión", description: data.message });
+        setSelectedId(null);
+        queryClient.invalidateQueries({ queryKey: ["adminRepVerifications"] });
+      } else {
+        throw new Error(data?.error || "Error");
+      }
+    } catch (err) {
+      toast({ variant: "destructive", title: "Error", description: err?.response?.data?.error || err?.message });
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   const handleAction = async () => {
     if (action === 'reject' && !rejectionReason.trim()) {
       toast({ variant: "destructive", title: "Motivo requerido", description: "Debes escribir un motivo de rechazo." });
@@ -181,6 +202,12 @@ export default function RepVerificationReview() {
 
             {!action && (
               <div className="flex flex-col sm:flex-row gap-2">
+                {selected.status === 'pending' && (
+                  <button onClick={handleStartReview} disabled={processing}
+                    className="flex items-center justify-center gap-1.5 bg-blue-600 text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
+                    {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Clock className="w-4 h-4" />} Marcar en revisión
+                  </button>
+                )}
                 <button onClick={() => setAction('approve')}
                   className="flex items-center justify-center gap-1.5 bg-green-600 text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-green-700 transition-colors">
                   <Check className="w-4 h-4" /> Aprobar

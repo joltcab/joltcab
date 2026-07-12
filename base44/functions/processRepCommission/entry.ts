@@ -36,6 +36,13 @@ Deno.serve(async (req) => {
 
     if (directReferrals && directReferrals.length > 0) {
       for (const referral of directReferrals) {
+        // Verify rep is approved before processing commission
+        const reps = await base44.asServiceRole.entities.PlatformRep.filter({ user_email: referral.rep_email });
+        if (!reps || reps.length === 0 || reps[0].verification_status !== 'approved') {
+          commissionsProcessed.push({ referral_id: referral.id, skipped: true, reason: 'rep not verified' });
+          continue;
+        }
+        const rep = reps[0];
         const commission = ridePrice * (referral.commission_rate || 0.01);
 
         await base44.asServiceRole.entities.PlatformReferral.update(referral.id, {
@@ -43,15 +50,10 @@ Deno.serve(async (req) => {
           total_rides_attributed: (referral.total_rides_attributed || 0) + 1
         });
 
-        // Update rep balance
-        const reps = await base44.asServiceRole.entities.PlatformRep.filter({ user_email: referral.rep_email });
-        if (reps && reps.length > 0) {
-          const rep = reps[0];
-          await base44.asServiceRole.entities.PlatformRep.update(rep.id, {
-            total_earned: (rep.total_earned || 0) + commission,
-            available_balance: (rep.available_balance || 0) + commission
-          });
-        }
+        await base44.asServiceRole.entities.PlatformRep.update(rep.id, {
+          total_earned: (rep.total_earned || 0) + commission,
+          available_balance: (rep.available_balance || 0) + commission
+        });
 
         commissionsProcessed.push({ referral_id: referral.id, commission, type: 'direct' });
       }
@@ -73,6 +75,13 @@ Deno.serve(async (req) => {
         const isMatch = referral.referred_email === driverEmail || referral.referred_email === passengerEmail;
         if (!isMatch) continue;
 
+        // Verify rep is approved before processing commission
+        const reps = await base44.asServiceRole.entities.PlatformRep.filter({ user_email: referral.rep_email });
+        if (!reps || reps.length === 0 || reps[0].verification_status !== 'approved') {
+          commissionsProcessed.push({ referral_id: referral.id, skipped: true, reason: 'rep not verified' });
+          continue;
+        }
+        const rep = reps[0];
         const commission = ridePrice * (referral.commission_rate || 0.005);
 
         await base44.asServiceRole.entities.PlatformReferral.update(referral.id, {
@@ -80,14 +89,10 @@ Deno.serve(async (req) => {
           total_rides_attributed: (referral.total_rides_attributed || 0) + 1
         });
 
-        const reps = await base44.asServiceRole.entities.PlatformRep.filter({ user_email: referral.rep_email });
-        if (reps && reps.length > 0) {
-          const rep = reps[0];
-          await base44.asServiceRole.entities.PlatformRep.update(rep.id, {
-            total_earned: (rep.total_earned || 0) + commission,
-            available_balance: (rep.available_balance || 0) + commission
-          });
-        }
+        await base44.asServiceRole.entities.PlatformRep.update(rep.id, {
+          total_earned: (rep.total_earned || 0) + commission,
+          available_balance: (rep.available_balance || 0) + commission
+        });
 
         commissionsProcessed.push({ referral_id: referral.id, commission, type: 'indirect' });
       }

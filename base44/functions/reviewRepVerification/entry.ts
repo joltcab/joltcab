@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const { verification_id, action, rejection_reason, notes } = body;
 
-    if (!verification_id || !action || !['approve', 'reject'].includes(action)) {
+    if (!verification_id || !action || !['approve', 'reject', 'start_review'].includes(action)) {
       return Response.json({ error: 'Parámetros inválidos: verification_id y action (approve|reject) requeridos' }, { status: 400 });
     }
 
@@ -21,6 +21,15 @@ Deno.serve(async (req) => {
     }
 
     const now = new Date().toISOString();
+
+    // Mark as under review (no final decision yet)
+    if (action === 'start_review') {
+      await base44.asServiceRole.entities.RepVerification.update(verification_id, {
+        status: 'under_review',
+        reviewer_email: user.email
+      });
+      return Response.json({ success: true, message: 'Verificación marcada como en revisión.' });
+    }
 
     if (action === 'approve') {
       // Update verification record
@@ -56,9 +65,20 @@ Deno.serve(async (req) => {
         }
       }
 
+      // Notify rep via email
+      try {
+        await base44.asServiceRole.integrations.Core.SendEmail({
+          to: verification.rep_email,
+          subject: 'Verificación aprobada - JoltCab',
+          body: `Hola ${verification.full_name},\n\n¡Tu verificación como representante ha sido aprobada! Ya puedes generar comisiones con tu código ${verification.rep_code}.\n\nIngresa a tu panel para comenzar.\n\nSaludos,\nEquipo JoltCab`
+        });
+      } catch (emailErr) {
+        console.error('Error sending approval email:', emailErr);
+      }
+
       return Response.json({
         success: true,
-        message: 'Verificación aprobada. El representante ha sido activado.'
+        message: 'Verificación aprobada. El representante ha sido activado y notificado.'
       });
     } else {
       // Reject
@@ -84,9 +104,20 @@ Deno.serve(async (req) => {
         });
       }
 
+      // Notify rep via email
+      try {
+        await base44.asServiceRole.integrations.Core.SendEmail({
+          to: verification.rep_email,
+          subject: 'Verificación rechazada - JoltCab',
+          body: `Hola ${verification.full_name},\n\nTu verificación como representante fue rechazada.\n\nMotivo: ${rejection_reason}\n\nPuedes corregir tu información y volver a enviarla desde tu panel.\n\nSaludos,\nEquipo JoltCab`
+        });
+      } catch (emailErr) {
+        console.error('Error sending rejection email:', emailErr);
+      }
+
       return Response.json({
         success: true,
-        message: 'Verificación rechazada. El representante será notificado.'
+        message: 'Verificación rechazada. El representante ha sido notificado.'
       });
     }
   } catch (error) {
