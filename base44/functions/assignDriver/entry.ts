@@ -54,7 +54,8 @@ Deno.serve(async (req) => {
       service_type_id: ride.service_type_id,
       max_distance_km: 15,
       min_rating: 3.0,
-      limit: 50
+      limit: 50,
+      tenant_id: ride.tenant_id
     });
 
     const availableDrivers = driversResponse.data?.drivers || [];

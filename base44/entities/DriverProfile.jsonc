@@ -84,6 +84,44 @@
       "default": 0,
       "description": "Total completed trips"
     },
+    "registered_address": {
+      "type": "string",
+      "description": "Verified registered address for pickup authorization"
+    },
+    "registered_state": {
+      "type": "string",
+      "description": "State where driver is authorized to pick up passengers"
+    },
+    "registered_county": {
+      "type": "string",
+      "description": "County of registered address"
+    },
+    "registered_city": {
+      "type": "string",
+      "description": "City of registered address"
+    },
+    "registered_country": {
+      "type": "string",
+      "description": "Country of registered address"
+    },
+    "registered_lat": {
+      "type": "number",
+      "description": "Latitude of registered address"
+    },
+    "registered_lng": {
+      "type": "number",
+      "description": "Longitude of registered address"
+    },
+    "address_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the driver's address has been geocoded and verified for pickup authorization"
+    },
+    "address_verified_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the address was verified"
+    },
     "bank_account_holder": {
       "type": "string",
       "description": "Bank account holder name"

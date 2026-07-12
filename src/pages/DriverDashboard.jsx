@@ -4,11 +4,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createPageUrl } from "@/utils";
 import DashboardHeader from "@/components/shared/DashboardHeader";
 import ActiveRideTracker from "@/components/driver/ActiveRideTracker";
+import AddressVerification from "@/components/driver/AddressVerification";
 import OnlineToggle from "@/components/tracking/OnlineToggle";
 import AIChat from "@/components/AIChat";
 import StatCard from "@/components/shared/StatCard";
 import QuickLinkCard from "@/components/shared/QuickLinkCard";
-import { Car, DollarSign, TrendingUp, Clock } from "lucide-react";
+import { Car, DollarSign, TrendingUp, Clock, AlertTriangle } from "lucide-react";
 
 export default function DriverDashboard() {
   const [user, setUser] = useState(null);
@@ -74,7 +75,9 @@ export default function DriverDashboard() {
             <p className="text-muted-foreground mt-1">Ready to earn today?</p>
           </div>
           {driverProfile && (
-            <OnlineToggle isOnline={driverProfile.is_online || false} onToggle={toggleOnline} />
+            <div className={!driverProfile.address_verified ? "opacity-50 pointer-events-none" : ""}>
+              <OnlineToggle isOnline={driverProfile.is_online || false} onToggle={toggleOnline} />
+            </div>
           )}
         </div>
 
@@ -83,6 +86,26 @@ export default function DriverDashboard() {
             <StatCard key={index} {...stat} />
           ))}
         </div>
+
+        {driverProfile && !driverProfile.address_verified && (
+          <div className="flex items-center gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+            <p className="text-sm font-medium">
+              Debes verificar tu dirección para poder recibir solicitudes de viaje.
+            </p>
+          </div>
+        )}
+
+        <AddressVerification
+          driverProfile={driverProfile}
+          onVerified={(verified) => {
+            setDriverProfile({
+              ...driverProfile,
+              ...verified,
+              address_verified: true
+            });
+          }}
+        />
 
         <ActiveRideTracker userEmail={user.email} />
 

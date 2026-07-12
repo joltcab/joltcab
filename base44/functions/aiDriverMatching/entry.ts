@@ -27,17 +27,19 @@ Deno.serve(async (req) => {
       pickup_lng,
       dropoff_lat,
       dropoff_lng,
-      service_type_id
+      service_type_id,
+      tenant_id
     } = await req.json();
 
-    // 1. Buscar conductores cercanos
+    // 1. Buscar conductores cercanos (filtrados por empresa y estado)
     const driversResponse = await base44.functions.invoke('findNearbyDrivers', {
       pickup_lat,
       pickup_lng,
       service_type_id,
       max_distance_km: 15,
       min_rating: 3.5,
-      limit: 20
+      limit: 20,
+      tenant_id
     });
 
     if (!driversResponse.data?.success || driversResponse.data.drivers.length === 0) {

@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 
 /**
  * FIND NEARBY DRIVERS - Encontrar conductores cercanos disponibles
@@ -8,7 +8,54 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
  * - Distancia máxima
  * - Rating mínimo
  * - Estado online
+ * - Empresa (tenant_id): aislamiento entre compañías
+ * - Estado registrado: el conductor solo puede recoger en su estado registrado
+ * - Dirección verificada: conductores sin dirección verificada no reciben trabajo
  */
+
+async function reverseGeocodeState(lat, lng, base44) {
+  let GOOGLE_MAPS_API_KEY = null;
+  try {
+    const configs = await base44.asServiceRole.entities.SystemConfiguration.filter({
+      config_key: 'google_maps_api_key'
+    });
+    if (configs[0]) GOOGLE_MAPS_API_KEY = configs[0].config_value;
+  } catch (e) {
+    console.log('⚠️ Could not read Google Maps API key:', e.message);
+  }
+
+  if (GOOGLE_MAPS_API_KEY) {
+    try {
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${GOOGLE_MAPS_API_KEY}&language=en`
+      );
+      const data = await response.json();
+      if (data.status === 'OK' && data.results.length > 0) {
+        const components = {};
+        data.results[0].address_components.forEach(c => {
+          components[c.types[0]] = c.long_name;
+        });
+        return components.administrative_area_level_1 || null;
+      }
+    } catch (e) {
+      console.log('⚠️ Google reverse geocode failed:', e.message);
+    }
+  }
+
+  try {
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1&accept-language=en`,
+      { headers: { 'User-Agent': 'JoltCab-DriverMatch/1.0' } }
+    );
+    const data = await response.json();
+    const addr = data.address || {};
+    return addr.state || null;
+  } catch (e) {
+    console.log('⚠️ Nominatim reverse geocode failed:', e.message);
+  }
+
+  return null;
+}
 
 Deno.serve(async (req) => {
   try {
@@ -20,37 +67,61 @@ Deno.serve(async (req) => {
       service_type_id = null,
       max_distance_km = 10,
       min_rating = 3.0,
-      limit = 20
+      limit = 20,
+      tenant_id = null,
+      pickup_state = null,
+      enforce_state_restriction = true
     } = await req.json();
 
     if (!pickup_lat || !pickup_lng) {
       return Response.json({ error: 'Missing coordinates' }, { status: 400 });
     }
 
-    // 1. Obtener todos los conductores online
+    // Determinar el estado del pickup si no se proporciona
+    let targetState = pickup_state;
+    if (!targetState && enforce_state_restriction) {
+      console.log('🔍 Reverse geocoding pickup location to determine state...');
+      targetState = await reverseGeocodeState(pickup_lat, pickup_lng, base44);
+      console.log('📍 Pickup state determined:', targetState);
+    }
+
+    // 1. Construir query - conductores online
     let driversQuery = {
       is_online: true
     };
 
-    // Filtrar por tipo de servicio si se especifica
     if (service_type_id) {
       driversQuery.service_type_id = service_type_id;
     }
 
+    // Filtrar por empresa (tenant) - aislamiento entre compañías
+    if (tenant_id) {
+      driversQuery.tenant_id = tenant_id;
+    }
+
     const onlineDrivers = await base44.asServiceRole.entities.DriverProfile.filter(driversQuery);
 
-    // 2. Filtrar por distancia y rating
+    // 2. Filtrar por distancia, rating, estado registrado y dirección verificada
     const nearbyDrivers = [];
 
     for (const driver of onlineDrivers) {
-      // Verificar que tenga ubicación actual
       if (!driver.current_lat || !driver.current_lng) continue;
-
-      // Verificar rating mínimo
       if (driver.rating < min_rating) continue;
 
+      // Restricción de estado: el conductor debe estar registrado en el estado del pickup
+      if (enforce_state_restriction) {
+        if (!driver.address_verified || !driver.registered_state) {
+          console.log(`⚠️ Driver ${driver.user_email} skipped: address not verified`);
+          continue;
+        }
+        if (targetState && driver.registered_state !== targetState) {
+          console.log(`⚠️ Driver ${driver.user_email} skipped: registered in ${driver.registered_state}, pickup in ${targetState}`);
+          continue;
+        }
+      }
+
       // Calcular distancia usando fórmula de Haversine
-      const R = 6371; // Radio de la Tierra en km
+      const R = 6371;
       const dLat = (pickup_lat - driver.current_lat) * Math.PI / 180;
       const dLng = (pickup_lng - driver.current_lng) * Math.PI / 180;
       const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
@@ -59,18 +130,21 @@ Deno.serve(async (req) => {
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
       const distance = R * c;
 
-      // Si está dentro del radio
       if (distance <= max_distance_km) {
-        // Calcular ETA (velocidad promedio 30 km/h en ciudad)
         const eta_minutes = (distance / 30) * 60;
 
         nearbyDrivers.push({
           driver_email: driver.user_email,
-          driver_name: driver.user_email.split('@')[0], // Simplificado
+          driver_name: driver.user_email.split('@')[0],
+          driver_id: driver.id,
+          tenant_id: driver.tenant_id,
           service_type_id: driver.service_type_id,
           service_type_name: driver.service_type_name,
           current_lat: driver.current_lat,
           current_lng: driver.current_lng,
+          registered_state: driver.registered_state,
+          registered_county: driver.registered_county,
+          address_verified: driver.address_verified,
           distance_km: Math.round(distance * 100) / 100,
           eta_minutes: Math.round(eta_minutes),
           rating: driver.rating,
@@ -86,13 +160,13 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 3. Ordenar por distancia (más cercano primero)
+    // 3. Ordenar por distancia
     nearbyDrivers.sort((a, b) => a.distance_km - b.distance_km);
 
     // 4. Limitar resultados
     const limitedDrivers = nearbyDrivers.slice(0, limit);
 
-    // 5. Calcular estadísticas
+    // 5. Estadísticas
     const avgDistance = limitedDrivers.length > 0 
       ? limitedDrivers.reduce((sum, d) => sum + d.distance_km, 0) / limitedDrivers.length 
       : 0;
@@ -110,6 +184,8 @@ Deno.serve(async (req) => {
       drivers: limitedDrivers,
       total_found: nearbyDrivers.length,
       returned: limitedDrivers.length,
+      pickup_state: targetState,
+      tenant_filter: tenant_id,
       statistics: {
         average_distance_km: Math.round(avgDistance * 100) / 100,
         average_eta_minutes: Math.round(avgETA),
@@ -122,7 +198,9 @@ Deno.serve(async (req) => {
         pickup_lng,
         max_distance_km,
         min_rating,
-        service_type_id
+        service_type_id,
+        tenant_id,
+        enforce_state_restriction
       }
     });
 
