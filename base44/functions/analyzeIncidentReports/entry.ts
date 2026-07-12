@@ -162,7 +162,80 @@ Deno.serve(async (req) => {
       }
     }
 
-    // ===== 3. AI ANALYSIS FOR PATTERN DETECTION =====
+    // ===== 3. CLAIM VERIFICATION (user complaint vs actual data) =====
+    const claimVerifications = [];
+    for (const incident of incidents) {
+      const isPaymentRelated =
+        incident.incident_type === 'payment_dispute' ||
+        (incident.description || '').toLowerCase().match(/pago|payment|duplic|duplicate|reembol|refund|tarifa|fare|gananc|earn/);
+      if (!isPaymentRelated) continue;
+
+      const issuesForThisIncident = detectedIssues.filter(d => d.incident_id === incident.id);
+      const claimText = (incident.description || '').toLowerCase();
+
+      // Determine what the user is claiming
+      const claimsDuplicate = /duplic|double|dos veces|2 veces|cobr.* dos|charged twice|repet/.test(claimText);
+      const claimsNoPayment = /no.*pag|didn.*pay|no me pagan|sin pago|not paid|falt.*pago/.test(claimText);
+      const claimsWrongAmount = /monto incorrect|wrong amount|diferente|discrepanc|no coincide|wrong price/.test(claimText);
+
+      let verificationStatus = 'unverified';
+      let verificationDetail = '';
+      let claimType = 'other';
+
+      if (claimsDuplicate) {
+        claimType = 'duplicate_payment';
+        const dupIssue = issuesForThisIncident.find(i => i.type === 'duplicate_payment');
+        if (dupIssue) {
+          verificationStatus = 'verified';
+          verificationDetail = `✅ Reclamo VERIFICADO. El usuario afirma que se le cobró dos veces y los datos confirman ${dupIssue.detail}`;
+        } else {
+          verificationStatus = 'unverified';
+          verificationDetail = `❌ Reclamo NO VERIFICADO. El usuario afirma cobro duplicado, pero no se encontraron transacciones duplicadas para este viaje.`;
+        }
+      } else if (claimsNoPayment) {
+        claimType = 'missing_payment';
+        const missingIssue = issuesForThisIncident.find(i => i.type === 'missing_earnings' || i.type === 'pending_payout');
+        if (missingIssue) {
+          verificationStatus = 'verified';
+          verificationDetail = `✅ Reclamo VERIFICADO. El usuario/conductor reporta falta de pago y los datos confirman: ${missingIssue.detail}`;
+        } else {
+          verificationStatus = 'unverified';
+          verificationDetail = `❌ Reclamo NO VERIFICADO. No se encontraron faltantes de pago para este viaje.`;
+        }
+      } else if (claimsWrongAmount) {
+        claimType = 'wrong_amount';
+        const discIssue = issuesForThisIncident.find(i => i.type === 'amount_discrepancy');
+        if (discIssue) {
+          verificationStatus = 'verified';
+          verificationDetail = `✅ Reclamo VERIFICADO. El usuario reporta monto incorrecto y los datos confirman: ${discIssue.detail}`;
+        } else {
+          verificationStatus = 'unverified';
+          verificationDetail = `❌ Reclamo NO VERIFICADO. El monto acordado coincide con el registro de ganancia.`;
+        }
+      } else {
+        // Generic payment complaint — check if any issue was found
+        if (issuesForThisIncident.length > 0) {
+          verificationStatus = 'verified';
+          verificationDetail = `✅ Reclamo VERIFICADO. Se detectó un problema relacionado: ${issuesForThisIncident[0].detail}`;
+        } else {
+          verificationStatus = 'inconclusive';
+          verificationDetail = `⚠️ Reclamo INCONCLUSO. No se detectaron anomalías en los datos, pero el reclamo no especifica un problema verificable automáticamente.`;
+        }
+      }
+
+      claimVerifications.push({
+        incident_id: incident.id,
+        user_email: incident.user_email,
+        ride_id: incident.ride_id,
+        claim_type: claimType,
+        user_claim: incident.description,
+        verification_status: verificationStatus,
+        verification_detail: verificationDetail,
+        supporting_issues: issuesForThisIncident,
+      });
+    }
+
+    // ===== 4. AI ANALYSIS FOR PATTERN DETECTION =====
     const incidentsForAI = incidents.map(i => ({
       id: i.id,
       type: i.incident_type,
@@ -249,10 +322,20 @@ Responde en español, formato JSON con esta estructura:
       severityCount[issue.severity] = (severityCount[issue.severity] || 0) + 1;
     }
 
+    const verifiedClaims = claimVerifications.filter(c => c.verification_status === 'verified').length;
+    const unverifiedClaims = claimVerifications.filter(c => c.verification_status === 'unverified').length;
+    const inconclusiveClaims = claimVerifications.filter(c => c.verification_status === 'inconclusive').length;
+
     return Response.json({
       total_incidents: incidents.length,
       payment_incidents_analyzed: detectedIssues.length > 0 ? detectedIssues.length : incidents.filter(i => i.incident_type === 'payment_dispute').length,
       auto_detected_issues: detectedIssues,
+      claim_verifications: claimVerifications,
+      claim_summary: {
+        verified: verifiedClaims,
+        unverified: unverifiedClaims,
+        inconclusive: inconclusiveClaims,
+      },
       ai_analysis: aiAnalysis,
       summary: severityCount,
     });
