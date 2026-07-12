@@ -238,16 +238,25 @@
     "last_face_verification": {
       "type": "string",
       "format": "date-time",
-      "description": "When the driver last passed facial verification before accepting a ride"
+      "description": "When the driver last passed facial verification to go online"
     },
     "face_verification_token": {
       "type": "string",
-      "description": "Temporary token issued after facial verification, required to accept a ride"
+      "description": "Token issued after facial verification, valid while the driver remains online (8h)"
     },
     "face_verification_expires": {
       "type": "string",
       "format": "date-time",
-      "description": "When the face verification token expires (5 minutes after issuance)"
+      "description": "When the face verification token expires (8 hours after issuance)"
+    },
+    "device_fingerprint": {
+      "type": "string",
+      "description": "Fingerprint of the device used when the driver last verified facially. If changed, re-verification is required."
+    },
+    "device_verification_required": {
+      "type": "boolean",
+      "default": false,
+      "description": "When true, the driver must re-verify facially due to a device change or suspicious activity"
     }
   },
   "required": [

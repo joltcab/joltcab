@@ -1,87 +1,153 @@
-import React from "react";
+import React, { useState } from "react";
 import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Zap, ZapOff } from "lucide-react";
+import { Zap, ZapOff, ShieldAlert } from "lucide-react";
 import { motion } from "framer-motion";
+import FacialVerificationGate from "@/components/driver/FacialVerificationGate";
 
-export default function OnlineToggle({ driverEmail, isOnline }) {
-  const queryClient = useQueryClient();
+function getDeviceFingerprint() {
+  if (typeof navigator === "undefined") return "";
+  const parts = [
+    navigator.userAgent,
+    navigator.language,
+    screen.width + "x" + screen.height,
+    new Date().getTimezoneOffset(),
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+  ];
+  return btoa(parts.join("|"));
+}
 
-  const toggleOnlineMutation = useMutation({
-    mutationFn: async (online) => {
-      const profiles = await base44.entities.DriverProfile.filter({ 
-        user_email: driverEmail 
-      });
-      
+export default function OnlineToggle({ driverEmail, driverProfile, isOnline, onStatusChange }) {
+  const [showFaceGate, setShowFaceGate] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [deviceWarning, setDeviceWarning] = useState(
+    driverProfile?.device_verification_required === true
+  );
+
+  const hasValidToken = () => {
+    if (!driverProfile?.face_verification_expires) return false;
+    return new Date(driverProfile.face_verification_expires) > new Date();
+  };
+
+  const goOnline = async (verifiedToken) => {
+    setBusy(true);
+    try {
+      const profiles = await base44.entities.DriverProfile.filter({ user_email: driverEmail });
       if (profiles[0]) {
         await base44.entities.DriverProfile.update(profiles[0].id, {
-          is_online: online,
+          is_online: true,
         });
       }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['driverProfile'] });
-    },
-  });
+      setDeviceWarning(false);
+      onStatusChange?.(true);
+    } catch (err) {
+      console.error("Error going online:", err);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleToggle = (checked) => {
-    if (checked && !navigator.geolocation) {
-      alert("Location services are required to go online. Please enable location in your browser.");
-      return;
+    if (checked) {
+      // Going online: require facial verification if no valid token or device change
+      if (!hasValidToken() || driverProfile?.device_verification_required) {
+        setShowFaceGate(true);
+        return;
+      }
+      // Has valid token — go online directly
+      goOnline();
+    } else {
+      // Going offline
+      setBusy(true);
+      base44.entities.DriverProfile.filter({ user_email: driverEmail })
+        .then((profiles) => {
+          if (profiles[0]) {
+            return base44.entities.DriverProfile.update(profiles[0].id, {
+              is_online: false,
+            });
+          }
+        })
+        .then(() => onStatusChange?.(false))
+        .finally(() => setBusy(false));
     }
-    toggleOnlineMutation.mutate(checked);
+  };
+
+  const handleVerified = (data) => {
+    setShowFaceGate(false);
+    goOnline(data?.face_verification_token);
   };
 
   return (
-    <Card className={`border-2 ${isOnline ? 'border-green-500 bg-green-50' : 'border-border'}`}>
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <motion.div
-              animate={isOnline ? { scale: [1, 1.1, 1] } : {}}
-              transition={{ repeat: Infinity, duration: 2 }}
-              className={`w-16 h-16 rounded-full flex items-center justify-center ${
-                isOnline 
-                  ? 'bg-gradient-to-br from-green-500 to-green-600' 
-                  : 'bg-gray-300'
-              }`}
-            >
-              {isOnline ? (
-                <Zap className="w-8 h-8 text-white" />
-              ) : (
-                <ZapOff className="w-8 h-8 text-muted-foreground" />
-              )}
-            </motion.div>
+    <>
+      <Card className={`border-2 ${isOnline ? "border-green-500 bg-green-50 dark:bg-green-950/20" : "border-border"}`}>
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <motion.div
+                animate={isOnline ? { scale: [1, 1.1, 1] } : {}}
+                transition={{ repeat: Infinity, duration: 2 }}
+                className={`w-16 h-16 rounded-full flex items-center justify-center ${
+                  isOnline
+                    ? "bg-gradient-to-br from-green-500 to-green-600"
+                    : "bg-gray-300 dark:bg-gray-700"
+                }`}
+              >
+                {isOnline ? (
+                  <Zap className="w-8 h-8 text-white" />
+                ) : (
+                  <ZapOff className="w-8 h-8 text-muted-foreground" />
+                )}
+              </motion.div>
 
-            <div>
-              <p className="text-xl font-bold text-foreground">
-                {isOnline ? "You're Online" : "You're Offline"}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {isOnline 
-                  ? "Ready to accept ride requests" 
-                  : "Toggle to start receiving requests"}
-              </p>
-              {isOnline && (
-                <p className="text-xs text-green-600 dark:text-green-400 mt-1 flex items-center gap-1">
-                  <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                  Location tracking active
+              <div>
+                <p className="text-xl font-bold text-foreground">
+                  {isOnline ? "You're Online" : "You're Offline"}
                 </p>
-              )}
+                <p className="text-sm text-muted-foreground">
+                  {isOnline
+                    ? "Receiving ride requests"
+                    : "Toggle to activate and receive requests"}
+                </p>
+                {isOnline && (
+                  <p className="text-xs text-green-600 dark:text-green-400 mt-1 flex items-center gap-1">
+                    <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                    Facial verification active
+                  </p>
+                )}
+              </div>
             </div>
+
+            <Switch
+              checked={isOnline}
+              onCheckedChange={handleToggle}
+              disabled={busy}
+              className="data-[state=checked]:bg-green-500"
+            />
           </div>
 
-          <Switch
-            checked={isOnline}
-            onCheckedChange={handleToggle}
-            disabled={toggleOnlineMutation.isPending}
-            className="data-[state=checked]:bg-green-500"
-          />
-        </div>
-      </CardContent>
-    </Card>
+          {deviceWarning && !isOnline && (
+            <div className="mt-4 flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
+              <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <p className="font-medium text-amber-700 dark:text-amber-300">
+                  Cambio de dispositivo detectado
+                </p>
+                <p className="text-amber-600 dark:text-amber-400 text-xs mt-0.5">
+                  Debes verificar tu identidad nuevamente para activarte.
+                </p>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <FacialVerificationGate
+        open={showFaceGate}
+        onClose={() => setShowFaceGate(false)}
+        deviceFingerprint={getDeviceFingerprint()}
+        onVerified={handleVerified}
+      />
+    </>
   );
 }

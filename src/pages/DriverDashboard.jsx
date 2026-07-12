@@ -36,11 +36,36 @@ export default function DriverDashboard() {
   };
 
   const toggleOnline = async (isOnline) => {
-    if (!driverProfile) return;
-    await base44.entities.DriverProfile.update(driverProfile.id, { is_online: isOnline });
     setDriverProfile({ ...driverProfile, is_online: isOnline });
     queryClient.invalidateQueries(['driverProfile']);
   };
+
+  // Detectar cambio de dispositivo al cargar la página
+  useEffect(() => {
+    if (!driverProfile || !driverProfile.is_online) return;
+
+    const fingerprint = btoa(
+      navigator.userAgent +
+        navigator.language +
+        screen.width + "x" + screen.height +
+        new Date().getTimezoneOffset() +
+        Intl.DateTimeFormat().resolvedOptions().timeZone
+    );
+
+    if (driverProfile.device_fingerprint && driverProfile.device_fingerprint !== fingerprint) {
+      // Cambio de dispositivo detectado: marcar para re-verificación
+      base44.entities.DriverProfile.update(driverProfile.id, {
+        device_verification_required: true,
+        is_online: false,
+      }).then(() => {
+        setDriverProfile({
+          ...driverProfile,
+          device_verification_required: true,
+          is_online: false,
+        });
+      });
+    }
+  }, [driverProfile?.id]);
 
   const stats = [
     { icon: DollarSign, label: "Today's Earnings", value: "$124" },
@@ -78,7 +103,12 @@ export default function DriverDashboard() {
           </div>
           {driverProfile && (
             <div className={!driverProfile.address_verified ? "opacity-50 pointer-events-none" : ""}>
-              <OnlineToggle isOnline={driverProfile.is_online || false} onToggle={toggleOnline} />
+              <OnlineToggle
+                driverEmail={user.email}
+                driverProfile={driverProfile}
+                isOnline={driverProfile.is_online || false}
+                onStatusChange={toggleOnline}
+              />
             </div>
           )}
         </div>

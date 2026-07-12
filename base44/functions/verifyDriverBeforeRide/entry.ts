@@ -1,16 +1,14 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 
 /**
- * VERIFY DRIVER BEFORE RIDE - Verificación facial obligatoria antes de
- * que un conductor pueda aceptar un viaje.
+ * VERIFY DRIVER BEFORE ONLINE - Verificación facial obligatoria al activarse
+ * para recibir trabajo (no en cada viaje).
  *
- * Validaciones:
- * 1. El conductor debe tener perfil activo e identity_verified
- * 2. Compara el selfie en tiempo real con la foto del ID gubernamental aprobado
- * 3. Verifica liveness (no es foto de foto/pantalla)
- * 4. Emite un token temporal (5 min) que se debe presentar al aceptar el viaje
+ * El conductor toma una selfie al momento de ponerse en línea. Si pasa, recibe
+ * un token válido por 8 horas durante las cuales puede aceptar viajes sin
+ * volver a verificarse.
  *
- * Esto impide que un conductor preste su identidad a otro conductor.
+ * Si se detecta un cambio de dispositivo, se exige re-verificación.
  */
 
 function generateToken() {
@@ -28,13 +26,13 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { selfie_file_url, vehicle_plate } = await req.json();
+    const { selfie_file_url, device_fingerprint } = await req.json();
 
     if (!selfie_file_url) {
       return Response.json({ error: 'Se requiere una foto selfie (selfie_file_url)' }, { status: 400 });
     }
 
-    console.log('🤳 [VerifyDriverBeforeRide] Starting for:', user.email);
+    console.log('🤳 [VerifyDriverOnline] Starting for:', user.email);
 
     // ========================================
     // 1. Obtener y validar el perfil del conductor
@@ -51,17 +49,16 @@ Deno.serve(async (req) => {
 
     const driver = drivers[0];
 
-    // El conductor debe estar activo y verificado
     if (driver.registration_status !== 'active') {
       return Response.json({
-        error: `Tu registro no está activo. Estado actual: ${driver.registration_status}. Completa tu verificación antes de aceptar viajes.`,
+        error: `Tu registro no está activo. Estado actual: ${driver.registration_status}.`,
         registration_status: driver.registration_status
       }, { status: 403 });
     }
 
     if (!driver.identity_verified) {
       return Response.json({
-        error: 'Tu identidad no ha sido verificada. Sube y verifica tu identificación gubernamental primero.',
+        error: 'Tu identidad no ha sido verificada. Sube tu identificación gubernamental primero.',
         requires_identity_verification: true
       }, { status: 403 });
     }
@@ -74,24 +71,16 @@ Deno.serve(async (req) => {
     }
 
     // ========================================
-    // 2. Validar que el vehículo coincida con el perfil registrado
+    // 2. Detectar cambio de dispositivo
     // ========================================
-    if (vehicle_plate) {
-      const registeredPlate = (driver.vehicle_plate || '').toUpperCase().replace(/\s/g, '');
-      const providedPlate = vehicle_plate.toUpperCase().replace(/\s/g, '');
-
-      if (registeredPlate !== providedPlate) {
-        return Response.json({
-          error: 'El vehículo no coincide con el registrado en tu perfil. No puedes usar un vehículo diferente al verificado.',
-          registered_vehicle: `${driver.vehicle_make} ${driver.vehicle_model} (${driver.vehicle_plate})`,
-          provided_plate: vehicle_plate,
-          vehicle_mismatch: true
-        }, { status: 403 });
-      }
+    let deviceChanged = false;
+    if (driver.device_fingerprint && device_fingerprint && driver.device_fingerprint !== device_fingerprint) {
+      deviceChanged = true;
+      console.log('⚠️ [VerifyDriverOnline] Device change detected for:', user.email);
     }
 
     // ========================================
-    // 3. Obtener el ID gubernamental aprobado del conductor
+    // 3. Obtener el ID gubernamental aprobado
     // ========================================
     const govtIdDocs = await base44.asServiceRole.entities.Document.filter({
       user_email: user.email,
@@ -109,7 +98,7 @@ Deno.serve(async (req) => {
 
     if (!referenceDoc) {
       return Response.json({
-        error: 'No se encontró tu identificación gubernamental aprobada. No puedes aceptar viajes sin un ID verificado.',
+        error: 'No se encontró tu identificación aprobada.',
         requires_identity_verification: true
       }, { status: 403 });
     }
@@ -117,12 +106,12 @@ Deno.serve(async (req) => {
     // ========================================
     // 4. Verificación facial con IA
     // ========================================
-    console.log('🔍 [VerifyDriverBeforeRide] Running facial comparison...');
+    console.log('🔍 [VerifyDriverOnline] Running facial comparison...');
 
     const aiResponse = await base44.asServiceRole.integrations.Core.InvokeLLM({
-      prompt: `You are a biometric security system performing a REAL-TIME facial verification for a ride-sharing platform.
+      prompt: `You are a biometric security system performing a facial verification for a ride-sharing driver who wants to go ONLINE to receive ride requests.
 
-IMAGE 1: A selfie just taken by a driver who wants to accept a ride.
+IMAGE 1: A selfie just taken by the driver.
 IMAGE 2: The driver's government-issued ID photo (previously verified and approved).
 
 CRITICAL SECURITY CHECKS:
@@ -130,17 +119,15 @@ CRITICAL SECURITY CHECKS:
 1. FACE MATCH:
    - Is this the SAME PERSON in both images?
    - Compare facial structure, features, age progression
-   - Confidence must be very high (>0.90) to approve
+   - Confidence must be very high (>0.85) to approve
 
-2. LIVENESS (CRITICAL - prevents identity lending):
+2. LIVENESS:
    - Is IMAGE 1 a real selfie taken just now?
    - Detect if it's a photo of a photo, a screen recording, or a printed image
-   - Look for: screen reflections, pixelation patterns, lack of depth, edges of a phone/screen
-   - A FAILED liveness check means someone is trying to use another person's identity
+   - Look for: screen reflections, pixelation patterns, lack of depth
 
 3. IDENTITY LENDING DETECTION:
-   - Could someone else be holding the phone and taking the selfie?
-   - Does the selfie look staged or coerced?
+   - Could someone else be holding the phone?
    - Any signs the person was forced or is impersonating?
 
 Respond ONLY with JSON:
@@ -181,13 +168,12 @@ Respond ONLY with JSON:
                      aiResponse.recommendation === 'approve';
 
     if (!verified) {
-      console.log('❌ [VerifyDriverBeforeRide] Verification FAILED:', aiResponse.reasoning);
+      console.log('❌ [VerifyDriverOnline] FAILED:', aiResponse.reasoning);
 
-      // Si se detecta préstamo de identidad, notificar al admin
       if (aiResponse.identity_lending_detected) {
         await base44.asServiceRole.functions.invoke('notifyAdmin', {
-          title: '🚨 POSIBLE PRÉSTAMO DE IDENTIDAD DETECTADO',
-          message: `El conductor ${user.email} (${driver.full_name}) falló la verificación facial antes de aceptar un viaje. Posible préstamo de identidad.`,
+          title: '🚨 POSIBLE PRÉSTAMO DE IDENTIDAD',
+          message: `El conductor ${user.email} (${driver.full_name}) falló la verificación facial al activarse. Posible préstamo de identidad.`,
           priority: 'high'
         });
       }
@@ -196,8 +182,8 @@ Respond ONLY with JSON:
         success: false,
         verified: false,
         error: aiResponse.identity_lending_detected
-          ? 'Se detectó un posible préstamo de identidad. No puedes aceptar viajes. Esta acción ha sido reportada.'
-          : 'La verificación facial falló. Debes ser tú quien acepte el viaje. Intenta nuevamente en un lugar bien iluminado.',
+          ? 'Se detectó un posible préstamo de identidad. No puedes activarte. Esta acción ha sido reportada.'
+          : 'La verificación facial falló. Intenta en un lugar bien iluminado.',
         face_match: aiResponse.face_match,
         liveness: aiResponse.liveness_check,
         identity_lending_detected: aiResponse.identity_lending_detected,
@@ -207,32 +193,35 @@ Respond ONLY with JSON:
     }
 
     // ========================================
-    // 5. Emitir token temporal (5 minutos)
+    // 5. Emitir token (8 horas) y activar conductor
     // ========================================
     const token = generateToken();
     const now = new Date();
-    const expires = new Date(now.getTime() + 5 * 60 * 1000); // 5 minutos
+    const expires = new Date(now.getTime() + 8 * 60 * 60 * 1000); // 8 horas
 
     await base44.asServiceRole.entities.DriverProfile.update(driver.id, {
       last_face_verification: now.toISOString(),
       face_verification_token: token,
-      face_verification_expires: expires.toISOString()
+      face_verification_expires: expires.toISOString(),
+      device_fingerprint: device_fingerprint || driver.device_fingerprint,
+      device_verification_required: false,
+      is_online: true
     });
 
-    console.log('✅ [VerifyDriverBeforeRide] Verification passed, token issued for:', user.email);
+    console.log('✅ [VerifyDriverOnline] Verified and online:', user.email);
 
     return Response.json({
       success: true,
       verified: true,
       face_verification_token: token,
       expires_at: expires.toISOString(),
+      device_changed: deviceChanged,
       driver_email: user.email,
-      vehicle_plate: driver.vehicle_plate,
-      message: 'Verificación facial exitosa. Ahora puedes aceptar el viaje.'
+      message: 'Verificación exitosa. Ya estás en línea y puedes recibir solicitudes.'
     });
 
   } catch (error) {
-    console.error('❌ [VerifyDriverBeforeRide] Error:', error);
+    console.error('❌ [VerifyDriverOnline] Error:', error);
     return Response.json({
       error: error.message || 'Facial verification failed'
     }, { status: 500 });

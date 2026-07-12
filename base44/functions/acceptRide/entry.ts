@@ -4,14 +4,13 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
  * ACCEPT RIDE - Un conductor acepta un viaje.
  *
  * Validaciones obligatorias:
- * 1. Token de verificación facial válido y no expirado (emitido en los últimos 5 min)
+ * 1. Token de verificación facial válido y no expirado (emitido al activarse, válido 8h)
  * 2. El conductor autenticado debe ser el mismo que recibió el token
  * 3. El vehículo debe coincidir con el registrado en el perfil del conductor
  * 4. El viaje debe estar en estado "requested"
  * 5. El conductor debe pertenecer al mismo tenant que el viaje (aislamiento entre compañías)
  *
- * Esto garantiza que ningún conductor pueda tomar un viaje con un perfil
- * diferente o un vehículo diferente al verificado.
+ * La verificación facial se hace al activarse, no en cada viaje.
  */
 
 Deno.serve(async (req) => {
@@ -48,10 +47,10 @@ Deno.serve(async (req) => {
 
     const driver = drivers[0];
 
-    // Validar token facial
+    // Validar token facial (emitido al activarse, válido 8 horas)
     if (!driver.face_verification_token || driver.face_verification_token !== face_verification_token) {
       return Response.json({
-        error: 'Token de verificación facial inválido. Debes verificar tu identidad antes de aceptar un viaje.',
+        error: 'Token de verificación facial inválido. Debes verificar tu identidad al activarte.',
         requires_facial_verification: true
       }, { status: 403 });
     }
@@ -67,9 +66,18 @@ Deno.serve(async (req) => {
     const expiresAt = new Date(driver.face_verification_expires);
     if (expiresAt < new Date()) {
       return Response.json({
-        error: 'Tu verificación facial ha expirado (máximo 5 minutos). Verifica nuevamente antes de aceptar el viaje.',
+        error: 'Tu verificación facial ha expirado. Debes verificar tu identidad nuevamente al activarte.',
         requires_facial_verification: true,
         expired_at: driver.face_verification_expires
+      }, { status: 403 });
+    }
+
+    // Si se marcó verificación de dispositivo requerida, bloquear
+    if (driver.device_verification_required) {
+      return Response.json({
+        error: 'Se detectó un cambio de dispositivo. Debes verificar tu identidad nuevamente para continuar.',
+        requires_facial_verification: true,
+        device_verification_required: true
       }, { status: 403 });
     }
 
@@ -131,11 +139,8 @@ Deno.serve(async (req) => {
       status: 'accepted'
     });
 
-    // Invalidar el token (ya se usó)
-    await base44.asServiceRole.entities.DriverProfile.update(driver.id, {
-      face_verification_token: null,
-      face_verification_expires: null
-    });
+    // El token NO se invalida: el conductor ya se verificó al activarse y
+    // puede seguir aceptando viajes mientras esté en línea.
 
     // ========================================
     // 6. Notificar al pasajero

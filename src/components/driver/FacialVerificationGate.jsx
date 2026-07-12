@@ -13,11 +13,10 @@ import { Loader2, Camera, ScanFace, CheckCircle2, AlertTriangle, ShieldCheck } f
 export default function FacialVerificationGate({
   open,
   onClose,
-  rideId,
-  vehiclePlate,
-  onAccepted,
+  deviceFingerprint,
+  onVerified,
 }) {
-  const [step, setStep] = useState("intro"); // intro | capturing | verifying | success | error
+  const [step, setStep] = useState("intro"); // intro | capturing | verify | verifying | success | error
   const [selfieUrl, setSelfieUrl] = useState(null);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
@@ -57,30 +56,13 @@ export default function FacialVerificationGate({
     try {
       const { data } = await base44.functions.invoke("verifyDriverBeforeRide", {
         selfie_file_url: selfieUrl,
-        vehicle_plate: vehiclePlate,
+        device_fingerprint: deviceFingerprint,
       });
 
       if (data?.verified) {
         setResult(data);
-        // Si hay un ride_id, aceptar el viaje automáticamente
-        if (rideId) {
-          const acceptResp = await base44.functions.invoke("acceptRide", {
-            ride_id: rideId,
-            face_verification_token: data.face_verification_token,
-            vehicle_plate: vehiclePlate,
-          });
-
-          if (acceptResp.data?.success) {
-            setStep("success");
-            onAccepted?.(acceptResp.data);
-          } else {
-            setError(acceptResp.data?.error || "No se pudo aceptar el viaje.");
-            setStep("error");
-          }
-        } else {
-          setStep("success");
-          onAccepted?.(data);
-        }
+        setStep("success");
+        onVerified?.(data);
       } else {
         setError(data?.error || "La verificación facial falló.");
         setResult(data);
@@ -89,8 +71,8 @@ export default function FacialVerificationGate({
     } catch (err) {
       setError(
         err?.response?.data?.error ||
-        err?.message ||
-        "Error en la verificación facial."
+          err?.message ||
+          "Error en la verificación facial."
       );
       setStep("error");
     }
@@ -105,9 +87,9 @@ export default function FacialVerificationGate({
               <ScanFace className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <DialogTitle className="text-lg">Verificación Facial Obligatoria</DialogTitle>
+              <DialogTitle className="text-lg">Verificación Facial</DialogTitle>
               <DialogDescription className="text-sm">
-                Debes verificar tu identidad antes de aceptar el viaje.
+                Verifica tu identidad para activarte y recibir viajes.
               </DialogDescription>
             </div>
           </div>
@@ -121,15 +103,17 @@ export default function FacialVerificationGate({
               <div className="text-sm space-y-1">
                 <p className="font-semibold">¿Por qué verificamos tu rostro?</p>
                 <p className="text-muted-foreground">
-                  Para garantizar que tú (el conductor verificado) seas quien acepta el viaje.
-                  Nadie más puede usar tu cuenta ni tu vehículo.
+                  Para garantizar que tú (el conductor verificado) seas quien
+                  recibe los viajes. Una vez verificado, podrás aceptar viajes
+                  mientras estés activo, sin necesidad de volver a tomarte una
+                  selfie en cada viaje.
                 </p>
               </div>
             </div>
             <div className="space-y-2 text-sm text-muted-foreground">
               <p className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                Toma una selfie en tiempo real
+                Toma una selfie ahora (sin conducir)
               </p>
               <p className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -137,7 +121,7 @@ export default function FacialVerificationGate({
               </p>
               <p className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                Tu vehículo debe coincidir con tu perfil registrado
+                Verificación válida 8 horas mientras estés activo
               </p>
             </div>
             <Button onClick={() => fileInputRef.current?.click()} className="w-full">
@@ -213,7 +197,9 @@ export default function FacialVerificationGate({
               <Loader2 className="w-12 h-12 animate-spin text-primary absolute inset-0" />
             </div>
             <p className="text-sm font-medium">Verificando tu identidad...</p>
-            <p className="text-xs text-muted-foreground">Comparando con tu ID gubernamental</p>
+            <p className="text-xs text-muted-foreground">
+              Comparando con tu identificación gubernamental
+            </p>
           </div>
         )}
 
@@ -226,7 +212,8 @@ export default function FacialVerificationGate({
             <div className="text-center space-y-1">
               <p className="font-semibold text-lg">¡Verificación exitosa!</p>
               <p className="text-sm text-muted-foreground">
-                {rideId ? "Viaje aceptado. El pasajero ha sido notificado." : "Tu identidad ha sido verificada."}
+                Ya estás activo. Puedes recibir y aceptar viajes durante las
+                próximas 8 horas sin volver a verificarte.
               </p>
             </div>
             <Button onClick={handleClose} className="w-full">
@@ -249,7 +236,8 @@ export default function FacialVerificationGate({
               <div className="flex items-start gap-3 p-4 rounded-lg bg-red-500/10 border border-red-500/30">
                 <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
                 <p className="text-xs text-red-700 dark:text-red-300">
-                  Se detectó un posible préstamo de identidad. Esta acción ha sido reportada a los administradores.
+                  Se detectó un posible préstamo de identidad. Esta acción ha
+                  sido reportada a los administradores.
                 </p>
               </div>
             )}
