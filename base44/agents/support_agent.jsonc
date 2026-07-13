@@ -86,7 +86,7 @@
     },
     {
       "function_name": "seedIncidentTestCases",
-      "description": "Crea 6 casos de prueba con datos realistas (pagos duplicados, tarifas no repartidas, discrepancias, transacciones fallidas, reclamos falsos). Usa action='seed' para crear, action='cleanup' para eliminar."
+      "description": "Crea 6 casos de prueba con datos realistas (pagos duplicados, tarifas no repartidas, discrepancias de monto, transacciones fallidas, reclamos falsos) y los limpia con action='cleanup'"
     }
   ],
   "context_files": [],
