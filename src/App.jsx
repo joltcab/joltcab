@@ -34,6 +34,7 @@ import TenantSupportConsole from './pages/TenantSupportConsole';
 import SupportAgent from './pages/SupportAgent';
 import DriverSupport from './pages/DriverSupport';
 import IncidentTestRunner from './pages/IncidentTestRunner';
+import SupportDashboard from './pages/SupportDashboard';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -98,6 +99,7 @@ const AuthenticatedApp = () => {
         <Route path="/SupportAgent" element={<SupportAgent />} />
         <Route path="/DriverSupport" element={<DriverSupport />} />
         <Route path="/IncidentTestRunner" element={<IncidentTestRunner />} />
+        <Route path="/SupportDashboard" element={<SupportDashboard />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>

@@ -95,6 +95,7 @@ export default function Layout({ children, currentPageName }) {
     "SupportAgent",
     "DriverSupport",
     "IncidentTestRunner",
+    "SupportDashboard",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {
