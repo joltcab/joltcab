@@ -38,6 +38,8 @@ import SupportDashboard from './pages/SupportDashboard';
 import DocumentVerificationSystem from './pages/DocumentVerificationSystem';
 import Notifications from './pages/Notifications';
 import WeeklyReports from './pages/WeeklyReports';
+import DriverAccess from './pages/DriverAccess';
+import AdminAccessPlans from './pages/AdminAccessPlans';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -106,6 +108,8 @@ const AuthenticatedApp = () => {
         <Route path="/DocumentVerificationSystem" element={<DocumentVerificationSystem />} />
         <Route path="/Notifications" element={<Notifications />} />
         <Route path="/WeeklyReports" element={<WeeklyReports />} />
+        <Route path="/DriverAccess" element={<DriverAccess />} />
+        <Route path="/AdminAccessPlans" element={<AdminAccessPlans />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>

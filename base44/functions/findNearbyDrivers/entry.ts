@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
+import { getAccessEmails } from '../../shared/driverAccess.ts';
 
 /**
  * FIND NEARBY DRIVERS - Encontrar conductores cercanos disponibles
@@ -101,10 +102,15 @@ Deno.serve(async (req) => {
 
     const onlineDrivers = await base44.asServiceRole.entities.DriverProfile.filter(driversQuery);
 
+    // 1.5. Filtrar conductores sin acceso activo (suscripción o pase del día)
+    const driverEmails = onlineDrivers.map((d) => d.user_email).filter(Boolean);
+    const accessEmails = await getAccessEmails(base44, driverEmails);
+
     // 2. Filtrar por distancia, rating, estado registrado y dirección verificada
     const nearbyDrivers = [];
 
     for (const driver of onlineDrivers) {
+      if (!accessEmails.has(driver.user_email)) continue;
       if (!driver.current_lat || !driver.current_lng) continue;
       if (driver.rating < min_rating) continue;
 

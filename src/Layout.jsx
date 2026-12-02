@@ -99,6 +99,7 @@ export default function Layout({ children, currentPageName }) {
     "DocumentVerificationSystem",
     "Notifications",
     "WeeklyReports",
+    "DriverAccess",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {

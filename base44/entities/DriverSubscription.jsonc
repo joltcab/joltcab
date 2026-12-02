@@ -1,0 +1,104 @@
+{
+  "name": "DriverSubscription",
+  "type": "object",
+  "properties": {
+    "driver_email": {
+      "type": "string",
+      "description": "Email del conductor"
+    },
+    "driver_id": {
+      "type": "string",
+      "description": "ID del DriverProfile"
+    },
+    "plan_id": {
+      "type": "string",
+      "description": "AccessPlan ID"
+    },
+    "plan_name": {
+      "type": "string",
+      "description": "Nombre del plan (cache)"
+    },
+    "plan_type": {
+      "type": "string",
+      "enum": [
+        "weekly_subscription",
+        "monthly_subscription"
+      ],
+      "description": "Modalidad de la suscripci\u00f3n"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "trial",
+        "active",
+        "past_due",
+        "cancelled",
+        "expired"
+      ],
+      "default": "trial",
+      "description": "Estado de la suscripci\u00f3n"
+    },
+    "current_period_start": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Inicio del per\u00edodo actual"
+    },
+    "current_period_end": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fin del per\u00edodo actual"
+    },
+    "stripe_customer_id": {
+      "type": "string",
+      "description": "Stripe customer ID"
+    },
+    "stripe_subscription_id": {
+      "type": "string",
+      "description": "Stripe subscription ID"
+    },
+    "auto_renew": {
+      "type": "boolean",
+      "default": true,
+      "description": "Renovaci\u00f3n autom\u00e1tica"
+    },
+    "price": {
+      "type": "number",
+      "description": "Precio pagado"
+    }
+  },
+  "required": [
+    "driver_email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.driver_email": "{{user.email}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

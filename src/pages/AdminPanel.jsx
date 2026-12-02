@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import UserManagement from "../components/admin/UserManagement";
+import AdminAccessPlans from "@/pages/AdminAccessPlans";
 import ServiceProviders from "../components/admin/ServiceProviders";
 import TripManagement from "../components/admin/TripManagement";
 import FinancialOverview from "../components/admin/FinancialOverview";
@@ -291,6 +292,7 @@ export default function AdminPanel() {
     { id: 'profile', label: 'My Profile', icon: User },
     { id: 'users', label: 'Users', icon: Users },
     { id: 'drivers', label: 'Drivers', icon: Car },
+    { id: 'access-plans', label: 'Access Plans', icon: Shield },
     { id: 'trips', label: 'Trips', icon: MapPin },
     { id: 'map', label: 'Live Map', icon: Globe },
     { id: 'financials', label: 'Financials', icon: DollarSign },
@@ -434,6 +436,8 @@ export default function AdminPanel() {
         return <UserManagement />;
       case 'drivers':
         return <ServiceProviders />;
+      case 'access-plans':
+        return <AdminAccessPlans embedded />;
       case 'trips':
         return <TripManagement />;
       case 'map':

@@ -1,0 +1,66 @@
+{
+  "name": "AccessPlan",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nombre del plan de acceso"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "weekly_subscription",
+        "monthly_subscription",
+        "day_pack"
+      ],
+      "description": "Modalidad de acceso"
+    },
+    "price": {
+      "type": "number",
+      "default": 0,
+      "description": "Precio en USD"
+    },
+    "credits_per_day": {
+      "type": "number",
+      "default": 0,
+      "description": "Carreras incluidas por d\u00eda (solo day_pack)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Descripci\u00f3n corta para el conductor"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Si el plan est\u00e1 disponible para compra"
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0,
+      "description": "Orden de visualizaci\u00f3n"
+    }
+  },
+  "required": [
+    "name",
+    "type",
+    "price"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
+import { getDriverAccess } from '../../shared/driverAccess.ts';
 
 /**
  * ACCEPT RIDE - Un conductor acepta un viaje.
@@ -130,14 +131,60 @@ Deno.serve(async (req) => {
     }
 
     // ========================================
+    // 4.5. Regla de ACCESO: suscripción activa o pase del día con créditos
+    // ========================================
+    const access = await getDriverAccess(base44, user.email);
+    if (!access.hasAccess) {
+      return Response.json({
+        error: 'Necesitas un acceso activo para aceptar viajes: suscríbete o recarga un paquete del día.',
+        requires_access: true
+      }, { status: 403 });
+    }
+
+    let consumedPassId = null;
+    if (access.mode === 'day_pass' && access.day_pass) {
+      const passId = access.day_pass.id;
+      // Decremento atómico: incremento incondicional y lectura; si queda negativo, reverso.
+      await base44.asServiceRole.entities.DriverDayPass.updateMany(
+        { id: passId },
+        { $inc: { credits_remaining: -1, credits_used: 1 } }
+      );
+      const after = await base44.asServiceRole.entities.DriverDayPass.get(passId).catch(() => null);
+      if (!after || (after.credits_remaining ?? 0) < 0) {
+        await base44.asServiceRole.entities.DriverDayPass.updateMany(
+          { id: passId },
+          { $inc: { credits_remaining: 1, credits_used: -1 } }
+        ).catch(() => {});
+        return Response.json({
+          error: 'No te quedan carreras en tu paquete de hoy. Recarga para continuar.',
+          requires_access: true
+        }, { status: 403 });
+      }
+      if ((after.credits_remaining ?? 0) === 0) {
+        await base44.asServiceRole.entities.DriverDayPass.update(passId, { status: 'exhausted' }).catch(() => {});
+      }
+      consumedPassId = passId;
+    }
+
+    // ========================================
     // 5. Aceptar el viaje
     // ========================================
-    await base44.asServiceRole.entities.Ride.update(ride_id, {
-      driver_email: user.email,
-      vehicle_plate: driver.vehicle_plate,
-      driver_verified_at: driver.last_face_verification,
-      status: 'accepted'
-    });
+    try {
+      await base44.asServiceRole.entities.Ride.update(ride_id, {
+        driver_email: user.email,
+        vehicle_plate: driver.vehicle_plate,
+        driver_verified_at: driver.last_face_verification,
+        status: 'accepted'
+      });
+    } catch (e) {
+      if (consumedPassId) {
+        await base44.asServiceRole.entities.DriverDayPass.updateMany(
+          { id: consumedPassId },
+          { $inc: { credits_remaining: 1, credits_used: -1 } }
+        ).catch(() => {});
+      }
+      throw e;
+    }
 
     // El token NO se invalida: el conductor ya se verificó al activarse y
     // puede seguir aceptando viajes mientras esté en línea.

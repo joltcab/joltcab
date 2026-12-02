@@ -1,0 +1,45 @@
+{
+  "description": "Cada d\u00eda a las 00:05 marca como vencidos los pases diarios de d\u00edas anteriores; los cr\u00e9ditos no usados no se acumulan.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "expire_day_passes_daily",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "expire_passes": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "expireDayPasses",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Vencer pases del d\u00eda",
+            "description": "Cr\u00e9ditos no usados no se acumulan"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Expire Day Passes Daily",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "5 0 * * *",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

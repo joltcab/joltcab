@@ -1,6 +1,8 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { base44 } from "@/api/base44Client";
 import { Zap, ZapOff, ShieldAlert } from "lucide-react";
 import { motion } from "framer-motion";
@@ -21,6 +23,7 @@ function getDeviceFingerprint() {
 export default function OnlineToggle({ driverEmail, driverProfile, isOnline, onStatusChange }) {
   const [showFaceGate, setShowFaceGate] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [accessBlocked, setAccessBlocked] = useState(false);
   const [deviceWarning, setDeviceWarning] = useState(
     driverProfile?.device_verification_required === true
   );
@@ -48,8 +51,24 @@ export default function OnlineToggle({ driverEmail, driverProfile, isOnline, onS
     }
   };
 
-  const handleToggle = (checked) => {
+  const handleToggle = async (checked) => {
     if (checked) {
+      // Access rule: must have an active subscription or a day pass with credits
+      setBusy(true);
+      let allowed = true;
+      try {
+        const res = await base44.functions.invoke("checkDriverAccess", {});
+        if (res?.data && res.data.hasAccess === false) allowed = false;
+      } catch (err) {
+        // Server-side checks in acceptRide/findNearbyDrivers still enforce access
+      } finally {
+        setBusy(false);
+      }
+      if (!allowed) {
+        setAccessBlocked(true);
+        return;
+      }
+      setAccessBlocked(false);
       // Going online: require facial verification if no valid token or device change
       if (!hasValidToken() || driverProfile?.device_verification_required) {
         setShowFaceGate(true);
@@ -136,6 +155,21 @@ export default function OnlineToggle({ driverEmail, driverProfile, isOnline, onS
                 <p className="text-amber-600 dark:text-amber-400 text-xs mt-0.5">
                   Debes verificar tu identidad nuevamente para activarte.
                 </p>
+              </div>
+            </div>
+          )}
+
+          {accessBlocked && !isOnline && (
+            <div className="mt-4 flex items-start gap-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
+              <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+              <div className="text-sm flex-1">
+                <p className="font-medium text-amber-700 dark:text-amber-300">Necesitas acceso activo</p>
+                <p className="text-amber-600 dark:text-amber-400 text-xs mt-0.5">
+                  Suscríbete o recarga un paquete del día para ponerte en línea y aceptar viajes.
+                </p>
+                <Link to="/DriverAccess">
+                  <Button size="sm" className="mt-2">Suscribirme o recargar</Button>
+                </Link>
               </div>
             </div>
           )}

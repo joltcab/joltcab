@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
+import { getDriverAccess } from '../../shared/driverAccess.ts';
 
 /**
  * VERIFY DRIVER BEFORE ONLINE - Verificación facial obligatoria al activarse
@@ -67,6 +68,17 @@ Deno.serve(async (req) => {
       return Response.json({
         error: 'Tu verificación de antecedentes no ha sido aprobada.',
         background_check_status: driver.background_check_status
+      }, { status: 403 });
+    }
+
+    // ========================================
+    // 1.5. Regla de ACCESO: suscripción activa o pase del día con créditos
+    // ========================================
+    const access = await getDriverAccess(base44, user.email);
+    if (!access.hasAccess) {
+      return Response.json({
+        error: 'Necesitas un acceso activo para ponerte en línea: suscríbete o recarga un paquete del día.',
+        requires_access: true
       }, { status: 403 });
     }
 
