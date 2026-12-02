@@ -41,6 +41,8 @@ import WeeklyReports from './pages/WeeklyReports';
 import DriverAccess from './pages/DriverAccess';
 import AdminAccessPlans from './pages/AdminAccessPlans';
 import DriverCommunity from './pages/DriverCommunity';
+import DriverPayouts from './pages/DriverPayouts';
+import AdminDriverPayouts from './pages/AdminDriverPayouts';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -112,6 +114,8 @@ const AuthenticatedApp = () => {
         <Route path="/DriverAccess" element={<DriverAccess />} />
         <Route path="/AdminAccessPlans" element={<AdminAccessPlans />} />
         <Route path="/DriverCommunity" element={<DriverCommunity />} />
+        <Route path="/DriverPayouts" element={<DriverPayouts />} />
+        <Route path="/AdminDriverPayouts" element={<AdminDriverPayouts />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>

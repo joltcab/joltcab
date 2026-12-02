@@ -12,7 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { DollarSign, TrendingUp, Calendar, Download, Filter } from "lucide-react";
+import { DollarSign, TrendingUp, Calendar, Download, Filter, Wallet } from "lucide-react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { format, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, subWeeks, subMonths } from "date-fns";
 
@@ -162,6 +163,11 @@ export default function DriverEarnings() {
       >
         <h1 className="text-3xl font-bold mb-2">My Earnings</h1>
         <p className="text-white/90">Track your income and performance</p>
+        <Link to="/DriverPayouts">
+          <Button className="mt-4 bg-white text-brand hover:bg-white/90">
+            <Wallet className="w-4 h-4 mr-2" /> Solicitar liquidación
+          </Button>
+        </Link>
       </motion.div>
 
       {/* Summary Cards */}

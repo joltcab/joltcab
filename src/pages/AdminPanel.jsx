@@ -22,6 +22,7 @@ import {
 
 import UserManagement from "../components/admin/UserManagement";
 import AdminAccessPlans from "@/pages/AdminAccessPlans";
+import AdminDriverPayouts from "@/pages/AdminDriverPayouts";
 import ServiceProviders from "../components/admin/ServiceProviders";
 import TripManagement from "../components/admin/TripManagement";
 import FinancialOverview from "../components/admin/FinancialOverview";
@@ -293,6 +294,7 @@ export default function AdminPanel() {
     { id: 'users', label: 'Users', icon: Users },
     { id: 'drivers', label: 'Drivers', icon: Car },
     { id: 'access-plans', label: 'Access Plans', icon: Shield },
+    { id: 'driver-payouts', label: 'Driver Payouts', icon: DollarSign },
     { id: 'trips', label: 'Trips', icon: MapPin },
     { id: 'map', label: 'Live Map', icon: Globe },
     { id: 'financials', label: 'Financials', icon: DollarSign },
@@ -438,6 +440,8 @@ export default function AdminPanel() {
         return <ServiceProviders />;
       case 'access-plans':
         return <AdminAccessPlans embedded />;
+      case 'driver-payouts':
+        return <AdminDriverPayouts embedded />;
       case 'trips':
         return <TripManagement />;
       case 'map':

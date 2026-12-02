@@ -101,6 +101,7 @@ export default function Layout({ children, currentPageName }) {
     "WeeklyReports",
     "DriverAccess",
     "DriverCommunity",
+    "DriverPayouts",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {

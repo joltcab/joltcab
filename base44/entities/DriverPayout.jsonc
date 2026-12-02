@@ -1,0 +1,114 @@
+{
+  "name": "DriverPayout",
+  "type": "object",
+  "properties": {
+    "driver_email": {
+      "type": "string",
+      "description": "Conductor que solicita la liquidaci\u00f3n"
+    },
+    "driver_name": {
+      "type": "string",
+      "description": "Nombre del conductor"
+    },
+    "amount": {
+      "type": "number",
+      "default": 0,
+      "description": "Monto a liquidar en USD"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "requested",
+        "processing",
+        "paid",
+        "rejected"
+      ],
+      "default": "requested",
+      "description": "Estado de la liquidaci\u00f3n"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "bank_transfer",
+        "wallet"
+      ],
+      "default": "bank_transfer",
+      "description": "M\u00e9todo de pago"
+    },
+    "requested_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se solicit\u00f3"
+    },
+    "paid_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se pag\u00f3"
+    },
+    "reference": {
+      "type": "string",
+      "description": "Referencia de la transferencia"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas del administrador"
+    },
+    "earning_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ganancias incluidas en esta liquidaci\u00f3n"
+    },
+    "earnings_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Cantidad de viajes incluidos"
+    },
+    "bank_account_holder": {
+      "type": "string",
+      "description": "Titular de la cuenta (captura al solicitar)"
+    },
+    "bank_routing_number": {
+      "type": "string",
+      "description": "Routing number (captura al solicitar)"
+    },
+    "bank_account_number": {
+      "type": "string",
+      "description": "N\u00famero de cuenta (captura al solicitar)"
+    }
+  },
+  "required": [
+    "driver_email",
+    "amount"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
