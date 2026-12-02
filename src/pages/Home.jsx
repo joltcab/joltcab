@@ -458,12 +458,20 @@ export default function Home() {
       <WhatsAppButton />
       
       {showAdminLink && (
-        <a
-          href={createPageUrl("AdminPanel")}
-          className="fixed bottom-8 right-8 z-50 flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3 rounded-full shadow-2xl hover:shadow-3xl transition-all hover:scale-105"
-        >
-          🛡️ Admin Panel
-        </a>
+        <div className="fixed bottom-8 right-8 z-50 flex flex-col items-end gap-3">
+          <a
+            href={createPageUrl("LandlordConsole")}
+            className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-bold px-6 py-3 rounded-full shadow-2xl hover:shadow-3xl transition-all hover:scale-105"
+          >
+            🏢 Consola de Admin
+          </a>
+          <a
+            href={createPageUrl("AdminPanel")}
+            className="flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-700 text-white px-6 py-3 rounded-full shadow-2xl hover:shadow-3xl transition-all hover:scale-105"
+          >
+            🛡️ Admin Panel
+          </a>
+        </div>
       )}
 
       <Hero t={t.hero} />
