@@ -96,6 +96,7 @@ export default function Layout({ children, currentPageName }) {
     "DriverSupport",
     "IncidentTestRunner",
     "SupportDashboard",
+    "DocumentVerificationSystem",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {

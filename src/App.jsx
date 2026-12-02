@@ -35,6 +35,7 @@ import SupportAgent from './pages/SupportAgent';
 import DriverSupport from './pages/DriverSupport';
 import IncidentTestRunner from './pages/IncidentTestRunner';
 import SupportDashboard from './pages/SupportDashboard';
+import DocumentVerificationSystem from './pages/DocumentVerificationSystem';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -100,6 +101,7 @@ const AuthenticatedApp = () => {
         <Route path="/DriverSupport" element={<DriverSupport />} />
         <Route path="/IncidentTestRunner" element={<IncidentTestRunner />} />
         <Route path="/SupportDashboard" element={<SupportDashboard />} />
+        <Route path="/DocumentVerificationSystem" element={<DocumentVerificationSystem />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>
