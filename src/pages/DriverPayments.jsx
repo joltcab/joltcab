@@ -24,6 +24,7 @@ import {
   DollarSign,
   AlertCircle,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -103,11 +104,18 @@ export default function DriverPayments() {
               <p className="text-white/90">Manage your wallet, cards, and bank details</p>
             </div>
           </div>
-          <Link to="/DriverAccess">
-            <Button variant="secondary">
-              <ShieldCheck className="w-5 h-5 mr-2" /> Driver Access
-            </Button>
-          </Link>
+          <div className="flex gap-2">
+            <Link to="/DriverAccess">
+              <Button variant="secondary">
+                <ShieldCheck className="w-5 h-5 mr-2" /> Driver Access
+              </Button>
+            </Link>
+            <Link to="/DriverCommunity">
+              <Button variant="secondary">
+                <Users className="w-5 h-5 mr-2" /> Community
+              </Button>
+            </Link>
+          </div>
         </div>
       </motion.div>
 

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
 import Stripe from 'npm:stripe@14.10.0';
+import { processLoanWithholding } from '../../shared/driverLoans.ts';
 
 const STRIPE_SECRET_KEY = Deno.env.get("STRIPE_SECRET_KEY");
 const stripe = new Stripe(STRIPE_SECRET_KEY);
@@ -81,10 +82,30 @@ Deno.serve(async (req) => {
 
     const payoutAmount = amount && amount < totalEarnings ? amount : totalEarnings;
 
-    // 3. Procesar payout según método
-    let payoutResult = null;
+    // Validar método de pago ANTES de retener préstamos
+    if (payout_method === 'stripe' && !driver.stripe_account_id) {
+      return Response.json({ error: 'Driver does not have Stripe Connect account' }, { status: 400 });
+    }
+    if (payout_method === 'bank_transfer' && (!driver.bank_account_number || !driver.bank_routing_number)) {
+      return Response.json({ error: 'Driver bank details not configured' }, { status: 400 });
+    }
 
-    if (payout_method === 'stripe') {
+    // Retener préstamos de la comunidad antes del payout
+    let loanWithheld = 0;
+    try {
+      const wh = await processLoanWithholding(base44, targetEmail, payoutAmount);
+      loanWithheld = wh.total_withheld || 0;
+    } catch (e) {
+      console.error('Loan withholding error:', e);
+    }
+    const netPayoutAmount = Math.max(0, Math.round((payoutAmount - loanWithheld) * 100) / 100);
+
+    // 3. Procesar payout según método
+    let payoutResult = { id: `withheld_${Date.now()}`, status: 'completed', amount: 0 };
+
+    if (netPayoutAmount <= 0) {
+      // Todas las ganancias pagaderas se retuvieron para reembolsar préstamos.
+    } else if (payout_method === 'stripe') {
       // Stripe Connect Payout
       if (!driver.stripe_account_id) {
         return Response.json({ 
@@ -93,7 +114,7 @@ Deno.serve(async (req) => {
       }
 
       payoutResult = await stripe.transfers.create({
-        amount: Math.round(payoutAmount * 100),
+        amount: Math.round(netPayoutAmount * 100),
         currency: 'usd',
         destination: driver.stripe_account_id,
         transfer_group: `payout_${targetEmail}_${Date.now()}`,
@@ -116,7 +137,7 @@ Deno.serve(async (req) => {
       payoutResult = {
         id: `bank_${Date.now()}`,
         status: 'pending',
-        amount: payoutAmount
+        amount: netPayoutAmount
       };
 
     } else if (payout_method === 'wallet') {
@@ -135,13 +156,13 @@ Deno.serve(async (req) => {
       }
 
       await base44.asServiceRole.entities.Wallet.update(wallet.id, {
-        balance: wallet.balance + payoutAmount
+        balance: wallet.balance + netPayoutAmount
       });
 
       payoutResult = {
         id: `wallet_${Date.now()}`,
         status: 'completed',
-        amount: payoutAmount
+        amount: netPayoutAmount
       };
     }
 
@@ -167,10 +188,11 @@ Deno.serve(async (req) => {
       user_email: targetEmail,
       type: 'payment',
       title: 'Payout Processed',
-      message: `You received $${payoutAmount.toFixed(2)} via ${payout_method}`,
+      message: `You received $${netPayoutAmount.toFixed(2)} via ${payout_method}${loanWithheld > 0 ? ` (${loanWithheld.toFixed(2)} withheld for a community loan)` : ''}`,
       data: { 
         payout_id: payoutResult.id,
-        amount: payoutAmount,
+        amount: netPayoutAmount,
+        loan_withheld: loanWithheld,
         rides_count: pendingRides.length
       }
     });
@@ -179,12 +201,13 @@ Deno.serve(async (req) => {
       success: true,
       payout: {
         driver_email: targetEmail,
-        amount: payoutAmount,
+        amount: netPayoutAmount,
         method: payout_method,
         payout_id: payoutResult.id,
         rides_paid: pendingRides.length,
         status: payoutResult.status
       },
+      loan_withheld: loanWithheld,
       remaining_earnings: totalEarnings - payoutAmount
     });
 

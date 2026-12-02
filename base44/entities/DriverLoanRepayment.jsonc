@@ -1,0 +1,69 @@
+{
+  "name": "DriverLoanRepayment",
+  "type": "object",
+  "properties": {
+    "loan_id": {
+      "type": "string"
+    },
+    "lender_email": {
+      "type": "string"
+    },
+    "borrower_email": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number",
+      "default": 0
+    },
+    "note": {
+      "type": "string",
+      "description": "Nota visible para ambos conductores"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "payout_withholding",
+        "manual"
+      ],
+      "default": "payout_withholding"
+    }
+  },
+  "required": [
+    "loan_id",
+    "lender_email",
+    "borrower_email",
+    "amount"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.lender_email": "{{user.email}}"
+        },
+        {
+          "data.borrower_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

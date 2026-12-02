@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, Loader2, Plus, Pencil, Trash2, Users, ShieldCheck } from "lucide-react";
+import DriverLoansManager from "@/components/admin/DriverLoansManager";
 
 const toArray = (r) => (Array.isArray(r) ? r : r?.items || []);
 const emptyPlan = { name: "", type: "day_pack", price: 0, credits_per_day: 0, description: "", active: true, sort_order: 0 };
@@ -221,6 +222,8 @@ export default function AdminAccessPlans({ embedded = false }) {
             </CardContent>
           </Card>
         </div>
+
+        <DriverLoansManager />
       </div>
 
       {/* Plan dialog */}

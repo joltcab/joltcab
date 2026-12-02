@@ -11,6 +11,7 @@ const sections = [
   { id: "representatives", label: "Representantes", icon: Users },
   { id: "company", label: "Dueños de Empresa", icon: Building2 },
   { id: "drivers", label: "Conductores", icon: Truck },
+  { id: "loans", label: "Préstamos entre Conductores", icon: Users },
   { id: "dispatchers", label: "Dispatchers", icon: Headphones },
   { id: "marketplace", label: "Marketplace", icon: Store },
   { id: "verification", label: "Verificación", icon: ShieldCheck },
@@ -259,6 +260,12 @@ export default function Terms() {
             <p><strong>4.8 Botón de emergencia:</strong> El conductor debe conocer y usar el botón de emergencia (SOS) en caso de situación de riesgo. Su uso indebido (falsas alarmas) puede resultar en sanciones de la empresa.</p>
             <p><strong>4.9 Pagos:</strong> Los pagos al conductor los realiza la empresa que lo contrata, no JoltCab. JoltCab no interviene en la relación laboral entre empresa y conductor.</p>
             <p><strong>4.10 Suspensión:</strong> Un conductor puede ser suspendido por: maltrato a pasajeros, conducción bajo influencia, uso fraudulento de la plataforma, violación de privacidad, o cancelación repetida de viajes sin causa justificada.</p>
+          </TermsSection>
+
+          {/* Driver loans */}
+          <TermsSection id="loans" icon={Users} title="Préstamos entre Conductores" badge="Acuerdos privados entre conductores">
+            <p><strong>Los préstamos entre conductores son acuerdos privados entre ellos.</strong> JoltCab provee el mecanismo de transferencia, la retención automática sobre las ganancias generadas DENTRO de la plataforma y el registro de las operaciones, pero no es parte del acuerdo ni garantiza la devolución: si el conductor deudor no genera ganancias en la plataforma o abandona la plataforma, no existirá saldo del cual retener y el cobro restante quedará únicamente entre los conductores.</p>
+            <p>El conductor que presta autoriza expresamente la transferencia desde su cartera; el sistema verifica el saldo antes de mover fondos. Cada reembolso retenido queda registrado y es visible para ambas partes.</p>
           </TermsSection>
 
           {/* Dispatchers */}

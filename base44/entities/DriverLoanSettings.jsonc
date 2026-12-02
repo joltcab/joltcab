@@ -1,0 +1,39 @@
+{
+  "name": "DriverLoanSettings",
+  "type": "object",
+  "properties": {
+    "max_loan_amount": {
+      "type": "number",
+      "default": 500,
+      "description": "Monto m\u00e1ximo por pr\u00e9stamo"
+    },
+    "max_active_loans": {
+      "type": "number",
+      "default": 3,
+      "description": "Pr\u00e9stamos activos m\u00e1ximos por prestamista"
+    },
+    "withholding_percentage": {
+      "type": "number",
+      "default": 100,
+      "description": "% del saldo pagadero retenido por liquidaci\u00f3n"
+    }
+  },
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

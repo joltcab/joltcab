@@ -1,0 +1,89 @@
+{
+  "name": "DriverLoan",
+  "type": "object",
+  "properties": {
+    "lender_email": {
+      "type": "string",
+      "description": "Conductor que presta"
+    },
+    "lender_name": {
+      "type": "string",
+      "description": "Nombre del prestamista"
+    },
+    "borrower_email": {
+      "type": "string",
+      "description": "Conductor que pide"
+    },
+    "borrower_name": {
+      "type": "string",
+      "description": "Nombre del deudor"
+    },
+    "amount": {
+      "type": "number",
+      "default": 0,
+      "description": "Monto prestado"
+    },
+    "amount_repaid": {
+      "type": "number",
+      "default": 0,
+      "description": "Monto reembolsado"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "settled",
+        "cancelled"
+      ],
+      "default": "active"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "last_repayment_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "accepted_terms": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "lender_email",
+    "borrower_email",
+    "amount"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.lender_email": "{{user.email}}"
+        },
+        {
+          "data.borrower_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
