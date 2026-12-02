@@ -146,7 +146,7 @@ Deno.serve(async (req) => {
     }
 
     // 🤖 7. AI DYNAMIC PRICING - Override surge if enabled
-    if (use_ai_pricing && !scheduled_time) { // Only for immediate rides
+    if (false && use_ai_pricing && !scheduled_time) { // IA desactivada: la tarifa es estándar, sin surge por IA
       console.log('🤖 Calling AI Dynamic Pricing...');
       try {
         const aiPricingResponse = await base44.functions.invoke('aiDynamicPricing', {
@@ -238,7 +238,7 @@ Deno.serve(async (req) => {
     }
 
     // 12. Calculate provider earnings
-    const providerProfit = (config.provider_profit || 85) / 100;
+    const providerProfit = (config.provider_profit ?? 100) / 100;
     const providerEarning = fare * providerProfit;
 
     console.log('✅ Final fare calculated:', Number(fare.toFixed(2)));

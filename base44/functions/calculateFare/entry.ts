@@ -30,11 +30,13 @@ Deno.serve(async (req) => {
       dropoff_zone_id,
       scheduled_time, // Para surge pricing
       waiting_time_minutes = 0,
-      promo_code = null
+      promo_code = null,
+      extra_passengers = 0,
+      is_airport_pickup = false
     } = await req.json();
 
     // 1. Obtener configuración de precios
-    const priceConfigs = await base44.entities.PriceConfiguration.filter({
+    const priceConfigs = await base44.asServiceRole.entities.PriceConfiguration.filter({
       service_type_id,
       city_id,
       business_status: true
@@ -57,6 +59,9 @@ Deno.serve(async (req) => {
       waiting_charge: 0,
       surge_multiplier: 1,
       zone_pricing: 0,
+      airport_surcharge: 0,
+      extra_passenger_fee: 0,
+      insurance_fee: 0,
       subtotal: 0,
       tax: 0,
       miscellaneous_fee: 0,
@@ -65,7 +70,8 @@ Deno.serve(async (req) => {
     };
 
     // 3. Calcular cargo por distancia
-    const extraDistance = Math.max(0, distance_km - (config.distance_for_base_price || 0));
+    const distanceUnits = config.distance_unit === 'miles' ? (Number(distance_km) || 0) / 1.609344 : (Number(distance_km) || 0);
+    const extraDistance = Math.max(0, distanceUnits - (config.distance_for_base_price || 0));
     breakdown.distance_charge = extraDistance * (config.price_per_unit_distance || 0);
     total += breakdown.distance_charge;
 
@@ -80,8 +86,7 @@ Deno.serve(async (req) => {
 
     // 6. Verificar Zone Pricing (precio fijo entre zonas)
     if (pickup_zone_id && dropoff_zone_id) {
-      const zonePrices = await base44.entities.ZonePrice.filter({
-        price_configuration_id: config.id,
+      const zonePrices = await base44.asServiceRole.entities.ZonePrice.filter({
         from_zone_id: pickup_zone_id,
         to_zone_id: dropoff_zone_id
       });
@@ -123,6 +128,11 @@ Deno.serve(async (req) => {
       const surgeAmount = total * (breakdown.surge_multiplier - 1);
       total += surgeAmount;
     }
+
+    // Recargos oficiales: pasajero adicional y recogida en aeropuerto
+    breakdown.extra_passenger_fee = Math.max(0, Number(extra_passengers) || 0) * (config.extra_passenger_fee || 0);
+    breakdown.airport_surcharge = is_airport_pickup ? (config.airport_surcharge || 0) : 0;
+    total += breakdown.extra_passenger_fee + breakdown.airport_surcharge;
 
     breakdown.subtotal = total;
 
@@ -173,9 +183,11 @@ Deno.serve(async (req) => {
     breakdown.total = Math.round(total * 100) / 100;
 
     // 11. Calcular ganancias del conductor
-    const providerProfit = (config.provider_profit || 85) / 100;
-    const driverEarnings = breakdown.total * providerProfit;
-    const platformFee = breakdown.total - driverEarnings;
+    const providerProfit = (config.provider_profit ?? 100) / 100;
+    const insuranceFee = config.insurance_fee || 0;
+    breakdown.insurance_fee = insuranceFee;
+    const driverEarnings = Math.max(0, breakdown.total * providerProfit - insuranceFee);
+    const platformFee = Math.max(0, breakdown.total - driverEarnings - insuranceFee);
 
     return Response.json({
       success: true,

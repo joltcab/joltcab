@@ -72,8 +72,8 @@ Deno.serve(async (req) => {
     filteredRides.forEach(ride => {
       if (ride.agreed_price) {
         const gross = ride.agreed_price;
-        const driverShare = gross * 0.85; // 85% para conductor
-        const platform = gross * 0.15; // 15% para plataforma
+        const driverShare = gross; // 100% para el conductor
+        const platform = 0; // la plataforma gana por el acceso, no por viaje
 
         totalGross += gross;
         totalNet += driverShare;

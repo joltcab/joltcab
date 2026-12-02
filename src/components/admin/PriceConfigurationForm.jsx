@@ -23,7 +23,7 @@ export default function PriceConfigurationForm() {
   const [selectedServiceType, setSelectedServiceType] = useState("");
   
   const [formData, setFormData] = useState({
-    provider_profit: 85,
+    provider_profit: 100,
     min_fare: 1.75,
     base_price_distance: 0,
     base_price: 6,
@@ -148,7 +148,7 @@ export default function PriceConfigurationForm() {
     setSelectedCity("");
     setSelectedServiceType("");
     setFormData({
-      provider_profit: 85,
+      provider_profit: 100,
       min_fare: 1.75,
       base_price_distance: 0,
       base_price: 6,

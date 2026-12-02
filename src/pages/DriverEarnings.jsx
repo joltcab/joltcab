@@ -73,21 +73,21 @@ export default function DriverEarnings() {
     (acc, earning) => ({
       totalEarnings: acc.totalEarnings + (earning.total_earnings || 0),
       grossAmount: acc.grossAmount + (earning.gross_amount || 0),
-      commission: acc.commission + (earning.commission_amount || 0),
+      insurance: acc.insurance + (earning.insurance_fee || 0),
       tips: acc.tips + (earning.tips || 0),
       bonus: acc.bonus + (earning.bonus || 0),
       trips: acc.trips + 1,
     }),
-    { totalEarnings: 0, grossAmount: 0, commission: 0, tips: 0, bonus: 0, trips: 0 }
+    { totalEarnings: 0, grossAmount: 0, insurance: 0, tips: 0, bonus: 0, trips: 0 }
   );
 
   const exportToExcel = () => {
-    const headers = ["Date", "Ride ID", "Gross", "Commission", "Net", "Tips", "Bonus", "Total", "Status"];
+    const headers = ["Date", "Ride ID", "Gross", "Insurance", "Net", "Tips", "Bonus", "Total", "Status"];
     const csvData = earningsData.map((e) => [
       format(new Date(e.date), "dd/MM/yyyy"),
       e.ride_id?.slice(0, 8) || "N/A",
       `$${e.gross_amount.toFixed(2)}`,
-      `$${e.commission_amount.toFixed(2)}`,
+      `$${(e.insurance_fee || 0).toFixed(2)}`,
       `$${e.net_amount.toFixed(2)}`,
       `$${e.tips.toFixed(2)}`,
       `$${e.bonus.toFixed(2)}`,
@@ -293,7 +293,7 @@ export default function DriverEarnings() {
                   <th className="text-left p-4 font-semibold text-muted-foreground">Date</th>
                   <th className="text-left p-4 font-semibold text-muted-foreground">Ride ID</th>
                   <th className="text-right p-4 font-semibold text-muted-foreground">Gross</th>
-                  <th className="text-right p-4 font-semibold text-muted-foreground">Commission</th>
+                  <th className="text-right p-4 font-semibold text-muted-foreground">Insurance</th>
                   <th className="text-right p-4 font-semibold text-muted-foreground">Net</th>
                   <th className="text-right p-4 font-semibold text-muted-foreground">Tips</th>
                   <th className="text-right p-4 font-semibold text-muted-foreground">Bonus</th>
@@ -317,7 +317,7 @@ export default function DriverEarnings() {
                       </td>
                       <td className="p-4 text-right">${earning.gross_amount.toFixed(2)}</td>
                       <td className="p-4 text-right text-red-600 dark:text-red-400">
-                        -${earning.commission_amount.toFixed(2)}
+                        -${(earning.insurance_fee || 0).toFixed(2)}
                       </td>
                       <td className="p-4 text-right font-semibold">
                         ${earning.net_amount.toFixed(2)}

@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     pendingRides.forEach(ride => {
       if (ride.agreed_price) {
         // Aplicar porcentaje de conductor (85% por defecto)
-        const driverShare = ride.agreed_price * 0.85;
+        const driverShare = ride.agreed_price * 1;
         totalEarnings += driverShare;
       }
     });
@@ -168,7 +168,7 @@ Deno.serve(async (req) => {
 
     // 4. Crear registros de transacciones para cada viaje
     for (const ride of pendingRides) {
-      const rideEarning = ride.agreed_price * 0.85;
+      const rideEarning = ride.agreed_price * 1;
       
       await base44.asServiceRole.entities.Transaction.create({
         user_email: targetEmail,

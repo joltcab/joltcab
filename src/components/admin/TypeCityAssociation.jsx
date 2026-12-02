@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -29,7 +28,7 @@ export default function TypeCityAssociation() {
   
   // Price configuration form data
   const [priceFormData, setPriceFormData] = useState({
-    provider_profit: 85,
+    provider_profit: 100,
     min_fare: 1.75,
     distance_for_base_price: 0,
     base_price: 6,
@@ -173,7 +172,7 @@ export default function TypeCityAssociation() {
       if (existingConfig) {
         setEditingConfig(existingConfig);
         setPriceFormData({
-          provider_profit: existingConfig.provider_profit || 85,
+          provider_profit: existingConfig.provider_profit ?? 100,
           min_fare: existingConfig.min_fare || 1.75,
           distance_for_base_price: existingConfig.distance_for_base_price || 0,
           base_price: existingConfig.base_price || 6,
@@ -234,7 +233,7 @@ export default function TypeCityAssociation() {
   const resetFormData = () => {
     setEditingConfig(null);
     setPriceFormData({
-      provider_profit: 85,
+      provider_profit: 100,
       min_fare: 1.75,
       distance_for_base_price: 0,
       base_price: 6,

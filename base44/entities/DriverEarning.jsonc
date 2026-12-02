@@ -17,15 +17,16 @@
     },
     "gross_amount": {
       "type": "number",
-      "description": "Monto bruto (precio del viaje)"
+      "description": "Monto bruto (tarifa oficial del viaje)"
     },
     "commission_percentage": {
       "type": "number",
-      "default": 15,
-      "description": "Porcentaje de comisi\u00f3n de la plataforma"
+      "default": 0,
+      "description": "Porcentaje de comisi\u00f3n de la plataforma (0 = sin comisi\u00f3n)"
     },
     "commission_amount": {
       "type": "number",
+      "default": 0,
       "description": "Monto de comisi\u00f3n"
     },
     "net_amount": {
@@ -47,9 +48,14 @@
       "default": 0,
       "description": "Deducciones (ej: da\u00f1os, multas)"
     },
+    "insurance_fee": {
+      "type": "number",
+      "default": 0,
+      "description": "Cuota de seguro por viaje (concepto separado y visible)"
+    },
     "total_earnings": {
       "type": "number",
-      "description": "Ganancia total = net + tips + bonus - deductions"
+      "description": "Ganancia total = net + tips + bonus - deductions - insurance_fee"
     },
     "payment_status": {
       "type": "string",

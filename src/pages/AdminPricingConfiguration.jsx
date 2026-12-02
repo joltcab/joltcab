@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -47,14 +46,18 @@ export default function AdminPricingConfiguration() {
     country_id: "",
     city_id: "",
     max_space: 4,
-    provider_profit: 85,
-    min_fare: 1.75,
-    distance_for_base_price: 0,
-    base_price: 6,
-    price_per_unit_distance: 1.75,
-    price_per_unit_time: 0.25,
-    waiting_time_start_after_minute: 5,
-    price_for_waiting_time: 0.005,
+    provider_profit: 100,
+    min_fare: 10,
+    distance_for_base_price: 0.125,
+    base_price: 3.5,
+    price_per_unit_distance: 2.4,
+    price_per_unit_time: 0.4,
+    waiting_time_start_after_minute: 0,
+    price_for_waiting_time: 0.4,
+    airport_surcharge: 1.5,
+    extra_passenger_fee: 2,
+    insurance_fee: 0,
+    distance_unit: "miles",
     car_rental_business: false,
     cancellation_fee: 4.5,
     tax: 0,
@@ -134,14 +137,18 @@ export default function AdminPricingConfiguration() {
         country_id: "",
         city_id: "",
         max_space: 4,
-        provider_profit: 85,
-        min_fare: 1.75,
-        distance_for_base_price: 0,
-        base_price: 6,
-        price_per_unit_distance: 1.75,
-        price_per_unit_time: 0.25,
-        waiting_time_start_after_minute: 5,
-        price_for_waiting_time: 0.005,
+        provider_profit: 100,
+        min_fare: 10,
+        distance_for_base_price: 0.125,
+        base_price: 3.5,
+        price_per_unit_distance: 2.4,
+        price_per_unit_time: 0.4,
+        waiting_time_start_after_minute: 0,
+        price_for_waiting_time: 0.4,
+        airport_surcharge: 1.5,
+        extra_passenger_fee: 2,
+        insurance_fee: 0,
+        distance_unit: "miles",
         car_rental_business: false,
         cancellation_fee: 4.5,
         tax: 0,
@@ -301,7 +308,7 @@ export default function AdminPricingConfiguration() {
                         <TableCell>
                           <Badge variant="outline">${config.base_price}</Badge>
                         </TableCell>
-                        <TableCell>${config.price_per_unit_distance}/km</TableCell>
+                        <TableCell>${config.price_per_unit_distance}/mi</TableCell>
                         <TableCell>${config.price_per_unit_time}/min</TableCell>
                         <TableCell>
                           <Badge className="bg-blue-100 dark:bg-blue-500/15 text-blue-800">
@@ -498,7 +505,7 @@ export default function AdminPricingConfiguration() {
                   </div>
 
                   <div>
-                    <Label>Distance for Base (km)</Label>
+                    <Label>Distance for Base (mi)</Label>
                     <Input
                       type="number"
                       step="0.1"
@@ -520,7 +527,7 @@ export default function AdminPricingConfiguration() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Price per KM ($)</Label>
+                    <Label>Price per Mile ($)</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -557,6 +564,36 @@ export default function AdminPricingConfiguration() {
                       step="0.001"
                       value={formData.price_for_waiting_time}
                       onChange={(e) => setFormData({...formData, price_for_waiting_time: Number(e.target.value)})}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <Label>Airport Pickup Surcharge ($)</Label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      value={formData.airport_surcharge ?? 1.5}
+                      onChange={(e) => setFormData({...formData, airport_surcharge: Number(e.target.value)})}
+                    />
+                  </div>
+                  <div>
+                    <Label>Extra Passenger Fee ($)</Label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      value={formData.extra_passenger_fee ?? 2}
+                      onChange={(e) => setFormData({...formData, extra_passenger_fee: Number(e.target.value)})}
+                    />
+                  </div>
+                  <div>
+                    <Label>Insurance Fee per Trip ($)</Label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      value={formData.insurance_fee ?? 0}
+                      onChange={(e) => setFormData({...formData, insurance_fee: Number(e.target.value)})}
                     />
                   </div>
                 </div>

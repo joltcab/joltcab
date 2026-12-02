@@ -21,43 +21,58 @@
     },
     "provider_profit": {
       "type": "number",
-      "default": 85,
-      "description": "Provider profit percentage"
+      "default": 100,
+      "description": "Porcentaje que recibe el conductor (100 = sin comisi\u00f3n)"
     },
     "min_fare": {
       "type": "number",
-      "default": 1.75,
-      "description": "Minimum fare"
+      "default": 10,
+      "description": "Tarifa m\u00ednima"
     },
     "distance_for_base_price": {
       "type": "number",
-      "default": 0,
-      "description": "Distance included in base price (km)"
+      "default": 0.125,
+      "description": "Distancia incluida en la bajada de bandera (1/8 de milla)"
     },
     "base_price": {
       "type": "number",
-      "default": 6,
-      "description": "Base price"
+      "default": 3.5,
+      "description": "Bajada de bandera"
     },
     "price_per_unit_distance": {
       "type": "number",
-      "default": 1.75,
-      "description": "Price per km/mile"
+      "default": 2.4,
+      "description": "Precio por milla"
     },
     "price_per_unit_time": {
       "type": "number",
-      "default": 0.25,
-      "description": "Price per minute"
+      "default": 0.4,
+      "description": "Precio por minuto (tr\u00e1fico lento)"
     },
     "waiting_time_start_after_minute": {
       "type": "number",
-      "default": 5,
-      "description": "Waiting time starts after (minutes)"
+      "default": 0,
+      "description": "Espera gratis antes de cobrar (minutos)"
     },
     "price_for_waiting_time": {
       "type": "number",
-      "default": 0.005,
-      "description": "Price per minute waiting"
+      "default": 0.4,
+      "description": "Precio por minuto de espera"
+    },
+    "airport_surcharge": {
+      "type": "number",
+      "default": 1.5,
+      "description": "Recargo por recogida en aeropuerto"
+    },
+    "extra_passenger_fee": {
+      "type": "number",
+      "default": 2,
+      "description": "Cargo por pasajero adicional"
+    },
+    "insurance_fee": {
+      "type": "number",
+      "default": 0,
+      "description": "Cuota de seguro por viaje (0 = desactivada)"
     },
     "car_rental_business": {
       "type": "boolean",
@@ -160,7 +175,7 @@
         "km",
         "miles"
       ],
-      "default": "km",
+      "default": "miles",
       "description": "Distance unit for calculations"
     },
     "ai_pricing_enabled": {
