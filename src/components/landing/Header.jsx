@@ -40,7 +40,6 @@ export default function Header({ language, setLanguage }) {
     { label: "How it Works", href: "#how-it-works" },
     { label: "Services", href: "#services", hasDropdown: true, dropdownItems: [
       { label: "For Passengers", href: "#passengers" },
-      { label: "For Drivers", href: "#drivers" },
       { label: "For Corporate", href: "#corporate" },
       { label: "For Hotels", href: "#hotels" },
       { label: "For Dispatchers", href: "#dispatcher" }

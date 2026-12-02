@@ -4,7 +4,6 @@ import { createPageUrl } from "@/utils";
 import Hero from "../components/landing/Hero";
 import HowItWorks from "../components/landing/HowItWorks";
 import PassengerSection from "../components/landing/PassengerSection";
-import DriverSection from "../components/landing/DriverSection";
 import BusinessSection from "../components/landing/BusinessSection";
 import HotelSection from "../components/landing/HotelSection";
 import DispatcherSection from "../components/landing/DispatcherSection";
@@ -196,11 +195,6 @@ const translations = {
           text: "I love being able to negotiate my fare. It's so much better than surge pricing!",
           name: "Sarah Johnson",
           role: "Regular Passenger"
-        },
-        {
-          text: "As a driver, I finally feel in control of my earnings. Best platform I've used.",
-          name: "Michael Chen",
-          role: "Driver Partner"
         },
         {
           text: "The corporate dashboard makes managing employee rides so easy.",
@@ -405,11 +399,6 @@ const translations = {
           role: "Pasajera Regular"
         },
         {
-          text: "Como conductor, finalmente siento control de mis ganancias. La mejor plataforma.",
-          name: "Michael Chen",
-          role: "Conductor Socio"
-        },
-        {
           text: "El panel corporativo hace que gestionar viajes sea muy fácil.",
           name: "David Martinez",
           role: "Gerente de RRHH"
@@ -482,7 +471,6 @@ export default function Home() {
       
       <div id="services">
         <PassengerSection t={t.passenger} />
-        <DriverSection t={t.driver} />
         <BusinessSection t={t.corporate} />
         <HotelSection t={t.hotel} />
         <DispatcherSection t={t.dispatcher} />
