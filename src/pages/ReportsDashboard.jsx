@@ -2,7 +2,9 @@ import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
-import { BarChart3, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { BarChart3, Loader2, FileText } from "lucide-react";
 import GrowthReports from "@/components/admin/GrowthReports";
 import ProviderBreakdown from "@/components/admin/ProviderBreakdown";
 
@@ -34,16 +36,23 @@ export default function ReportsDashboard() {
       {/* Top bar */}
       <div className="border-b border-border bg-card">
         <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-primary/15 rounded-xl flex items-center justify-center">
-              <BarChart3 className="w-6 h-6 text-primary" />
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-primary/15 rounded-xl flex items-center justify-center">
+                <BarChart3 className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-foreground">Reports Dashboard</h1>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  Weekly completed ride growth and total monthly platform earnings
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">Reports Dashboard</h1>
-              <p className="text-sm text-muted-foreground mt-0.5">
-                Weekly completed ride growth and total monthly platform earnings
-              </p>
-            </div>
+            <Link to="/WeeklyReports">
+              <Button variant="outline">
+                <FileText className="w-4 h-4 mr-2" /> Weekly Reports
+              </Button>
+            </Link>
           </div>
         </div>
       </div>

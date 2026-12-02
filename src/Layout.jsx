@@ -98,6 +98,7 @@ export default function Layout({ children, currentPageName }) {
     "SupportDashboard",
     "DocumentVerificationSystem",
     "Notifications",
+    "WeeklyReports",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {

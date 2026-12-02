@@ -37,6 +37,7 @@ import IncidentTestRunner from './pages/IncidentTestRunner';
 import SupportDashboard from './pages/SupportDashboard';
 import DocumentVerificationSystem from './pages/DocumentVerificationSystem';
 import Notifications from './pages/Notifications';
+import WeeklyReports from './pages/WeeklyReports';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -104,6 +105,7 @@ const AuthenticatedApp = () => {
         <Route path="/SupportDashboard" element={<SupportDashboard />} />
         <Route path="/DocumentVerificationSystem" element={<DocumentVerificationSystem />} />
         <Route path="/Notifications" element={<Notifications />} />
+        <Route path="/WeeklyReports" element={<WeeklyReports />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>

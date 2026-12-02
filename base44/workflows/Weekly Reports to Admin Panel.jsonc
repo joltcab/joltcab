@@ -1,0 +1,45 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 9 * * 1",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Cada lunes genera un reporte semanal (incidentes resueltos, volumen de viajes y problemas de pagos) y lo publica en el panel de administraci\u00f3n.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "weekly_reports_to_admin_panel",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "generate_report": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "generateWeeklyReport",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Generar reporte semanal",
+            "description": "Incidentes, viajes y pagos"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Weekly Reports to Admin Panel"
+}

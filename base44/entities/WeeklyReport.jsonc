@@ -1,0 +1,94 @@
+{
+  "name": "WeeklyReport",
+  "type": "object",
+  "properties": {
+    "period_start": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Inicio del per\u00edodo del reporte"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fin del per\u00edodo del reporte"
+    },
+    "generated_by": {
+      "type": "string",
+      "description": "Qui\u00e9n gener\u00f3 el reporte"
+    },
+    "total_rides": {
+      "type": "number",
+      "default": 0,
+      "description": "Total de viajes en el per\u00edodo"
+    },
+    "completed_rides": {
+      "type": "number",
+      "default": 0,
+      "description": "Viajes completados"
+    },
+    "cancelled_rides": {
+      "type": "number",
+      "default": 0,
+      "description": "Viajes cancelados"
+    },
+    "revenue": {
+      "type": "number",
+      "default": 0,
+      "description": "Ingresos de viajes completados"
+    },
+    "resolved_incidents": {
+      "type": "number",
+      "default": 0,
+      "description": "Incidentes resueltos o descartados en el per\u00edodo"
+    },
+    "open_incidents": {
+      "type": "number",
+      "default": 0,
+      "description": "Incidentes a\u00fan abiertos"
+    },
+    "payment_issues": {
+      "type": "number",
+      "default": 0,
+      "description": "Problemas de pago detectados"
+    },
+    "emailed_to": {
+      "type": "number",
+      "default": 0,
+      "description": "N\u00famero de administradores a los que se envi\u00f3"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Resumen en texto del reporte"
+    },
+    "details": {
+      "type": "object",
+      "description": "Desglose estructurado de viajes, incidentes y pagos"
+    }
+  },
+  "required": [
+    "period_start",
+    "period_end"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
