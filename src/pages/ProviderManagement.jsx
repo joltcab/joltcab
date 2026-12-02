@@ -36,10 +36,10 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import {
-  Search, Download, MoreVertical, Edit, Car, Wallet, 
+  Search, Download, MoreVertical, Car, Wallet, 
   FileText, History, CheckCircle, XCircle, ChevronLeft, 
   ChevronRight, User, Phone, Mail, MapPin, Calendar,
-  CreditCard, DollarSign, Building
+  DollarSign, Building
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
@@ -193,6 +193,7 @@ export default function ProviderManagement() {
 
       return {
         providers: paginatedProviders,
+        allFiltered: providers,
         total,
         totalPages,
         currentPage: filters.page
@@ -327,25 +328,41 @@ export default function ProviderManagement() {
     }
   });
 
-  // Export to Excel
-  const handleExportExcel = async () => {
+  // Export to CSV
+  const handleExportExcel = () => {
     try {
-      const response = await base44.functions.invoke('generateProviderExcel', {
-        filters: filters
+      const rows = providersData.allFiltered || [];
+      if (rows.length === 0) {
+        toast({ title: "Sin datos", description: "No hay proveedores para exportar." });
+        return;
+      }
+      const headers = ["ID", "First Name", "Last Name", "Email", "Phone", "City", "Vehicle", "Type", "Trips", "Wallet", "Status", "Created"];
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [headers.join(",")];
+      rows.forEach(p => {
+        const vehicle = p.vehicle_detail ? `${p.vehicle_detail.make || ''} ${p.vehicle_detail.model || ''} ${p.vehicle_detail.plate_no || ''}`.trim() : '';
+        const status = p.is_approved === 1 ? 'Approved' : p.is_declined === 1 ? 'Declined' : 'Pending';
+        lines.push([
+          p.unique_id, p.first_name, p.last_name, p.email, p.phone, p.city,
+          vehicle, p.type_detail?.name, p.total_trip,
+          `${p.wallet_currency_code} ${Number(p.wallet_amount || 0).toFixed(2)}`,
+          status,
+          p.created_at ? format(new Date(p.created_at), 'yyyy-MM-dd') : ''
+        ].map(esc).join(","));
       });
-      
-      window.open(response.data, '_blank');
-      
-      toast({
-        title: "Export Started",
-        description: "Excel file is being generated",
-      });
+      const csv = "\uFEFF" + lines.join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `providers_${format(new Date(), 'yyyyMMdd')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast({ title: "Exportación lista", description: `${rows.length} proveedores exportados.` });
     } catch (error) {
-      toast({
-        title: "Export Failed",
-        description: error.message,
-        variant: "destructive"
-      });
+      toast({ title: "Export Failed", description: error.message, variant: "destructive" });
     }
   };
 
@@ -552,17 +569,9 @@ export default function ProviderManagement() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl('ProviderEdit') + `?email=${provider.email}`}>
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit
-                          </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => window.location.href = createPageUrl('VehicleManagement') + `?driver=${provider.email}`}>
                             <Car className="w-4 h-4 mr-2" />
                             Vehicles
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => window.location.href = createPageUrl('DriverBankDetails') + `?driver=${provider.email}`}>
-                            <CreditCard className="w-4 h-4 mr-2" />
-                            Bank Details
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => window.location.href = createPageUrl('RideHistory') + `?driver=${provider.email}`}>
                             <History className="w-4 h-4 mr-2" />

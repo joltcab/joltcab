@@ -55,7 +55,7 @@ export default function AdminLogin() {
   };
 
   const handleForgotPassword = () => {
-    window.location.href = createPageUrl("AdminForgotPassword");
+    window.location.href = createPageUrl("ForgotPassword");
   };
 
   return (
