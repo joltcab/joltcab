@@ -289,7 +289,6 @@ export default function AdminPanel() {
     { id: 'diagnostic', label: 'Backend Diagnostic', icon: Settings },
     { id: 'analytics', label: 'Advanced Analytics', icon: TrendingUp },
     { id: 'profile', label: 'My Profile', icon: User },
-    { id: 'dj-studio', label: '🎙️ DJ Studio', icon: Radio }, // NUEVO: DJ Studio
     { id: 'users', label: 'Users', icon: Users },
     { id: 'drivers', label: 'Drivers', icon: Car },
     { id: 'trips', label: 'Trips', icon: MapPin },
@@ -431,23 +430,6 @@ export default function AdminPanel() {
         return <AdvancedAnalytics />;
       case 'profile':
         return <AdminProfile user={user} onUpdate={loadUser} />;
-      case 'dj-studio': // NUEVO CASO
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 mb-6">
-              <Radio className="w-8 h-8 text-purple-600 dark:text-purple-400" />
-              <div>
-                <h2 className="text-3xl font-bold text-foreground dark:text-white">DJ IA Studio</h2>
-                <p className="text-muted-foreground dark:text-muted-foreground">Create professional voice announcements</p>
-              </div>
-            </div>
-            <iframe
-              src={createPageUrl("DJStudio")}
-              className="w-full h-[800px] rounded-xl border-2 border-border dark:border-gray-700"
-              title="DJ Studio"
-            />
-          </div>
-        );
       case 'users':
         return <UserManagement />;
       case 'drivers':
