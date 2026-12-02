@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -285,7 +284,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
     const serviceName = selectedService?.service.name || "Standard";
     const price = offerPrice || "Not specified";
     
-    const message = `Hello SubeUp! I need a ride:\n\n` +
+    const message = `Hello JoltCab! I need a ride:\n\n` +
                    `📍 Pickup: ${pickup}\n` +
                    `📍 Dropoff: ${dropoff}\n` +
                    `🕐 When: ${when}\n` +

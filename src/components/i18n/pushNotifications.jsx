@@ -1,6 +1,6 @@
 /**
  * Push Notification Events and Templates
- * Multi-language support for SubeUp
+ * Multi-language support for JoltCab
  */
 
 export const PushEvents = {

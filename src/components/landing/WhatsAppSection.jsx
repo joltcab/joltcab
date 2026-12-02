@@ -64,7 +64,7 @@ export default function WhatsAppSection({ t }) {
             <Button
               size="lg"
               className="rounded-full bg-card text-foreground hover:bg-muted px-10 py-6 text-lg shadow-2xl"
-              onClick={() => window.open("https://wa.me/14707484747?text=Hello%20SubeUp,%20I%20need%20a%20ride", "_blank")}
+              onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
             >
               <MessageCircle className="w-5 h-5 mr-2" />
               {t.cta || "Start on WhatsApp"}

@@ -28,8 +28,8 @@ export default function Documentation() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">SubeUp Documentation</h1>
-          <p className="text-muted-foreground mt-1">Complete guide to the SubeUp platform</p>
+          <h1 className="text-3xl font-bold text-foreground">JoltCab Documentation</h1>
+          <p className="text-muted-foreground mt-1">Complete guide to the JoltCab platform</p>
         </div>
         <Badge className="bg-brand text-white">
           v1.0.0
@@ -60,9 +60,9 @@ export default function Documentation() {
               </CardTitle>
             </CardHeader>
             <CardContent className="prose max-w-none">
-              <h2>Welcome to SubeUp</h2>
+              <h2>Welcome to JoltCab</h2>
               <p>
-                SubeUp is a modern ride-hailing platform built on <strong>Base44</strong>, 
+                JoltCab is a modern ride-hailing platform built on <strong>Base44</strong>, 
                 offering a complete solution for passengers, drivers, businesses, and dispatchers.
               </p>
 

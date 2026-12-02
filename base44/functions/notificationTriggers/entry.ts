@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
           user_email: passenger_email,
           type: 'ride_completed',
           title: '🎉 Ride Completed!',
-          message: `Thanks for riding with SubeUp! Please rate your driver.`,
+          message: `Thanks for riding with JoltCab! Please rate your driver.`,
           action_url: `/pages/RideDetail?ride_id=${ride_id}`,
           data: { ride_id },
           channels: ['push', 'email'],

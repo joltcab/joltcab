@@ -93,7 +93,7 @@ const exportAllData = async () => {
   const exportData = {
     version: '1.0',
     exportDate: new Date().toISOString(),
-    appName: 'SubeUp',
+    appName: 'JoltCab',
     entities: {}
   };
 
@@ -254,12 +254,12 @@ volumes:
 
   const setupVPS = `#!/bin/bash
 # ============================================
-# SubeUp - Setup VPS Hetzner (Ubuntu 22.04)
+# JoltCab - Setup VPS Hetzner (Ubuntu 22.04)
 # ============================================
 
 set -e
 
-echo "🚀 SubeUp - Setup Hetzner VPS"
+echo "🚀 JoltCab - Setup Hetzner VPS"
 echo "================================"
 
 # Update system
@@ -329,7 +329,7 @@ echo "4. Configura SSL: certbot --nginx -d api.tudominio.com"
   // ============================================================
 
   const initDbSql = `-- ============================================
--- SubeUp Database Schema
+-- JoltCab Database Schema
 -- ============================================
 
 -- Enable extensions
@@ -519,7 +519,7 @@ SELECT 'Database schema created successfully!' as message;`;
   // ============================================================
 
   const envFile = `# ============================================
-# SubeUp - Environment Variables
+# JoltCab - Environment Variables
 # ============================================
 
 # Database
@@ -873,7 +873,7 @@ importData(filename).catch(err => {
                   <AlertDescription className="text-blue-800">
                     <strong>📋 Instrucciones:</strong>
                     <ol className="list-decimal ml-5 mt-2 space-y-1">
-                      <li>Abre la consola del navegador (F12) en tu app SubeUp</li>
+                      <li>Abre la consola del navegador (F12) en tu app JoltCab</li>
                       <li>Copia y pega el script completo abajo</li>
                       <li>Presiona Enter y espera (puede tardar 2-3 minutos)</li>
                       <li>Se descargará un archivo JSON automáticamente</li>
@@ -1502,7 +1502,7 @@ certbot --nginx -d api.tudominio.com -d tudominio.com
                     <div className="text-green-900">
                       <h3 className="font-bold text-xl mb-2">🎉 ¡Felicitaciones!</h3>
                       <p className="mb-3">
-                        Has migrado exitosamente SubeUp de base44 a Hetzner VPS.
+                        Has migrado exitosamente JoltCab de base44 a Hetzner VPS.
                       </p>
                       <div className="bg-card p-4 rounded-lg space-y-2">
                         <p className="text-sm">

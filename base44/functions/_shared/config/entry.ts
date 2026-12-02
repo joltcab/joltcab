@@ -12,7 +12,7 @@ import twilio from 'npm:twilio@5.3.5';
 // ============================================
 
 const DEFAULT_CONFIG = {
-  app_name: 'SubeUp',
+  app_name: 'JoltCab',
   admin_country: 'United States',
   admin_currency_code: 'USD',
   admin_currency_sign: '$',
@@ -212,7 +212,7 @@ export async function calculateRoute(origin, destination, waypoints = []) {
 // EMAIL
 // ============================================
 
-export async function sendEmail(req, { to, subject, body, from_name = 'SubeUp' }) {
+export async function sendEmail(req, { to, subject, body, from_name = 'JoltCab' }) {
   const base44 = createClientFromRequest(req);
   
   try {

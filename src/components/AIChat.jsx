@@ -103,7 +103,7 @@ export default function AIChat({ role }) {
         help: "I can assist with ride management, earnings tracking, document uploads, and any driver-related questions.",
       },
       corporate: {
-        greeting: "Welcome to SubeUp Corporate! I can help you manage your team's transportation needs.",
+        greeting: "Welcome to JoltCab Corporate! I can help you manage your team's transportation needs.",
         booking: "You can book rides for your team members through the 'Book for Team' feature.",
         reports: "Monthly reports are available in your dashboard with detailed expense tracking.",
         help: "I can assist with team management, bookings, invoicing, and corporate account settings.",
@@ -251,7 +251,7 @@ export default function AIChat({ role }) {
               <CardHeader className="bg-gradient-to-r from-brand to-brand-dark text-white">
                 <CardTitle className="flex items-center gap-2">
                   <Bot className="w-5 h-5" />
-                  SubeUp AI Assistant 🎙️
+                  JoltCab AI Assistant 🎙️
                 </CardTitle>
                 <p className="text-xs text-white/80 capitalize">{role} Support</p>
               </CardHeader>
@@ -261,7 +261,7 @@ export default function AIChat({ role }) {
                   <div className="text-center text-muted-foreground mt-8">
                     <Bot className="w-12 h-12 mx-auto mb-4 text-brand" />
                     <p className="text-sm">Start a conversation!</p>
-                    <p className="text-xs mt-2">Ask me anything about SubeUp</p>
+                    <p className="text-xs mt-2">Ask me anything about JoltCab</p>
                     <p className="text-xs mt-1">🎙️ Click the speaker to hear my responses</p>
                   </div>
                 ) : (

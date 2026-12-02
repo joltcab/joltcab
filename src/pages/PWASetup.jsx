@@ -21,8 +21,8 @@ export default function PWASetup() {
   };
 
   const manifestJson = `{
-  "name": "SubeUp",
-  "short_name": "SubeUp",
+  "name": "JoltCab",
+  "short_name": "JoltCab",
   "description": "Ride-hailing with transparent pricing",
   "start_url": "/",
   "display": "standalone",
@@ -47,7 +47,7 @@ export default function PWASetup() {
   "lang": "en-US"
 }`;
 
-  const serviceWorkerJs = `// Service Worker para SubeUp PWA
+  const serviceWorkerJs = `// Service Worker para JoltCab PWA
 const CACHE_NAME = 'subeup-v1';
 const RUNTIME_CACHE = 'subeup-runtime';
 
@@ -124,7 +124,7 @@ self.addEventListener('push', (event) => {
     data: { url: data.url || '/' }
   };
   event.waitUntil(
-    self.registration.showNotification(data.title || 'SubeUp', options)
+    self.registration.showNotification(data.title || 'JoltCab', options)
   );
 });
 
@@ -151,7 +151,7 @@ self.addEventListener('notificationclick', (event) => {
 <meta name="theme-color" content="#15B46A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SubeUp">
+<meta name="apple-mobile-web-app-title" content="JoltCab">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icons/icon-192x192.png">`;
 

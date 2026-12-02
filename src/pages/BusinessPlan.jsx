@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,7 +26,7 @@ export default function BusinessPlan() {
         <div className="flex items-center gap-4 mb-4">
           <Rocket className="w-12 h-12" />
           <div>
-            <h1 className="text-3xl font-bold">SubeUp Business Plan</h1>
+            <h1 className="text-3xl font-bold">JoltCab Business Plan</h1>
             <p className="text-white/90 text-lg">Complete Strategy & Financial Projections</p>
           </div>
         </div>
@@ -341,7 +340,7 @@ export default function BusinessPlan() {
                         <td className="border p-2 text-sm">Mercado limitado, menor supply de conductores</td>
                       </tr>
                       <tr className="bg-green-50 font-semibold">
-                        <td className="border p-2">SubeUp (Nosotros)</td>
+                        <td className="border p-2">JoltCab (Nosotros)</td>
                         <td className="border p-2 text-green-600 dark:text-green-400">15%</td>
                         <td className="border p-2 text-green-600 dark:text-green-400">No (negociación)</td>
                         <td className="border p-2 text-green-600 dark:text-green-400">Sí (multi-tier)</td>
@@ -717,7 +716,7 @@ export default function BusinessPlan() {
                         <p className="font-semibold">TikTok:</p>
                         <ul className="text-xs text-muted-foreground ml-4">
                           <li>• Organic content (drivers, passengers)</li>
-                          <li>• Challenges (#SubeUpChallenge)</li>
+                          <li>• Challenges (#JoltCabChallenge)</li>
                           <li>• Influencer collabs</li>
                         </ul>
                       </div>
@@ -1287,7 +1286,7 @@ export default function BusinessPlan() {
                           <span className="text-muted-foreground">-$12.75</span>
                         </div>
                         <div className="flex justify-between bg-card p-2 rounded">
-                          <span>SubeUp Commission (15%):</span>
+                          <span>JoltCab Commission (15%):</span>
                           <span className="font-semibold text-green-600 dark:text-green-400">$2.25</span>
                         </div>
                         <div className="flex justify-between bg-card p-2 rounded">

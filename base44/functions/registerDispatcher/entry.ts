@@ -86,13 +86,13 @@ Deno.serve(async (req) => {
     // Send invitation email with credentials
     try {
       await base44.asServiceRole.integrations.Core.SendEmail({
-        from_name: 'SubeUp',
+        from_name: 'JoltCab',
         to: email,
-        subject: '🎉 Welcome to SubeUp - Dispatcher Account Created',
+        subject: '🎉 Welcome to JoltCab - Dispatcher Account Created',
         body: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: linear-gradient(135deg, #15B46A 0%, #0F9456 100%); padding: 30px; text-align: center;">
-              <h1 style="color: white; margin: 0;">Welcome to SubeUp!</h1>
+              <h1 style="color: white; margin: 0;">Welcome to JoltCab!</h1>
             </div>
             <div style="background: white; padding: 30px; border: 1px solid #ddd;">
               <p style="font-size: 16px; color: #333;">Hi ${full_name},</p>
@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
               </div>
 
               <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px;">
-                SubeUp Dispatcher System<br>
+                JoltCab Dispatcher System<br>
                 If you didn't request this account, please ignore this email.
               </p>
             </div>

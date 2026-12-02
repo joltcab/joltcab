@@ -23,7 +23,7 @@ export default function EmailSettings() {
     smtp_user: '',
     smtp_password: '',
     sender_email: '',
-    sender_name: 'SubeUp',
+    sender_name: 'JoltCab',
     use_ssl: false,
     is_active: true
   });
@@ -44,7 +44,7 @@ export default function EmailSettings() {
         smtp_user: settings.smtp_user || '',
         smtp_password: '', // Don't load password
         sender_email: settings.sender_email || '',
-        sender_name: settings.sender_name || 'SubeUp',
+        sender_name: settings.sender_name || 'JoltCab',
         use_ssl: settings.use_ssl || false,
         is_active: settings.is_active !== false
       });
@@ -178,7 +178,7 @@ export default function EmailSettings() {
                   <div>
                     <Label>Sender Name *</Label>
                     <Input
-                      placeholder="SubeUp"
+                      placeholder="JoltCab"
                       value={formData.sender_name}
                       onChange={(e) => setFormData({ ...formData, sender_name: e.target.value })}
                       required

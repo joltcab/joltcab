@@ -1,5 +1,5 @@
 /**
- * Modern Error Handling System for SubeUp
+ * Modern Error Handling System for JoltCab
  * Semantic error codes replacing numeric ones
  */
 

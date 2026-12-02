@@ -33,7 +33,7 @@
     },
     "sender_name": {
       "type": "string",
-      "default": "SubeUp",
+      "default": "JoltCab",
       "description": "From Name"
     },
     "reply_to_email": {

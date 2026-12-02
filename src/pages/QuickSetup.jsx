@@ -176,7 +176,7 @@ export default function QuickSetup() {
   const setupServiceTypes = async () => {
     const serviceTypes = [
       {
-        name: "SubeUp X",
+        name: "JoltCab X",
         service_type: "Normal",
         business_status: true,
         default_selected: true,
@@ -184,7 +184,7 @@ export default function QuickSetup() {
         max_space: 4,
       },
       {
-        name: "SubeUp XL",
+        name: "JoltCab XL",
         service_type: "Normal",
         business_status: true,
         default_selected: false,
@@ -192,7 +192,7 @@ export default function QuickSetup() {
         max_space: 6,
       },
       {
-        name: "SubeUp Black",
+        name: "JoltCab Black",
         service_type: "Business",
         business_status: true,
         default_selected: false,
@@ -200,7 +200,7 @@ export default function QuickSetup() {
         max_space: 4,
       },
       {
-        name: "SubeUp Plus",
+        name: "JoltCab Plus",
         service_type: "Normal",
         business_status: true,
         default_selected: false,
@@ -367,7 +367,7 @@ export default function QuickSetup() {
           className="bg-gradient-to-r from-brand to-brand-dark rounded-3xl p-8 text-white shadow-xl"
         >
           <h1 className="text-3xl font-bold mb-2">Quick Setup</h1>
-          <p className="text-white/90">Initialize your SubeUp system with demo data</p>
+          <p className="text-white/90">Initialize your JoltCab system with demo data</p>
           <div className="mt-4">
             <div className="flex items-center gap-2">
               <div className="flex-1 bg-white/20 rounded-full h-2">
@@ -393,7 +393,7 @@ export default function QuickSetup() {
           <Alert className="bg-blue-50 border-blue-200">
             <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <AlertDescription className="text-blue-900">
-              <strong>Welcome!</strong> Complete these steps to initialize your SubeUp system with demo data.
+              <strong>Welcome!</strong> Complete these steps to initialize your JoltCab system with demo data.
             </AlertDescription>
           </Alert>
         )}

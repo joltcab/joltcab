@@ -80,7 +80,7 @@ export default function SetupPrompt({ onStartSetup }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-muted-foreground">
-          Welcome to SubeUp! It looks like this is your first time setting up the system.
+          Welcome to JoltCab! It looks like this is your first time setting up the system.
           Let's configure everything you need to get started.
         </p>
 

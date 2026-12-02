@@ -129,7 +129,7 @@ Deno.serve(async (req) => {
           status: 'pending',
           instructions: 'Use the following account details to complete the transfer',
           account_details: {
-            account_holder: 'SubeUp Inc',
+            account_holder: 'JoltCab Inc',
             account_number: '****1234',
             routing_number: '****5678',
             reference: transfer.id

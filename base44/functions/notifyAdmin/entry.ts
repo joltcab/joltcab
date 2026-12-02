@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: #1a1a1a; padding: 20px; display:flex; align-items:center; gap:16px;">
-            <img src="https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/fb84fcf89_subeup.png" alt="SubeUp" width="48" height="48" style="border-radius:50%;flex-shrink:0;" />
+            <img src="https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/fb84fcf89_subeup.png" alt="JoltCab" width="48" height="48" style="border-radius:50%;flex-shrink:0;" />
             <h2 style="color: white; margin: 0;">${emoji} Admin Notification</h2>
           </div>
           <div style="background: white; padding: 30px; border: 1px solid #ddd;">
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
             <p style="color: #666; line-height: 1.6;">${message}</p>
             ${dataHtml}
             <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">
-              This is an automated notification from SubeUp Admin System.<br>
+              This is an automated notification from JoltCab Admin System.<br>
               Time: ${new Date().toLocaleString()}
             </p>
           </div>

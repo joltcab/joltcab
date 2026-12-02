@@ -128,7 +128,7 @@ const translations = {
     hotel: {
       badge: "🏨 For Hotels",
       title: "Enhance Guest Experience",
-      subtitle: "Provide reliable transportation for your guests with SubeUp partnership.",
+      subtitle: "Provide reliable transportation for your guests with JoltCab partnership.",
       benefits: [
         {
           title: "Seamless Integration",

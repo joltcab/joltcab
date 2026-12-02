@@ -82,7 +82,7 @@ export default function TestAdmin() {
       addResult("Creando tipos de servicio...", "loading");
       const serviceTypes = await Promise.all([
         base44.entities.ServiceType.create({
-          name: "SubeUp X",
+          name: "JoltCab X",
           service_type: "Normal",
           description: "Affordable everyday rides",
           max_space: 4,
@@ -90,7 +90,7 @@ export default function TestAdmin() {
           default_selected: true
         }),
         base44.entities.ServiceType.create({
-          name: "SubeUp XL",
+          name: "JoltCab XL",
           service_type: "Normal",
           description: "Extra space for groups",
           max_space: 6,
@@ -98,7 +98,7 @@ export default function TestAdmin() {
           default_selected: false
         }),
         base44.entities.ServiceType.create({
-          name: "SubeUp Premium",
+          name: "JoltCab Premium",
           service_type: "Business",
           description: "Luxury rides with professional drivers",
           max_space: 4,
@@ -169,7 +169,7 @@ export default function TestAdmin() {
       await Promise.all([
         base44.entities.SystemConfiguration.create({
           config_key: "appName",
-          config_value: "SubeUp",
+          config_value: "JoltCab",
           config_category: "general"
         }),
         base44.entities.SystemConfiguration.create({
@@ -216,7 +216,7 @@ export default function TestAdmin() {
         <Card>
           <CardHeader>
             <CardTitle className="text-3xl font-bold text-center">
-              🧪 Prueba del Sistema SubeUp
+              🧪 Prueba del Sistema JoltCab
             </CardTitle>
             <p className="text-center text-muted-foreground mt-2">
               Inserta datos de prueba para verificar que todo funciona correctamente

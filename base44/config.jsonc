@@ -1,5 +1,5 @@
 {
-  "name": "SubeUp",
+  "name": "JoltCab",
   "site": {
     "installCommand": "npm install",
     "buildCommand": "npm run build",

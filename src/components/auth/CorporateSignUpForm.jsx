@@ -116,7 +116,7 @@ export default function CorporateSignUpForm({ onSuccess }) {
         await base44.functions.invoke('sendNotification', {
           user_email: formData.email.trim(),
           type: 'info',
-          title: '🎉 Welcome to SubeUp Corporate!',
+          title: '🎉 Welcome to JoltCab Corporate!',
           message: 'Your corporate account has been created. Our team will review your application and contact you soon.',
           action_url: '/pages/CorporateDashboard',
           channels: ['email']

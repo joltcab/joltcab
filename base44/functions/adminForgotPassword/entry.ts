@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
     
     await base44.asServiceRole.functions.invoke('sendEmail', {
       to: email,
-      subject: 'Reset Your Admin Password - SubeUp',
+      subject: 'Reset Your Admin Password - JoltCab',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: linear-gradient(135deg, #15B46A 0%, #0F9456 100%); padding: 30px; text-align: center;">
@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
             <p style="color: #666; font-size: 14px;">If you didn't request this, please ignore this email.</p>
             
             <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px;">
-              SubeUp Admin System<br>
+              JoltCab Admin System<br>
               Time: ${new Date().toLocaleString()}
             </p>
           </div>

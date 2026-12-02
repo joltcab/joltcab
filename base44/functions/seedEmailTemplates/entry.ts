@@ -356,16 +356,16 @@ function getBaseTemplate(content) {
 function getWelcomeUserTemplate() {
   return getBaseTemplate(`
     <div class="header">
-        <h1>🎉 Welcome to SubeUp!</h1>
+        <h1>🎉 Welcome to JoltCab!</h1>
     </div>
     <div class="content">
         <h2 style="color: #333;">Hi {{user_name}},</h2>
         <p style="color: #666; line-height: 1.6; font-size: 16px;">
-            Welcome to SubeUp! We're thrilled to have you on board. 
+            Welcome to JoltCab! We're thrilled to have you on board. 
             You're now ready to start booking rides at prices you negotiate.
         </p>
         <p style="color: #666; line-height: 1.6; font-size: 16px;">
-            <strong>Why SubeUp?</strong>
+            <strong>Why JoltCab?</strong>
         </p>
         <ul style="color: #666; line-height: 1.8;">
             <li>🤝 Negotiate your own fare</li>
@@ -379,7 +379,7 @@ function getWelcomeUserTemplate() {
         </p>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
         <p>
             <a href="#">Terms</a> | 
             <a href="#">Privacy</a> | 
@@ -397,7 +397,7 @@ function getWelcomeDriverTemplate() {
     <div class="content">
         <h2 style="color: #333;">Welcome {{user_name}},</h2>
         <p style="color: #666; line-height: 1.6; font-size: 16px;">
-            Congratulations on joining SubeUp as a driver partner! 
+            Congratulations on joining JoltCab as a driver partner! 
             You're now part of a platform that puts you in control.
         </p>
         <p style="color: #666; line-height: 1.6; font-size: 16px;">
@@ -416,7 +416,7 @@ function getWelcomeDriverTemplate() {
         </div>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -429,7 +429,7 @@ function getWelcomeDispatcherTemplate() {
     <div class="content">
         <h2 style="color: #333;">Hi {{user_name}},</h2>
         <p style="color: #666; line-height: 1.6; font-size: 16px;">
-            Welcome to SubeUp Dispatcher Portal! 
+            Welcome to JoltCab Dispatcher Portal! 
             Your account for <strong>{{dispatcher_name}}</strong> is being reviewed.
         </p>
         <p style="color: #666; line-height: 1.6;">
@@ -446,7 +446,7 @@ function getWelcomeDispatcherTemplate() {
         </p>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -459,7 +459,7 @@ function getWelcomeCorporateTemplate() {
     <div class="content">
         <h2 style="color: #333;">Hi {{user_name}},</h2>
         <p style="color: #666; line-height: 1.6; font-size: 16px;">
-            Welcome to SubeUp Corporate Program! 
+            Welcome to JoltCab Corporate Program! 
             Your company <strong>{{company_name}}</strong> is now set up.
         </p>
         <p style="color: #666; line-height: 1.6;">
@@ -474,7 +474,7 @@ function getWelcomeCorporateTemplate() {
         <a href="#" class="button">Access Dashboard</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -487,7 +487,7 @@ function getWelcomeHotelTemplate() {
     <div class="content">
         <h2 style="color: #333;">Hi {{user_name}},</h2>
         <p style="color: #666; line-height: 1.6; font-size: 16px;">
-            Welcome to SubeUp Hotel Partnership! 
+            Welcome to JoltCab Hotel Partnership! 
             <strong>{{hotel_name}}</strong> is now connected.
         </p>
         <p style="color: #666; line-height: 1.6;">
@@ -502,7 +502,7 @@ function getWelcomeHotelTemplate() {
         <a href="#" class="button">Start Booking</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -530,7 +530,7 @@ function getEmailVerificationTemplate() {
         </p>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -555,7 +555,7 @@ function getPhoneVerificationTemplate() {
         </p>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -580,7 +580,7 @@ function getPasswordResetTemplate() {
         </p>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -608,7 +608,7 @@ function getRideRequestTemplate() {
         <a href="#" class="button">View Details</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -634,7 +634,7 @@ function getRideAcceptedTemplate() {
         <a href="#" class="button">Track Driver</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -662,7 +662,7 @@ function getRideCompletedTemplate() {
         </p>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -685,7 +685,7 @@ function getRideCancelledTemplate() {
         <a href="#" class="button">Book Another Ride</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -712,7 +712,7 @@ function getPaymentReceiptTemplate() {
         </p>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -739,7 +739,7 @@ function getUserInvoiceTemplate() {
         <a href="#" class="button">Download PDF</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -766,7 +766,7 @@ function getDriverInvoiceTemplate() {
         <a href="#" class="button">View Dashboard</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -794,7 +794,7 @@ function getDriverApprovedTemplate() {
         </p>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -807,7 +807,7 @@ function getDriverRejectedTemplate() {
     <div class="content">
         <h2 style="color: #333;">Hi {{driver_name}},</h2>
         <p style="color: #666; line-height: 1.6; font-size: 16px;">
-            Thank you for your interest in becoming a SubeUp driver. 
+            Thank you for your interest in becoming a JoltCab driver. 
             Unfortunately, we're unable to approve your application at this time.
         </p>
         <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0;">
@@ -822,7 +822,7 @@ function getDriverRejectedTemplate() {
         <a href="#" class="button">Contact Support</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -845,7 +845,7 @@ function getDocumentApprovedTemplate() {
         <a href="#" class="button">View Profile</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -871,7 +871,7 @@ function getDocumentRejectedTemplate() {
         <a href="#" class="button">Upload Document</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -897,7 +897,7 @@ function getDocumentExpiringTemplate() {
         <a href="#" class="button">Update Document</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -923,7 +923,7 @@ function getAccountSuspendedTemplate() {
         <a href="#" class="button" style="background: #dc3545;">Contact Support</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -953,7 +953,7 @@ function getPromoCodeTemplate() {
         <a href="#" class="button">Book a Ride</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -986,7 +986,7 @@ function getDailyReportTemplate() {
         <a href="#" class="button">View Full Report</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }
@@ -1019,7 +1019,7 @@ function getWeeklyReportTemplate() {
         <a href="#" class="button">View Analytics</a>
     </div>
     <div class="footer">
-        <p>© 2024 SubeUp. All rights reserved.</p>
+        <p>© 2024 JoltCab. All rights reserved.</p>
     </div>
   `);
 }

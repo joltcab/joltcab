@@ -106,7 +106,7 @@ export default function HotelSignUpForm({ onSuccess }) {
         await base44.functions.invoke('sendNotification', {
           user_email: formData.email.trim(),
           type: 'info',
-          title: '🏨 Welcome to SubeUp Hotels!',
+          title: '🏨 Welcome to JoltCab Hotels!',
           message: 'Your hotel partner account has been created. Please complete verification.',
           action_url: '/pages/CompleteVerification',
           channels: ['email']

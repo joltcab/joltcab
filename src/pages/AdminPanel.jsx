@@ -515,12 +515,12 @@ export default function AdminPanel() {
               </button>
               <img
                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
-                alt="SubeUp"
+                alt="JoltCab"
                 className="h-12 w-12 rounded-xl shadow-md"
               />
               <div>
                 <h1 className="text-2xl font-bold text-foreground dark:text-white">Admin Panel</h1>
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground">SubeUp Management System</p>
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground">JoltCab Management System</p>
               </div>
             </div>
             
@@ -609,11 +609,11 @@ export default function AdminPanel() {
                   <div className="flex items-center gap-3">
                     <img
                       src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
-                      alt="SubeUp"
+                      alt="JoltCab"
                       className="h-10 w-10 rounded-lg"
                     />
                     <div>
-                      <h1 className="text-xl font-bold">SubeUp</h1>
+                      <h1 className="text-xl font-bold">JoltCab</h1>
                       <p className="text-xs text-white/70 dark:text-muted-foreground">Admin Panel</p>
                     </div>
                   </div>
@@ -622,7 +622,7 @@ export default function AdminPanel() {
                 {sidebarCollapsed && (
                   <img
                     src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png"
-                    alt="SubeUp"
+                    alt="JoltCab"
                     className="h-10 w-10 rounded-lg mx-auto"
                   />
                 )}

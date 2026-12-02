@@ -98,7 +98,7 @@ SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
 SMTP_PASSWORD=your-app-password
 SENDER_EMAIL=noreply@subeup.com
-SENDER_NAME=SubeUp
+SENDER_NAME=JoltCab
 
 # Option 2: SendGrid
 SENDGRID_API_KEY=SG...
@@ -206,9 +206,9 @@ POST /functions/seedSMSTemplates
         <li>Go to <strong>Admin Panel → Service Types</strong></li>
         <li>Create service types:
           <ul>
-            <li>SubeUp X (Economy)</li>
-            <li>SubeUp XL (SUV)</li>
-            <li>SubeUp Black (Premium)</li>
+            <li>JoltCab X (Economy)</li>
+            <li>JoltCab XL (SUV)</li>
+            <li>JoltCab Black (Premium)</li>
           </ul>
         </li>
       </ol>
@@ -368,7 +368,7 @@ POST /functions/seedSMSTemplates
       <div className="bg-gradient-to-r from-brand to-brand-dark text-white p-6 rounded-lg mt-8">
         <h3 className="text-2xl font-bold text-white mb-2">🎉 You're Ready to Launch!</h3>
         <p className="text-white/90">
-          Follow this guide step-by-step and you'll have SubeUp live in less than a day.
+          Follow this guide step-by-step and you'll have JoltCab live in less than a day.
         </p>
         <p className="text-white/90 mt-2">
           Good luck with your launch! 🚀

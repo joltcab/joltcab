@@ -115,7 +115,7 @@ export default function CompleteVerification() {
             Complete Your Driver Verification
           </h1>
           <p className="text-lg text-muted-foreground">
-            Follow these steps to start earning with SubeUp
+            Follow these steps to start earning with JoltCab
           </p>
         </motion.div>
 
@@ -222,7 +222,7 @@ export default function CompleteVerification() {
                 </motion.div>
                 <h2 className="text-3xl font-bold mb-4">Congratulations! 🎉</h2>
                 <p className="text-white/90 text-lg mb-8 max-w-md mx-auto">
-                  You're approved to drive with SubeUp! Start accepting rides and earning money
+                  You're approved to drive with JoltCab! Start accepting rides and earning money
                   now.
                 </p>
                 <Button

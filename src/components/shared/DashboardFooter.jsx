@@ -13,7 +13,7 @@ export default function DashboardFooter() {
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-brand" />
             <p className="text-xs text-muted-foreground">
-              © {year} SubeUp Dashboard · Secure Platform
+              © {year} JoltCab Dashboard · Secure Platform
             </p>
           </div>
 

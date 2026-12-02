@@ -267,8 +267,8 @@ CLOUDFLARE_R2_BUCKET_NAME=...`
 │   └── build.gradle
 │
 ├── ios/
-│   ├── SubeUp/
-│   ├── SubeUp.xcodeproj/
+│   ├── JoltCab/
+│   ├── JoltCab.xcodeproj/
 │   └── Podfile
 │
 ├── src/
@@ -346,7 +346,7 @@ CLOUDFLARE_R2_BUCKET_NAME=...`
     }
   };
 
-  const setupInstructions = `# 🚀 SubeUp - Complete Setup Instructions
+  const setupInstructions = `# 🚀 JoltCab - Complete Setup Instructions
 
 ## 📋 Prerequisites
 - Node.js 18+ and npm/yarn
@@ -421,7 +421,7 @@ npx react-native run-android
 
 # Build for production
 # iOS
-cd ios && xcodebuild -workspace SubeUp.xcworkspace -scheme SubeUp -configuration Release
+cd ios && xcodebuild -workspace JoltCab.xcworkspace -scheme JoltCab -configuration Release
 
 # Android
 cd android && ./gradlew assembleRelease
@@ -525,7 +525,7 @@ Proprietary - All Rights Reserved
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-3 bg-card rounded-2xl px-6 py-3 shadow-lg mb-6">
             <GitBranch className="w-8 h-8 text-brand" />
-            <h1 className="text-3xl font-bold text-foreground">SubeUp Repository</h1>
+            <h1 className="text-3xl font-bold text-foreground">JoltCab Repository</h1>
           </div>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Complete project structure for Backend, Frontend, and Mobile Apps

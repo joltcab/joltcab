@@ -85,7 +85,7 @@ export default function PWAInstallPrompt() {
                   <Smartphone className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg">Install SubeUp</h3>
+                  <h3 className="font-bold text-lg">Install JoltCab</h3>
                   <p className="text-sm text-muted-foreground">Access faster from your home screen</p>
                 </div>
               </div>

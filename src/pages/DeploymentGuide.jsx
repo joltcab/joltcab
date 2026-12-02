@@ -29,7 +29,7 @@ export default function DeploymentGuide() {
   // BACKEND FILES
   // ============================================
 
-  const serverJs = `// SubeUp Backend - Node/Express Server
+  const serverJs = `// JoltCab Backend - Node/Express Server
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -185,7 +185,7 @@ io.on('connection', (socket) => {
 // START SERVER
 // ==========================================
 server.listen(PORT, () => {
-  console.log(\`✅ SubeUp Backend running on port \${PORT}\`);
+  console.log(\`✅ JoltCab Backend running on port \${PORT}\`);
   console.log(\`Environment: \${process.env.NODE_ENV || 'development'}\`);
 });
 
@@ -998,7 +998,7 @@ module.exports = { authMiddleware, adminMiddleware };`;
   const packageJson = `{
   "name": "subeup-backend",
   "version": "1.0.0",
-  "description": "SubeUp Backend - Node/Express API",
+  "description": "JoltCab Backend - Node/Express API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -1037,7 +1037,7 @@ module.exports = { authMiddleware, adminMiddleware };`;
   }
 }`;
 
-  const envExample = `# SubeUp Backend Environment Variables
+  const envExample = `# JoltCab Backend Environment Variables
 
 # Server
 NODE_ENV=production
@@ -1098,7 +1098,7 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \\
 
 CMD ["node", "server.js"]`;
 
-  const readme = `# 🚀 SubeUp Backend - Node/Express
+  const readme = `# 🚀 JoltCab Backend - Node/Express
 
 Backend completo convertido de Deno a Node/Express para deployment en Hetzner VPS.
 
@@ -1558,7 +1558,7 @@ nano .env  # Agrega tus API keys`}
                 onClick={() => {
                   // Download all as text instructions
                   const allFiles = `
-# SubeUp Backend - Todos los archivos
+# JoltCab Backend - Todos los archivos
 
 ## server.js
 ${serverJs}

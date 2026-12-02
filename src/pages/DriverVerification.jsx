@@ -108,7 +108,7 @@ export default function DriverVerification() {
           </div>
           <h1 className="text-4xl font-bold text-foreground mb-2">Driver Verification</h1>
           <p className="text-muted-foreground text-lg">
-            Complete your verification to start driving with SubeUp
+            Complete your verification to start driving with JoltCab
           </p>
         </div>
 

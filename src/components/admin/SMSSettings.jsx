@@ -14,7 +14,7 @@ export default function SMSSettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [testPhone, setTestPhone] = useState('');
-  const [testMessage, setTestMessage] = useState('This is a test SMS from SubeUp');
+  const [testMessage, setTestMessage] = useState('This is a test SMS from JoltCab');
 
   const [formData, setFormData] = useState({
     twilio_account_sid: '',
@@ -120,7 +120,7 @@ export default function SMSSettings() {
             {t('menu.sms_settings')}
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Configure Twilio SMS integration for SubeUp
+            Configure Twilio SMS integration for JoltCab
           </p>
         </CardHeader>
         <CardContent>

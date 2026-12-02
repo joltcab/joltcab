@@ -113,7 +113,7 @@ export default function BasicSettings() {
     
     const configsToSave = [
       // General
-      { key: 'appName', value: settings.appName || 'SubeUp', category: 'general' },
+      { key: 'appName', value: settings.appName || 'JoltCab', category: 'general' },
       { key: 'adminEmail', value: settings.adminEmail || '', category: 'general' },
       { key: 'adminPhone', value: settings.adminPhone || '', category: 'general' },
       { key: 'contactEmail', value: settings.contactEmail || '', category: 'general' },
@@ -281,7 +281,7 @@ export default function BasicSettings() {
                   <Input 
                     value={settings.appName || ''} 
                     onChange={(e) => updateSetting('appName', e.target.value)} 
-                    placeholder="SubeUp"
+                    placeholder="JoltCab"
                   />
                 </div>
                 <div className="space-y-2">

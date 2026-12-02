@@ -310,7 +310,7 @@ export default function TestingSuite() {
 
   const copyTestCredentials = () => {
     const credentials = `
-SubeUp Test Credentials
+JoltCab Test Credentials
 ========================
 
 Passenger:
@@ -369,7 +369,7 @@ Password: Test123!
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2">🧪 Testing Suite</h1>
           <p className="text-muted-foreground">
-            Comprehensive testing tools for SubeUp application
+            Comprehensive testing tools for JoltCab application
           </p>
         </div>
         <div className="flex gap-3">

@@ -21,7 +21,7 @@ export default function MobileAppsDocumentation() {
         <div className="flex items-center gap-4 mb-4">
           <Smartphone className="w-12 h-12" />
           <div>
-            <h1 className="text-3xl font-bold">SubeUp Mobile Apps</h1>
+            <h1 className="text-3xl font-bold">JoltCab Mobile Apps</h1>
             <p className="text-white/90 text-lg">React Native - iOS & Android</p>
           </div>
         </div>
@@ -65,14 +65,14 @@ export default function MobileAppsDocumentation() {
               <div className="bg-muted/50 rounded-lg p-4">
                 <h3 className="font-bold mb-2">1. Create React Native Project</h3>
                 <pre className="bg-gray-900 text-green-400 p-4 rounded overflow-x-auto text-sm">
-{`npx react-native@latest init SubeUpMobile
-cd SubeUpMobile`}
+{`npx react-native@latest init JoltCabMobile
+cd JoltCabMobile`}
                 </pre>
                 <Button 
                   size="sm" 
                   variant="outline" 
                   className="mt-2"
-                  onClick={() => copyToClipboard(`npx react-native@latest init SubeUpMobile\ncd SubeUpMobile`)}
+                  onClick={() => copyToClipboard(`npx react-native@latest init JoltCabMobile\ncd JoltCabMobile`)}
                 >
                   <FileCode className="w-4 h-4 mr-2" />
                   Copy
@@ -142,7 +142,7 @@ npm run android`}
             </CardHeader>
             <CardContent>
               <pre className="bg-gray-900 text-green-400 p-4 rounded overflow-x-auto text-sm">
-{`SubeUpMobile/
+{`JoltCabMobile/
 ├── src/
 │   ├── api/
 │   │   ├── base44Client.js
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
               <div className="space-y-2">
                 <h3 className="font-bold">1. Open Xcode</h3>
                 <pre className="bg-gray-900 text-green-400 p-4 rounded text-sm">
-{`open ios/SubeUpMobile.xcworkspace`}
+{`open ios/JoltCabMobile.xcworkspace`}
                 </pre>
               </div>
 

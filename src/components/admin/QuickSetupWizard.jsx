@@ -43,7 +43,7 @@ export default function QuickSetupWizard() {
     smtp_user: '',
     smtp_password: '',
     sender_email: '',
-    sender_name: 'SubeUp',
+    sender_name: 'JoltCab',
   });
 
   const steps = [
@@ -226,7 +226,7 @@ export default function QuickSetupWizard() {
             <div>
               <CardTitle className="text-2xl">Quick Setup Wizard</CardTitle>
               <CardDescription>
-                Configure SubeUp in 5 easy steps
+                Configure JoltCab in 5 easy steps
               </CardDescription>
             </div>
           </div>

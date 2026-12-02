@@ -14,12 +14,12 @@ export function useAppearanceSettings() {
   return {
     header: {
       logo_url: headerSettings.logo_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png',
-      site_name: headerSettings.site_name || 'SubeUp',
+      site_name: headerSettings.site_name || 'JoltCab',
       tagline: headerSettings.tagline || 'Your ride, your price',
       menu_items: headerSettings.menu_items || []
     },
     footer: {
-      footer_text: footerSettings.footer_text || `© ${new Date().getFullYear()} SubeUp. All rights reserved.`,
+      footer_text: footerSettings.footer_text || `© ${new Date().getFullYear()} JoltCab. All rights reserved.`,
       contact_info: footerSettings.contact_info || {},
       social_links: footerSettings.social_links || {}
     },

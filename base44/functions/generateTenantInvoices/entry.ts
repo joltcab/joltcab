@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
       const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head><body style="margin:0;padding:0;background:#f4f4f5;font-family:Helvetica,Arial,sans-serif;">
 <div style="max-width:600px;margin:0 auto;padding:32px 16px;">
 <div style="background:#000;border-radius:12px 12px 0 0;padding:24px;text-align:center;">
-<h1 style="color:#FFD700;margin:0;font-size:24px;font-weight:800;">SubeUp</h1>
+<h1 style="color:#FFD700;margin:0;font-size:24px;font-weight:800;">JoltCab</h1>
 <p style="color:#fff;margin:4px 0 0;font-size:14px;">Monthly Invoice</p>
 </div>
 <div style="background:#fff;border-radius:0 0 12px 12px;padding:32px;">
@@ -118,12 +118,12 @@ Deno.serve(async (req) => {
 </div>
 <p style="color:#71717a;margin:0;font-size:13px;line-height:1.6;">Your subscription has been renewed. Payment will be processed using your default payment method.</p>
 </div>
-<p style="text-align:center;color:#a1a1aa;margin:24px 0 0;font-size:12px;">© ${year} SubeUp Hub · Automated invoice</p>
+<p style="text-align:center;color:#a1a1aa;margin:24px 0 0;font-size:12px;">© ${year} JoltCab Hub · Automated invoice</p>
 </div></body></html>`;
 
       await base44.asServiceRole.integrations.Core.SendEmail({
         to: tenant.contact_email,
-        subject: 'SubeUp Invoice ' + invoiceNumber + ' — ' + tenant.name,
+        subject: 'JoltCab Invoice ' + invoiceNumber + ' — ' + tenant.name,
         body: html
       });
 

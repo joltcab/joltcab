@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
           body: `
             <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#1a1a1a;">
               <div style="background:#FFD700;padding:20px;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:14px;">
-                <img src="https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/fb84fcf89_subeup.png" alt="SubeUp" width="44" height="44" style="border-radius:50%;flex-shrink:0;" />
+                <img src="https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/fb84fcf89_subeup.png" alt="JoltCab" width="44" height="44" style="border-radius:50%;flex-shrink:0;" />
                 <h2 style="margin:0;font-size:20px;color:#000;">${title}</h2>
               </div>
               <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;">

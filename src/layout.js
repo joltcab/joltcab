@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -46,11 +45,11 @@ export default function Layout({ children, currentPageName }) {
             <Link to={createPageUrl("Home")} className="flex items-center gap-3">
               <img
                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-                alt="SubeUp"
+                alt="JoltCab"
                 className="h-14 w-14 rounded-xl shadow-lg bg-white p-1"
               />
               <div>
-                <h1 className="text-2xl font-bold text-white">SubeUp</h1>
+                <h1 className="text-2xl font-bold text-white">JoltCab</h1>
                 <p className="text-xs text-white/90 font-semibold">Your Ride, Your Price</p>
               </div>
             </Link>
@@ -160,11 +159,11 @@ export default function Layout({ children, currentPageName }) {
               <div className="flex items-center gap-3 mb-6">
                 <img
                   src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-                  alt="SubeUp"
+                  alt="JoltCab"
                   className="h-14 w-14 rounded-lg"
                 />
                 <div>
-                  <span className="text-2xl font-bold">SubeUp</span>
+                  <span className="text-2xl font-bold">JoltCab</span>
                   <p className="text-sm text-gray-400">Your ride, your price</p>
                 </div>
               </div>
@@ -242,7 +241,7 @@ export default function Layout({ children, currentPageName }) {
           <div className="border-t border-gray-800 pt-8">
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
               <p className="text-gray-400 text-sm text-center md:text-left">
-                © 2024 SubeUp. All rights reserved. Built with React Native, Node.js, MySQL & Socket.io
+                © 2024 JoltCab. All rights reserved. Built with React Native, Node.js, MySQL & Socket.io
               </p>
               <div className="flex gap-6 text-sm">
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>

@@ -10,7 +10,7 @@ export default function WhatsAppButton() {
   }
 
   const handleClick = () => {
-    const url = `https://wa.me/${general.whatsapp_number.replace(/[^0-9]/g, '')}?text=Hello%20SubeUp,%20I%20need%20assistance`;
+    const url = `https://wa.me/${general.whatsapp_number.replace(/[^0-9]/g, '')}?text=Hello%20JoltCab,%20I%20need%20assistance`;
     window.open(url, '_blank');
   };
 

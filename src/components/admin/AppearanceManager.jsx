@@ -33,13 +33,13 @@ export default function AppearanceManager() {
       
       setHeaderSettings({
         logo_url: header.logo_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da3_LogoAppjolt26.png',
-        site_name: header.site_name || 'SubeUp',
+        site_name: header.site_name || 'JoltCab',
         tagline: header.tagline || 'Your ride, your price',
         menu_items: header.menu_items || []
       });
       
       setFooterSettings({
-        footer_text: footer.footer_text || `© ${new Date().getFullYear()} SubeUp. All rights reserved.`,
+        footer_text: footer.footer_text || `© ${new Date().getFullYear()} JoltCab. All rights reserved.`,
         contact_info: footer.contact_info || {},
         social_links: footer.social_links || {}
       });
@@ -215,7 +215,7 @@ export default function AppearanceManager() {
                 <Input
                   value={headerSettings.site_name || ''}
                   onChange={(e) => setHeaderSettings(prev => ({ ...prev, site_name: e.target.value }))}
-                  placeholder="SubeUp"
+                  placeholder="JoltCab"
                   className="mt-2"
                 />
                 <p className="text-xs text-muted-foreground mt-1">This appears next to your logo</p>
@@ -327,7 +327,7 @@ export default function AppearanceManager() {
                 <Input
                   value={footerSettings.footer_text || ''}
                   onChange={(e) => setFooterSettings(prev => ({ ...prev, footer_text: e.target.value }))}
-                  placeholder={`© ${new Date().getFullYear()} SubeUp. All rights reserved.`}
+                  placeholder={`© ${new Date().getFullYear()} JoltCab. All rights reserved.`}
                   className="mt-2"
                 />
               </div>

@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
       // Enviar mensaje de bienvenida
       await base44.functions.invoke('whatsappNotifications', {
         to: from,
-        message: `¡Bienvenido a SubeUp! 🚕\n\nEnvía "VIAJE" para solicitar un viaje.\nEnvía "AYUDA" para ver los comandos disponibles.`
+        message: `¡Bienvenido a JoltCab! 🚕\n\nEnvía "VIAJE" para solicitar un viaje.\nEnvía "AYUDA" para ver los comandos disponibles.`
       });
 
       return new Response('OK', { status: 200 });
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
 
     // Comandos especiales
     if (messageLower === 'ayuda' || messageLower === 'help') {
-      const helpMessage = `📱 *Comandos SubeUp*
+      const helpMessage = `📱 *Comandos JoltCab*
 
 🚕 *VIAJE* - Solicitar un viaje
 📍 *ESTADO* - Ver viaje activo

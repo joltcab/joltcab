@@ -102,7 +102,7 @@ export default function EmergencyButton({ ride, user }) {
               <ul className="space-y-2 list-disc list-inside">
                 <li>Notificar a autoridades locales</li>
                 <li>Enviar tu ubicación a contactos de emergencia</li>
-                <li>Alertar al admin de SubeUp</li>
+                <li>Alertar al admin de JoltCab</li>
                 <li>Grabar audio del viaje</li>
                 <li>Compartir datos del conductor</li>
               </ul>

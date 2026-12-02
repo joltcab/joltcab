@@ -235,7 +235,7 @@ Deno.serve(async (req) => {
       await base44.asServiceRole.functions.invoke('sendNotification', {
         user_email: user.email,
         type: 'info',
-        title: '🎉 Welcome to SubeUp Drivers!',
+        title: '🎉 Welcome to JoltCab Drivers!',
         message: 'Your driver account has been created. Please upload your documents to get verified.',
         channels: ['push', 'email']
       });

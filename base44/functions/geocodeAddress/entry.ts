@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
         const nominatimUrl = `https://nominatim.openstreetmap.org/search?${params}`;
         const response = await fetch(nominatimUrl, {
           headers: {
-            'User-Agent': 'SubeUp-CitySearch/1.0'
+            'User-Agent': 'JoltCab-CitySearch/1.0'
           }
         });
 

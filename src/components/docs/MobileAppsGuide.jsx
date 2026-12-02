@@ -15,7 +15,7 @@ export default function MobileAppsGuide() {
         <div className="flex items-center gap-4 mb-4">
           <Smartphone className="w-12 h-12" />
           <div>
-            <h1 className="text-3xl font-bold">SubeUp Mobile Apps</h1>
+            <h1 className="text-3xl font-bold">JoltCab Mobile Apps</h1>
             <p className="text-white/90 text-lg">React Native - iOS & Android</p>
           </div>
         </div>
@@ -171,10 +171,10 @@ export default function MobileAppsGuide() {
                 <h3 className="font-bold mb-3">4. Create React Native Project</h3>
                 <div className="bg-muted/50 rounded-lg p-4 font-mono text-sm space-y-2">
                   <p># Create new project</p>
-                  <p>npx react-native@latest init SubeUpMobile --template react-native-template-typescript</p>
+                  <p>npx react-native@latest init JoltCabMobile --template react-native-template-typescript</p>
                   <br/>
                   <p># Navigate to project</p>
-                  <p>cd SubeUpMobile</p>
+                  <p>cd JoltCabMobile</p>
                   <br/>
                   <p># Install dependencies</p>
                   <p>npm install</p>
@@ -240,7 +240,7 @@ export default function MobileAppsGuide() {
             </CardHeader>
             <CardContent>
               <div className="bg-muted/50 rounded-lg p-4 font-mono text-sm">
-                <pre className="whitespace-pre">{`SubeUpMobile/
+                <pre className="whitespace-pre">{`JoltCabMobile/
 ├── src/
 │   ├── api/
 │   │   ├── base44Client.ts        # Base44 SDK
@@ -464,7 +464,7 @@ export default function MobileAppsGuide() {
                   <div className="border-l-4 border-brand pl-4">
                     <p className="font-semibold">4. Build Archive</p>
                     <div className="bg-muted/50 rounded p-2 font-mono text-xs mt-2">
-                      xcodebuild archive -workspace ios/SubeUpMobile.xcworkspace -scheme SubeUpMobile -archivePath build/SubeUpMobile.xcarchive
+                      xcodebuild archive -workspace ios/JoltCabMobile.xcworkspace -scheme JoltCabMobile -archivePath build/JoltCabMobile.xcarchive
                     </div>
                   </div>
                   <div className="border-l-4 border-brand pl-4">

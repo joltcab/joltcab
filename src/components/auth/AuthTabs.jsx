@@ -28,7 +28,7 @@ export default function AuthTabs({ role, roleLabel, roleIcon: RoleIcon, signUpFo
               Sign Up as {roleLabel}
             </CardTitle>
             <CardDescription className="text-base text-white/90">
-              Create your account and start using SubeUp
+              Create your account and start using JoltCab
             </CardDescription>
           </CardHeader>
           <CardContent className="p-8">

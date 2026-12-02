@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
       payment_method_id = null,
       save_payment_method = false,
       ride_id = null,
-      description = 'SubeUp Payment'
+      description = 'JoltCab Payment'
     } = await req.json();
 
     if (!amount || amount <= 0) {

@@ -79,7 +79,7 @@ export default function PWAInstaller() {
                   <Smartphone className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-foreground">Install SubeUp</h3>
+                  <h3 className="font-bold text-foreground">Install JoltCab</h3>
                   <p className="text-xs text-muted-foreground">Get the app experience</p>
                 </div>
               </div>

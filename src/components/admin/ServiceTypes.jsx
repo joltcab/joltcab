@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -531,7 +530,7 @@ export default function ServiceTypes() {
                   id="name"
                   value={formData.name}
                   onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="e.g., SubeUp X, SubeUp XL"
+                  placeholder="e.g., JoltCab X, JoltCab XL"
                   required
                 />
               </div>

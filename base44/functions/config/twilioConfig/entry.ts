@@ -57,7 +57,7 @@ export async function sendSMS(to, message) {
 }
 
 export async function sendVerificationCode(to, code) {
-  const message = `Your SubeUp verification code is: ${code}. Valid for 10 minutes.`;
+  const message = `Your JoltCab verification code is: ${code}. Valid for 10 minutes.`;
   return await sendSMS(to, message);
 }
 

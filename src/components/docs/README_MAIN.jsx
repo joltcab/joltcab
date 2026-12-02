@@ -4,7 +4,7 @@ export default function MainReadme() {
   return (
     <div className="prose prose-slate max-w-none">
       <div className="bg-gradient-to-r from-brand to-brand-dark text-white p-8 rounded-lg mb-8">
-        <h1 className="text-4xl font-bold text-white mb-2">🚕 SubeUp</h1>
+        <h1 className="text-4xl font-bold text-white mb-2">🚕 JoltCab</h1>
         <p className="text-xl text-white/90">Revolutionary Ride-Hailing Platform</p>
         <p className="text-white/80 mt-2">Built on Base44 • Production Ready • Scalable</p>
       </div>
@@ -14,9 +14,9 @@ export default function MainReadme() {
         <p className="text-blue-800 text-sm">Navigate to <code>Dashboard → Documentation</code> to access all guides.</p>
       </div>
 
-      <h2>🎯 What is SubeUp?</h2>
+      <h2>🎯 What is JoltCab?</h2>
       <p>
-        SubeUp is a complete ride-hailing platform where passengers can negotiate their own fares with drivers. 
+        JoltCab is a complete ride-hailing platform where passengers can negotiate their own fares with drivers. 
         Built on the Base44 platform, it provides a full-stack solution with:
       </p>
 
@@ -85,7 +85,7 @@ export default function MainReadme() {
       <h2>🏗️ Architecture</h2>
 
       <pre className="bg-muted p-4 rounded-lg overflow-x-auto">
-{`SubeUp Platform
+{`JoltCab Platform
 ├── Frontend (React + Base44)
 │   ├── Pages (User, Driver, Admin, etc.)
 │   ├── Components (Reusable UI)
@@ -272,7 +272,7 @@ POST /functions/seedSMSTemplates
 
       <h2>📈 Scalability</h2>
 
-      <p>Built on Base44, SubeUp automatically scales:</p>
+      <p>Built on Base44, JoltCab automatically scales:</p>
 
       <ul>
         <li><strong>Database:</strong> PostgreSQL with automatic backups</li>
@@ -408,7 +408,7 @@ POST /functions/seedSMSTemplates
       <div className="bg-gradient-to-r from-brand to-brand-dark text-white p-6 rounded-lg mt-8">
         <h3 className="text-2xl font-bold text-white mb-2">🎉 Ready to Launch!</h3>
         <p className="text-white/90">
-          Your SubeUp platform is production-ready. Follow the deployment checklist 
+          Your JoltCab platform is production-ready. Follow the deployment checklist 
           in the admin panel to go live.
         </p>
       </div>

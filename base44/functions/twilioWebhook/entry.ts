@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
       // Send welcome message
       await base44.asServiceRole.functions.invoke('whatsappNotifications', {
         to: from,
-        message: `Welcome to SubeUp! 🚕\n\nSend "HELP" to see available commands.\nSend "RIDE" to book a ride.`
+        message: `Welcome to JoltCab! 🚕\n\nSend "HELP" to see available commands.\nSend "RIDE" to book a ride.`
       });
 
       return new Response('OK', { status: 200 });
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
 
     // HELP command
     if (messageLower === 'help' || messageLower === 'ayuda') {
-      const helpMessage = `🚕 *SubeUp Commands*
+      const helpMessage = `🚕 *JoltCab Commands*
 
 RIDE - Book a ride
 STATUS - Check current ride

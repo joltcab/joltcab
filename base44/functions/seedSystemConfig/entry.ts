@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
       // App Info
       {
         config_key: 'admin_panel_name',
-        config_value: 'SubeUp Admin',
+        config_value: 'JoltCab Admin',
         config_category: 'app_info',
         data_type: 'string',
         is_public: true,
@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
       },
       {
         config_key: 'app_name',
-        config_value: 'SubeUp',
+        config_value: 'JoltCab',
         config_category: 'app_info',
         data_type: 'string',
         is_public: true,

@@ -352,7 +352,7 @@ export default function Terms() {
 
           {/* Platform Services Section */}
           <TermsSection id="services" icon={Package} title="Servicios de la Plataforma por Plan" badge="Qué proporciona JoltCab y qué es responsabilidad del dueño">
-            <p><strong>Naturaleza del servicio:</strong> JoltCab (SubeUp) es una plataforma de software como servicio (SaaS) que proporciona tecnología para que las empresas de transporte gestionen sus operaciones. La plataforma <strong>no es</strong> una empresa de transporte, no emplea conductores, no posee vehículos, y no opera servicios de transporte directamente.</p>
+            <p><strong>Naturaleza del servicio:</strong> JoltCab (JoltCab) es una plataforma de software como servicio (SaaS) que proporciona tecnología para que las empresas de transporte gestionen sus operaciones. La plataforma <strong>no es</strong> una empresa de transporte, no emplea conductores, no posee vehículos, y no opera servicios de transporte directamente.</p>
             <p><strong>Lo que JoltCab proporciona según el plan:</strong> Cada plan de suscripción incluye un conjunto de herramientas tecnológicas:</p>
             <div className="bg-muted/50 rounded-lg p-4 space-y-2 not-prose">
               <p className="text-sm font-semibold text-foreground">Plan Starter</p>

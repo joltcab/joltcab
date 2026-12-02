@@ -1,12 +1,12 @@
 /**
- * Sistema de Traducciones para SubeUp
+ * Sistema de Traducciones para JoltCab
  * Compatible con Base44 - No requiere archivos JSON estáticos
  */
 
 export const translations = {
   en: {
     app: {
-      name: "SubeUp",
+      name: "JoltCab",
       tagline: "Your Ride, Your Price"
     },
     landing: {
@@ -201,7 +201,7 @@ export const translations = {
           {
             name: "Tech Corp Inc.",
             role: "Corporate Client",
-            text: "SubeUp helped us reduce transportation costs by 35% while maintaining excellent service quality.",
+            text: "JoltCab helped us reduce transportation costs by 35% while maintaining excellent service quality.",
             rating: 5
           }
         ]
@@ -367,7 +367,7 @@ export const translations = {
   },
   es: {
     app: {
-      name: "SubeUp",
+      name: "JoltCab",
       tagline: "Tu Viaje, Tu Precio"
     },
     landing: {
@@ -562,7 +562,7 @@ export const translations = {
           {
             name: "Tech Corp Inc.",
             role: "Cliente Corporativo",
-            text: "SubeUp nos ayudó a reducir costos de transporte en 35% manteniendo excelente calidad de servicio.",
+            text: "JoltCab nos ayudó a reducir costos de transporte en 35% manteniendo excelente calidad de servicio.",
             rating: 5
           }
         ]

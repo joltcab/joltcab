@@ -94,9 +94,9 @@ Deno.serve(async (req) => {
     const html = `
       <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#1a1a1a;">
         <div style="background:#FFD700;padding:24px;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:16px;">
-          <img src="https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/fb84fcf89_subeup.png" alt="SubeUp" width="56" height="56" style="border-radius:50%;flex-shrink:0;" />
+          <img src="https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/fb84fcf89_subeup.png" alt="JoltCab" width="56" height="56" style="border-radius:50%;flex-shrink:0;" />
           <div>
-            <h1 style="margin:0;font-size:24px;color:#000;">SubeUp — Weekly Rides Summary</h1>
+            <h1 style="margin:0;font-size:24px;color:#000;">JoltCab — Weekly Rides Summary</h1>
             <p style="margin:4px 0 0;color:#333;">${dateLabel}</p>
           </div>
         </div>
@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
       </div>
     `;
 
-    const subject = `SubeUp Weekly Summary — ${dateLabel} (${totalRides} rides, $${fmt(totalRevenue)})`;
+    const subject = `JoltCab Weekly Summary — ${dateLabel} (${totalRides} rides, $${fmt(totalRevenue)})`;
 
     let emailed = 0;
     const failures = [];
@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
           to: admin.email,
           subject,
           body: html,
-          from_name: 'SubeUp Reports',
+          from_name: 'JoltCab Reports',
         });
         emailed += 1;
       } catch (e) {

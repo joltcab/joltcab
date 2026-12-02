@@ -59,7 +59,7 @@ export default function PassengerSection({ t }) {
               <Button
                 size="lg"
                 className="rounded-full bg-brand hover:bg-brand-dark text-foreground px-8 shadow-lg"
-                onClick={() => window.open("https://wa.me/14707484747?text=Hello%20SubeUp,%20I%20need%20a%20ride", "_blank")}
+                onClick={() => window.open("https://wa.me/14707484747?text=Hello%20JoltCab,%20I%20need%20a%20ride", "_blank")}
               >
                 <MessageCircle className="w-5 h-5 mr-2" />
                 {t.cta.whatsapp}

@@ -184,7 +184,7 @@ export default function Register() {
               Join JoltCab Today
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Choose how you want to use SubeUp
+              Choose how you want to use JoltCab
             </p>
           </motion.div>
 
@@ -457,7 +457,7 @@ export default function Register() {
 
             <div className="mt-6 pt-6 border-t border-border">
               <p className="text-xs text-muted-foreground text-center">
-                By creating an account, you agree to SubeUp's{" "}
+                By creating an account, you agree to JoltCab's{" "}
                 <a href="#" className="text-brand hover:underline">Terms of Service</a>
                 {" "}and{" "}
                 <a href="#" className="text-brand hover:underline">Privacy Policy</a>

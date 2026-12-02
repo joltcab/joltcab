@@ -94,7 +94,7 @@ export default function DispatcherSignUpForm({ onSuccess }) {
         await base44.functions.invoke('sendNotification', {
           user_email: formData.email.trim(),
           type: 'info',
-          title: '📡 Welcome to SubeUp Dispatchers!',
+          title: '📡 Welcome to JoltCab Dispatchers!',
           message: 'Your dispatcher account has been created. Please complete verification.',
           action_url: '/pages/CompleteVerification',
           channels: ['email']
