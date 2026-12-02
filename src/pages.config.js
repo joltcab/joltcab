@@ -57,7 +57,6 @@ import AdminPromoCodes from './pages/AdminPromoCodes';
 import AdminReferrals from './pages/AdminReferrals';
 import PWASetup from './pages/PWASetup';
 import BusinessPlan from './pages/BusinessPlan';
-import TestAuth from './pages/TestAuth';
 import CarRental from './pages/CarRental';
 import DispatcherLogin from './pages/DispatcherLogin';
 import Admin from './pages/Admin';
@@ -134,7 +133,6 @@ export const PAGES = {
     "AdminReferrals": AdminReferrals,
     "PWASetup": PWASetup,
     "BusinessPlan": BusinessPlan,
-    "TestAuth": TestAuth,
     "CarRental": CarRental,
     "DispatcherLogin": DispatcherLogin,
     "Admin": Admin,

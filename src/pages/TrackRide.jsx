@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -250,7 +249,7 @@ export default function TrackRide() {
             onClick={() => {
               if (navigator.share) {
                 navigator.share({
-                  title: 'Track my SubeUp ride',
+                  title: 'Track my JoltCab ride',
                   text: 'Follow my ride in real-time',
                   url: window.location.href,
                 });

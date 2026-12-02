@@ -115,7 +115,7 @@ export default function Register() {
     {
       id: "driver",
       title: "Driver",
-      description: "Earn money driving with SubeUp",
+      description: "Earn money driving with JoltCab",
       icon: Car,
       color: "from-green-500 to-green-600",
       bgColor: "bg-green-50 dark:bg-green-500/10",
@@ -181,7 +181,7 @@ export default function Register() {
               <SubeUpLogo size="xl" variant="light" />
             </div>
             <h1 className="text-4xl font-bold text-foreground mb-4">
-              Join SubeUp Today
+              Join JoltCab Today
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
               Choose how you want to use SubeUp

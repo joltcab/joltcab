@@ -73,7 +73,7 @@ export default function AdminLogin() {
                 <Shield className="w-10 h-10 text-white" />
               </div>
               <h1 className="text-3xl font-bold text-foreground mb-2">
-                SubeUp Admin
+                JoltCab Admin
               </h1>
               <p className="text-muted-foreground">
                 Enter your credentials to access the admin panel

@@ -88,7 +88,7 @@ export default function Blog() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <h1 className="text-5xl md:text-6xl font-bold mb-6">Blog SubeUp</h1>
+            <h1 className="text-5xl md:text-6xl font-bold mb-6">Blog JoltCab</h1>
             <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
               Noticias, tutoriales y actualizaciones sobre transporte inteligente
             </p>

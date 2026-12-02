@@ -447,7 +447,7 @@ export default function RideDetail() {
                 <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
                 <div>
                   <p className="text-2xl font-bold text-green-600 dark:text-green-400">Trip Completed</p>
-                  <p className="text-sm text-muted-foreground">Thank you for riding with SubeUp!</p>
+                  <p className="text-sm text-muted-foreground">Thank you for riding with JoltCab!</p>
                 </div>
               </>
             ) : (

@@ -85,7 +85,7 @@ export default function UniversalLogin() {
             <CardTitle className="text-3xl font-bold text-foreground">
               Welcome Back
             </CardTitle>
-            <p className="text-muted-foreground mt-2">Sign in to continue to SubeUp</p>
+            <p className="text-muted-foreground mt-2">Sign in to continue to JoltCab</p>
           </CardHeader>
 
           <CardContent>
@@ -218,7 +218,7 @@ export default function UniversalLogin() {
 
             <div className="mt-6 pt-6 border-t border-border">
               <p className="text-xs text-muted-foreground text-center">
-                By signing in, you agree to SubeUp's{" "}
+                By signing in, you agree to JoltCab's{" "}
                 <a href="#" className="text-brand hover:underline">Terms of Service</a>
                 {" "}and{" "}
                 <a href="#" className="text-brand hover:underline">Privacy Policy</a>

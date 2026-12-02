@@ -1,6 +1,6 @@
 import React from "react";
 
-const LOGO_URL = "https://media.base44.com/images/public/68f7eae9d9887c2ac98e6d49/fb84fcf89_subeup.png";
+const LOGO_URL = "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/11ba7d99b_icon-512-maskable.png";
 
 export default function SubeUpLogo({ size = "md", variant = "light", showWordmark = true }) {
   const markSizes = {
@@ -20,12 +20,12 @@ export default function SubeUpLogo({ size = "md", variant = "light", showWordmar
     <div className="flex items-center gap-2.5 select-none">
       <img
         src={LOGO_URL}
-        alt="SubeUp"
+        alt="JoltCab"
         className={`${markSizes[size]} rounded-xl object-cover shadow-md shadow-brand/30 ring-1 ring-black/5`}
       />
       {showWordmark && (
         <span className={`${textSizes[size]} font-extrabold tracking-tight ${variant === "light" ? "text-foreground" : "text-white"}`}>
-          Sube<span className="text-brand">Up</span>
+          Jolt<span className="text-brand">Cab</span>
         </span>
       )}
     </div>

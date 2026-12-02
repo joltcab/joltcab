@@ -77,7 +77,7 @@ export default function PartnerReferrals() {
     
     if (navigator.share) {
       navigator.share({
-        title: 'Join my fleet on SubeUp',
+        title: 'Join my fleet on JoltCab',
         text: `Join my fleet as a driver! Use my referral code: ${profile?.referral_code}`,
         url: referralLink
       });

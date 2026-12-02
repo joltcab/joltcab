@@ -232,10 +232,10 @@ export default function HotelRegister() {
               <a href={createPageUrl('Home')} className="flex items-center gap-2">
                 <img
                   src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/870b77da8_LogoAppjolt26.png"
-                  alt="SubeUp"
+                  alt="JoltCab"
                   className="h-10 w-10 rounded-xl"
                 />
-                <span className="text-2xl font-bold text-foreground">SubeUp</span>
+                <span className="text-2xl font-bold text-foreground">JoltCab</span>
               </a>
             </div>
           </div>

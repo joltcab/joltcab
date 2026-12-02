@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -143,7 +142,7 @@ export default function AdminServiceTypes() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Service Types</h1>
-          <p className="text-muted-foreground mt-1">Manage vehicle service types (SubeUp X, XL, etc.)</p>
+          <p className="text-muted-foreground mt-1">Manage vehicle service types (JoltCab X, XL, etc.)</p>
         </div>
         <Button onClick={() => handleOpenDialog()} className="bg-brand">
           <Plus className="w-4 h-4 mr-2" />
@@ -319,7 +318,7 @@ export default function AdminServiceTypes() {
                   <Input
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    placeholder="SubeUp X"
+                    placeholder="JoltCab X"
                     required
                   />
                 </div>

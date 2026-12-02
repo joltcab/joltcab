@@ -159,7 +159,7 @@ export default function Support() {
     drivers: [
       {
         question: "How do I become a driver?",
-        answer: "Visit 'Drive with SubeUp' and complete registration. You'll need valid license, vehicle, insurance and background check."
+        answer: "Visit 'Drive with JoltCab' and complete registration. You'll need valid license, vehicle, insurance and background check."
       },
       {
         question: "How much can I earn?",
@@ -195,7 +195,7 @@ export default function Support() {
     general: [
       {
         question: "What cities do you operate in?",
-        answer: "SubeUp operates in over 100 cities worldwide. Check availability in the app."
+        answer: "JoltCab operates in over 100 cities worldwide. Check availability in the app."
       },
       {
         question: "Do I need internet?",
@@ -203,7 +203,7 @@ export default function Support() {
       },
       {
         question: "Is service available 24/7?",
-        answer: "Yes, SubeUp is available 24 hours a day, 7 days a week in most cities."
+        answer: "Yes, JoltCab is available 24 hours a day, 7 days a week in most cities."
       },
       {
         question: "How do I calculate trip cost?",
@@ -218,7 +218,7 @@ export default function Support() {
     { id: "account", name: "Account", icon: User, color: "bg-purple-100 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400", description: "Profile, settings, security" },
     { id: "drivers", name: "Drivers", icon: Car, color: "bg-yellow-100 text-yellow-600", description: "Registration, requirements, earnings" },
     { id: "safety", name: "Safety", icon: Shield, color: "bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400", description: "Reports, emergencies, privacy" },
-    { id: "general", name: "General", icon: HelpCircle, color: "bg-muted text-muted-foreground", description: "General questions about SubeUp" },
+    { id: "general", name: "General", icon: HelpCircle, color: "bg-muted text-muted-foreground", description: "General questions about JoltCab" },
   ];
 
   // Filter FAQs

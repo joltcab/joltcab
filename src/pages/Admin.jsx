@@ -107,7 +107,7 @@ export default function Admin() {
             <Shield className="w-10 h-10 text-white" />
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">Admin Access</h1>
-          <p className="text-muted-foreground">SubeUp Administration Portal</p>
+          <p className="text-muted-foreground">JoltCab Administration Portal</p>
         </div>
 
         <Card className="border-red-900 bg-gray-800/50 backdrop-blur-sm shadow-2xl">
