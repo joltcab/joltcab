@@ -24,23 +24,25 @@ export default function DriverAccess() {
   }, []);
 
   useEffect(() => {
+    if (!user) return;
     const params = new URLSearchParams(window.location.search);
     const checkout = params.get("checkout");
-    const sessionId = params.get("session_id");
-    if (checkout === "success" && sessionId) {
-      setMessage("Confirmando tu pago…");
-      base44.functions.invoke("confirmAccessCheckout", { session_id: sessionId })
-        .then(() => {
-          setMessage("Pago confirmado. Tu acceso se está activando.");
-          queryClient.invalidateQueries({ queryKey: ["driverAccess"] });
-        })
-        .catch(() => setMessage("No pudimos confirmar el pago todavía. Actualiza en unos segundos."))
-        .finally(() => window.history.replaceState({}, "", "/DriverAccess"));
-    } else if (checkout === "cancel") {
+    if (checkout === "cancel") {
       setMessage("Pago cancelado.");
       window.history.replaceState({}, "", "/DriverAccess");
+      return;
     }
-  }, [queryClient]);
+    base44.functions.invoke("confirmAccessPayment", {})
+      .then((res) => {
+        const granted = res?.data?.granted || 0;
+        if (granted > 0) setMessage("Pago confirmado. Tu acceso ya está activo.");
+        queryClient.invalidateQueries({ queryKey: ["driverAccess"] });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (checkout) window.history.replaceState({}, "", "/DriverAccess");
+      });
+  }, [user, queryClient]);
 
   const { data: access, isLoading: accessLoading } = useQuery({
     queryKey: ["driverAccess", user?.email],
@@ -58,8 +60,8 @@ export default function DriverAccess() {
     setBuying(plan.id);
     setMessage("");
     try {
-      const res = await base44.functions.invoke("createAccessCheckout", { plan_id: plan.id });
-      if (res?.data?.url) window.location.href = res.data.url;
+      const res = await base44.functions.invoke("createAccessPayment", { plan_id: plan.id });
+      if (res?.data?.redirect_url) window.location.href = res.data.redirect_url;
       else setMessage(res?.data?.error || "No se pudo iniciar el pago.");
     } catch (e) {
       setMessage(e?.response?.data?.error || "No se pudo iniciar el pago.");

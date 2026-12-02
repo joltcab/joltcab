@@ -1,0 +1,94 @@
+{
+  "name": "AccessPurchase",
+  "type": "object",
+  "properties": {
+    "driver_email": {
+      "type": "string",
+      "description": "Conductor que compra el acceso"
+    },
+    "driver_id": {
+      "type": "string",
+      "description": "ID del DriverProfile"
+    },
+    "plan_id": {
+      "type": "string",
+      "description": "AccessPlan ID"
+    },
+    "plan_name": {
+      "type": "string",
+      "description": "Nombre del plan (cache)"
+    },
+    "plan_type": {
+      "type": "string",
+      "enum": [
+        "weekly_subscription",
+        "monthly_subscription",
+        "day_pack"
+      ],
+      "description": "Modalidad del plan comprado"
+    },
+    "amount": {
+      "type": "number",
+      "default": 0,
+      "description": "Monto pagado en USD"
+    },
+    "credits_per_day": {
+      "type": "number",
+      "default": 0,
+      "description": "Carreras incluidas (pase diario)"
+    },
+    "checkout_id": {
+      "type": "string",
+      "description": "ID del checkout de Base44 Payments"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "paid",
+        "failed"
+      ],
+      "default": "pending",
+      "description": "Estado de la compra"
+    },
+    "granted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se otorg\u00f3 el acceso"
+    }
+  },
+  "required": [
+    "driver_email",
+    "plan_id",
+    "checkout_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
