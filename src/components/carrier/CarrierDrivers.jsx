@@ -14,12 +14,12 @@ const statusColor = {
   suspended: "bg-red-100 text-red-800",
 };
 
-const checkrLabel = {
-  not_started: "Checkr not started",
-  pending: "Checkr pending",
-  clear: "Checkr clear",
-  consider: "Checkr review",
-  suspended: "Checkr suspended",
+const checkLabel = {
+  not_started: "Check not started",
+  pending: "Check pending",
+  clear: "Check cleared",
+  consider: "Check under review",
+  suspended: "Check suspended",
 };
 
 export default function CarrierDrivers({ carrier }) {
@@ -121,7 +121,7 @@ export default function CarrierDrivers({ carrier }) {
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge className={statusColor[d.status] || "bg-slate-100 text-slate-800"}>{d.status}</Badge>
-                  <Badge variant="outline">{checkrLabel[d.background_check_status] || d.background_check_status}</Badge>
+                  <Badge variant="outline">{checkLabel[d.background_check_status] || d.background_check_status}</Badge>
                 </div>
               </div>
             ))}
@@ -154,7 +154,8 @@ export default function CarrierDrivers({ carrier }) {
             Add driver
           </Button>
           <p className="text-xs text-muted-foreground">
-            A driver cannot go online until Checkr returns a cleared background check.
+            Upload the driver's for-hire endorsement here. A JoltCab admin reviews and approves the background
+            check, and the driver cannot go online until it is approved.
           </p>
         </div>
       </CardContent>

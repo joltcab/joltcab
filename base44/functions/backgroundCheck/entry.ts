@@ -49,8 +49,9 @@ export default async function (req: Request): Promise<Response> {
     if (!apiKey) {
       return Response.json(
         {
-          error: "Checkr is not configured. Add CHECKR_API_KEY to run real background checks.",
-          code: "checkr_not_configured",
+          error:
+            "Automated background checks are not enabled. Approve or reject this driver manually from the admin driver verification panel.",
+          code: "manual_review_required",
         },
         { status: 400 }
       );
