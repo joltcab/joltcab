@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
     // 2. Si no existe usuario, crear uno nuevo
     if (!user) {
       user = await base44.asServiceRole.entities.User.create({
-        email: `${from.replace('+', '')}@whatsapp.subeup.com`,
+        email: `${from.replace('+', '')}@whatsapp.joltcab.net`,
         full_name: profileName || 'WhatsApp User',
         phone: from,
         role: 'user',

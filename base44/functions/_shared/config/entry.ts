@@ -300,5 +300,5 @@ export const NOTIFICATION_TYPES = {
   PROMO: 'promo'
 };
 
-export const DEFAULT_COMMISSION_RATE = 15;
+export const DEFAULT_COMMISSION_RATE = 0;
 export const PROVIDER_COMMISSION_RATE = 85;

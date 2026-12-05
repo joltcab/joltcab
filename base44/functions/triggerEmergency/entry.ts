@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     // 3. Notify admin via email
     try {
       await base44.asServiceRole.functions.invoke('sendEmail', {
-        to: Deno.env.get('ADMIN_EMAIL') || 'admin@subeup.com',
+        to: Deno.env.get('ADMIN_EMAIL') || 'admin@joltcab.net',
         subject: '🚨 EMERGENCIA ACTIVADA - ACCIÓN INMEDIATA REQUERIDA',
         body: `
           <h1 style="color: red;">🚨 EMERGENCIA ACTIVADA</h1>

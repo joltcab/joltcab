@@ -1,7 +1,7 @@
 import React from "react";
 import { Facebook, Instagram, Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
 import { useAppearanceSettings } from "../appearance/useAppearanceSettings";
-import SubeUpLogo from "@/components/brand/SubeUpLogo";
+import JoltCabLogo from "@/components/brand/JoltCabLogo";
 
 export default function Footer({ language }) {
   const { footer } = useAppearanceSettings();
@@ -52,10 +52,10 @@ export default function Footer({ language }) {
           {/* Logo & Description */}
           <div className="lg:col-span-1">
             <div className="mb-4">
-              <SubeUpLogo size="md" variant="dark" />
+              <JoltCabLogo size="md" variant="dark" />
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              The ride-hailing platform where you negotiate your fare.
+              Licensed carrier referrals with set, upfront fares.
             </p>
           </div>
 

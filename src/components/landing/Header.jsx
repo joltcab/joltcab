@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { createPageUrl } from "@/utils";
-import SubeUpLogo from "@/components/brand/SubeUpLogo";
+import JoltCabLogo from "@/components/brand/JoltCabLogo";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 
 export default function Header({ language, setLanguage }) {
@@ -53,7 +53,7 @@ export default function Header({ language, setLanguage }) {
         <div className="flex items-center justify-between h-20">
           <a href={createPageUrl("Home")} className="flex items-center gap-3 group">
             <div className="group-hover:scale-105 transition-transform">
-              <SubeUpLogo size="md" variant="light" />
+              <JoltCabLogo size="md" variant="light" />
             </div>
           </a>
 

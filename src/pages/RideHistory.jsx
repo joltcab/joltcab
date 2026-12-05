@@ -139,8 +139,8 @@ export default function RideHistory() {
 
     const completed = rides.filter(r => r.status === 'completed');
     const totalEarnings = completed.reduce((sum, r) => sum + (r.agreed_price || 0), 0);
-    const driverEarnings = totalEarnings * 0.85; // 85% para el conductor
-    const platformFee = totalEarnings * 0.15; // 15% para la plataforma
+    const driverEarnings = totalEarnings; // 100% de la tarifa para el conductor
+    const platformFee = 0; // sin comisión por viaje
 
     return {
       totalRides: rides.length,
@@ -197,8 +197,8 @@ export default function RideHistory() {
 
       if (isDriver && ride.status === 'completed') {
         const total = ride.agreed_price || 0;
-        const earning = total * 0.85;
-        const fee = total * 0.15;
+        const earning = total;
+        const fee = 0;
         return [...baseData, `$${total}`, `$${earning.toFixed(2)}`, `$${fee.toFixed(2)}`, ride.payment_method || "N/A"];
       } else {
         return [...baseData, `$${ride.agreed_price || 0}`, ride.payment_method || "N/A"];
@@ -513,7 +513,7 @@ export default function RideHistory() {
                           <>
                             <p className="text-xs text-muted-foreground mb-1">Your Earning</p>
                             <p className="text-2xl font-bold text-brand">
-                              ${((ride.agreed_price || 0) * 0.85).toFixed(2)}
+                              ${(ride.agreed_price || 0).toFixed(2)}
                             </p>
                             <p className="text-xs text-muted-foreground">
                               Total: ${ride.agreed_price || 0}

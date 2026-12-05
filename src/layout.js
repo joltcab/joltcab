@@ -231,7 +231,7 @@ export default function Layout({ children, currentPageName }) {
                   <Mail className="w-5 h-5 text-[#15B46A] mt-1" />
                   <div>
                     <p className="text-sm text-gray-400">Email</p>
-                    <p className="text-white">info@subeup.com</p>
+                    <p className="text-white">info@joltcab.net</p>
                   </div>
                 </div>
               </div>

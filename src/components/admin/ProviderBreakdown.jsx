@@ -4,7 +4,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { PieChart as PieIcon, Users, Building2, Hotel } from "lucide-react";
 import moment from "moment";
 
-const PLATFORM_COMMISSION_RATE = 0.15; // 15% platform commission for drivers & corporate
+const PLATFORM_COMMISSION_RATE = 0; // JoltCab: sin comisión por viaje
 // Hotels earn their own commission (commission_rate) per job they send — that's the hotel's payout, not the platform's.
 
 const SEGMENTS = [

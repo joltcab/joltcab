@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
         name: user.full_name,
         metadata: {
           user_email: user.email,
-          app: 'subeup'
+          app: 'joltcab'
         }
       });
 
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
       metadata: {
         user_email: user.email,
         ride_id: ride_id || 'wallet_topup',
-        app: 'subeup'
+        app: 'joltcab'
       }
     };
 

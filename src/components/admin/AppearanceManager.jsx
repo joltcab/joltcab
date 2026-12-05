@@ -339,7 +339,7 @@ export default function AppearanceManager() {
                   <div>
                     <Label className="text-sm">Email</Label>
                     <Input
-                      placeholder="support@subeup.com"
+                      placeholder="support@joltcab.net"
                       value={footerSettings.contact_info?.email || ''}
                       onChange={(e) => setFooterSettings(prev => ({ 
                         ...prev, 

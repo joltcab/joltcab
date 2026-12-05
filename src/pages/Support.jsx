@@ -283,7 +283,7 @@ export default function Support() {
               <Mail className="w-6 h-6 text-green-600 dark:text-green-400" />
             </div>
             <p className="text-sm text-muted-foreground mb-1">Email</p>
-            <p className="font-semibold text-blue-600 dark:text-blue-400">support@subeup.com</p>
+            <p className="font-semibold text-blue-600 dark:text-blue-400">support@joltcab.net</p>
           </CardContent>
         </Card>
 

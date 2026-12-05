@@ -237,9 +237,8 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 12. Calculate provider earnings
-    const providerProfit = (config.provider_profit ?? 100) / 100;
-    const providerEarning = fare * providerProfit;
+    // 12. El carrier recibe el 100% de la tarifa (JoltCab solo cobra la suscripción de acceso)
+    const providerEarning = fare;
 
     console.log('✅ Final fare calculated:', Number(fare.toFixed(2)));
 
@@ -258,7 +257,7 @@ Deno.serve(async (req) => {
         discount: discount,
         promo: promoDetails,
         provider_earning: Number(providerEarning.toFixed(2)),
-        platform_commission: Number((fare - providerEarning).toFixed(2))
+        platform_commission: 0
       },
       route: {
         distance_km: distanceKm,

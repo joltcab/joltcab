@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Eye, EyeOff, Loader2, LogIn, ArrowRight } from "lucide-react";
-import SubeUpLogo from "@/components/brand/SubeUpLogo";
+import JoltCabLogo from "@/components/brand/JoltCabLogo";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 
 export default function UniversalLogin() {
@@ -80,7 +80,7 @@ export default function UniversalLogin() {
         <Card className="shadow-2xl border-border">
           <CardHeader className="text-center pb-6">
             <div className="flex justify-center mb-4">
-              <SubeUpLogo size="xl" variant="light" />
+              <JoltCabLogo size="xl" variant="light" />
             </div>
             <CardTitle className="text-3xl font-bold text-foreground">
               Welcome Back

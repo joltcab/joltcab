@@ -135,7 +135,7 @@ export default function Admin() {
                   type="email"
                   value={loginData.email}
                   onChange={(e) => setLoginData({...loginData, email: e.target.value})}
-                  placeholder="admin@subeup.com"
+                  placeholder="admin@joltcab.net"
                   required
                   disabled={loggingIn}
                   className="bg-gray-700 border-gray-600 text-white"

@@ -102,7 +102,7 @@ export default function AdminLogin() {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin@subeup.com"
+                  placeholder="admin@joltcab.net"
                   className="h-12"
                   required
                   disabled={loading}

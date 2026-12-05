@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
     }
 
     // Create guest email
-    const guestEmail = `guest_${phone.replace(/[^0-9]/g, '')}@subeup.com`;
+    const guestEmail = `guest_${phone.replace(/[^0-9]/g, '')}@joltcab.net`;
 
     // Create guest user
     const newUser = await base44.asServiceRole.auth.createUser({

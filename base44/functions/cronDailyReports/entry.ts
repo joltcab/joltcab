@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
       
       for (const ride of driverRides) {
         const grossAmount = ride.agreed_price || 0;
-        const commission = grossAmount * 0.15; // 15% platform fee
+        const commission = 0; // JoltCab: sin comisión por viaje
         const netAmount = grossAmount - commission;
 
         // Create earning record
@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
     `;
 
     await base44.asServiceRole.integrations.Core.SendEmail({
-      to: 'admin@subeup.com',
+      to: 'admin@joltcab.net',
       subject: `JoltCab Daily Report - ${today.toLocaleDateString()}`,
       body: reportHtml
     });

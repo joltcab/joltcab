@@ -15,7 +15,7 @@ export const translations = {
         title: "Ride-Hailing",
         titleHighlight: "Redefined",
         subtitle: "Say goodbye to surge pricing.",
-        subtitleHighlight: "You negotiate the fare directly with drivers.",
+        subtitleHighlight: "Book a licensed carrier at a set, upfront fare.",
         cta: {
           whatsapp: "Book via WhatsApp",
           download: "Download App"
@@ -35,8 +35,8 @@ export const translations = {
             description: "Enter your pickup and destination. Send your request via app or WhatsApp."
           },
           {
-            title: "Negotiate the Fare",
-            description: "Drivers send their offers. You choose the best price and driver rating."
+            title: "See Your Fare",
+            description: "Your fare is calculated from the route and your carrier's published rates before you confirm."
           },
           {
             title: "Enjoy Your Trip",
@@ -50,8 +50,8 @@ export const translations = {
         subtitle: "Take control of your transportation costs.",
         benefits: [
           {
-            title: "Negotiate Your Fare",
-            description: "No more surge pricing. Get multiple offers and choose the best one."
+            title: "Upfront Fares",
+            description: "No surge pricing and no bidding. The fare you see is the fare you pay."
           },
           {
             title: "Save Time & Money",
@@ -111,7 +111,7 @@ export const translations = {
           },
           {
             title: "Cost Savings",
-            description: "Negotiate bulk rates and save up to 35% on transportation."
+            description: "Consolidated billing and monthly reporting for your whole team."
           },
           {
             title: "Dedicated Support",
@@ -189,7 +189,7 @@ export const translations = {
           {
             name: "Sarah Johnson",
             role: "Regular Passenger",
-            text: "I save about $30 per week by negotiating fares. The drivers are professional and the service is reliable.",
+            text: "I always see the fare before I confirm. The drivers are professional and the service is reliable.",
             rating: 5
           },
           {
@@ -376,7 +376,7 @@ export const translations = {
         title: "Transporte",
         titleHighlight: "Redefinido",
         subtitle: "Dile adiós a los precios dinámicos.",
-        subtitleHighlight: "Tú negocias la tarifa directamente con los conductores.",
+        subtitleHighlight: "Reserva un carrier licenciado con tarifa fija y visible.",
         cta: {
           whatsapp: "Reservar por WhatsApp",
           download: "Descargar App"
@@ -396,8 +396,8 @@ export const translations = {
             description: "Ingresa tu ubicación y destino. Envía tu solicitud por app o WhatsApp."
           },
           {
-            title: "Negocia la Tarifa",
-            description: "Los conductores envían sus ofertas. Tú eliges el mejor precio y calificación."
+            title: "Consulta tu Tarifa",
+            description: "La tarifa se calcula con tu ruta y las tarifas publicadas de tu carrier antes de confirmar."
           },
           {
             title: "Disfruta tu Viaje",
@@ -411,8 +411,8 @@ export const translations = {
         subtitle: "Toma control de tus costos de transporte.",
         benefits: [
           {
-            title: "Negocia tu Tarifa",
-            description: "No más precios dinámicos. Recibe múltiples ofertas y elige la mejor."
+            title: "Tarifas Fijas",
+            description: "Sin precios dinámicos ni ofertas. La tarifa que ves es la que pagas."
           },
           {
             title: "Ahorra Tiempo y Dinero",
@@ -460,7 +460,7 @@ export const translations = {
       business: {
         badge: "Para Empresas",
         title: "Soluciones de Transporte Corporativo",
-        subtitle: "Optimiza el transporte de empleados con tarifas negociables.",
+        subtitle: "Optimiza el transporte de empleados con tarifas fijas y transparentes.",
         benefits: [
           {
             title: "Cuentas Corporativas",
@@ -472,7 +472,7 @@ export const translations = {
           },
           {
             title: "Ahorro de Costos",
-            description: "Negocia tarifas por volumen y ahorra hasta 35% en transporte."
+            description: "Facturación consolidada y reportes mensuales para todo tu equipo."
           },
           {
             title: "Soporte Dedicado",
@@ -550,7 +550,7 @@ export const translations = {
           {
             name: "Sarah Johnson",
             role: "Pasajera Regular",
-            text: "Ahorro unos $30 por semana negociando tarifas. Los conductores son profesionales y el servicio es confiable.",
+            text: "Siempre veo la tarifa antes de confirmar. Los conductores son profesionales y el servicio es confiable.",
             rating: 5
           },
           {

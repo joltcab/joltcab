@@ -54,9 +54,9 @@ export default function AdminDashboard() {
         .filter(r => r.payment_method === 'wallet')
         .reduce((sum, r) => sum + (r.agreed_price || 0), 0);
 
-      // Earnings (assuming 15% commission)
-      const adminEarnings = totalPayments * 0.15;
-      const driverEarnings = totalPayments * 0.85;
+      // JoltCab: sin comisión por viaje, el carrier recibe el 100%
+      const adminEarnings = 0;
+      const driverEarnings = totalPayments;
 
       // Payment Percentages
       const cardPaymentsPer = totalPayments > 0 ? (cardPayments / totalPayments) * 100 : 0;

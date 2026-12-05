@@ -37,7 +37,7 @@
     },
     "subdomain": {
       "type": "string",
-      "description": "White-label subdomain (e.g. acme.subeup.app)"
+      "description": "White-label subdomain (e.g. acme.joltcab.app)"
     },
     "custom_domain": {
       "type": "string",

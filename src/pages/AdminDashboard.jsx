@@ -63,8 +63,8 @@ export default function AdminDashboard() {
       const totalReferralPayment = referralTransactions.reduce((sum, t) => sum + t.amount, 0);
       const totalPromoPayment = promoTransactions.reduce((sum, t) => sum + t.amount, 0);
 
-      const providerEarning = totalPayment * 0.85;
-      const adminEarning = totalPayment * 0.15;
+      const providerEarning = totalPayment;
+      const adminEarning = 0;
 
       const totalPaymentForPercentage = totalPayment || 1;
       const cardPaymentPer = (cardPayment / totalPaymentForPercentage) * 100;

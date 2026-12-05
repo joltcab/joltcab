@@ -47,7 +47,7 @@ const englishTranslations = {
     badge: '🚕 Smart Transportation',
     title: 'Your Ride, Your Price',
     titleHighlight: 'No Complications',
-    subtitle: 'Request a taxi, negotiate your fare, and travel safely.',
+    subtitle: 'Request a licensed carrier, see your fare upfront, and travel safely.',
     subtitleHighlight: 'You can even do it through WhatsApp.',
     cta: {
       whatsapp: 'Request via WhatsApp',
@@ -69,8 +69,8 @@ const englishTranslations = {
         description: 'Download the app or message us on WhatsApp. Quick and easy.',
       },
       {
-        title: 'Negotiate Your Fare',
-        description: 'Propose your price or accept the driver\'s offer. You decide.',
+        title: 'See Your Fare',
+        description: 'Your fare is calculated from the route and the carrier\'s published rates.',
       },
       {
         title: 'Travel Safely',
@@ -82,11 +82,11 @@ const englishTranslations = {
   passengers: {
     badge: 'For Passengers',
     title: 'Travel Your Way, Pay What\'s Fair',
-    subtitle: 'With JoltCab, you\'re in control. Negotiate your fare, choose your driver, and arrive at your destination with total confidence.',
+    subtitle: 'With JoltCab you always see the fare before you confirm. Licensed carriers, set prices, total confidence.',
     benefits: [
       {
         title: 'Fair Prices',
-        description: 'You propose, the driver accepts. No surprises.',
+        description: 'The fare is set upfront. No bidding, no surprises.',
       },
       {
         title: '24/7 Availability',
@@ -121,8 +121,8 @@ const englishTranslations = {
         description: 'Work when you want, without pressure or obligations.',
       },
       {
-        title: 'Negotiate Your Fare',
-        description: 'Receive offers and accept the ones that work for you.',
+        title: 'Keep Every Fare',
+        description: 'You keep 100% of the trip fare. No commission.',
       },
       {
         title: 'Fast Payments',
@@ -215,7 +215,7 @@ const englishTranslations = {
     features: [
       'Request your taxi without downloading the app',
       'Immediate response 24/7',
-      'Negotiate your fare via chat',
+      'See your fare upfront via chat',
       'Receive driver details instantly',
     ],
     cta: 'Open WhatsApp Now',
@@ -229,7 +229,7 @@ const englishTranslations = {
       {
         name: 'Maria Gonzalez',
         role: 'Frequent User',
-        text: 'JoltCab changed the way I travel. I can negotiate the price and I always get home safely. I recommend it 100%!',
+        text: 'JoltCab changed the way I travel. I always see the fare before booking and I get home safely. I recommend it 100%!',
       },
       {
         name: 'Carlos Ramirez',
@@ -276,7 +276,7 @@ const englishTranslations = {
     },
     contact: {
       title: 'Contact',
-      email: 'info@subeup.com',
+      email: 'info@joltcab.net',
       phone: '+1 470 748 4747',
       location: 'Atlanta, Georgia, USA',
     },
@@ -542,7 +542,7 @@ export const translations = {
       },
       contact: {
         title: 'Contacto',
-        email: 'info@subeup.com',
+        email: 'info@joltcab.net',
         phone: '+1 470 748 4747',
         location: 'Atlanta, Georgia, USA',
       },
@@ -805,7 +805,7 @@ export const translations = {
       },
       contact: {
         title: 'Contact',
-        email: 'info@subeup.com',
+        email: 'info@joltcab.net',
         phone: '+1 470 748 4747',
         location: 'Atlanta, Géorgie, USA',
       },
@@ -1068,7 +1068,7 @@ export const translations = {
       },
       contact: {
         title: 'Contato',
-        email: 'info@subeup.com',
+        email: 'info@joltcab.net',
         phone: '+1 470 748 4747',
         location: 'Atlanta, Geórgia, EUA',
       },

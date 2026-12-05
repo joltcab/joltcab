@@ -11,7 +11,7 @@ import {
   ArrowLeft, Loader2, Eye, EyeOff, CheckCircle, Handshake
 } from "lucide-react";
 import { motion } from "framer-motion";
-import SubeUpLogo from "@/components/brand/SubeUpLogo";
+import JoltCabLogo from "@/components/brand/JoltCabLogo";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 
 export default function Register() {
@@ -57,8 +57,8 @@ export default function Register() {
   };
 
   const handleGoogleSignUp = () => {
-    localStorage.setItem('subeup_pending_role', selectedRole);
-    localStorage.setItem('subeup_pending_data', JSON.stringify(formData));
+    localStorage.setItem('joltcab_pending_role', selectedRole);
+    localStorage.setItem('joltcab_pending_data', JSON.stringify(formData));
     
     setLoading(true);
     base44.auth.redirectToLogin(window.location.href);
@@ -91,8 +91,8 @@ export default function Register() {
     setLoading(true);
     setMessage({ type: '', text: '' });
 
-    localStorage.setItem('subeup_pending_role', selectedRole);
-    localStorage.setItem('subeup_pending_data', JSON.stringify(formData));
+    localStorage.setItem('joltcab_pending_role', selectedRole);
+    localStorage.setItem('joltcab_pending_data', JSON.stringify(formData));
     
     setMessage({ 
       type: 'error', 
@@ -178,7 +178,7 @@ export default function Register() {
             className="text-center mb-12"
           >
             <div className="flex justify-center mb-6">
-              <SubeUpLogo size="xl" variant="light" />
+              <JoltCabLogo size="xl" variant="light" />
             </div>
             <h1 className="text-4xl font-bold text-foreground mb-4">
               Join JoltCab Today

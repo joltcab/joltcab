@@ -16,7 +16,7 @@ export default function MainReadme() {
 
       <h2>🎯 What is JoltCab?</h2>
       <p>
-        JoltCab is a complete ride-hailing platform where passengers can negotiate their own fares with drivers. 
+        JoltCab is a transportation referral platform where passengers book licensed affiliated carriers at set, upfront fares. 
         Built on the Base44 platform, it provides a full-stack solution with:
       </p>
 
@@ -37,7 +37,7 @@ export default function MainReadme() {
           <h3 className="text-lg font-bold mb-2">👥 For Passengers</h3>
           <ul className="text-sm space-y-1">
             <li>✅ Instant ride booking</li>
-            <li>✅ Price negotiation</li>
+            <li>✅ Upfront set fares</li>
             <li>✅ Real-time tracking</li>
             <li>✅ Multiple payment methods</li>
             <li>✅ Rating & reviews</li>

@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
     // If no user found, create temporary user
     if (!user) {
       user = await base44.asServiceRole.entities.User.create({
-        email: `${from.replace(/\+/g, '')}@sms.subeup.com`,
+        email: `${from.replace(/\+/g, '')}@sms.joltcab.net`,
         full_name: `SMS User ${from}`,
         phone: from,
         role: 'user',

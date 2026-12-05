@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, Download, ArrowRight, ShieldCheck, Tag, Clock } from "lucide-react";
 import { motion } from "framer-motion";
-import SubeUpLogo from "@/components/brand/SubeUpLogo";
+import JoltCabLogo from "@/components/brand/JoltCabLogo";
 
 export default function Hero({ t }) {
   return (
@@ -135,7 +135,7 @@ export default function Hero({ t }) {
 
                 <div className="relative z-10">
                   <div className="w-64 h-64 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center shadow-2xl ring-8 ring-white/10">
-                    <SubeUpLogo size="xl" showWordmark={false} />
+                    <JoltCabLogo size="xl" showWordmark={false} />
                   </div>
                 </div>
               </div>
@@ -151,7 +151,7 @@ export default function Hero({ t }) {
                   </div>
                   <div>
                     <p className="text-sm font-bold text-foreground">Your Price</p>
-                    <p className="text-xs text-muted-foreground">Negotiate the fare</p>
+                    <p className="text-xs text-muted-foreground">Set upfront fare</p>
                   </div>
                 </div>
               </motion.div>

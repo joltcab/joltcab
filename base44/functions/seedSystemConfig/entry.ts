@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
       },
       {
         config_key: 'admin_email',
-        config_value: 'admin@subeup.com',
+        config_value: 'admin@joltcab.net',
         config_category: 'contact',
         data_type: 'string',
         is_public: true,
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
       },
       {
         config_key: 'contact_email',
-        config_value: 'support@subeup.com',
+        config_value: 'support@joltcab.net',
         config_category: 'contact',
         data_type: 'string',
         is_public: true,

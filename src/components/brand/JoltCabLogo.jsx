@@ -2,7 +2,7 @@ import React from "react";
 
 const LOGO_URL = "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68f7eae9d9887c2ac98e6d49/11ba7d99b_icon-512-maskable.png";
 
-export default function SubeUpLogo({ size = "md", variant = "light", showWordmark = true }) {
+export default function JoltCabLogo({ size = "md", variant = "light", showWordmark = true }) {
   const markSizes = {
     sm: "h-8 w-8",
     md: "h-11 w-11",

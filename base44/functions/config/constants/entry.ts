@@ -101,7 +101,7 @@ export const CANCELLATION_REASONS = {
   OTHER: 'other'
 };
 
-export const DEFAULT_COMMISSION_RATE = 15; // 15% platform commission
+export const DEFAULT_COMMISSION_RATE = 0; // JoltCab: sin comisión por viaje
 export const PROVIDER_COMMISSION_RATE = 85; // 85% to provider
 
 export const DISTANCE_UNITS = {

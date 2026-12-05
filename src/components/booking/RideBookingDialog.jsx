@@ -127,9 +127,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
         // Update selected service with calculated price
         setSelectedService(prev => ({
           ...prev, // Keep the service object
-          price: data.fare.total,
-          minPrice: data.fare.total * 0.90,
-          maxPrice: data.fare.total * 1.50
+          price: data.fare.total
         }));
         setPriceError(""); // Clear any previous price error
       } else {
@@ -223,23 +221,6 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
     setPriceError("");
   };
 
-  const handlePriceChange = (value) => {
-    setOfferPrice(value);
-    
-    if (selectedService && value) {
-      const numValue = parseFloat(value);
-      if (numValue < selectedService.minPrice) {
-        setPriceError(`Minimum price is $${selectedService.minPrice.toFixed(2)}`);
-      } else if (numValue > selectedService.maxPrice) {
-        setPriceError(`Maximum price is $${selectedService.maxPrice.toFixed(2)}`);
-      } else {
-        setPriceError("");
-      }
-    } else {
-      setPriceError("");
-    }
-  };
-
   const handleBookViaApp = () => {
     if (!pickupLocation || !dropoffLocation) {
       alert("Please select pickup and dropoff locations");
@@ -251,11 +232,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
       return;
     }
 
-    const numPrice = parseFloat(offerPrice);
-    if (!numPrice || numPrice < selectedService.minPrice || numPrice > selectedService.maxPrice) {
-      alert(`Price must be between $${selectedService.minPrice.toFixed(2)} and $${selectedService.maxPrice.toFixed(2)}`);
-      return;
-    }
+    // El precio lo calcula siempre el sistema: no hay ofertas ni negociación
+    const numPrice = advancedFare.total;
 
     const rideData = {
       passenger_email: user.email,
@@ -291,7 +269,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                    `🚗 Service: ${serviceName}\n` +
                    `👥 Passengers: ${passengerCount}\n` +
                    `💼 Luggage: ${luggageCount}\n` +
-                   `💰 My offer: $${price}\n\n` +
+                   `💰 Estimated fare: $${price}\n\n` +
                    `Please confirm availability.`;
     
     const whatsappUrl = `https://wa.me/14707484747?text=${encodeURIComponent(message)}`;
@@ -668,23 +646,16 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                         <div>
                           <Label className="flex items-center gap-2 mb-2">
                             <DollarSign className="w-4 h-4" />
-                            Your Offer
+                            Trip Fare
                           </Label>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            value={offerPrice}
-                            onChange={(e) => handlePriceChange(e.target.value)}
-                            placeholder="Enter your price"
-                            className={priceError ? "border-red-500" : ""}
-                          />
+                          <div className="h-9 flex items-center rounded-md border border-input bg-muted/40 px-3 text-sm font-semibold">
+                            ${advancedFare ? advancedFare.total.toFixed(2) : '0.00'}
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Calculated by JoltCab from the route and your carrier's rates
+                          </p>
                           {priceError && (
                             <p className="text-xs text-red-600 dark:text-red-400 mt-1">{priceError}</p>
-                          )}
-                          {selectedService?.minPrice && selectedService?.maxPrice && (
-                            <p className="text-xs text-muted-foreground mt-1">
-                              Range: ${selectedService.minPrice.toFixed(2)} - ${selectedService.maxPrice.toFixed(2)}
-                            </p>
                           )}
                         </div>
                       </div>
@@ -692,8 +663,8 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                       <Alert className="bg-blue-50 border-blue-200">
                         <AlertCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                         <AlertDescription className="text-sm text-blue-900">
-                          You can negotiate the price within 10% below to 50% above the estimated fare. 
-                          Drivers can accept, counter-offer, or decline your request.
+                          Your fare is calculated by the system from the route and your carrier's published
+                          rates, and shown here before you confirm. There is no bidding or negotiation.
                         </AlertDescription>
                       </Alert>
                     </CardContent>
@@ -711,7 +682,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                 >
                   <Button
                     onClick={handleBookViaApp}
-                    disabled={createRideMutation.isPending || !!priceError || loadingFare || !offerPrice || parseFloat(offerPrice) === 0}
+                    disabled={createRideMutation.isPending || loadingFare || !advancedFare}
                     className="w-full bg-gradient-to-r from-brand to-brand-dark hover:from-[#0F9456] hover:to-[#15B46A] h-16 text-lg font-semibold shadow-xl"
                   >
                     {createRideMutation.isPending ? (
@@ -722,7 +693,7 @@ export default function RideBookingDialog({ isOpen, onClose, user }) {
                     ) : (
                       <>
                         <Car className="w-5 h-5 mr-2" />
-                        Request Ride - ${offerPrice || '0.00'}
+                        Request Ride - ${advancedFare ? advancedFare.total.toFixed(2) : '0.00'}
                       </>
                     )}
                   </Button>

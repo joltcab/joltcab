@@ -111,10 +111,10 @@ export default function TestAdmin() {
       // 4. Insert Price Configurations
       addResult("Configurando precios...", "loading");
       const atlanta = cities[0];
-      const subeupX = serviceTypes[0];
+      const joltcabX = serviceTypes[0];
       
       const priceConfig = await base44.entities.PriceConfiguration.create({
-        service_type_id: subeupX.id,
+        service_type_id: joltcabX.id,
         country_id: usa.id,
         city_id: atlanta.id,
         max_space: 4,
@@ -174,7 +174,7 @@ export default function TestAdmin() {
         }),
         base44.entities.SystemConfiguration.create({
           config_key: "adminEmail",
-          config_value: "admin@subeup.com",
+          config_value: "admin@joltcab.net",
           config_category: "general"
         }),
         base44.entities.SystemConfiguration.create({

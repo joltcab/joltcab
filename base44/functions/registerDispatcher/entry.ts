@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
               <p style="color: #666;">Please wait for admin approval. You will receive another email when your account is activated.</p>
               
               <div style="text-align: center; margin: 30px 0;">
-                <a href="https://subeup.net/dispatcherdashboard" style="background: #15B46A; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
+                <a href="https://joltcab.net/dispatcherdashboard" style="background: #15B46A; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
                   Go to Dashboard
                 </a>
               </div>

@@ -107,7 +107,7 @@ export default function AdminPanel() {
       console.log('🔍 Loading admin user...');
       
       // PRIMERO: Verificar si hay admin logueado con Google en localStorage
-      const adminData = localStorage.getItem('subeup_admin');
+      const adminData = localStorage.getItem('joltcab_admin');
       if (adminData) {
         const admin = JSON.parse(adminData);
         console.log('✅ Admin logged in via Google:', admin.email);
@@ -179,7 +179,7 @@ export default function AdminPanel() {
       console.error("❌ Error loading user:", error);
       
       // Verificar una última vez el localStorage antes de redirigir
-      const adminData = localStorage.getItem('subeup_admin');
+      const adminData = localStorage.getItem('joltcab_admin');
       if (adminData) {
         const admin = JSON.parse(adminData);
         if (admin.type === 0 || admin.type === 1) {
@@ -270,8 +270,8 @@ export default function AdminPanel() {
   const handleLogout = async () => {
     try {
       // Limpiar localStorage (para Google login)
-      localStorage.removeItem('subeup_admin');
-      localStorage.removeItem('subeup_admin_token');
+      localStorage.removeItem('joltcab_admin');
+      localStorage.removeItem('joltcab_admin_token');
       
       // Logout de base44.auth también
       await base44.auth.logout();
@@ -279,8 +279,8 @@ export default function AdminPanel() {
     } catch (error) {
       console.error("Error logging out:", error);
       // Aún así limpiar localStorage
-      localStorage.removeItem('subeup_admin');
-      localStorage.removeItem('subeup_admin_token');
+      localStorage.removeItem('joltcab_admin');
+      localStorage.removeItem('joltcab_admin_token');
     } finally {
       window.location.href = createPageUrl("Admin");
     }

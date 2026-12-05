@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
       });
 
       const dayEarnings = dayRides.reduce((sum, r) => 
-        sum + (r.agreed_price ? r.agreed_price * 0.85 : 0), 0
+        sum + (r.agreed_price || 0), 0
       );
 
       dailyEarnings.push({

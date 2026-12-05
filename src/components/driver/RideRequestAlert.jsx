@@ -112,7 +112,7 @@ export default function RideRequestAlert({ driverProfile, userEmail }) {
               <div className="flex items-center gap-2 p-2 rounded-lg bg-primary/5">
                 <DollarSign className="w-4 h-4 text-primary" />
                 <span className="font-bold">${ride.passenger_offer}</span>
-                <span className="text-xs text-muted-foreground">oferta del pasajero</span>
+                <span className="text-xs text-muted-foreground">tarifa del viaje</span>
               </div>
             )}
 

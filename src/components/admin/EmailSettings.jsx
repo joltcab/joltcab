@@ -144,7 +144,7 @@ export default function EmailSettings() {
                   <Label>SMTP Username (Email) *</Label>
                   <Input
                     type="email"
-                    placeholder="notifications@subeup.com"
+                    placeholder="notifications@joltcab.net"
                     value={formData.smtp_user}
                     onChange={(e) => setFormData({ ...formData, smtp_user: e.target.value })}
                     required
@@ -169,7 +169,7 @@ export default function EmailSettings() {
                     <Label>Sender Email *</Label>
                     <Input
                       type="email"
-                      placeholder="noreply@subeup.com"
+                      placeholder="noreply@joltcab.net"
                       value={formData.sender_email}
                       onChange={(e) => setFormData({ ...formData, sender_email: e.target.value })}
                       required

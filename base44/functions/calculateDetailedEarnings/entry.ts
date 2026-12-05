@@ -72,9 +72,10 @@ Deno.serve(async (req) => {
       if (!ride.agreed_price) continue;
 
       const grossAmount = ride.agreed_price;
-      const commissionPercentage = 15; // 15% platform fee
-      const commissionAmount = grossAmount * (commissionPercentage / 100);
-      const netAmount = grossAmount - commissionAmount;
+      // JoltCab no cobra comisión por viaje: el carrier recibe el 100% de la tarifa
+      const commissionPercentage = 0;
+      const commissionAmount = 0;
+      const netAmount = grossAmount;
 
       // Verificar si ya existe registro de earning para este viaje
       const existingEarnings = await base44.asServiceRole.entities.DriverEarning.filter({

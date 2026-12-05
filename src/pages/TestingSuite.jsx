@@ -314,27 +314,27 @@ JoltCab Test Credentials
 ========================
 
 Passenger:
-Email: passenger@test.subeup.com
+Email: passenger@test.joltcab.net
 Password: Test123!
 
 Driver:
-Email: driver@test.subeup.com
+Email: driver@test.joltcab.net
 Password: Test123!
 
 Corporate:
-Email: corporate@test.subeup.com
+Email: corporate@test.joltcab.net
 Password: Test123!
 
 Hotel:
-Email: hotel@test.subeup.com
+Email: hotel@test.joltcab.net
 Password: Test123!
 
 Dispatcher:
-Email: dispatcher@test.subeup.com
+Email: dispatcher@test.joltcab.net
 Password: Test123!
 
 Admin:
-Email: admin@test.subeup.com
+Email: admin@test.joltcab.net
 Password: Test123!
     `.trim();
 
@@ -526,27 +526,27 @@ Password: Test123!
           <div className="grid md:grid-cols-3 gap-4 font-mono text-sm">
             <div>
               <p className="text-muted-foreground mb-1">Passenger</p>
-              <p>passenger@test.subeup.com</p>
+              <p>passenger@test.joltcab.net</p>
             </div>
             <div>
               <p className="text-muted-foreground mb-1">Driver</p>
-              <p>driver@test.subeup.com</p>
+              <p>driver@test.joltcab.net</p>
             </div>
             <div>
               <p className="text-muted-foreground mb-1">Corporate</p>
-              <p>corporate@test.subeup.com</p>
+              <p>corporate@test.joltcab.net</p>
             </div>
             <div>
               <p className="text-muted-foreground mb-1">Hotel</p>
-              <p>hotel@test.subeup.com</p>
+              <p>hotel@test.joltcab.net</p>
             </div>
             <div>
               <p className="text-muted-foreground mb-1">Dispatcher</p>
-              <p>dispatcher@test.subeup.com</p>
+              <p>dispatcher@test.joltcab.net</p>
             </div>
             <div>
               <p className="text-muted-foreground mb-1">Admin</p>
-              <p>admin@test.subeup.com</p>
+              <p>admin@test.joltcab.net</p>
             </div>
           </div>
           <p className="text-muted-foreground mt-4 text-sm">

@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     }
 
     // Send email
-    const resetLink = `${Deno.env.get('APP_URL') || 'https://subeup.net'}/resetpassword?token=${token}&email=${email}`;
+    const resetLink = `${Deno.env.get('APP_URL') || 'https://joltcab.net'}/resetpassword?token=${token}&email=${email}`;
     
     await base44.asServiceRole.functions.invoke('sendEmail', {
       to: email,

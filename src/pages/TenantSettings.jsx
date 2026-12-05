@@ -286,7 +286,7 @@ export default function TenantSettings() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="subdomain">Subdomain</Label>
-              <Input id="subdomain" value={form.subdomain} onChange={e => handleChange("subdomain", e.target.value)} placeholder="acme.subeup.app" />
+              <Input id="subdomain" value={form.subdomain} onChange={e => handleChange("subdomain", e.target.value)} placeholder="acme.joltcab.app" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="custom_domain">Custom Domain</Label>

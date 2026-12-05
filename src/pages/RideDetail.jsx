@@ -426,12 +426,12 @@ export default function RideDetail() {
                 <span className="font-semibold text-green-600 dark:text-green-400">+${tollAmount.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Platform Commission (15%)</span>
-                <span className="font-semibold text-red-600 dark:text-red-400">-${(serviceTotal * 0.15).toFixed(2)}</span>
+                <span className="text-muted-foreground">Platform Commission</span>
+                <span className="font-semibold">$0.00</span>
               </div>
               <div className="flex justify-between text-lg font-bold pt-2 border-t">
                 <span className="text-foreground">Driver Earnings</span>
-                <span className="text-brand">${(serviceTotal * 0.82).toFixed(2)}</span>
+                <span className="text-brand">${serviceTotal.toFixed(2)}</span>
               </div>
             </div>
           </CardContent>

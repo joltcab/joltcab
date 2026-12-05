@@ -67,7 +67,7 @@ export default function SystemLogs() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `subeup-logs-${new Date().toISOString()}.json`;
+    a.download = `joltcab-logs-${new Date().toISOString()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
