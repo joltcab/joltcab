@@ -1,0 +1,48 @@
+{
+  "name": "CrmNote",
+  "type": "object",
+  "properties": {
+    "contact_id": {
+      "type": "string",
+      "description": "Ficha del CRM a la que pertenece la nota"
+    },
+    "author_email": {
+      "type": "string",
+      "description": "Autor de la nota"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Nombre del autor"
+    },
+    "body": {
+      "type": "string",
+      "description": "Texto de la nota interna"
+    }
+  },
+  "required": [
+    "contact_id",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

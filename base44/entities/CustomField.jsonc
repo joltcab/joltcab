@@ -1,0 +1,75 @@
+{
+  "name": "CustomField",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "description": "Nombre visible del campo"
+    },
+    "key": {
+      "type": "string",
+      "description": "Clave interna (sin espacios)"
+    },
+    "field_type": {
+      "type": "string",
+      "enum": [
+        "text",
+        "number",
+        "date",
+        "select"
+      ],
+      "default": "text",
+      "description": "Tipo de campo"
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Opciones para campos de selecci\u00f3n"
+    },
+    "applies_to": {
+      "type": "string",
+      "enum": [
+        "all",
+        "passenger",
+        "carrier",
+        "driver",
+        "lead"
+      ],
+      "default": "all",
+      "description": "Tipo de contacto al que aplica"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Campo visible en las fichas"
+    }
+  },
+  "required": [
+    "label",
+    "key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "ConversationMessage",
+  "type": "object",
+  "properties": {
+    "conversation_id": {
+      "type": "string",
+      "description": "Conversaci\u00f3n a la que pertenece el mensaje"
+    },
+    "sender_type": {
+      "type": "string",
+      "enum": [
+        "contact",
+        "agent",
+        "bot",
+        "system"
+      ],
+      "default": "contact",
+      "description": "Qui\u00e9n envi\u00f3 el mensaje"
+    },
+    "sender_name": {
+      "type": "string",
+      "description": "Nombre de quien env\u00eda"
+    },
+    "body": {
+      "type": "string",
+      "description": "Texto del mensaje"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "web_chat",
+        "whatsapp",
+        "email",
+        "phone"
+      ],
+      "default": "web_chat",
+      "description": "Canal del mensaje"
+    }
+  },
+  "required": [
+    "conversation_id",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

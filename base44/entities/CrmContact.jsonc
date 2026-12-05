@@ -1,0 +1,137 @@
+{
+  "name": "CrmContact",
+  "type": "object",
+  "properties": {
+    "contact_type": {
+      "type": "string",
+      "enum": [
+        "passenger",
+        "carrier",
+        "driver",
+        "lead"
+      ],
+      "default": "lead",
+      "description": "Tipo de contacto en el CRM"
+    },
+    "full_name": {
+      "type": "string",
+      "description": "Nombre completo"
+    },
+    "email": {
+      "type": "string",
+      "description": "Email \u00fanico del contacto"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Tel\u00e9fono"
+    },
+    "company_name": {
+      "type": "string",
+      "description": "Compa\u00f1\u00eda (carriers)"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "es"
+      ],
+      "default": "en",
+      "description": "Idioma preferido"
+    },
+    "city": {
+      "type": "string",
+      "description": "Ciudad base"
+    },
+    "zone": {
+      "type": "string",
+      "description": "Zona operativa"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "app",
+        "web_form",
+        "qr",
+        "referral",
+        "campaign",
+        "manual"
+      ],
+      "default": "manual",
+      "description": "Origen del contacto"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "lead",
+        "incomplete",
+        "active",
+        "inactive"
+      ],
+      "default": "lead",
+      "description": "Estado del contacto"
+    },
+    "linked_carrier_id": {
+      "type": "string",
+      "description": "Carrier vinculado (si aplica)"
+    },
+    "linked_user_email": {
+      "type": "string",
+      "description": "Usuario de la plataforma vinculado"
+    },
+    "opted_in": {
+      "type": "boolean",
+      "default": true,
+      "description": "Acepta recibir campa\u00f1as (opt-in)"
+    },
+    "opted_out_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo pidi\u00f3 la baja"
+    },
+    "last_activity_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u00daltima actividad registrada"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Etiquetas inteligentes y manuales"
+    },
+    "custom_fields": {
+      "type": "object",
+      "description": "Valores de campos personalizados definidos por el admin"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Miembro del equipo responsable"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

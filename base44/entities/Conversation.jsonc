@@ -1,0 +1,102 @@
+{
+  "name": "Conversation",
+  "type": "object",
+  "properties": {
+    "contact_id": {
+      "type": "string",
+      "description": "Ficha del CRM vinculada"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Nombre del contacto (cache)"
+    },
+    "contact_email": {
+      "type": "string",
+      "description": "Email del contacto (cache)"
+    },
+    "contact_type": {
+      "type": "string",
+      "enum": [
+        "passenger",
+        "carrier",
+        "driver",
+        "lead"
+      ],
+      "default": "passenger",
+      "description": "Tipo de contacto"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "web_chat",
+        "whatsapp",
+        "email",
+        "phone"
+      ],
+      "default": "web_chat",
+      "description": "Canal de la conversaci\u00f3n"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Asunto o motivo"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "open",
+        "waiting",
+        "resolved"
+      ],
+      "default": "new",
+      "description": "Estado en la bandeja"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Email del miembro del equipo asignado"
+    },
+    "assigned_to_name": {
+      "type": "string",
+      "description": "Nombre del miembro asignado"
+    },
+    "last_message_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u00daltimo mensaje de la conversaci\u00f3n"
+    },
+    "last_message_preview": {
+      "type": "string",
+      "description": "Vista previa del \u00faltimo mensaje"
+    },
+    "unread_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Mensajes sin leer del contacto"
+    }
+  },
+  "required": [
+    "contact_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
