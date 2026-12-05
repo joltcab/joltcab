@@ -6,6 +6,18 @@
       "type": "string",
       "description": "Tenant (company) this ride belongs to"
     },
+    "carrier_id": {
+      "type": "string",
+      "description": "Carrier afiliado que realiza el viaje"
+    },
+    "carrier_name": {
+      "type": "string",
+      "description": "Nombre del carrier (cache)"
+    },
+    "rate_card_id": {
+      "type": "string",
+      "description": "Tarjeta de tarifas aplicada al viaje"
+    },
     "passenger_email": {
       "type": "string",
       "description": "Passenger email"
@@ -77,7 +89,77 @@
     },
     "agreed_price": {
       "type": "number",
-      "description": "Final agreed price"
+      "description": "Tarifa final del servicio (la calcula el sistema con la tarjeta del carrier)"
+    },
+    "passenger_count": {
+      "type": "number",
+      "default": 1,
+      "description": "Pasajeros totales del servicio (incluye al titular)"
+    },
+    "extra_passengers": {
+      "type": "number",
+      "default": 0,
+      "description": "Pasajeros adicionales agregados por el conductor"
+    },
+    "extra_passenger_total": {
+      "type": "number",
+      "default": 0,
+      "description": "Monto cobrado por pasajeros adicionales"
+    },
+    "airport_charge": {
+      "type": "number",
+      "default": 0,
+      "description": "Cargo de aeropuerto aplicado (costo real de terceros)"
+    },
+    "fare_breakdown": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Desglose visible de la tarifa l\u00ednea por l\u00ednea"
+    },
+    "fare_recalculated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u00daltimo rec\u00e1lculo de la tarifa"
+    },
+    "stripe_processing_fee": {
+      "type": "number",
+      "default": 0,
+      "description": "Costo real de procesamiento de Stripe (solo pagos con tarjeta o billetera)"
+    },
+    "carrier_payout": {
+      "type": "number",
+      "description": "Monto que recibe el carrier (tarifa menos costos reales de terceros)"
+    },
+    "platform_commission": {
+      "type": "number",
+      "default": 0,
+      "description": "Comisi\u00f3n de JoltCab: siempre 0"
+    },
+    "settlement_status": {
+      "type": "string",
+      "enum": [
+        "not_required",
+        "pending",
+        "settled",
+        "blocked_connect"
+      ],
+      "default": "not_required",
+      "description": "Estado de la liquidaci\u00f3n del viaje"
+    },
+    "settled_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se liquid\u00f3 el viaje"
     },
     "status": {
       "type": "string",
@@ -114,6 +196,10 @@
       "type": "number",
       "description": "Trip distance in kilometers"
     },
+    "distance_miles": {
+      "type": "number",
+      "description": "Distancia del viaje en millas (calculada por el sistema)"
+    },
     "duration_minutes": {
       "type": "number",
       "description": "Trip duration in minutes"
@@ -130,6 +216,25 @@
     "service_type_id": {
       "type": "string",
       "description": "Service type ID"
+    },
+    "trip_started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo comenz\u00f3 el viaje"
+    },
+    "trip_completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo termin\u00f3 el viaje"
+    },
+    "cancelled_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se cancel\u00f3"
+    },
+    "cancelled_by": {
+      "type": "string",
+      "description": "Qui\u00e9n cancel\u00f3 (driver, passenger, admin)"
     },
     "emergency_activated": {
       "type": "boolean",
