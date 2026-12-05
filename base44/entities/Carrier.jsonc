@@ -1,0 +1,221 @@
+{
+  "name": "Carrier",
+  "type": "object",
+  "properties": {
+    "company_name": {
+      "type": "string",
+      "description": "Nombre comercial del carrier afiliado"
+    },
+    "legal_name": {
+      "type": "string",
+      "description": "Raz\u00f3n social"
+    },
+    "ein": {
+      "type": "string",
+      "description": "EIN de la compa\u00f1\u00eda (\u00fanico en la plataforma)"
+    },
+    "carrier_type": {
+      "type": "string",
+      "enum": [
+        "limo_class_b",
+        "taxi"
+      ],
+      "description": "Tipo de carrier: limosina con certificado Clase B del DPS o taxi registrado"
+    },
+    "dps_certificate_number": {
+      "type": "string",
+      "description": "N\u00famero de certificado o registro del DPS de Georgia"
+    },
+    "dps_certificate_expiry": {
+      "type": "string",
+      "format": "date",
+      "description": "Vencimiento del certificado DPS"
+    },
+    "dps_certificate_file": {
+      "type": "string",
+      "description": "Certificado DPS (archivo privado)"
+    },
+    "insurance_carrier": {
+      "type": "string",
+      "description": "Aseguradora"
+    },
+    "insurance_policy_number": {
+      "type": "string",
+      "description": "N\u00famero de p\u00f3liza"
+    },
+    "insurance_coverage_amount": {
+      "type": "number",
+      "description": "Cobertura de la p\u00f3liza en USD"
+    },
+    "insurance_expiry": {
+      "type": "string",
+      "format": "date",
+      "description": "Vencimiento del certificado de seguro"
+    },
+    "insurance_file": {
+      "type": "string",
+      "description": "Certificado de seguro (archivo privado)"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Persona de contacto"
+    },
+    "contact_email": {
+      "type": "string",
+      "description": "Email de contacto"
+    },
+    "contact_phone": {
+      "type": "string",
+      "description": "Tel\u00e9fono de contacto"
+    },
+    "address": {
+      "type": "string",
+      "description": "Direcci\u00f3n de la compa\u00f1\u00eda"
+    },
+    "city": {
+      "type": "string",
+      "description": "Ciudad"
+    },
+    "state": {
+      "type": "string",
+      "default": "GA",
+      "description": "Estado"
+    },
+    "zip": {
+      "type": "string",
+      "description": "C\u00f3digo postal"
+    },
+    "owner_email": {
+      "type": "string",
+      "description": "Usuario que administra la cuenta del carrier"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending_documents",
+        "pending_verification",
+        "active",
+        "suspended",
+        "rejected"
+      ],
+      "default": "pending_documents",
+      "description": "Estado del registro del carrier"
+    },
+    "compliance_status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "warning",
+        "suspended"
+      ],
+      "default": "ok",
+      "description": "Estado documental calculado (vencimientos)"
+    },
+    "compliance_notes": {
+      "type": "string",
+      "description": "Detalle del \u00faltimo chequeo documental"
+    },
+    "days_to_insurance_expiry": {
+      "type": "number",
+      "description": "D\u00edas hasta el vencimiento del seguro"
+    },
+    "days_to_dps_expiry": {
+      "type": "number",
+      "description": "D\u00edas hasta el vencimiento del certificado DPS"
+    },
+    "last_compliance_check": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u00daltimo chequeo documental"
+    },
+    "suspended_reason": {
+      "type": "string",
+      "description": "Motivo de la suspensi\u00f3n"
+    },
+    "suspended_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se suspendi\u00f3"
+    },
+    "stripe_connect_account_id": {
+      "type": "string",
+      "description": "Cuenta Stripe Connect del carrier"
+    },
+    "stripe_connect_status": {
+      "type": "string",
+      "enum": [
+        "not_connected",
+        "pending",
+        "verified"
+      ],
+      "default": "not_connected",
+      "description": "Estado de la cuenta Connect"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se aprob\u00f3"
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "Admin que aprob\u00f3"
+    },
+    "admin_notes": {
+      "type": "string",
+      "description": "Notas internas del administrador"
+    }
+  },
+  "required": [
+    "company_name",
+    "ein",
+    "carrier_type",
+    "contact_email",
+    "owner_email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "data.contact_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

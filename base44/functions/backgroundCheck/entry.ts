@@ -1,153 +1,122 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.7.1';
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.54";
 
 /**
- * BACKGROUND CHECK - Iniciar background check de conductor
- * 
- * Flujo:
- * 1. Verificar que tenga todos los documentos aprobados
- * 2. Iniciar verificación de antecedentes
- * 3. En producción: integrar con Checkr API
- * 4. Actualizar estado del conductor
- * 5. Notificar resultado
+ * BACKGROUND CHECK (real Checkr)
+ * Crea el candidato y el reporte en Checkr. No hay auto-aprobación:
+ * el estado queda "pending" hasta que Checkr entregue el resultado por webhook.
+ * El conductor debe estar en la lista de un carrier afiliado.
  */
 
-Deno.serve(async (req) => {
+export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-
-    if (!user || user.role !== 'admin') {
-      return Response.json({ error: 'Admin access required' }, { status: 403 });
+    const user = await base44.auth.me().catch((e: any) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user || user.role !== "admin") {
+      return Response.json({ error: "Admin access required" }, { status: 403 });
     }
 
-    const { driver_email } = await req.json();
-
-    if (!driver_email) {
-      return Response.json({ error: 'Driver email required' }, { status: 400 });
+    const { driver_email, carrier_driver_id } = await req.json();
+    if (!driver_email && !carrier_driver_id) {
+      return Response.json({ error: "driver_email or carrier_driver_id required" }, { status: 400 });
     }
 
-    // Obtener perfil del conductor
-    const profiles = await base44.asServiceRole.entities.DriverProfile.filter({
-      user_email: driver_email
-    });
+    const sr = base44.asServiceRole.entities;
 
-    if (!profiles[0]) {
-      return Response.json({ error: 'Driver profile not found' }, { status: 404 });
+    const roster = carrier_driver_id
+      ? await sr.CarrierDriver.filter({ id: carrier_driver_id })
+      : await sr.CarrierDriver.filter({ driver_email });
+    const carrierDriver = roster[0];
+    if (!carrierDriver) {
+      return Response.json(
+        { error: "Driver is not linked to an affiliated carrier" },
+        { status: 400 }
+      );
     }
 
+    const email = carrierDriver.driver_email;
+    const profiles = await sr.DriverProfile.filter({ user_email: email });
     const profile = profiles[0];
+    if (!profile) return Response.json({ error: "Driver profile not found" }, { status: 404 });
 
-    // Verificar que tenga todos los documentos aprobados
-    const documents = await base44.asServiceRole.entities.Document.filter({
-      user_email: driver_email,
-      status: 'approved'
-    });
-
-    const requiredDocs = ['license_front', 'license_back', 'vehicle_registration', 'selfie_with_id'];
-    const hasAllDocs = requiredDocs.every(docType => 
-      documents.some(doc => doc.document_type === docType)
-    );
-
-    if (!hasAllDocs) {
-      return Response.json({ 
-        error: 'Driver must have all required documents approved first',
-        missing: requiredDocs.filter(dt => !documents.some(doc => doc.document_type === dt))
-      }, { status: 400 });
+    const documents = await sr.Document.filter({ user_email: email, status: "approved" });
+    const requiredDocs = ["license_front", "license_back", "vehicle_registration", "selfie_with_id"];
+    const missing = requiredDocs.filter((dt) => !documents.some((d: any) => d.document_type === dt));
+    if (missing.length) {
+      return Response.json({ error: "Required documents are not approved yet", missing }, { status: 400 });
     }
 
-    // TODO: En producción, integrar con Checkr API
-    /*
-    const checkr = new Checkr(Deno.env.get("CHECKR_API_KEY"));
-    
-    const candidate = await checkr.candidates.create({
-      email: driver_email,
-      first_name: profile.first_name,
-      last_name: profile.last_name,
-      dob: profile.date_of_birth,
-      ssn: profile.ssn, // Encriptado
-      phone: profile.phone,
-      zipcode: profile.zipcode
-    });
-    
-    const backgroundCheck = await checkr.reports.create({
-      candidate_id: candidate.id,
-      package: 'driver_pro', // Incluye: MVR, criminal, SSN trace
-    });
-    
-    // Guardar checkr_report_id para webhooks
-    await base44.asServiceRole.entities.DriverProfile.update(profile.id, {
-      checkr_report_id: backgroundCheck.id,
-      background_check_status: 'pending'
-    });
-    */
+    const apiKey = Deno.env.get("CHECKR_API_KEY");
+    if (!apiKey) {
+      return Response.json(
+        {
+          error: "Checkr is not configured. Add CHECKR_API_KEY to run real background checks.",
+          code: "checkr_not_configured",
+        },
+        { status: 400 }
+      );
+    }
 
-    // Por ahora: Simulación con auto-aprobación después de delay
-    await base44.asServiceRole.entities.DriverProfile.update(profile.id, {
-      background_check_status: 'pending'
-    });
+    const authHeader = "Basic " + btoa(`${apiKey}:`);
+    const nameParts = String(carrierDriver.driver_name || profile.full_name || "").trim().split(/\s+/);
+    const firstName = nameParts[0] || "";
+    const lastName = nameParts.slice(1).join(" ") || "";
 
-    // Notificar al conductor que comenzó
-    await base44.asServiceRole.functions.invoke('sendNotification', {
-      user_email: driver_email,
-      type: 'info',
-      title: '⏳ Background Check Initiated',
-      message: 'Your background check is in progress. This usually takes 1-2 business days.',
-    });
-
-    // Simular proceso (en producción esto vendría vía webhook de Checkr)
-    setTimeout(async () => {
-      try {
-        // Auto-aprobar después de 5 segundos (solo para testing)
-        await base44.asServiceRole.entities.DriverProfile.update(profile.id, {
-          background_check_status: 'approved'
-        });
-
-        // Notificar aprobación
-        await base44.asServiceRole.functions.invoke('sendNotification', {
-          user_email: driver_email,
-          type: 'info',
-          title: '✅ Background Check Complete',
-          message: 'Your background check has been completed successfully. You can now start accepting rides!',
-        });
-
-        // Actualizar verification_status a verified
-        const verificationData = await base44.asServiceRole.entities.VerificationData.filter({
-          user_email: driver_email
-        });
-
-        if (verificationData[0]) {
-          await base44.asServiceRole.entities.VerificationData.update(verificationData[0].id, {
-            verification_status: 'verified'
-          });
-        }
-
-        // Enviar email de bienvenida
-        await base44.asServiceRole.functions.invoke('sendEmail', {
-          template_key: 'driver_approved',
-          to: driver_email,
-          variables: {
-            driver_name: profile.user_email.split('@')[0],
-            driver_url: 'https://joltcab.net/driver'
-          }
-        });
-
-      } catch (error) {
-        console.error('Auto-approval error:', error);
+    let candidateId = carrierDriver.checkr_candidate_id;
+    if (!candidateId) {
+      const candRes = await fetch("https://api.checkr.com/v1/candidates", {
+        method: "POST",
+        headers: { Authorization: authHeader, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          first_name: firstName,
+          last_name: lastName,
+          phone: carrierDriver.phone || profile.phone || undefined,
+          zipcode: profile.zipcode || undefined,
+        }),
+      });
+      const cand = await candRes.json();
+      if (!candRes.ok) {
+        console.error("Checkr candidate error:", cand);
+        return Response.json({ error: cand?.error || "Checkr rejected the candidate" }, { status: 502 });
       }
-    }, 5000);
+      candidateId = cand.id;
+    }
+
+    const repRes = await fetch("https://api.checkr.com/v1/reports", {
+      method: "POST",
+      headers: { Authorization: authHeader, "Content-Type": "application/json" },
+      body: JSON.stringify({ candidate_id: candidateId, package: "driver_pro" }),
+    });
+    const report = await repRes.json();
+    if (!repRes.ok) {
+      console.error("Checkr report error:", report);
+      return Response.json({ error: report?.error || "Checkr rejected the report" }, { status: 502 });
+    }
+
+    await sr.CarrierDriver.update(carrierDriver.id, {
+      checkr_candidate_id: candidateId,
+      checkr_report_id: report.id,
+      background_check_status: "pending",
+    });
+    await sr.DriverProfile.update(profile.id, { background_check_status: "pending" });
+
+    await base44.asServiceRole.functions
+      .invoke("sendNotification", {
+        user_email: email,
+        type: "info",
+        title: "Background check started",
+        message: "Your background check is now running with Checkr. You will be notified when the result arrives.",
+      })
+      .catch((e: any) => console.error("notify failed", e?.message));
 
     return Response.json({
       success: true,
-      message: 'Background check initiated',
-      status: 'pending',
-      estimated_completion: '1-2 business days',
-      checkr_integration: 'simulated'
+      status: "pending",
+      checkr_candidate_id: candidateId,
+      checkr_report_id: report.id,
     });
-
-  } catch (error) {
-    console.error('Background check error:', error);
-    return Response.json({ 
-      error: error.message || 'Failed to initiate background check' 
-    }, { status: 500 });
+  } catch (error: any) {
+    console.error("backgroundCheck error:", error);
+    return Response.json({ error: error.message || "Failed to start background check" }, { status: 500 });
   }
-});
+}

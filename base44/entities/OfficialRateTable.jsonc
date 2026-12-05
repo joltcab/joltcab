@@ -1,0 +1,95 @@
+{
+  "name": "OfficialRateTable",
+  "type": "object",
+  "properties": {
+    "jurisdiction": {
+      "type": "string",
+      "default": "City of Atlanta",
+      "description": "Jurisdicci\u00f3n de la tarifa oficial"
+    },
+    "code_reference": {
+      "type": "string",
+      "default": "Atlanta City Code \u00a7 162-118",
+      "description": "Referencia legal de la tarifa"
+    },
+    "base_fare": {
+      "type": "number",
+      "default": 3.5,
+      "description": "Bajada de bandera (primer 1/8 de milla)"
+    },
+    "included_distance_miles": {
+      "type": "number",
+      "default": 0.125,
+      "description": "Distancia incluida en la bajada de bandera"
+    },
+    "per_additional_eighth": {
+      "type": "number",
+      "default": 0.3,
+      "description": "Precio por cada 1/8 de milla adicional"
+    },
+    "waiting_per_hour": {
+      "type": "number",
+      "default": 24,
+      "description": "Espera por hora"
+    },
+    "extra_passenger_fee": {
+      "type": "number",
+      "default": 2,
+      "description": "Cargo por pasajero adicional"
+    },
+    "airport_initial_charge": {
+      "type": "number",
+      "default": 1.5,
+      "description": "Cargo inicial de aeropuerto"
+    },
+    "flat_rates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "zone_name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Tarifas planas oficiales desde ATL"
+    },
+    "effective_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Vigencia de la tabla"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas del administrador"
+    },
+    "updated_by": {
+      "type": "string",
+      "description": "Admin que actualiz\u00f3 la tabla"
+    }
+  },
+  "required": [
+    "jurisdiction"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

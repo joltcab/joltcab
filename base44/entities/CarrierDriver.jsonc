@@ -1,0 +1,155 @@
+{
+  "name": "CarrierDriver",
+  "type": "object",
+  "properties": {
+    "carrier_id": {
+      "type": "string",
+      "description": "Carrier al que pertenece el conductor"
+    },
+    "carrier_name": {
+      "type": "string",
+      "description": "Nombre del carrier (cache)"
+    },
+    "carrier_owner_email": {
+      "type": "string",
+      "description": "Email del due\u00f1o de la cuenta del carrier"
+    },
+    "driver_email": {
+      "type": "string",
+      "description": "Email del conductor (identidad \u00fanica)"
+    },
+    "driver_name": {
+      "type": "string",
+      "description": "Nombre del conductor"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Tel\u00e9fono"
+    },
+    "license_number": {
+      "type": "string",
+      "description": "N\u00famero de licencia de conducir"
+    },
+    "endorsement_type": {
+      "type": "string",
+      "enum": [
+        "dds_for_hire",
+        "private_background_check"
+      ],
+      "description": "Endorsement for-hire del DDS (\u00a7 40-5-39) o certificaci\u00f3n privada de background check"
+    },
+    "endorsement_expiry": {
+      "type": "string",
+      "format": "date",
+      "description": "Vencimiento del endorsement"
+    },
+    "endorsement_file": {
+      "type": "string",
+      "description": "Documento del endorsement (archivo privado)"
+    },
+    "background_check_status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "pending",
+        "clear",
+        "consider",
+        "suspended"
+      ],
+      "default": "not_started",
+      "description": "Resultado real del background check"
+    },
+    "checkr_candidate_id": {
+      "type": "string",
+      "description": "ID de candidato en Checkr"
+    },
+    "checkr_report_id": {
+      "type": "string",
+      "description": "ID del reporte en Checkr"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "suspended"
+      ],
+      "default": "pending",
+      "description": "Estado del conductor dentro del carrier"
+    },
+    "suspension_reason": {
+      "type": "string",
+      "description": "Motivo de suspensi\u00f3n"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Cu\u00e1ndo se aprob\u00f3"
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "Admin o carrier que aprob\u00f3"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas"
+    }
+  },
+  "required": [
+    "carrier_id",
+    "driver_email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.carrier_owner_email": "{{user.email}}"
+        },
+        {
+          "data.driver_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.carrier_owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.carrier_owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.carrier_owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

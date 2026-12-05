@@ -43,6 +43,9 @@ import AdminAccessPlans from './pages/AdminAccessPlans';
 import DriverCommunity from './pages/DriverCommunity';
 import DriverPayouts from './pages/DriverPayouts';
 import AdminDriverPayouts from './pages/AdminDriverPayouts';
+import CarrierRegister from './pages/CarrierRegister';
+import CarrierPortal from './pages/CarrierPortal';
+import AdminCarriers from './pages/AdminCarriers';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -116,6 +119,9 @@ const AuthenticatedApp = () => {
         <Route path="/DriverCommunity" element={<DriverCommunity />} />
         <Route path="/DriverPayouts" element={<DriverPayouts />} />
         <Route path="/AdminDriverPayouts" element={<AdminDriverPayouts />} />
+        <Route path="/CarrierRegister" element={<CarrierRegister />} />
+        <Route path="/CarrierPortal" element={<CarrierPortal />} />
+        <Route path="/AdminCarriers" element={<AdminCarriers />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>

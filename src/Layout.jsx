@@ -102,6 +102,8 @@ export default function Layout({ children, currentPageName }) {
     "DriverAccess",
     "DriverCommunity",
     "DriverPayouts",
+    "CarrierRegister",
+    "CarrierPortal",
   ];
 
   if (noHeaderFooterPages.includes(currentPageName)) {

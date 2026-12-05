@@ -1,0 +1,195 @@
+{
+  "name": "CarrierRateCard",
+  "type": "object",
+  "properties": {
+    "carrier_id": {
+      "type": "string",
+      "description": "Carrier al que pertenece esta tarjeta"
+    },
+    "carrier_name": {
+      "type": "string",
+      "description": "Nombre del carrier (cache)"
+    },
+    "carrier_owner_email": {
+      "type": "string",
+      "description": "Email del due\u00f1o de la cuenta del carrier"
+    },
+    "card_type": {
+      "type": "string",
+      "enum": [
+        "taxi_official",
+        "limo_custom"
+      ],
+      "description": "Tarjeta oficial bloqueada (taxi) o tarjeta propia del carrier (limosina)"
+    },
+    "locked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Tarjeta bloqueada a la tarifa oficial de la Ciudad de Atlanta"
+    },
+    "locked_reason": {
+      "type": "string",
+      "description": "Por qu\u00e9 est\u00e1 bloqueada"
+    },
+    "base_fare": {
+      "type": "number",
+      "default": 3.5,
+      "description": "Bajada de bandera"
+    },
+    "included_distance_miles": {
+      "type": "number",
+      "default": 0.125,
+      "description": "Millas incluidas en la bajada de bandera"
+    },
+    "per_additional_eighth": {
+      "type": "number",
+      "default": 0.3,
+      "description": "Precio por cada 1/8 de milla adicional"
+    },
+    "per_mile": {
+      "type": "number",
+      "default": 2.4,
+      "description": "Precio por milla (tarjetas de limosina)"
+    },
+    "per_minute": {
+      "type": "number",
+      "default": 0,
+      "description": "Precio por minuto de tr\u00e1fico (opcional)"
+    },
+    "waiting_per_hour": {
+      "type": "number",
+      "default": 24,
+      "description": "Espera por hora"
+    },
+    "extra_passenger_fee": {
+      "type": "number",
+      "default": 2,
+      "description": "Cargo por pasajero adicional"
+    },
+    "airport_initial_charge": {
+      "type": "number",
+      "default": 1.5,
+      "description": "Cargo inicial de aeropuerto"
+    },
+    "cancellation_fee": {
+      "type": "number",
+      "default": 0,
+      "description": "Cargo por cancelaci\u00f3n"
+    },
+    "stop_fee": {
+      "type": "number",
+      "default": 0,
+      "description": "Cargo por parada adicional"
+    },
+    "minimum_fare": {
+      "type": "number",
+      "default": 0,
+      "description": "Tarifa m\u00ednima"
+    },
+    "hourly_rate": {
+      "type": "number",
+      "default": 0,
+      "description": "Tarifa por hora (servicio por horas)"
+    },
+    "flat_rates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "zone_name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Tarifas planas (por ejemplo ATL a Downtown / Midtown / Buckhead)"
+    },
+    "demand_multipliers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "multiplier": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Factores por demanda u horario definidos por el carrier (solo limosina)"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "changed_at": {
+            "type": "string"
+          },
+          "changed_by": {
+            "type": "string"
+          },
+          "changed_by_email": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Registro fechado de cada cambio de tarifas"
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Vigencia de la tarjeta actual"
+    },
+    "last_changed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u00daltimo cambio registrado"
+    }
+  },
+  "required": [
+    "carrier_id",
+    "card_type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.carrier_owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

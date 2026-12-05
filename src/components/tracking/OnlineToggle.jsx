@@ -27,6 +27,7 @@ export default function OnlineToggle({ driverEmail, driverProfile, isOnline, onS
   const [deviceWarning, setDeviceWarning] = useState(
     driverProfile?.device_verification_required === true
   );
+  const [checkrBlocked, setCheckrBlocked] = useState(false);
 
   const hasValidToken = () => {
     if (!driverProfile?.face_verification_expires) return false;
@@ -37,11 +38,15 @@ export default function OnlineToggle({ driverEmail, driverProfile, isOnline, onS
     setBusy(true);
     try {
       const profiles = await base44.entities.DriverProfile.filter({ user_email: driverEmail });
-      if (profiles[0]) {
-        await base44.entities.DriverProfile.update(profiles[0].id, {
-          is_online: true,
-        });
+      // Sin resultado real de Checkr no se puede pasar a "en línea"
+      if (!profiles[0] || profiles[0].background_check_status !== "approved") {
+        setCheckrBlocked(true);
+        return;
       }
+      setCheckrBlocked(false);
+      await base44.entities.DriverProfile.update(profiles[0].id, {
+        is_online: true,
+      });
       setDeviceWarning(false);
       onStatusChange?.(true);
     } catch (err) {
@@ -144,6 +149,18 @@ export default function OnlineToggle({ driverEmail, driverProfile, isOnline, onS
               className="data-[state=checked]:bg-green-500"
             />
           </div>
+
+          {checkrBlocked && !isOnline && (
+            <div className="mt-4 flex items-start gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/30">
+              <ShieldAlert className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <p className="font-medium text-red-700 dark:text-red-300">Background check required</p>
+                <p className="text-red-600 dark:text-red-400 text-xs mt-0.5">
+                  You cannot go online until Checkr returns a cleared background check for your carrier.
+                </p>
+              </div>
+            </div>
+          )}
 
           {deviceWarning && !isOnline && (
             <div className="mt-4 flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">

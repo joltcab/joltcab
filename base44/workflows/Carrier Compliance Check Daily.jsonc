@@ -1,0 +1,45 @@
+{
+  "description": "Cada d\u00eda revisa los documentos de los carriers afiliados: avisa a 30, 15 y 7 d\u00edas del vencimiento y suspende al carrier y a sus conductores cuando un documento vence.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "carrier_compliance_check_daily",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check_carriers": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "checkCarrierCompliance",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Revisar cumplimiento de carriers",
+            "description": "Vencimientos de seguro y certificado DPS"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Carrier Compliance Check Daily",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 8 * * *",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

@@ -6,6 +6,14 @@
       "type": "string",
       "description": "Tenant (company) this vehicle belongs to"
     },
+    "carrier_id": {
+      "type": "string",
+      "description": "Carrier afiliado al que pertenece el veh\u00edculo"
+    },
+    "carrier_owner_email": {
+      "type": "string",
+      "description": "Email del due\u00f1o de la cuenta del carrier"
+    },
     "driver_email": {
       "type": "string",
       "description": "Driver email (links to User entity)"
@@ -17,6 +25,10 @@
     "plate_no": {
       "type": "string",
       "description": "License plate number"
+    },
+    "vin": {
+      "type": "string",
+      "description": "VIN parcial del veh\u00edculo"
     },
     "model": {
       "type": "string",
@@ -66,7 +78,6 @@
     }
   },
   "required": [
-    "driver_email",
     "name",
     "plate_no"
   ],
@@ -75,6 +86,9 @@
       "$or": [
         {
           "data.tenant_id": "{{user.tenant_id}}"
+        },
+        {
+          "data.carrier_owner_email": "{{user.email}}"
         },
         {
           "data.driver_email": "{{user.email}}"
@@ -92,6 +106,9 @@
           "data.tenant_id": "{{user.tenant_id}}"
         },
         {
+          "data.carrier_owner_email": "{{user.email}}"
+        },
+        {
           "data.driver_email": "{{user.email}}"
         },
         {
@@ -107,6 +124,9 @@
           "data.tenant_id": "{{user.tenant_id}}"
         },
         {
+          "data.carrier_owner_email": "{{user.email}}"
+        },
+        {
           "data.driver_email": "{{user.email}}"
         },
         {
@@ -120,6 +140,9 @@
       "$or": [
         {
           "data.tenant_id": "{{user.tenant_id}}"
+        },
+        {
+          "data.carrier_owner_email": "{{user.email}}"
         },
         {
           "data.driver_email": "{{user.email}}"
