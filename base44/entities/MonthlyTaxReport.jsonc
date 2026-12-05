@@ -1,0 +1,173 @@
+{
+  "name": "MonthlyTaxReport",
+  "type": "object",
+  "properties": {
+    "report_type": {
+      "type": "string",
+      "enum": [
+        "ga_dor_monthly"
+      ],
+      "default": "ga_dor_monthly",
+      "description": "Tipo de reporte (reporte mensual para el Departamento de Ingresos de Georgia)"
+    },
+    "period_year": {
+      "type": "number",
+      "description": "A\u00f1o del periodo reportado"
+    },
+    "period_month": {
+      "type": "number",
+      "description": "Mes del periodo reportado (1-12)"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Inicio del periodo"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fin del periodo"
+    },
+    "tax_per_trip": {
+      "type": "number",
+      "default": 0.64,
+      "description": "Impuesto estatal de transporte aplicado por viaje"
+    },
+    "carrier_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Carriers incluidos en el reporte"
+    },
+    "total_rides": {
+      "type": "number",
+      "default": 0,
+      "description": "Viajes completados en el periodo"
+    },
+    "total_miles": {
+      "type": "number",
+      "default": 0,
+      "description": "Millas totales recorridas"
+    },
+    "total_gross_fares": {
+      "type": "number",
+      "default": 0,
+      "description": "Tarifas brutas cobradas"
+    },
+    "total_transport_tax": {
+      "type": "number",
+      "default": 0,
+      "description": "Impuesto estatal de transporte acumulado"
+    },
+    "total_airport_charges": {
+      "type": "number",
+      "default": 0,
+      "description": "Cargos de aeropuerto acumulados"
+    },
+    "total_extra_passenger_fees": {
+      "type": "number",
+      "default": 0,
+      "description": "Cargos por pasajeros adicionales"
+    },
+    "total_stripe_fees": {
+      "type": "number",
+      "default": 0,
+      "description": "Costo real de procesamiento de Stripe"
+    },
+    "total_carrier_payout": {
+      "type": "number",
+      "default": 0,
+      "description": "Monto liquidado a los carriers"
+    },
+    "carriers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "carrier_id": {
+            "type": "string"
+          },
+          "carrier_name": {
+            "type": "string"
+          },
+          "ein": {
+            "type": "string"
+          },
+          "carrier_type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trips": {
+            "type": "number"
+          },
+          "miles": {
+            "type": "number"
+          },
+          "gross_fares": {
+            "type": "number"
+          },
+          "transport_tax": {
+            "type": "number"
+          },
+          "airport_charges": {
+            "type": "number"
+          },
+          "extra_passenger_fees": {
+            "type": "number"
+          },
+          "stripe_fees": {
+            "type": "number"
+          },
+          "carrier_payout": {
+            "type": "number"
+          },
+          "cash_trips": {
+            "type": "number"
+          },
+          "card_trips": {
+            "type": "number"
+          },
+          "wallet_trips": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Consolidado por carrier"
+    },
+    "generated_by": {
+      "type": "string",
+      "description": "Administrador que gener\u00f3 el reporte"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas del reporte"
+    }
+  },
+  "required": [
+    "period_year",
+    "period_month"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

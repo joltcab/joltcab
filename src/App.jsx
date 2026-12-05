@@ -48,6 +48,7 @@ import CarrierPortal from './pages/CarrierPortal';
 import AdminCarriers from './pages/AdminCarriers';
 import AdminCrm from './pages/AdminCrm';
 import AdminInbox from './pages/AdminInbox';
+import AdminMonthlyTaxReport from './pages/AdminMonthlyTaxReport';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -126,6 +127,7 @@ const AuthenticatedApp = () => {
         <Route path="/AdminCarriers" element={<AdminCarriers />} />
         <Route path="/AdminCrm" element={<AdminCrm />} />
         <Route path="/AdminInbox" element={<AdminInbox />} />
+        <Route path="/AdminMonthlyTaxReport" element={<AdminMonthlyTaxReport />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>

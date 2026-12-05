@@ -7,7 +7,7 @@ import {
   Menu, X, BarChart3, FileText, Palette,
   Globe, Bell, Briefcase, Hotel, Radio,
   Moon, Sun, LogOut, User, TrendingUp,
-  ChevronLeft, ChevronRight, Download, Shield, MessageSquare // Added Download icon
+  ChevronLeft, ChevronRight, Download, Shield, MessageSquare, FileSpreadsheet // Added Download icon
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import AdminAccessPlans from "@/pages/AdminAccessPlans";
 import AdminDriverPayouts from "@/pages/AdminDriverPayouts";
 import AdminCrm from "@/pages/AdminCrm";
 import AdminInbox from "@/pages/AdminInbox";
+import AdminMonthlyTaxReport from "@/pages/AdminMonthlyTaxReport";
 import ServiceProviders from "../components/admin/ServiceProviders";
 import TripManagement from "../components/admin/TripManagement";
 import FinancialOverview from "../components/admin/FinancialOverview";
@@ -296,6 +297,7 @@ export default function AdminPanel() {
     { id: 'users', label: 'Users', icon: Users },
     { id: 'crm', label: 'CRM', icon: Users },
     { id: 'inbox', label: 'Shared Inbox', icon: MessageSquare },
+    { id: 'gaTaxReport', label: 'GA Tax Report', icon: FileSpreadsheet },
     { id: 'drivers', label: 'Drivers', icon: Car },
     { id: 'access-plans', label: 'Access Plans', icon: Shield },
     { id: 'driver-payouts', label: 'Driver Payouts', icon: DollarSign },
@@ -333,6 +335,8 @@ export default function AdminPanel() {
         return <AdminCrm />;
       case 'inbox':
         return <AdminInbox />;
+      case 'gaTaxReport':
+        return <AdminMonthlyTaxReport />;
       case 'dashboard':
         return (
           <div className="space-y-6">
